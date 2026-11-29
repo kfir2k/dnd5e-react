@@ -1,0 +1,10 @@
+# Keep LF in the working copy on every OS (Biome's formatter requires lineEnding "lf").
+* text=auto eol=lf
+
+# Binary assets: never touch line endings.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff2 binary
