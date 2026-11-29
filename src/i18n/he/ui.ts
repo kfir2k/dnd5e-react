@@ -1465,3 +1465,87 @@ Object.assign(I18N_HE,{
   'Could not load that image file.':I18N_HE['Could not load that image file.']||'לא ניתן לטעון את קובץ התמונה.',
 });
 I18N_HE_RX.push([/^Added (\d+) entr(?:y|ies) to the bestiary\.$/,m=>heN(m[1],'נוספה רשומה אחת לבסטיארי.','נוספו '+m[1]+' רשומות לבסטיארי.')]);
+
+// ---- Feature mechanics on Combat: switches that spend uses, granted attacks, beast forms (Wild Shape) ----
+Object.assign(I18N_HE,{
+  'Revert':'חזרה לצורה הרגילה',
+  'Back to your normal form':'חזרה לצורה הרגילה',
+  'Beast HP':'HP של החיה',
+  'Traits':'תכונות',
+  'Damage and healing in the HP bar above go to the beast first. At 0 you revert, and the rest carries over to you.':'נזק וריפוי בסרגל ה-HP שלמעלה הולכים קודם לחיה. ב-0 חוזרים לצורה הרגילה, והשארית עוברת לדמות.',
+  'Heal with a slot':'ריפוי במשבצת',
+  'rolled':'הוטל',
+  'Roll 1d8 per slot level and type the total, then tap the slot you spend':'הטלת 1d8 לכל רמת משבצת והקלדת הסכום, ואז הקשה על המשבצת שמוציאים',
+  'Choose one for this time:':'בחירה אחת לפעם הזאת:',
+  'Pick a beast you have seen. Forms above your limit are shown dimmed — your DM has the last word.':'בחירת חיה שראית. צורות מעל המגבלה מוצגות מעומעמות — למנחה המילה האחרונה.',
+  'Search beasts…':'חיפוש חיות…',
+  'Remove this form':'הסרת הצורה הזאת',
+  '+ Your own form':'+ צורה משלך',
+  'CR':'CR',
+  'Size':'גודל',
+  'Climb':'טיפוס',
+  'Swim':'שחייה',
+  'Fly':'מעוף',
+  'Name (Bite)':'שם (נשיכה)',
+  'Damage (1d8+2)':'נזק (1d8+2)',
+  'Type (piercing)':'סוג (דוקר)',
+  '+ Attack':'+ התקפה',
+  'Save form':'שמירת הצורה',
+  'Back':'חזרה',
+  'Unlimited uses':'שימושים ללא הגבלה',
+  'Unlimited uses.':'שימושים ללא הגבלה.',
+  'Spend one':'הוצאת אחד',
+  'Get one back':'החזרת אחד',
+  'Used':'נוצל',
+  'Used it — the number goes up':'נוצל — המספר עולה',
+  '★ Advantage':'★ יתרון',
+  '★ Disadvantage':'★ חיסרון',
+  'Apply half as damage — you resist this type':'החלת חצי כנזק — יש לך עמידות לסוג הזה',
+  'Has a flying speed — not yet (8th level)':'יש לה מהירות מעוף — עוד לא (רמה 8)',
+  'Has a swimming speed — not yet (4th level)':'יש לה מהירות שחייה — עוד לא (רמה 4)',
+});
+const heAbFull: Record<string,string>={STR:'כוח',DEX:'זריזות',CON:'חוסן',INT:'אינטליגנציה',WIS:'חוכמה',CHA:'כריזמה'};
+const heSize: Record<string,string>={Tiny:'זעיר',Small:'קטן',Medium:'בינוני',Large:'גדול',Huge:'ענק',Gargantuan:'עצום'};
+// "B/P/S" → מוחץ/דוקר/חותך; "all but psychic" → הכול חוץ מנפשי; a list of damage types word by word.
+const heResist=(v: string,tr: (s: string)=>string)=>{
+  const phys: Record<string,string>={B:'מוחץ',P:'דוקר',S:'חותך'};
+  if(/^[BPS](\/[BPS])*$/.test(v)) return v.split('/').map(x=>phys[x]).join('/');
+  const all=/^all but (\w+)$/.exec(v);
+  const cap=(w: string)=>tr(w.charAt(0).toUpperCase()+w.slice(1));
+  if(all) return `הכול חוץ מ${cap(all[1])}`;
+  return v.split(', ').map(cap).join(', ');
+};
+I18N_HE_RX.push(
+  // Switching a feature on / using it: "Rage — spent 1 Rage, 2 left." · "Wild Companion — spent 1 Wild Shape use, 1 left."
+  [/^(.+) — spent (\d+) (.+?)(?: uses?)?, (\d+) left\.$/,(m,tr)=>`${tr(m[1])} — ${heN(m[2],'הוצא שימוש אחד',`הוצאו ${m[2]} שימושים`)} ב${tr(m[3])}, נותרו ${m[4]}.`],
+  [/^(.+) — no (.+?)(?: uses?)? left to spend \(switched on anyway\)\.$/,(m,tr)=>`${tr(m[1])} — לא נותרו שימושים ב${tr(m[2])} (הופעל בכל זאת).`],
+  [/^(.+) — no (.+) uses left\.$/,(m,tr)=>`${tr(m[1])} — לא נותרו שימושים ב${tr(m[2])}.`],
+  // Feature card: "Costs 1 Wild Shape · 1 left"
+  [/^Costs (\d+) (.+) · (\d+|∞) left$/,(m,tr)=>`עולה ${m[1]} ${tr(m[2])} · נותרו ${m[3]}`],
+  // What a switched-on feature does right now (one node per effect)
+  [/^([+−-]\d+)( melee)? dmg$/,m=>`${m[1]} נזק${m[2]?' בקרב קרוב':''}`],
+  [/^\+(\d+d\d+)( melee)? dmg$/,m=>`+${m[1]} נזק${m[2]?' בקרב קרוב':''}`],
+  [/^([+−-]\d+) \+(\d+d\d+)( melee)? dmg$/,m=>`${m[1]} +${m[2]} נזק${m[3]?' בקרב קרוב':''}`],
+  [/^Resist (.+)$/,(m,tr)=>`עמידות ל${heResist(m[1],tr)}`],
+  [/^🛡 Resist (.+)$/,(m,tr)=>`🛡 עמידות ל${heResist(m[1],tr)}`],
+  [/^(Adv|Dis) (STR|DEX|CON|INT|WIS|CHA) saves$/,m=>`${m[1]==='Adv'?'יתרון':'חיסרון'} בהצלות ${heAbFull[m[2]]}`],
+  [/^Adv on( melee)? attacks$/,m=>`יתרון בהתקפות${m[1]?' קרב קרוב':''}`],
+  [/^([+−-]\d+) (AC|speed|STR|DEX|CON|INT|WIS|CHA)$/,m=>`${m[1]} ${m[2]==='AC'?'AC':m[2]==='speed'?'מהירות':heAbFull[m[2]]}`],
+  // Attack reminders: "★ Crit +2 dice"
+  [/^★ Crit \+(\d+) (?:die|dice)$/,m=>`★ קריטית: ${heN(m[1],'קובייה נוספת',`${m[1]} קוביות נוספות`)}`],
+  // A beast's speeds: "40 ft., climb 30 ft."
+  [/^(?:(?:climb|swim|fly) )?\d+ ft\.(?:, (?:climb|swim|fly) \d+ ft\.)*$/,m=>m[0].split(', ').map(p=>{
+    const t=/^(?:(climb|swim|fly) )?(\d+) ft\.$/.exec(p)!;
+    const k: Record<string,string>={climb:'טיפוס',swim:'שחייה',fly:'מעוף'};
+    return `${t[1]?k[t[1]]+' ':''}${t[2]} רגל`;
+  }).join(', ')],
+  // HUD: "now 40 ft." (a switched-on bonus on top of the typed speed)
+  [/^now (\d+) ft\.$/,m=>`כעת ${m[1]} רגל`],
+  // Granted attack card: "reach 5 ft. · From: Form of the Beast" / "Beast form: Wolf"
+  [/^(?:(reach|range) ([\d/]+) ft\. · )?(From|Beast form): (.+)$/,(m,tr)=>`${m[1]?`${m[1]==='reach'?'טווח השגה':'טווח'} ${m[2]} רגל · `:''}${m[3]==='From'?'מקור':'צורת חיה'}: ${tr(m[4])}`],
+  // Beast form card / picker
+  [/^CR ([\d/]+) · (Tiny|Small|Medium|Large|Huge|Gargantuan)$/,m=>`CR ${m[1]} · ${heSize[m[2]]}`],
+  [/^CR ([\d/]+) — above your limit \(CR ([\d/]+)\)$/,m=>`CR ${m[1]} — מעל המגבלה שלך (CR ${m[2]})`],
+  [/^(\d+)(?:st|nd|rd|th) \((\d+)d8\)$/,m=>`רמה ${m[1]} (${m[2]}d8)`],
+  [/^(\d+) \/ (\d+)$/,m=>`${m[1]} / ${m[2]}`],
+);

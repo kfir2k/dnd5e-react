@@ -3,6 +3,7 @@ import { MARTIAL_MELEE_W, MARTIAL_RANGED_W, SIMPLE_MELEE_W, SIMPLE_RANGED_W } fr
 import type { Attack, WeaponDef } from '../types';
 import { fmt } from '../util';
 import { activeLinkedBuffs } from './conditions';
+import { allFx, fxApplies } from './effects';
 // If a Condition linked to a buff preset (STATE_BUFF_LINKS — e.g. Raging → the Rage buff) is
 // active right now but this weapon doesn't have that buff switched on yet, this is what's missing.
 // Without surfacing it somewhere, toggling a condition on doesn't touch any weapon's math at all —
@@ -11,7 +12,13 @@ export function atkMissingLinkedBuffs(a: Attack) {
   const links = activeLinkedBuffs();
   if (!links.length) return [];
   const have = new Set((a.buffs || []).filter(b => b.on).map(b => (b.name || b.n || '').toLowerCase()));
-  return links.filter(l => !have.has(l.buffName.toLowerCase()));
+  // A feature that already adds this damage by itself (the Rage feature, switched on) needs no nudge.
+  const byFx = new Set(
+    allFx()
+      .filter(x => x.t === 'dmg' && fxApplies(x))
+      .map(x => x.src.toLowerCase()),
+  );
+  return links.filter(l => !have.has(l.buffName.toLowerCase()) && !byFx.has(l.buffName.toLowerCase()));
 }
 // The actual number a missing linked buff would add — "+2", "1d6", or both — so a player unsure
 // what Rage even does can see the effect on the weapon itself instead of decoding a plain dot.

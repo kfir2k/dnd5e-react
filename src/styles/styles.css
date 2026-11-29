@@ -5297,3 +5297,72 @@ html[lang="he"] .ck-death.ck-collapsed h2::after{content:' — מוסתר כל �
   .bs-card{min-height:210px}
   .bs-sub-btns{margin-inline-start:0}
 }
+
+/* ---------- Feature mechanics on Combat: what a switched-on feature does, its cost, granted attacks ---------- */
+/* The ◉ chip of a switched-on feature carries its chosen mode and a one-line summary of its effects. */
+button.ck-state.tg .tg-mode{font-weight:700}
+button.ck-state.tg .tg-sum{display:block;font-size:.66rem;opacity:.85;line-height:1.25}
+.ck-state.resist{border-color:rgba(140,170,220,.55);color:#a9c2ec}
+/* Feature card second line: −/+ counter for big pools, what it costs from another feature, a climbing DC. */
+.ck-counter{display:inline-flex;align-items:center;gap:6px}
+.ck-counter button{
+  min-width:30px;min-height:30px;border-radius:6px;border:1px solid var(--border-lt);background:var(--panel2);
+  color:var(--gold-lt);font-size:1rem;cursor:pointer;line-height:1;
+}
+.ck-counter button:hover{border-color:var(--gold-dim)}
+.ck-cost{font-size:.82rem;color:var(--muted)}
+.ck-cost.empty{color:var(--red)}
+.ck-step{display:inline-flex;align-items:center;gap:8px}
+.ck-step b{font-family:'Cinzel',serif;color:var(--gold-lt)}
+.ck-live{flex-basis:100%;font-size:.8rem;color:var(--ember-lt,#ffb27a)}
+/* Attacks that exist only while a feature or beast form is active. */
+.ck-card.ck-card-granted{border-style:dashed}
+/* ★ attack reminders from features (Reckless Attack, Brutal Critical). */
+.atk-fxnote{
+  display:inline-block;border:1px solid var(--gold-dim);color:var(--gold-lt);background:rgba(201,162,39,.12);
+  border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:700;flex-shrink:0;cursor:default;
+}
+.atk-fxnote.dis{border-color:var(--red);color:#f0a196;background:rgba(224,117,102,.12)}
+.hp-btn.half{font-weight:700}
+/* Beast form card (Wild Shape). */
+.form-card{border-top:2px solid var(--green,#6f9e63)}
+.form-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.form-name{font-family:'Cinzel',serif;font-size:1.05rem;color:var(--gold-lt);letter-spacing:.5px}
+.form-cr{color:var(--muted);font-size:.85rem}
+.form-revert{margin-inline-start:auto}
+.form-stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 6px}
+.form-stat{display:flex;flex-direction:column;min-width:0}
+.form-stat b{font-size:1rem}
+.form-hp{font-size:1.2rem !important;color:var(--green,#8fc27f)}
+.form-bar{margin:2px 0 6px}
+.form-hint{margin:0 0 6px;font-size:.78rem;color:var(--faint)}
+.form-line{font-size:.85rem;color:var(--muted);margin:2px 0}
+.form-traits summary{cursor:pointer;color:var(--gold);font-size:.85rem}
+.form-traits p{margin:4px 0;font-size:.85rem}
+.form-slotheal{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.form-slotheal .form-rolled{width:84px}
+/* Beast / mode pickers. */
+.form-modal,.mode-modal{max-width:560px}
+.form-search{width:100%;margin:6px 0 10px}
+.form-opts,.mode-opts{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto}
+.form-opt{display:flex;align-items:stretch;gap:6px}
+.form-opt-main{
+  flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;
+  background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text);cursor:pointer;
+}
+.form-opt-main:hover{border-color:var(--gold-dim)}
+.form-opt-main b{font-family:'Cinzel',serif;color:var(--gold-lt);font-weight:700}
+.form-opt-main span{font-size:.82rem;color:var(--muted)}
+.form-opt-main small{font-size:.75rem;color:#f0a196}
+.form-opt.over .form-opt-main{opacity:.6}
+.form-add{margin-top:10px}
+.mode-opts .sel-opt{flex-direction:column;align-items:flex-start}
+.mode-opts .sel-opt small{font-size:.78rem;color:var(--muted)}
+.form-editor{display:flex;flex-direction:column;gap:8px}
+.form-editor h4{margin:6px 0 0;color:var(--gold)}
+.form-row{display:flex;gap:8px;flex-wrap:wrap}
+.form-row > *{flex:1 1 90px;min-width:0}
+.form-fld{display:flex;flex-direction:column;gap:2px}
+.form-fld span{font-size:.75rem;color:var(--muted)}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.ckv-live{display:block;color:var(--ember-lt);font-size:.75rem}

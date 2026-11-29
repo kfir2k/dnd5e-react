@@ -3,7 +3,7 @@ import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import { Fragment, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useEscape } from '../../components/common';
+import { intersperse, useEscape } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
 import { Area, Field, Pick } from '../../components/fields';
 import { dmgIconView, dmgTypeIconView, resolveIconView } from '../../components/glyphs';
@@ -19,10 +19,13 @@ import {
   ckPlan,
   ckRef,
   cockpitCards,
+  type GrantedAttack,
   spellActionType,
   spellDCAtk,
   spellIsConc,
 } from '../../rules/cockpit';
+import { featMode, fxSummary, usesUnlimited } from '../../rules/effects';
+import { costSource, stepValue } from '../../rules/features';
 import { ordinalLevel, spellTier } from '../../rules/spells';
 import { dmgTextColor } from '../../rules/weapons';
 import { S } from '../../store/state';
@@ -31,6 +34,7 @@ import { ui } from '../../store/ui';
 import type { CockpitCard, CustomCard, Feature, Spell } from '../../types';
 import { fmt, num, srch } from '../../util';
 import { featSwitchView } from '../features/FeaturesPage';
+import { undoFeatureSpend, useFeature } from '../features/switches';
 import { spellTagsView } from '../spells/SpellsPage';
 import { atkCondBonusView } from './Attacks';
 import { openTurnWizard } from './TurnWizard';
@@ -127,6 +131,15 @@ export function ckSpellMetaParts(card: CockpitCard) {
 export function ckGearRow(card: CockpitCard, stepIdx?: number) {
   const obj = ckRef(card.key);
   if (!obj) return null;
+  // A granted attack is derived from its feature or beast form — nothing on it to edit but the pin.
+  if (card.kind === 'va')
+    return stepIdx != null ? null : (
+      <div className="ck-gear">
+        <button onClick={() => togglePin(card.key)} data-ckpin={card.key}>
+          {card.pin ? 'Unpin' : 'Pin to top'}
+        </button>
+      </div>
+    );
   let typePicker: ReactNode;
   let label = '';
   if (stepIdx != null) {
@@ -259,12 +272,27 @@ export function ckCardOpenView(card: CockpitCard, stepIdx?: number) {
   }
   if (card.kind === 'ft') {
     const f: Feature = ckRef(card.key);
+    const mode = featMode(f);
     return (
       <div className="ck-body">
         {f.desc ? <div className="ck-desc">{f.desc}</div> : null}
-        {num(f.usesMax) > 0 ? (
-          <div className="ck-note">{`Recharges on a ${f.usesPer === 'long' ? 'long' : 'short'} rest.`}</div>
+        {mode?.d ? <div className="ck-note">{`◈ ${mode.n}: ${mode.d}`}</div> : null}
+        {num(f.usesMax) > 0 || usesUnlimited(f) ? (
+          <div className="ck-note">
+            {usesUnlimited(f) ? 'Unlimited uses.' : `Recharges on a ${f.usesPer === 'long' ? 'long' : 'short'} rest.`}
+          </div>
         ) : null}
+        {g}
+      </div>
+    );
+  }
+  if (card.kind === 'va') {
+    const v: GrantedAttack | null = ckRef(card.key);
+    if (!v) return null;
+    return (
+      <div className="ck-body">
+        <div className="ck-desc">{`${v.reach ? v.reach + ' · ' : ''}${v.form ? 'Beast form' : 'From'}: ${v.src}`}</div>
+        {v.note ? <div className="ck-note">{v.note}</div> : null}
         {g}
       </div>
     );
@@ -448,25 +476,23 @@ export function ckSubView(card: CockpitCard, withRoll?: boolean) {
     ) : null;
   }
   if (card.kind === 'ft') {
-    const f: Feature = ckRef(card.key),
-      max = num(f.usesMax),
-      used = Math.min(num(f.usesUsed), max);
-    return max > 0 ? (
+    const f: Feature = ckRef(card.key);
+    return <FeatSub f={f} gi={card.gi} />;
+  }
+  if (card.kind === 'va') {
+    const v: GrantedAttack | null = ckRef(card.key);
+    if (!v) return null;
+    return (
       <>
-        <span className="cf-count">{`${max - used}/${max}`}</span>{' '}
-        <span className="pips ck-pips">
-          {Array.from(
-            {
-              length: max,
-            },
-            (_, k) => (
-              <button key={k} className={`pip ${k < used ? 'used' : ''}`} onClick={() => tapUse(f, k)} />
-            ),
-          )}
+        <span className="ck-atkhit-wrap">
+          <span className="ck-k">Hit</span>
+          <b className="ck-atkhit">{fmt(v.hit)}</b>
+        </span>{' '}
+        <span className="ck-atkdmg-wrap" style={{ '--dc': dmgTextColor(v.type) }}>
+          {dmgTypeIconView(v.type, 'ck-dmgicon')}
+          <span className="ck-atkdmg">{`${v.dmg}${v.type ? ' ' + v.type : ''}`}</span>
         </span>
       </>
-    ) : (
-      <span className="cf-tag">passive</span>
     );
   }
   if (card.kind === 'cc') {
@@ -556,7 +582,7 @@ const CkCard = observer(({ card }: { card: CockpitCard }) => {
   const tgf = card.kind === 'ft' && card.gi != null ? S.features[card.gi] : null;
   return (
     <div
-      className={`ck-card ck-card-${card.type || 'other'} ${tgf && tgf.toggle ? (tgf.on ? 'tg-on' : 'tg-off') : ''} ${card.kind === 'sp' ? 'ck-card-spell' : ''} ${card.isFeat ? 'ck-card-feat' : ''} ${card.cond ? 'ck-cond' : ''} ${card.out ? 'ck-out' : ''} ${active ? 'ck-active' : ''}`}
+      className={`ck-card ck-card-${card.type || 'other'} ${tgf && tgf.toggle ? (tgf.on ? 'tg-on' : 'tg-off') : ''} ${card.kind === 'sp' ? 'ck-card-spell' : ''} ${card.kind === 'va' ? 'ck-card-granted' : ''} ${card.isFeat ? 'ck-card-feat' : ''} ${card.cond ? 'ck-cond' : ''} ${card.out ? 'ck-out' : ''} ${active ? 'ck-active' : ''}`}
       onClick={e => tapCard(e, card.key)}
       data-ckopen={card.key}
       data-ckdrag={card.key}
@@ -835,6 +861,95 @@ function castWithSlot(card: CockpitCard, k: number) {
 function tapUse(o: { usesUsed?: number }, k: number) {
   o.usesUsed = k < num(o.usesUsed) ? k : k + 1;
 }
+// A feature card's second line, built from the feature's own data — no class-specific code:
+//   uses    — pips (∞ when a level table says unlimited; a −/+ counter for big pools like Ki);
+//   cost    — what switching it on / using it spends, and from whose uses ("1 Wild Shape · 1 left");
+//   step    — a climbing number (Relentless Rage: DC 10, 15, 20 …) with its own "Used" tap;
+//   active  — what it does right now, in one line ("+2 melee dmg · Resist B/P/S · Adv STR saves").
+const FeatSub = observer(({ f, gi }: { f: Feature; gi: number }) => {
+  if (!f) return null;
+  const unl = usesUnlimited(f);
+  const max = num(f.usesMax),
+    used = Math.min(num(f.usesUsed), max);
+  const src = costSource(f);
+  const costsOther = src && src !== f;
+  const parts: ReactNode[] = [];
+  if (unl)
+    parts.push(
+      <span key="u" className="cf-count" title="Unlimited uses">
+        ∞
+      </span>,
+    );
+  else if (max > 10)
+    parts.push(
+      <span key="u" className="ck-counter">
+        <button type="button" onClick={() => (f.usesUsed = Math.min(max, used + 1))} aria-label="Spend one">
+          −
+        </button>
+        <span className="cf-count">{`${max - used}/${max}`}</span>
+        <button type="button" onClick={() => (f.usesUsed = Math.max(0, used - 1))} aria-label="Get one back">
+          +
+        </button>
+      </span>,
+    );
+  else if (max > 0)
+    parts.push(
+      <Fragment key="u">
+        <span className="cf-count">{`${max - used}/${max}`}</span>{' '}
+        <span className="pips ck-pips">
+          {Array.from({ length: max }, (_, k) => (
+            <button key={k} className={`pip ${k < used ? 'used' : ''}`} onClick={() => tapUse(f, k)} />
+          ))}
+        </span>
+      </Fragment>,
+    );
+  if (costsOther) {
+    const left = usesUnlimited(src) ? '∞' : String(Math.max(0, num(src.usesMax) - num(src.usesUsed)));
+    parts.push(
+      <span
+        key="c"
+        className={`ck-cost${left === '0' ? ' empty' : ''}`}
+      >{`Costs ${num(f.cost) || 1} ${src.title} · ${left} left`}</span>,
+    );
+  }
+  if (f.step)
+    parts.push(
+      <span key="s" className="ck-step">
+        <b>{`${f.step.label} ${stepValue(f)}`}</b>
+        <button
+          type="button"
+          className="ck-quickuse"
+          onClick={() => useFeature(gi)}
+          title="Used it — the number goes up"
+        >
+          Used
+        </button>
+      </span>,
+    );
+  else if (!f.toggle && src)
+    parts.push(
+      <button key="b" type="button" className="ck-quickuse" onClick={() => useFeature(gi)}>
+        Use
+      </button>,
+    );
+  if (f.toggle && f.on) {
+    const bits = fxSummary(f);
+    if (f.mode || bits.length)
+      parts.push(
+        <span key="a" className="ck-live">
+          {'◉ '}
+          {f.mode ? <b>{f.mode}</b> : null}
+          {f.mode && bits.length ? ' — ' : null}
+          {intersperse(
+            bits.map((b, j) => <span key={j}>{b}</span>),
+            ' · ',
+          )}
+        </span>,
+      );
+  }
+  if (!parts.length) return <span className="cf-tag">passive</span>;
+  return <>{intersperse(parts, ' ')}</>;
+});
 export function consumeItem(i: number) {
   const e = S.equipment[i];
   if (!e) return;
@@ -849,7 +964,8 @@ function undoLast() {
   const u = ui.ckUndo;
   ui.ckUndo = null;
   if (!u || u.noop) return;
-  if (u.itemIdx != null) {
+  if (u.featSrc != null || u.featOn != null) undoFeatureSpend(u);
+  else if (u.itemIdx != null) {
     const e = S.equipment[u.itemIdx];
     if (e) e.qty = String(num(e.qty) + 1);
   } else if (u.slot != null) {

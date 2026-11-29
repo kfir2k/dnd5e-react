@@ -12,6 +12,11 @@ export interface CkUndo {
   prevConc?: { name: string } | null;
   itemIdx?: number | null;
   noop?: boolean;
+  /** A feature switched on / used that spent uses: whose uses (index), how many, which one to switch back off. */
+  featSrc?: number;
+  featN?: number;
+  featOn?: number;
+  prevTemp?: number;
 }
 export interface TurnStep {
   stepIdx: number;
@@ -50,6 +55,12 @@ export const ui = observable({
   atkOpen: new Set<number>(),
   atkLegend: false,
   wpnModal: null as number | null,
+  /** Feature index whose mode / beast form is being picked before it switches on. */
+  modePick: null as number | null,
+  formPick: null as number | null,
+  formSearch: '',
+  /** The "your own form" editor inside the beast picker (index into S.forms, or -1 for a new one). */
+  formEdit: null as number | null,
   turnWiz: null as TurnStep[] | null,
   // skills
   profModal: false,

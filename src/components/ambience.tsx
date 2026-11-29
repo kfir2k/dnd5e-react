@@ -7,6 +7,7 @@ import { maxHp } from '../features/combat/CombatHud';
 import { classArtSrc, hdCount, STRESS_MAX } from '../rules/build';
 import { fxStat } from '../rules/effects';
 import { restEndsToggles } from '../rules/features';
+import { shapeAfterRest } from '../rules/forms';
 import { tmRest } from '../rules/tempMods';
 import { S } from '../store/state';
 import { asset, num } from '../util';
@@ -151,7 +152,8 @@ export const RestVeil = observer(() => {
 export function shortRest() {
   if (CLASSES[S.classId]?.cast === 'pact') for (const lv of S.spellLevels) lv.used = 0;
   for (const f of S.features) if (f.combat && num(f.usesMax) > 0 && f.usesPer !== 'long') f.usesUsed = 0;
-  restEndsToggles();
+  restEndsToggles('short');
+  shapeAfterRest();
   tmRest('short');
   ceremony('short');
 }
@@ -163,7 +165,8 @@ export function longRest() {
   S.deathS = [false, false, false];
   S.deathF = [false, false, false];
   for (const f of S.features) if (f.combat && num(f.usesMax) > 0) f.usesUsed = 0; // long rest recharges everything
-  restEndsToggles();
+  restEndsToggles('long');
+  shapeAfterRest();
   tmRest('long');
   // Homebrew stress eases by one step per long rest (never below 0).
   const stress = Math.max(0, Math.min(STRESS_MAX, num(S.stress)));

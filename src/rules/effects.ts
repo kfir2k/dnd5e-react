@@ -93,6 +93,25 @@ export function usesScaleValue(scale: string | undefined, bonus?: number | undef
   const base = usesScaleBase(scale);
   return base == null ? null : Math.max(1, base + num(bonus));
 }
+// A level table [[fromLevel, value], …] read at the current level (or `at`): the last row reached.
+export function lvAt<T>(tbl: T[][] | undefined, at?: number): T | undefined {
+  if (!Array.isArray(tbl)) return undefined;
+  const L = at ?? (num(S.level) || 1);
+  let v: T | undefined;
+  for (const row of tbl) if (L >= Number(row[0])) v = row[1];
+  return v;
+}
+// Uses that step up at set levels (Rages 2/3/4/5/6/unlimited, Wild Shape 2/unlimited, Superiority
+// dice 4/5/6) — f.usesLv. -1 means unlimited; null = the feature has no such table.
+export const USES_UNLIMITED = -1;
+export function usesLvValue(f: { usesLv?: number[][] }): number | null {
+  if (!Array.isArray(f.usesLv) || !f.usesLv.length) return null;
+  const v = lvAt(f.usesLv);
+  return v == null ? 0 : v;
+}
+export function usesUnlimited(f: { usesLv?: number[][] }) {
+  return usesLvValue(f) === USES_UNLIMITED;
+}
 export function usesScaleLabel(scale: string | undefined) {
   if (scale === 'prof') return 'your proficiency bonus';
   if (scale === 'level') return 'your character level';
@@ -127,11 +146,20 @@ export function featIsOn(f: Feature) {
 export function featHasSide(f: Feature) {
   return (f.fx || []).some(x => x.side);
 }
+// A switchable feature with modes (Starry Form: Archer / Chalice / Dragon) also counts the chosen
+// mode's effects, on top of its own.
+export function featMode(f: Feature) {
+  return f.modes && f.mode ? f.modes.find(m => m.n === f.mode) || null : null;
+}
+export function featFx(f: Feature): Effect[] {
+  const m = featMode(f);
+  return m ? [...(f.fx || []), ...(m.fx || [])] : f.fx || [];
+}
 export function allFx() {
   const out: LiveEffect[] = [];
   (S.features || []).forEach(f => {
     if (!featIsOn(f)) return;
-    (f.fx || []).forEach(x => {
+    featFx(f).forEach(x => {
       if (x.side && f.sideOff) return;
       out.push({
         ...x,
@@ -142,6 +170,94 @@ export function allFx() {
   });
   return out;
 }
+// Whether an effect that changes a number (extra damage, a resistance) counts right now: always,
+// unless it names a condition ("while raging") — then only while that condition is active. A
+// switched-off feature's effects never reach here (allFx drops them).
+export function fxApplies(x: Effect) {
+  return !(x.cond || '').trim() || condActive(x.cond);
+}
+// ----- Attack riders -----
+// {t:'dmg'} adds to the damage of matching attacks (Rage +2 on STR melee); {t:'atknote'} is an
+// ★ reminder on them (Reckless Attack's advantage, Brutal Critical's extra dice). melee:true limits
+// either to melee weapon attacks, ab:'str' to attacks made with that ability.
+export interface AtkCtx {
+  melee: boolean;
+  statKey: string;
+}
+function fxFits(x: Effect, ctx: AtkCtx) {
+  return fxApplies(x) && (!x.melee || ctx.melee) && (!x.ab || x.ab === ctx.statKey);
+}
+export function fxAtkDmg(ctx: AtkCtx) {
+  return allFx().filter(x => x.t === 'dmg' && fxFits(x, ctx));
+}
+export function fxAtkNotes(ctx: AtkCtx) {
+  return allFx().filter(x => x.t === 'atknote' && fxFits(x, ctx));
+}
+export const isDice = (v: string) => /^\s*\d*d\d+/i.test(v);
+// Dice an effect adds ('1d6'): its dice field, or a level table of dice ([[1,'1d4'],[11,'1d6']]).
+export function fxDice(x: Effect): string {
+  if (Array.isArray(x.lv)) {
+    const v = lvAt(x.lv);
+    return typeof v === 'string' && isDice(v) ? v : x.dice || '';
+  }
+  return x.dice || '';
+}
+// Damage resistances from features right now (Rage's bludgeoning/piercing/slashing).
+export function fxResists() {
+  const out: { types: string[]; src: string }[] = [];
+  allFx().forEach(x => {
+    if (x.t === 'resist' && fxApplies(x) && (x.types || []).length) out.push({ types: x.types!, src: x.src });
+  });
+  return out;
+}
+// Base AC formula used while unarmored (Unarmored Defense: 10+DEX+CON). Highest one wins.
+export function fxAcBase(): { v: number; src: string } | null {
+  let best: { v: number; src: string } | null = null;
+  allFx().forEach(x => {
+    if (x.t !== 'acbase') return;
+    const v = fxAmount(x.n);
+    if (!best || v > best.v) best = { v, src: x.src };
+  });
+  return best;
+}
+// Attacks a feature grants while it is active (Form of the Beast's claws, Starry Form's Archer).
+export function fxAttacks() {
+  return allFx().filter(x => x.t === 'attack' && fxApplies(x) && (x.name || '').trim());
+}
+// ----- One-line summary of what a feature does right now -----
+// "+2 melee dmg · Resist B/P/S · Adv STR saves" — shown on the ◉ chip of a switched-on feature and on its
+// Combat card, so a player can see what turning it on bought without opening anything.
+const AB_SHORT: Record<string, string> = { str: 'STR', dex: 'DEX', con: 'CON', int: 'INT', wis: 'WIS', cha: 'CHA' };
+const DMG_SHORT: Record<string, string> = { bludgeoning: 'B', piercing: 'P', slashing: 'S' };
+export function resistLabel(types: string[]) {
+  const all = types.find(t => t.startsWith('all-but:'));
+  if (all) return `all but ${all.slice(8)}`;
+  return types.every(t => DMG_SHORT[t]) ? types.map(t => DMG_SHORT[t]).join('/') : types.join(', ');
+}
+// One entry per effect, each its own text node on screen (so each can be translated on its own).
+export function fxSummary(f: Feature): string[] {
+  const bits: string[] = [];
+  featFx(f).forEach(x => {
+    if (x.side && f.sideOff) return;
+    if (x.t === 'dmg') {
+      const flat = x.n != null || (Array.isArray(x.lv) && typeof lvAt(x.lv) === 'number') ? fxVal(x) : 0;
+      const dice = fxDice(x);
+      const amt = [flat ? fmt(flat) : '', dice ? `+${dice}` : ''].filter(Boolean).join(' ');
+      if (amt) bits.push(`${amt}${x.melee ? ' melee' : ''} dmg`);
+    } else if (x.t === 'resist' && (x.types || []).length) bits.push(`Resist ${resistLabel(x.types!)}`);
+    else if (x.t === 'stat' && x.stat && !x.side) {
+      const v = fxVal(x);
+      if (v)
+        bits.push(
+          `${fmt(v)} ${x.stat === 'ac' ? 'AC' : x.stat === 'speed' ? 'speed' : x.stat.startsWith('ab-') ? AB_SHORT[x.stat.slice(3)] : x.stat}`,
+        );
+    } else if (x.t === 'savenote' && x.ab)
+      bits.push(`${x.kind === 'dis' ? 'Dis' : 'Adv'} ${AB_SHORT[x.ab] || x.ab} saves`);
+    else if (x.t === 'atknote' && x.kind === 'adv') bits.push(`Adv on${x.melee ? ' melee' : ''} attacks`);
+    else if (x.t === 'attack' && x.name) bits.push(x.name);
+  });
+  return bits;
+}
 // A reminder is "live" when its feature is switched on, or its condition matches an active state.
 export function fxLive(x: Effect & { on?: boolean }) {
   return !!x.on || condActive(x.cond);
@@ -150,12 +266,10 @@ export function fxLive(x: Effect & { on?: boolean }) {
 // bonuses that step up at set levels (a mutagen's +3, +4 at 11th, +5 at 18th).
 export function fxVal(x: Effect): number {
   if (Array.isArray(x.lv)) {
-    let v = 0;
-    const L = num(S.level) || 1;
-    x.lv.forEach(([from, amt]) => {
-      if (L >= from) v = amt;
-    });
-    return v;
+    const v = lvAt(x.lv);
+    if (v == null) return 0;
+    // A table of dice ([[1,'1d4'],…]) has no flat amount; a table of formulas resolves each one.
+    return typeof v === 'number' ? v : isDice(v) ? 0 : fxAmount(v);
   }
   return fxAmount(x.n);
 }

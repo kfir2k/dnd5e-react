@@ -5,7 +5,7 @@ import { computedBaseAC } from './attacks';
 import { hdCount } from './build';
 import { spellDCAtk } from './cockpit';
 import { activeSpeedNotes } from './conditions';
-import { allFx, amod, effSkill, fxAmount, fxStat, fxStatRems, fxVal } from './effects';
+import { allFx, amod, effSkill, fxAcBase, fxAmount, fxStat, fxStatRems, fxVal } from './effects';
 import { passiveOf, tmEdge, tmFlat, tmFor } from './tempMods';
 // Derived numbers and the always-visible breakdown line under each one.
 //
@@ -55,7 +55,10 @@ export function hudBase(k: string): string {
     case 'ac': {
       const a = ARMORS[eq.armor] || ARMORS.none;
       const dexB = Math.min(amod('dex'), a.dex === 99 ? 999 : a.dex);
-      const parts = [`${a.n.split(' (')[0]} ${a.base}`, `Dex ${fmt(dexB)}`];
+      const ud = !eq.armor || eq.armor === 'none' ? fxAcBase() : null;
+      // Unarmored Defense (10 + DEX + CON) replaces the plain 10 + DEX when it's higher.
+      const parts =
+        ud && ud.v > a.base + dexB ? [`${ud.src} ${ud.v}`] : [`${a.n.split(' (')[0]} ${a.base}`, `Dex ${fmt(dexB)}`];
       if (num(eq.armorMagic)) parts.push(`magic ${fmt(num(eq.armorMagic))}`);
       if (eq.shield) parts.push(`shield +${2 + num(eq.shieldMagic)}`);
       parts.push(...alwaysText('ac'));
@@ -88,6 +91,15 @@ export function hudBase(k: string): string {
     }
   }
   return alwaysText(k).join(', ');
+}
+// Speed and darkvision are typed fields, so a permanent bonus may already be in the number. Only a bonus
+// from something switched on right now (a mutagen, a stance…) is added on top, shown as "now N ft.".
+export function hudLive(k: string): string {
+  if (k !== 'speed' && k !== 'vision') return '';
+  const live = allFx().filter(x => x.on && x.t === 'stat' && x.stat === k);
+  const typed = parseInt(String(S[k] ?? ''), 10);
+  if (!live.length || Number.isNaN(typed)) return '';
+  return `now ${typed + live.reduce((n, x) => n + fxVal(x), 0)} ft.`;
 }
 
 export interface HudReminder {

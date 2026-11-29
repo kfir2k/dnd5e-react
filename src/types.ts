@@ -4,7 +4,7 @@
 
 /** One mechanical effect carried by a feature (see rules/effects.ts). */
 export interface Effect {
-  t: string; // stat | skill | save | savenote | statformula | note | statnote
+  t: string; // stat | skill | save | savenote | statformula | note | statnote | dmg | atknote | resist | attack | acbase
   stat?: string;
   n?: number | string;
   skills?: string[];
@@ -18,8 +18,24 @@ export interface Effect {
   text?: string;
   /** The feature's drawback (a mutagen's side effect). */
   side?: boolean;
-  /** Level table [[fromLevel, amount], …]. */
-  lv?: number[][];
+  /** Level table [[fromLevel, amount], …]. A dmg effect's table may hold dice ('1d6') instead. */
+  lv?: (number | string)[][];
+  /** dmg: extra dice rolled with the damage ('1d6'). attack: the attack's damage ('2d6+3'). */
+  dice?: string;
+  /** dmg / attack: damage type. */
+  type?: string;
+  /** dmg / atknote: only melee weapon attacks. */
+  melee?: boolean;
+  /** dmg: once per turn (Divine Fury's first hit) — shown on the attack, not added to every swing. */
+  once?: boolean;
+  /** resist: damage types ('bludgeoning', …, or 'all-but:psychic'). */
+  types?: string[];
+  /** attack: the attack's name. */
+  name?: string;
+  /** attack: fixed to-hit bonus. Without it: proficiency + the `ab` modifier. */
+  hit?: number;
+  /** attack: reach / range text. */
+  reach?: string;
 }
 export interface LiveEffect extends Effect {
   src: string;
@@ -61,6 +77,70 @@ export interface Feature {
   sideOff?: boolean;
   toggleEnds?: string;
   brewed?: boolean;
+  /** Max uses from a level table [[fromLevel, uses], …]; -1 = unlimited. */
+  usesLv?: number[][];
+  /** Switching on spends this many of its own uses… */
+  cost?: number;
+  /** …or of the feature with this title (Wild Companion spends a Wild Shape use). */
+  costFrom?: string;
+  /** While switched on, counts as this Combat condition being active ('raging'). */
+  state?: string;
+  /** Pick-one variants of a switchable feature; only the chosen one's effects count. */
+  modes?: FeatureMode[];
+  mode?: string;
+  /** A number that climbs each time the feature is used and resets on a rest (Relentless Rage's DC). */
+  step?: FeatureStep;
+  stepAt?: number;
+  /** Switching on opens the beast-form picker (Wild Shape). */
+  form?: boolean;
+  /** Temp HP formula granted when switched on (Symbiotic Entity: '4*LVL'). */
+  onTempHp?: string;
+  /** Library mechanics version this card was brought up to (see upgradeLibMechanics). */
+  mechV?: number;
+}
+export interface FeatureMode {
+  n: string;
+  d?: string;
+  fx: Effect[];
+}
+export interface FeatureStep {
+  label: string;
+  start: number;
+  by: number;
+  reset: string;
+}
+/** A creature shape the character can take (Wild Shape) — an SRD stat block or the player's own. */
+export interface BeastAttack {
+  n: string;
+  hit: number | null;
+  dmg: string;
+  type: string;
+  reach?: string;
+  note?: string;
+}
+export interface BeastForm {
+  n: string;
+  cr: number;
+  size: string;
+  ac: number;
+  hp: number;
+  hpDice: string;
+  speed: { walk?: number; climb?: number; swim?: number; fly?: number };
+  str: number;
+  dex: number;
+  con: number;
+  senses?: string;
+  multi?: string;
+  attacks: BeastAttack[];
+  traits: string[];
+  custom?: boolean;
+}
+/** The form the character is in right now — a copy, so a later data edit never changes a saved sheet. */
+export interface ShapeState {
+  form: BeastForm | null;
+  hp: number;
+  /** Title of the feature that put the character in this form. */
+  by: string;
 }
 
 export interface Buff {
@@ -288,6 +368,10 @@ export interface Character {
   factionName: string;
   backstory: string;
   notes: Note[];
+  /** Wild Shape forms the player defined. Written only once one is added. */
+  forms?: BeastForm[];
+  /** The form the character is in. Written only once a form is first taken. */
+  shape?: ShapeState;
   featureLevelsMigrated?: boolean;
   raceTraitSplitsMigrated?: boolean;
   [k: string]: any;
@@ -351,6 +435,14 @@ export interface LibEntry {
   req?: { level?: number; feature?: string };
   toggle?: boolean;
   ends?: string;
+  usesLv?: number[][];
+  cost?: number;
+  costFrom?: string;
+  state?: string;
+  modes?: FeatureMode[];
+  step?: FeatureStep;
+  form?: boolean;
+  onTempHp?: string;
 }
 export interface SpellDef {
   n: string;

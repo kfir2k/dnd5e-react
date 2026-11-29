@@ -4,7 +4,8 @@ import { spellDescDefault, spellMetaDefault, spellRulesCallout, spellTagsDefault
 import { computedBaseAC } from '../rules/attacks';
 import { dropForeignSkillPicks, dropUnearnedAsi } from '../rules/build';
 import { normalizeCockpit } from '../rules/cockpit';
-import { fxStat, usesScaleValue } from '../rules/effects';
+import { fxStat, usesLvValue, usesScaleValue } from '../rules/effects';
+import { upgradeLibMechanics } from '../rules/features';
 import { spellDmgTypeFromLabel } from '../rules/spells';
 import { num } from '../util';
 import {
@@ -57,6 +58,7 @@ function normalize() {
     if (e.att == null) e.att = false;
   }
   for (const f of S.features) f.fx = f.fx || [];
+  upgradeLibMechanics();
   // Older saves only stored {name,prep}; fill the editable fields from the spell index. From then on
   // every one of these is fully owned by the player.
   for (const lv of S.spellLevels)
@@ -81,7 +83,9 @@ export function startDerived() {
   // Features whose uses-per-rest are tied to a stat rescale as that stat changes.
   autorun(() => {
     for (const f of S.features) {
-      const sv = usesScaleValue(f.usesScale, f.usesScaleBonus);
+      // A level table (Rages 2…6, unlimited at 20 — kept as 0 with the ∞ shown instead) wins over a stat scale.
+      const lv = usesLvValue(f);
+      const sv = lv != null ? Math.max(0, lv) : usesScaleValue(f.usesScale, f.usesScaleBonus);
       if (sv == null) continue;
       if (num(f.usesMax) !== sv) f.usesMax = sv;
       if (num(f.usesUsed) > sv) f.usesUsed = sv;

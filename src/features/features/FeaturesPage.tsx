@@ -38,6 +38,7 @@ import type { FxDraft } from '../../store/ui';
 import { ui } from '../../store/ui';
 import type { Effect, Feature, FeatureSource, LibEntry, NamedEntry } from '../../types';
 import { capLetter, fmt, num, setPath, srch } from '../../util';
+import { switchFeature } from './switches';
 export function skillPickView(i: number, checked: string[]) {
   return (
     <div className="fx-skillpick" data-fxskills={i}>
@@ -310,12 +311,10 @@ async function toggleFormula(name: string) {
 }
 
 // ----- Switches -----
+// One path for every switch (spending a use, a mode or beast-form picker first) — see switches.ts.
 export function toggleFeature(e: React.MouseEvent, i: number) {
   e.stopPropagation();
-  const f = S.features[i];
-  f.on = !f.on;
-  // Switching a mutagen on straight from its card means it was crafted and drunk: count the vial.
-  if (f.on && isMutagen(f)) f.brewed = true;
+  switchFeature(i);
 }
 export function toggleSideEffect(e: React.MouseEvent, i: number) {
   e.stopPropagation();
@@ -372,7 +371,7 @@ function toggleDraftSkill(i: number, k: string) {
   d.skills = cur.includes(k) ? cur.filter(x => x !== k) : SKILLS.map(s => s[0]).filter(x => x === k || cur.includes(x));
 }
 // ✎ remembers the index, so "Save changes" replaces the effect in place; ⧉ doesn't, so saving adds a new one.
-function editEffect(i: number, j: number, inPlace: boolean) {
+export function editEffect(i: number, j: number, inPlace: boolean) {
   const x = toJS(S.features[i].fx[j]);
   ui.fxDraft[i] = {
     ...x,
@@ -383,7 +382,7 @@ function editEffect(i: number, j: number, inPlace: boolean) {
     ...(inPlace ? { _editIdx: j } : {}),
   };
 }
-function commitEffect(i: number) {
+export function commitEffect(i: number) {
   const d = ui.fxDraft[i];
   if (!d?.t) return;
   const f = S.features[i];
@@ -392,10 +391,19 @@ function commitEffect(i: number) {
     const s = String(v ?? '').trim();
     return /^[+-]?\d+$/.test(s) ? +s : s;
   };
-  const x: Effect = { t: d.t };
+  // Editing in place starts from the saved effect, so what this form has no control for — a side
+  // effect flag, a level table, disadvantage on a save, damage dice — survives the edit.
+  const orig = d._editIdx != null ? f.fx[d._editIdx] : null;
+  const x: Effect = orig && orig.t === d.t ? { ...toJS(orig) } : { t: d.t };
   if (d.t === 'stat') {
     x.stat = d.stat;
-    x.n = rawN(d.n) || 0;
+    // A level-table bonus (a mutagen's +3/+4/+5) keeps its table unless a new amount was typed.
+    const typed = String(d.n ?? '').trim();
+    if (x.lv && !typed) delete x.n;
+    else {
+      delete x.lv;
+      x.n = rawN(d.n) || 0;
+    }
   } else if (d.t === 'skill' || d.t === 'note') {
     const sk = xSkills(d as Effect);
     if (!sk.length) return;

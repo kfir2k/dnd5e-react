@@ -1,8 +1,8 @@
 import { SP_DUR, SPELL_DB } from '../data/spells';
 import { S } from '../store/state';
 import type { Cockpit, CockpitCard, Spell } from '../types';
-import { num } from '../util';
-import { amod } from './effects';
+import { fmt, num } from '../util';
+import { amod, fxAtkDmg, fxAttacks, fxDice, fxVal } from './effects';
 // ⚔ Combat tab panel — pulls in every feature flagged "Show in Combat". Kept deliberately compact:
 // one slim row per feature (name + pips), no card, no always-visible description — tap a row to
 // unfold its text only if you need the reminder, tap a pip to track a use. Nothing to skim past.
@@ -87,8 +87,68 @@ export function normalizeCockpit() {
 export function ckPlan() {
   return S.turnPlans[S.turnPlanIdx];
 }
+// ----- Granted attacks -----
+// Attacks that exist only while something is active: a switched-on feature's {t:'attack'} (Form of the
+// Beast's claws, Starry Form's luminous arrow, Battlerager spikes while raging) and the beast form's own
+// attacks during Wild Shape. Derived, never stored — they appear and vanish with their source, so they
+// carry no editable fields (Do Something shows them as read-only "va:" cards).
+export interface GrantedAttack {
+  key: string;
+  name: string;
+  src: string;
+  hit: number;
+  dmg: string;
+  type: string;
+  reach: string;
+  note: string;
+  act: string;
+  form: boolean;
+}
+export function grantedAttacks(): GrantedAttack[] {
+  const out: GrantedAttack[] = [];
+  const P = num(S.profBonus);
+  fxAttacks().forEach(x => {
+    const ab = x.ab || 'str';
+    const m = amod(ab);
+    // A feature's natural weapon still takes the usual riders (Rage +2 on a STR melee bite).
+    const melee = !/^range/i.test(x.reach || '');
+    const riders = fxAtkDmg({ melee, statKey: ab }).filter(r => !r.once);
+    const flat = m + riders.reduce((n, r) => n + fxVal(r), 0);
+    const extra = riders.map(r => fxDice(r)).filter(Boolean);
+    out.push({
+      key: `va:${x.src}|${x.name}`,
+      name: x.name!,
+      src: x.src,
+      hit: x.hit != null ? num(x.hit) : P + m,
+      dmg: `${fxDice(x) || '1'}${flat ? fmt(flat) : ''}${extra.map(d => ` +${d}`).join('')}`,
+      type: x.type || '',
+      reach: x.reach || '',
+      note: x.text || '',
+      act: x.kind === 'bonus' ? 'bonus' : x.kind === 'reaction' ? 'reaction' : 'action',
+      form: false,
+    });
+  });
+  const f = S.shape?.form;
+  if (f)
+    (f.attacks || []).forEach(a =>
+      out.push({
+        key: `va:form|${a.n}`,
+        name: a.n,
+        src: f.n,
+        hit: num(a.hit),
+        dmg: a.dmg,
+        type: a.type,
+        reach: a.reach || '',
+        note: a.note || '',
+        act: 'action',
+        form: true,
+      }),
+    );
+  return out;
+}
 // Resolve a card key ("atk:0" / "sp:1.2" / "ft:5" / "cc:0") back to its state object.
 export function ckRef(key: string): any {
+  if (key.startsWith('va:')) return grantedAttacks().find(v => v.key === key) || null;
   const [kind, rest] = key.split(':');
   if (kind === 'atk') return S.attacks[+rest];
   if (kind === 'ft') return S.features[+rest];
@@ -155,6 +215,17 @@ export function cockpitCards() {
       zone: 'weap',
     });
   });
+  grantedAttacks().forEach(v =>
+    add({
+      key: v.key,
+      kind: 'va',
+      name: v.name,
+      types: [v.act],
+      type: v.act,
+      cond: '',
+      zone: 'weap',
+    }),
+  );
   const anyPrep = S.spellLevels.some((lv, L) => L > 0 && lv.spells.some(s => s.prep));
   S.spellLevels.forEach((lv, L) =>
     lv.spells.forEach((sp, i) => {

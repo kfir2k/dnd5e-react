@@ -12,6 +12,7 @@ import { AttacksPanel, WeaponModal } from './Attacks';
 import { CombatHud } from './CombatHud';
 import { CkPop, DoSomething, PlanDragGhost, startPlanDrag, TurnPlanPanel } from './cards';
 import { ConcentrationChip, ConditionsModal, EdgePanels, Reminders, RulesDrawer, StatesList } from './extras';
+import { FeaturePickers, FormCard } from './FormCard';
 import { TurnWizard } from './TurnWizard';
 
 const deathDots = (arr: boolean[], cls: string) =>
@@ -51,6 +52,7 @@ export const CombatPage = observer(() => {
           + Condition
         </button>
       </div>
+      <FormCard />
       <div className="mut-station">
         <MutagenStation />
       </div>
@@ -185,5 +187,6 @@ export const CombatOverlays = () => (
     <EdgePanels />
     <PlanDragGhost />
     <TurnWizard />
+    <FeaturePickers />
   </>
 );

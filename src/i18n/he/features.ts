@@ -162,7 +162,7 @@ heAdd([
   [`Rage`,`זעם`],
   [`Bonus action: advantage on STR checks & saves, bonus rage damage, resistance to bludgeoning/piercing/slashing. Not in heavy armor.`,`פעולת בונוס: יתרון בבדיקות ובהצלות כוח, נזק זעם נוסף, עמידות למוחץ/דוקר/חותך. לא בשריון כבד.`],
   [`Unarmored Defense (Barbarian)`,`הגנה ללא שריון (ברברי)`],
-  [`While not wearing armor, AC = 10 + DEX mod + CON mod (shield allowed). Use the AC override in Inventory.`,`ללא שריון לבוש, AC = 10 + מודיפיקטור זריזות + מודיפיקטור חוסן (מגן מותר). יש להשתמש בעקיפת ה-AC בלשונית ציוד.`],
+  [`While not wearing armor, AC = 10 + DEX mod + CON mod (shield allowed). Counted automatically while Auto AC is on.`,`ללא שריון לבוש, AC = 10 + מודיפיקטור זריזות + מודיפיקטור חוסן (מגן מותר). מחושב אוטומטית כש-AC אוטומטי פעיל.`],
   [`Reckless Attack`,`התקפה פזיזה`],
   [`Advantage on melee STR attacks this turn; attacks against you have advantage until your next turn.`,`יתרון בהתקפות קרב קרוב מבוססות כוח בתור הזה; להתקפות נגדך יש יתרון עד התור הבא שלך.`],
   [`Danger Sense`,`חוש סכנה`],
@@ -1241,7 +1241,7 @@ heAdd([
   [`Halo of Spores`,`הילת נבגים`],
   [`Reaction: a creature that enters within 10 ft. of you or starts its turn there takes necrotic damage (1d4, growing to 1d6/1d8/1d10 at 6th/10th/14th level) on a failed CON save, once per turn.`,`תגובה: יצור שנכנס לטווח 10 רגל מהדרואיד או מתחיל שם את תורו סופג נזק נקרוטי (1d4, עולה ל-1d6/1d8/1d10 ברמות 6/10/14) בכישלון בהצלת חוסן, פעם בתור.`],
   [`Symbiotic Entity`,`ישות סימביוטית`],
-  [`Bonus action: expend a Wild Shape use for 4 temp HP per druid level, 10 minutes; while active, Halo of Spores dice double and melee hits add 1d6 necrotic damage once per turn.`,`פעולת בונוס: הוצאת שימוש אחד בצורה פראית ל-4 נקודות חיים זמניות לכל רמת דרואיד, ל-10 דקות; כל עוד פעילה, קוביות הילת נבגים כפולות ופגיעות בהתקפות קרב קרוב מוסיפות 1d6 נזק נקרוטי פעם בתור.`],
+  [`Action: expend a Wild Shape use for 4 temp HP per druid level, 10 minutes (ends early once those temp HP are gone); while active, Halo of Spores rolls its damage die twice and your melee weapon attacks deal an extra 1d6 necrotic damage.`,`פעולה: הוצאת שימוש אחד בצורה פראית ל-4 נקודות חיים זמניות לכל רמת דרואיד, ל-10 דקות (מסתיים מוקדם כשנקודות החיים הזמניות האלה אוזלות); כל עוד פעילה, הילת נבגים מטילה את קוביית הנזק שלה פעמיים, והתקפות נשק בקרב קרוב גורמות 1d6 נזק נקרוטי נוסף.`],
   [`Fungal Infestation`,`הדבקה פטרייתית`],
   [`When a Small/Medium beast or humanoid dies within 10 ft. of you, animate its corpse as a 1-HP zombie under your control for 1 hour. WIS mod uses (min 1) per long rest.`,`כשחיה או דמוי אדם בגודל קטן/בינוני מת בטווח 10 רגל, החייאת גופתו כזומבי בעל 1 HP תחת שליטת הדרואיד למשך שעה אחת. מספר שימושים כמודיפיקטור החוכמה (מינימום 1) לכל מנוחה ארוכה.`],
   [`Spreading Spores`,`נבגים מתפשטים`],
@@ -1251,7 +1251,7 @@ heAdd([
   [`Star Map`,`מפת כוכבים`],
   [`Gain a focus item; learn Guidance and always have Guiding Bolt prepared free. Cast Guiding Bolt with no slot, proficiency-bonus uses per long rest.`,`קבלת חפץ מיקוד; לימוד הכוונה, וחץ מנחה מוכן תמיד בחינם. הטלת חץ מנחה בלי משבצת, מספר שימושים כבונוס המיומנות לכל מנוחה ארוכה.`],
   [`Starry Form`,`צורה כוכבית`],
-  [`Bonus action: expend a Wild Shape use to become a starry form for 10 minutes instead of shapeshifting — pick Archer (ranged spell attack, 1d8+WIS radiant), Chalice (extra 1d8+WIS healing on your healing spells), or Dragon (treat low INT/WIS checks & CON saves near you as a 10).`,`פעולת בונוס: הוצאת שימוש אחד בצורה פראית כדי לקבל צורה כוכבית למשך 10 דקות במקום התמרה — בחירה בקשת (התקפת כישוף מרחוק, 1d8+חוכמה זוהר), גביע (1d8+חוכמה ריפוי נוסף בכישופי הריפוי) או דרקון (התייחסות לבדיקות אינטליגנציה/חוכמה נמוכות והצלות חוסן ליד הדרואיד כאל 10).`],
+  [`Bonus action: expend a Wild Shape use to become a starry form for 10 minutes instead of shapeshifting — pick Archer (ranged spell attack, 1d8+WIS radiant), Chalice (extra 1d8+WIS healing on your healing spells), or Dragon (treat a d20 roll of 9 or lower as a 10 on your INT/WIS checks and CON saves to keep concentration).`,`פעולת בונוס: הוצאת שימוש אחד בצורה פראית כדי לקבל צורה כוכבית למשך 10 דקות במקום התמרה — בחירה בקשת (התקפת כישוף מרחוק, 1d8+חוכמה זוהר), גביע (1d8+חוכמה ריפוי נוסף בכישופי הריפוי) או דרקון (תוצאה של 9 ומטה בקוביית d20 נחשבת ל-10 בבדיקות אינטליגנציה/חוכמה ובהצלות חוסן לשמירת ריכוז).`],
   [`Cosmic Omen`,`אות קוסמי`],
   [`After a long rest, roll Weal or Woe; proficiency-bonus times before your next rest, use your reaction to add (Weal) or subtract (Woe) 1d6 from a nearby creature's roll after seeing it.`,`אחרי מנוחה ארוכה, הטלה לקבלת מזל טוב או מזל רע; בונוס המיומנות פעמים לפני המנוחה הבאה, שימוש בתגובה כדי להוסיף (מזל טוב) או להפחית (מזל רע) 1d6 מהטלה של יצור קרוב אחרי שרואים אותה.`],
   [`Twinkling Constellations`,`קבוצות כוכבים נוצצות`],
@@ -1259,7 +1259,7 @@ heAdd([
   [`Full of Stars`,`מלא כוכבים`],
   [`While in Starry Form, you have resistance to bludgeoning, piercing, and slashing damage.`,`בזמן צורה כוכבית, עמידות לנזק מוחץ, דוקר וחותך.`],
   [`Summon Wildfire Spirit`,`זימון רוח אש הבר`],
-  [`Action: expend a Wild Shape use to summon a wildfire spirit within 30 ft. (HP = 5 + 5×druid level); creatures within 10 ft. of it take 2d6 fire damage (DEX save for half). Acts right after you on your initiative; lasts 1 hour or until dismissed/destroyed.`,`פעולה: הוצאת שימוש אחד בצורה פראית לזימון רוח אש הבר בטווח 30 רגל (HP = 5 + 5×רמת הדרואיד); יצורים בטווח 10 רגל ממנה סופגים 2d6 נזק אש (הצלת זריזות לחצי). פועלת מיד אחרי הדרואיד ביוזמה שלו; נשארת שעה אחת או עד שמבטלים או משמידים אותה.`],
+  [`Action: expend a Wild Shape use to summon a wildfire spirit within 30 ft. (HP = 5 + 5×druid level); creatures within 10 ft. of it take 2d6 fire damage unless they succeed on a DEX save. Acts right after you on your initiative; lasts 1 hour or until dismissed/destroyed.`,`פעולה: הוצאת שימוש אחד בצורה פראית לזימון רוח אש הבר בטווח 30 רגל (HP = 5 + 5×רמת הדרואיד); יצורים בטווח 10 רגל ממנה סופגים 2d6 נזק אש, אלא אם הם מצליחים בהצלת זריזות. פועלת מיד אחרי הדרואיד ביוזמה שלו; נשארת שעה אחת או עד שמבטלים או משמידים אותה.`],
   [`Enhanced Bond`,`קשר משופר`],
   [`While your wildfire spirit is out, add a d8 to one damage or healing roll of a fire-damage or healing spell you cast; such spells can originate from the spirit's space instead of yours.`,`כל עוד רוח אש הבר נוכחת, הוספת d8 להטלת נזק או ריפוי אחת של כישוף שגורם נזק אש או מרפא; כישופים כאלה יכולים לצאת ממרחב הרוח במקום ממרחב הדרואיד.`],
   [`Cauterizing Flames`,`להבות צורבות`],
@@ -2722,4 +2722,21 @@ heAdd([
   [`When your magic weapon attack or your steel defender hits: the target takes an extra 2d6 force damage, or a creature or object you can see within 30 ft. of it regains 2d6 HP. Once per turn; INT mod uses (min 1) per long rest.`,`כשהתקפת נשק קסום של האומן או מגן הפלדה שלו פוגעים: המטרה סופגת 2d6 נזק כוח נוסף, או שיצור או חפץ בטווח ראייה ובטווח 30 רגל ממנה משיב 2d6 HP. פעם בתור; מספר שימושים כמודיפיקטור האינטליגנציה (מינימום 1) לכל מנוחה ארוכה.`],
   [`Improved Defender`,`מגן משופר`],
   [`Arcane Jolt becomes 4d6, your steel defender gains +2 AC, and its Deflect Attack deals 1d4 + your INT mod force damage to the attacker.`,`זרם ארקני עולה ל-4d6, מגן הפלדה מקבל +2 AC, והסטת ההתקפה שלו גורמת לתוקף 1d4 + מודיפיקטור אינטליגנציה נזק כוח.`],
+]);
+
+// ---- Feature mechanics: modes, granted attacks, and the conditions/notes on their effects ----
+heAdd([
+  ['while raging without heavy armor','בזמן זעם ללא שריון כבד'],
+  ['while in Starry Form','בזמן צורה כוכבית'],
+  ['attacks against you have advantage until your next turn','להתקפות נגדך יש יתרון עד התור הבא שלך'],
+  ['advantage this turn','יתרון בתור הזה'],
+  // Form of the Beast's natural weapons, Starry Form's constellations, Battlerager spikes
+  ['Bite','נשיכה'],
+  ['Claws','טפרים'],
+  ['Tail','זנב'],
+  ['Archer','קשת'],
+  ['Chalice','גביע'],
+  ['Dragon','דרקון'],
+  ['Luminous Arrow','חץ זוהר'],
+  ['Armor Spikes','דורבנות השריון'],
 ]);

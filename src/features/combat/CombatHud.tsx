@@ -3,8 +3,9 @@ import { useRef } from 'react';
 import { screenFlash } from '../../components/ambience';
 import { intersperse } from '../../components/common';
 import { BindInput, Field } from '../../components/fields';
-import { fxStat } from '../../rules/effects';
-import { calc, hudBase, hudReminders } from '../../rules/hud';
+import { fxResists, fxStat } from '../../rules/effects';
+import { formHeal, formTakeDamage, inForm } from '../../rules/forms';
+import { calc, hudBase, hudLive, hudReminders } from '../../rules/hud';
 import { S } from '../../store/state';
 import { fmt, num } from '../../util';
 import { TopStates } from './extras';
@@ -17,13 +18,15 @@ export const CombatHud = observer(() => {
   const customRef = useRef<HTMLInputElement>(null);
   // The preset ±1/5/10 buttons cover the common cases; this is the escape hatch — type the number a
   // hit or heal actually did, apply it either direction, done.
-  const applyCustom = (sign: number) => {
+  // half = resisted damage (rounded down), offered while a feature gives a resistance (Rage).
+  const applyCustom = (sign: number, half = false) => {
     const el = customRef.current;
     const amt = Math.abs(num(el?.value));
     if (!el || !amt) return;
-    applyHpDelta(sign * amt);
+    applyHpDelta(sign * (half ? Math.floor(amt / 2) : amt));
     el.value = '';
   };
+  const resisting = fxResists().length > 0;
   return (
     <div className="combat-hud">
       <div className="chud-primary">
@@ -64,6 +67,15 @@ export const CombatHud = observer(() => {
               <button className="hp-btn dmg" onClick={() => applyCustom(-1)} title="Apply as damage">
                 −
               </button>
+              {resisting ? (
+                <button
+                  className="hp-btn dmg half"
+                  onClick={() => applyCustom(-1, true)}
+                  title="Apply half as damage — you resist this type"
+                >
+                  ½
+                </button>
+              ) : null}
               <Field type="number" min="0" className="chud-in chud-customin" placeholder="0" inputRef={customRef} />
               <button className="hp-btn heal" onClick={() => applyCustom(1)} title="Apply as healing">
                 +
@@ -130,9 +142,11 @@ export const CombatHud = observer(() => {
 
 const HudFormula = observer(({ k }: { k: string }) => {
   const rems = hudReminders(k);
+  const live = hudLive(k);
   return (
     <span className="ckv-formula">
       {hudBase(k)}
+      {live ? <b className="ckv-live">{live}</b> : null}
       {rems.length ? (
         <span className="ckv-cond">
           {intersperse(
@@ -175,16 +189,20 @@ const HpBar = observer(() => {
   );
 });
 export function applyHpDelta(d: number) {
-  const before = num(S.hpCurrent) + num(S.hpTemp);
+  const formHp = () => (inForm() ? num(S.shape!.hp) : 0);
+  const before = num(S.hpCurrent) + num(S.hpTemp) + formHp();
   if (d < 0) {
     // damage soaks temp HP first (5e rule)
     let dmg = -d;
     const soak = Math.min(num(S.hpTemp), dmg);
     S.hpTemp = num(S.hpTemp) - soak;
     dmg -= soak;
+    // In a beast form, the form's hit points take it next; what's left at 0 carries over (Wild Shape).
+    if (inForm()) dmg = formTakeDamage(dmg);
     S.hpCurrent = Math.max(0, num(S.hpCurrent) - dmg);
-  } else S.hpCurrent = Math.min(num(S.hpMax) + fxStat('hpmax'), num(S.hpCurrent) + d);
-  const after = num(S.hpCurrent) + num(S.hpTemp);
+  } else if (inForm()) formHeal(d);
+  else S.hpCurrent = Math.min(num(S.hpMax) + fxStat('hpmax'), num(S.hpCurrent) + d);
+  const after = num(S.hpCurrent) + num(S.hpTemp) + formHp();
   if (after < before) screenFlash('hit');
   else if (after > before) screenFlash('heal');
 }

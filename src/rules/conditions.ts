@@ -37,10 +37,17 @@ export function condActive(cond: string | undefined) {
   if (!cond) return false;
   const c = cond.trim().toLowerCase();
   if (!c) return false;
-  return (S.states || []).some(s => {
-    const n = (s.name || '').trim().toLowerCase();
-    return n && (c.includes(n) || n.includes(c));
-  });
+  const hit = (n: string) => !!n && (c.includes(n) || n.includes(c));
+  return (
+    (S.states || []).some(s => hit((s.name || '').trim().toLowerCase())) ||
+    // A switched-on feature with a linked state (Rage → 'raging') counts as that condition, so its
+    // "while raging" reminders light up without the player also adding the Raging condition.
+    (S.features || []).some(f => f.toggle && f.on && hit((f.state || '').trim().toLowerCase()))
+  );
+}
+// The linked state is active either way: from the Conditions list or from a switched-on feature.
+export function stateActive(key: string) {
+  return (S.states || []).some(s => s.key === key) || (S.features || []).some(f => f.toggle && f.on && f.state === key);
 }
 // Links a Combat condition preset key to a matching BUFF_PRESETS entry by name — lets the Attacks
 // tab nudge "you're Raging, add the Rage buff to this weapon?" instead of leaving the player to

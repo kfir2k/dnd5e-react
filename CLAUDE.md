@@ -182,6 +182,17 @@ player flags "On/Off") only contributes its `fx` while `on` is true. An effect t
 `featSwitchView()` in `FeaturesPage.tsx`. Related extras: `stat:'ab-str'`…`'ab-cha'` adds to an ability score,
 `lv:[[fromLevel,amount],…]` is a level-stepped amount, `kind:'dis'` is a disadvantage reminder. All optional.
 
+**Complex features as data** (no per-class code — add a `FEATURE_LIB` row and Combat shows it): `usesLv` (uses from
+a level table, `-1` = unlimited), `cost` / `costFrom:'<title>'` (switching on or "Use" spends its own or another
+feature's uses, with Undo), `state:'raging'` (switched on = that condition is active for `cond` matching), `modes`
+(pick-one variants, chosen when switched on), `step` (a climbing DC that resets on a rest), `form:true` (opens the
+Wild Shape picker), `onTempHp`. Effect kinds read live: `dmg` (added to matching attacks' damage; `melee`/`ab`
+filters, `once` = once per turn), `atknote` (★ on attacks), `resist`, `attack` (a granted attack card), `acbase`
+(unarmored AC formula). Every switch goes through `switchFeature()` (`features/features/switches.ts`). Older saved
+cards gain new library mechanics once on load (`upgradeLibMechanics()`, marked by `mechV`). Beast forms: `rules/forms.ts`,
+`S.shape`/`S.forms` (both optional — written only once used), SRD stat blocks in `src/data/beasts.ts`, the form card and
+pickers in `combat/FormCard.tsx`.
+
 **Mutagencraft station**: `MutagenStation` (Combat and Features) shows when the sheet is an Order of the Mutant Blood
 Hunter (`hasMutagencraft()`). A known formula is an ordinary feature with `brewed`/`on` flags; a rest clears both.
 Caps (`MUT_BREW`, Mutagencraft's `pickCap`) are shown, never enforced.

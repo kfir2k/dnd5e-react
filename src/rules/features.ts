@@ -4,7 +4,7 @@ import { FEATS, FEATURE_LIB } from '../data/libraries';
 import { S } from '../store/state';
 import type { Attack, Effect, Feature, FeatureSource, LibEntry, Note } from '../types';
 import { num } from '../util';
-import { fmtAmount, fxValLabel, raceInfo, usesScaleValue, xSkills } from './effects';
+import { fmtAmount, fxValLabel, raceInfo, usesLvValue, usesScaleValue, usesUnlimited, xSkills } from './effects';
 import { raceTraitApplies } from './grants';
 import { nextSessionLabel } from './notes';
 export const FX_STATS: Record<string, string> = {
@@ -204,14 +204,51 @@ export function fxChipCls(f: Feature, x: Effect) {
   return (x.side ? ' side' : '') + (!f.on ? ' off' : x.side && f.sideOff ? ' ignored' : '');
 }
 // Features that end with a rest (a mutagen wears off, a transformation ends) switch themselves off.
-export function restEndsToggles() {
+// toggleEnds 'short' ends on any rest; 'long' only on a long rest. A climbing number (Relentless
+// Rage's DC) goes back to its start on the rest its step names.
+export function restEndsToggles(kind: 'short' | 'long' = 'long') {
   (S.features || []).forEach(f => {
-    if (f.toggle && f.toggleEnds) {
+    if (f.toggle && f.toggleEnds && (kind === 'long' || f.toggleEnds !== 'long')) {
       f.on = false;
       f.sideOff = false;
       f.brewed = false;
     }
+    if (f.step && f.stepAt != null && (kind === 'long' || f.step.reset !== 'long')) delete f.stepAt;
   });
+}
+// ----- Spending uses -----
+// The feature whose uses something spends: its own (cost), or another one named by costFrom
+// (Wild Companion and Starry Form spend Wild Shape uses). Matched by title.
+export function costSource(f: Feature): Feature | null {
+  if (f.costFrom) return (S.features || []).find(o => o !== f && o.title === f.costFrom) || null;
+  return num(f.cost) > 0 ? f : null;
+}
+export function costAmount(f: Feature) {
+  return Math.max(1, num(f.cost) || 1);
+}
+export function usesLeft(f: Feature) {
+  if (usesUnlimited(f)) return Infinity;
+  return Math.max(0, num(f.usesMax) - num(f.usesUsed));
+}
+/** Spend what switching `f` on costs. Never refuses — caps are shown, not enforced; returns what to undo. */
+export function spendFor(f: Feature): { src: Feature; n: number; short: boolean } | null {
+  const src = costSource(f);
+  if (!src || usesUnlimited(src)) return null;
+  const n = costAmount(f);
+  const short = usesLeft(src) < n;
+  src.usesUsed = Math.min(num(src.usesMax), num(src.usesUsed) + n);
+  return { src, n, short };
+}
+export function refundFor(src: Feature, n: number) {
+  src.usesUsed = Math.max(0, num(src.usesUsed) - n);
+}
+// Relentless Rage: the number to beat now, then bump it for next time.
+export function stepValue(f: Feature) {
+  return f.step ? (f.stepAt ?? f.step.start) : 0;
+}
+export function stepUse(f: Feature) {
+  if (!f.step) return;
+  f.stepAt = stepValue(f) + f.step.by;
 }
 // ---------- Mutagencraft station (Blood Hunter — Order of the Mutant) ----------
 // One panel, on Combat and on Features, that runs the whole mutagen loop: the formula book (which
@@ -286,10 +323,9 @@ export function libEntryToFeature(ent: LibEntry, source: FeatureSource): Feature
     ];
   const usesScale = ent.usesScale || '';
   let usesMax: number = usesScale ? (usesScaleValue(usesScale, ent.usesScaleBonus) ?? 0) : ent.usesMax || 0;
-  // Superiority dice: 4 at 3rd level, 5 at 7th, 6 at 15th — a level-breakpoint table, not a
-  // formula usesScale can express. Same one-time-at-pick convenience as Tough/Dwarven Toughness
-  // above; bump the uses count by hand on the Features tab after a level-up past 7th/15th.
-  if (ent.n === 'Combat Superiority') usesMax = num(S.level) >= 15 ? 6 : num(S.level) >= 7 ? 5 : 4;
+  // Level-table uses (Rages, Wild Shape, Superiority dice) — kept in step by startDerived() after this.
+  const lvUses = usesLvValue(ent);
+  if (lvUses != null) usesMax = Math.max(0, lvUses);
   // Feats carry no real level in the library (every entry is l:0, just a placeholder) — the level
   // actually taken lives on source.asiLevel instead, set by the level-up flow that called us.
   // Class/subclass entries DO carry a real level (when this feature unlocks), so use that.
@@ -321,7 +357,70 @@ export function libEntryToFeature(ent: LibEntry, source: FeatureSource): Feature
     feat.on = false;
     if (ent.ends) feat.toggleEnds = ent.ends;
   }
+  Object.assign(feat, libMechanics(ent));
   return feat;
+}
+// The optional mechanics a library entry can carry beyond uses/effects (see Feature in types.ts) —
+// deep-copied so the sheet owns its own copy. Shared with the load-time upgrade of older cards.
+export function libMechanics(ent: LibEntry): Partial<Feature> {
+  const out: Partial<Feature> = {};
+  if (ent.usesLv) out.usesLv = ent.usesLv.map(r => r.slice());
+  if (ent.cost) out.cost = ent.cost;
+  if (ent.costFrom) out.costFrom = ent.costFrom;
+  if (ent.state) out.state = ent.state;
+  if (ent.modes) out.modes = ent.modes.map(m => ({ ...m, fx: (m.fx || []).map(x => ({ ...x })) }));
+  if (ent.step) out.step = { ...ent.step };
+  if (ent.form) out.form = true;
+  if (ent.onTempHp) out.onTempHp = ent.onTempHp;
+  if (Object.keys(out).length || (ent.fx || []).some(x => NEW_FX.has(x.t))) out.mechV = MECH_V;
+  return out;
+}
+// ----- Bringing older cards up to date -----
+// A sheet keeps its own copy of every feature from the day it was added, so a card granted before
+// the library learned a mechanic (Rage as a switch with a rage count and +2 damage) would never get
+// it. On load, a card still tied to its library entry gains what it is missing — only fields it has
+// no value for, and the newer effect kinds it has none of — once; mechV marks it done, so anything
+// the player then removes stays removed.
+const MECH_V = 1;
+const NEW_FX = new Set(['dmg', 'atknote', 'resist', 'attack', 'acbase']);
+export function upgradeLibMechanics() {
+  (S.features || []).forEach(f => {
+    if (num(f.mechV) >= MECH_V) return;
+    const ent = libEntryFor(f);
+    if (!ent) return;
+    const m = libMechanics(ent);
+    if (!m.mechV) return;
+    // A hand-set use count stays the player's: the table only moves in when the count is still one the
+    // library itself would have given (or none at all).
+    if (m.usesLv && f.usesLv == null) {
+      const mx = num(f.usesMax);
+      if (!mx || mx === num(ent.usesMax) || m.usesLv.some(r => r[1] === mx)) {
+        f.usesLv = m.usesLv;
+        if (ent.usesPer) f.usesPer = ent.usesPer;
+      }
+    }
+    for (const k of ['cost', 'costFrom', 'state', 'modes', 'step', 'form', 'onTempHp'] as const)
+      if (m[k] != null && f[k] == null) (f as any)[k] = m[k];
+    if (ent.toggle && !f.toggle) {
+      f.toggle = true;
+      f.on = false;
+      if (ent.ends) f.toggleEnds = ent.ends;
+    }
+    if (ent.actionType && !f.actionType) f.actionType = ent.actionType;
+    const have = new Set((f.fx || []).map(x => x.t));
+    for (const x of ent.fx || []) if (NEW_FX.has(x.t) && !have.has(x.t)) f.fx.push({ ...x });
+    f.mechV = MECH_V;
+  });
+}
+function libEntryFor(f: Feature) {
+  const key = f.source?.grantKey || '';
+  if (key) {
+    const parts = key.split('|');
+    if (parts[0] === 'class' || parts[0] === 'sub') return FEATURE_LIB.find(e => e.n === parts[parts.length - 1]);
+    return null;
+  }
+  const g = f.source?.className;
+  return g ? FEATURE_LIB.find(e => e.n === f.title && e.g === g) || null : null;
 }
 // Same job for RACE_LIB entries — shared by the race-trait search box below and the heritage
 // auto-grant (syncGrantedFeatures), so a trait added either way comes out identically wired.

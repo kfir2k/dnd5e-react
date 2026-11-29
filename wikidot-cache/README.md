@@ -19,6 +19,8 @@ One subfolder per category, mirroring the site sections used in `CLAUDE.md`:
 - `items/` — pages from `adventuring-gear`, `armor`, `weapons`, `wondrous-items`, `tools`
 - `backgrounds/` — `https://dnd5e.wikidot.com/background:<kebab-case-name>` pages
 - `feats/` — `https://dnd5e.wikidot.com/feat:<name>` pages
+- `beasts/` — not from wikidot (it has no monster pages): SRD 5.1 beast stat blocks for Wild Shape, the complete
+  Open5e record of each (`https://api.open5e.com/v1/monsters/<slug>/`, document `wotc-srd`), source of `src/data/beasts.ts`
 
 ## File format
 

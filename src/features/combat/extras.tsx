@@ -2,7 +2,7 @@ import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import { Children, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { CloseX, gi, Modal } from '../../components/common';
+import { CloseX, gi, intersperse, Modal } from '../../components/common';
 import { Field } from '../../components/fields';
 import { AB_COLOR, AB_ICON } from '../../components/glyphs';
 import { ABILITIES, SKILLS } from '../../data/classes-races';
@@ -16,10 +16,13 @@ import {
   fxAmount,
   fxLive,
   fxNotes,
+  fxResists,
   fxSaveNotes,
   fxSkillGrant,
   fxStatFormulas,
+  fxSummary,
   noteBadge,
+  resistLabel,
   tempAbilityDelta,
 } from '../../rules/effects';
 import { AB_NAMES, csFeatures, FX_STATS } from '../../rules/features';
@@ -357,21 +360,40 @@ export const TopStates = observer(() => {
     </span>
   ));
   const onChips = S.features
-    .map((f, i) =>
-      f.toggle && f.on && (f.title || '').trim() ? (
+    .map((f, i) => {
+      if (!(f.toggle && f.on && (f.title || '').trim())) return null;
+      // What it is doing right now, in a few words — "+2 melee dmg · Resist B/P/S".
+      const sum = fxSummary(f);
+      return (
         <button
           key={i}
           type="button"
           className={`ck-state tg${featHasSide(f) && f.sideOff ? ' noside' : ''}`}
           onClick={e => toggleFeature(e, i)}
           title="Active — tap to switch off"
-        >{`◉ ${f.title}`}</button>
-      ) : null,
-    )
+        >
+          {`◉ ${f.title}`}
+          {f.mode ? <span className="tg-mode">{` ${f.mode}`}</span> : null}
+          {sum.length ? (
+            <span className="tg-sum">
+              {intersperse(
+                sum.map((b, j) => <span key={j}>{b}</span>),
+                ' · ',
+              )}
+            </span>
+          ) : null}
+        </button>
+      );
+    })
     .filter(Boolean);
+  // Damage resistances in force right now (Rage, a Bear totem, Full of Stars) — one chip each.
+  const resistChips = fxResists().map((r, ix) => (
+    <span key={`r${ix}`} className="ck-state resist" title={r.src}>{`🛡 Resist ${resistLabel(r.types)}`}</span>
+  ));
   const all = [
     ...abChips,
     ...onChips,
+    ...resistChips,
     ...S.states.map(s => {
       const p = s.key ? statePresetFor(s.key) : null;
       const durTag = s.dur != null ? ` ${s.dur}` : '';

@@ -7,6 +7,7 @@ import { dmgTypeIconView } from '../../components/glyphs';
 import { ATK_STATS, BUFF_PRESETS, DMG_COLOR, DMG_TYPES, WEAPONS } from '../../data/equipment';
 import { atkSummary } from '../../rules/attacks';
 import { ck } from '../../rules/cockpit';
+import { fxVal } from '../../rules/effects';
 import { ADD_TEMPLATES } from '../../rules/features';
 import {
   atkMissingLinkedBuffs,
@@ -29,7 +30,7 @@ import { openTurnWizard } from './TurnWizard';
 // a weapon's numbers show up (the collapsed row, the open card, the "Do Something" grid, Quick
 // View), instead of only appearing in one of those places.
 export function atkCondBonusView(a: Attack) {
-  return atkMissingLinkedBuffs(a).map((l, ix) => {
+  const nudges = atkMissingLinkedBuffs(a).map((l, ix) => {
     const p = BUFF_PRESETS[l.idx];
     return (
       <span
@@ -41,6 +42,19 @@ export function atkCondBonusView(a: Attack) {
       </span>
     );
   });
+  // ★ reminders from features that fit this attack right now: Reckless Attack's advantage, Brutal
+  // Critical's extra dice. Shown, never rolled — same as every other ★ reminder.
+  const notes = atkSummary(a).atkNotes.map((x, ix) => {
+    const n = fxVal(x);
+    const label =
+      x.kind === 'crit' ? `Crit +${n} ${n === 1 ? 'die' : 'dice'}` : x.kind === 'dis' ? 'Disadvantage' : 'Advantage';
+    return (
+      <span key={`n${ix}`} className={`atk-fxnote ${x.kind || 'adv'}`} title={`${x.src}${x.text ? ': ' + x.text : ''}`}>
+        {`★ ${label}`}
+      </span>
+    );
+  });
+  return [...nudges, ...notes];
 }
 export function buffPill(a: Attack, b: Buff, j: number) {
   const c = DMG_COLOR[b.type] || '';
