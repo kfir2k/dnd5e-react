@@ -1,0 +1,359 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+A tablet-friendly, offline-capable D&D 5e character binder: **React 19 + TypeScript (strict) + MobX, built with Vite**.
+It is a faithful port of an earlier vanilla-JS app, which is kept untouched in `legacy/` as the reference the parity
+checks compare against. Never edit `legacy/`; it is not shipped.
+
+## Running it
+
+Node 22+ is required.
+
+- `npm install`, then `npm run dev` (hot reload), `npm run build` (type-check + production build into `dist/`),
+  `npm run preview` (serve that build).
+- `npm run check` = types, lint and format (Biome), unit tests (Vitest). Run it before calling a change done.
+- `npm run e2e` = Playwright smoke tests against the production build.
+- `npm run i18n` = the Hebrew translation accuracy gate.
+- `npm run parity` (after a build) = same DOM, geometry and behaviour as `legacy/`, for every character in
+  `Characters/`. It is the safety net of the port: a *deliberate* change of behaviour will show up as a difference —
+  confirm it is the one you meant. `PARITY_LANG=he` and `PARITY_SIZE=390x844` run it in Hebrew / at another screen size;
+  `node tools/parity/flows.mjs "<part of a scenario name>"` runs one scenario (`TRACE=1` for step detail). A step that runs
+  in neither app is reported too: fix the scenario, it is no longer testing anything. Once the app has moved on far enough, retire it together with `legacy/`.
+- Pushing to `main` deploys `dist/` to GitHub Pages (`.github/workflows/deploy.yml`; Pages source = GitHub Actions).
+  The build uses relative URLs, so it works from any folder — but not from `file://`.
+
+## Where things live
+
+| Path | What |
+| --- | --- |
+| `src/data/` | Game data only: plain typed tables, no logic beyond decoding, no state, no DOM. |
+| `src/rules/` | The rules engine: reads the sheet, returns numbers/labels, or mutates the sheet (`applyBuild`). No React. |
+| `src/store/state.ts` | `S` (the character on screen), `defaultState()`, `replaceState()`. |
+| `src/store/roster.ts` | Roster, autosave, load/switch/create, backups, import/export. |
+| `src/store/migrate.ts`, `migrations.ts` | Old save shapes normalised on every load; `startDerived()` (Auto AC, stat-scaled uses). |
+| `src/store/ui.ts` | View state (open panels, filters, drafts). Never saved. |
+| `src/store/media.ts` | Map/bestiary pictures (IndexedDB). |
+| `src/components/` | Shared UI: fields, modal, dialogs, select sheet, suggest sheet, glyphs, ambience. |
+| `src/features/<tab>/` | One folder per tab, plus `levelup`, `map`, `roster`, `wizard`. |
+| `src/app/` | Shell: header, tab strip, `App`. |
+| `src/i18n/` | Language switch, the Hebrew overlay engine, `he/` dictionaries. |
+| `src/styles/` | `styles.css` + `immersive.css` (theme; loads second and only overrides). |
+| `public/` | Art and icons, served as is. |
+
+## Verifying game data against dnd5e.wikidot.com
+
+The mechanical content in the `src/data/*.ts` files (classes, races, spells, items, armor/weapons,
+class features/feats) is meant to mirror the 5e SRD as published on https://dnd5e.wikidot.com —
+`src/data/spells.ts` already cites that site as its source in its own header comment. **Whenever you
+add a new entry or edit an existing one in these files, cross-check it against the corresponding
+page on that site before treating the change as done:**
+
+- Spells (`src/data/spells.ts`, `SPELL_RAW`) — `https://dnd5e.wikidot.com/spells` has one master table
+  per spell level with the same fields stored here (school, casting time, range, duration,
+  components); individual spells are at `https://dnd5e.wikidot.com/spell:<kebab-case-name>` for
+  full text.
+- Classes (`src/data/classes-races.ts`, `CLASSES`) — `https://dnd5e.wikidot.com/<class-name>` (e.g.
+  `/fighter`, `/wizard`) has hit die, saving throws, proficiencies, and the level-progression table.
+- Races (`src/data/classes-races.ts`, `RACES`) — `https://dnd5e.wikidot.com/lineage` indexes every
+  race; each has its own page with ability bonuses, speed, and traits.
+- Items/equipment (`src/data/items.ts`, `src/data/equipment.ts`) — split across
+  `https://dnd5e.wikidot.com/adventuring-gear`, `/armor`, `/weapons`, `/wondrous-items`, `/tools`.
+- Class features & feats (`src/data/libraries.ts`, `FEATURE_LIB`) — the same class pages above list
+  features by level; feats are at `https://dnd5e.wikidot.com/feat:<name>`.
+- Backgrounds (`src/data/backgrounds.ts`, `BACKGROUNDS`/`BACKGROUND_LIB`) —
+  `https://dnd5e.wikidot.com/background:<kebab-case-name>` (e.g. `/background:acolyte`) has skill/tool/
+  language proficiencies, starting equipment and gold, and the signature feature's full text.
+
+Only verify mechanical fields this way (level, school, range/duration, hit die, ability bonuses,
+AC/damage, uses-per-rest, etc.) — the short one-line descriptions already in these files are
+deliberate paraphrases, not literal quotes from the site, so don't rewrite them to match the
+site's wording unless they're actually incorrect.
+
+### Scope: official content, not just the core PHB
+
+This app's scope is **everything official/published and non-UA**, not "PHB-only." Rune Knight,
+Psi Warrior, and plenty of other Tasha's Cauldron/Xanathar's/other-sourcebook content are already
+built out in full elsewhere in `FEATURE_LIB` — so don't assume a feature, option, or subclass is
+"out of scope" just because it isn't in the core Player's Handbook or looks unfamiliar. The only
+things to actually exclude are Unearthed Arcana/playtest material and homebrew with no published
+source. When a wikidot page marks something `(UA)`, leave it out; when it doesn't, it's in scope
+even if it's from a later book. If genuinely unsure whether something is UA vs. published, check
+rather than guessing either way.
+
+### Shared "choose one from a list" options differ per class — verify per class, not once
+
+Several features across classes work the same way structurally but draw from a *different* option
+list per class — Fighting Style (Fighter/Paladin/Ranger/Blood Hunter/College of Swords) is the
+clearest example, but the same pattern applies to anything similar (e.g. a shared feat or
+maneuver-style choice gated per class). **Never assume the option list you verified for one class
+applies unchanged to another** — wikidot's own per-class pages disagree with each other on this:
+the same option can be core for one class, marked `(UA)`-only for a second, and simply absent for
+a third (e.g. Interception is official for Fighter and Paladin but UA-only for Ranger; Thrown
+Weapon Fighting is official for Fighter and Ranger but UA-only for Paladin; Paladin and Ranger each
+also get their own unique option — Blessed Warrior / Druidic Warrior — that doesn't exist for
+Fighter at all). Fetch and check **that specific class's own page** before adding or copying a
+shared option list across classes.
+
+### WebFetch summaries can hallucinate mechanical details — verify with verbatim quotes
+
+A WebFetch summary is an LLM's paraphrase of a page, not the page itself, and it can confidently
+state a rule (a uses-per-rest limit, a recharge mechanic, a duration) that simply isn't in the
+source. **Before changing or adding any numeric/mechanical detail (dice, DCs, uses-per-rest,
+durations, prerequisites), ask WebFetch explicitly for the "VERBATIM, word-for-word quoted text,"
+not a summary** — a paraphrase-only answer is not sufficient grounds to change game data. If an
+already-cached file has a verbatim quote for the same feature, that quote outranks a fresh
+summary-only fetch; re-fetch with a verbatim-quote prompt to resolve the conflict rather than
+trusting whichever came later.
+
+### Cache fetched wikidot pages locally
+
+`wikidot-cache/` (see its own `README.md`) holds pages already fetched from
+`dnd5e.wikidot.com`, split into `spells/`, `classes/`, `races/`, `items/`, `backgrounds/`,
+`feats/`. **Before fetching a page from wikidot, open and read the matching cache file if one
+exists** — don't just check that the filename is there, read its actual content, since a citation
+you need might already be sitting in it. Don't re-fetch over the network something already cached.
+
+**Whenever you fetch a page from wikidot for any reason, save the complete fetched content into
+the matching subfolder as `<slug>.md` — every feature, every option, every table row on that page,
+not just the part relevant to the task in front of you.** This is not optional and not a
+judgment call: "save the extracted content actually used" has been the source of every gap found
+so far (a class page cached with only its level table and subclass list, a Fighting Style option
+skipped because that task didn't need it yet). A page is only "cached" once nothing on it would
+require a re-fetch for a *different* future task — a partial save is functionally the same as no
+save, because the next session has no way to know what was left out. Concretely, for a class page
+that means: the full level-progression table, every base-class feature's full text end to end
+(not summarized), every fighting-style/maneuver/invocation-style option list in full with its
+exact wording, and the complete subclass list — even the parts that don't matter for whatever
+you're verifying right now. If a single WebFetch call didn't return everything the page has,
+issue more calls until it's actually complete before writing the file, and say so if you're
+stopping short. When you fetch a subclass or feature page and it's not yet cached, save it in
+full too, even if the fetch was only to double-check one number. If a cached page might be stale
+for a fact you're checking, re-fetch the *whole* page and overwrite the cached copy — don't patch
+in just the one fact that changed and leave the rest as it was.
+
+## Architecture
+
+**State**: `S` (`src/store/state.ts`) is one deep **MobX observable** holding the entire character sheet. Rules read it,
+event handlers write it directly (`S.hpCurrent -= 5`), and every component wrapped in `observer()` that read a changed
+field re-renders. There is no reducer and no `save()` call to remember. Consequences:
+- **Wrap every component that reads `S` or `ui` in `observer()`.** A forgotten one shows stale data.
+- `S` is never reassigned, only refilled (`replaceState`), so importing it is always safe.
+- Objects are cloned into observables when stored: after `S.list.push(obj)`, edit `S.list[i]`, not `obj`. Likewise
+  `(S.x = S.x || {})` evaluates to the *raw* object — assign first, then read `S.x` back.
+- Test for a key with `key in S.x`, not `Object.hasOwn`/`hasOwnProperty` — MobX does not track those.
+- Don't write to `S` while rendering. Missing fields in old saves are filled once, in `migrate.ts` → `normalize()`.
+- Use `toJS(S.part)` for a snapshot (undo).
+
+**Autosave**: a MobX `Reaction` in `roster.ts` serialises the sheet, so any change marks it "saving…" and writes 350 ms
+later to the active slot. `flushSave()` runs before switching heroes and when the page is hidden. Loading never counts
+as an edit.
+
+**Fields** (`components/fields.tsx`): `Field`/`Area`/`Pick` are uncontrolled on purpose — the DOM keeps what is being
+typed (a cleared number box stays empty), and the stored value is written back only when it changes from elsewhere or
+the field is left. `BindInput path="hpMax"` binds to a path of `S`; editing a build-derived field that way claims it
+as an override. `onText` = every keystroke, `onCommit` = native change. Use these, not raw `<input value>`.
+
+**Text nodes**: write interpolated text as one template — `{`Level ${n}`}`, not `Level {n}` — so it reaches the DOM as a
+single text node. The Hebrew overlay matches whole nodes.
+
+**Multi-character roster**: `ROSTER` (`{list, active, meta}`) tracks all characters, each under its own localStorage key.
+
+**Tabs**: `App.tsx` renders each page inside React's `<Activity>`: hidden tabs keep their state but have their effects
+torn down until shown. Modals, drawers and edge panels are rendered through portals into `<body>`, outside the pages
+(a fixed element inside an animated page would be positioned against that page). `ErrorBoundary` keeps one broken panel
+from blanking the sheet.
+
+**Build-derived vs. player-overridden fields**: many fields (speed, vision, saves, slots…) are computed from
+class/race/level, but the player can hand-type over them. `BUILD_FIELDS` + `bovHas`/`bovClaim`/`bovSet`/`bovReset`
+(`rules/build.ts`) track which have been taken over; `applyBuild()` recomputes the rest.
+
+**Feature effects (`fx`)**: class features, feats, and race traits carry a small mechanical-effect DSL —
+`{t:'stat',...}`, `{t:'skill',...}`, `{t:'save',...}`, `{t:'note',...}`, `{t:'statnote',...}` — read by `allFx()`
+(`rules/effects.ts`) and applied live throughout stat calculations, so a granted bonus stays correct as
+level/abilities change. `FEATURE_LIB` in `src/data/libraries.ts` is the canonical source; picking one from the library
+auto-attaches its `fx`.
+
+**Switchable features**: a feature with `toggle:true` (a mutagen, Hybrid Transformation, Crimson Rite, or any feature the
+player flags "On/Off") only contributes its `fx` while `on` is true. An effect tagged `side:true` is the drawback;
+`f.sideOff` suppresses just those. `toggleEnds` makes a rest switch it off (`restEndsToggles()`). The switch is
+`featSwitchView()` in `FeaturesPage.tsx`. Related extras: `stat:'ab-str'`…`'ab-cha'` adds to an ability score,
+`lv:[[fromLevel,amount],…]` is a level-stepped amount, `kind:'dis'` is a disadvantage reminder. All optional.
+
+**Mutagencraft station**: `MutagenStation` (Combat and Features) shows when the sheet is an Order of the Mutant Blood
+Hunter (`hasMutagencraft()`). A known formula is an ordinary feature with `brewed`/`on` flags; a rest clears both.
+Caps (`MUT_BREW`, Mutagencraft's `pickCap`) are shown, never enforced.
+
+**Combat cockpit**: the "Do Something" cards (`cockpitCards()` in `rules/cockpit.ts`, rendered by `combat/cards.tsx`),
+turn plans (`S.turnPlans`) and zone filters are a view over attacks/spells/features/items plus custom cards. Conditions,
+reminders, edge panels: `combat/extras.tsx`. Roll helper: `combat/TurnWizard.tsx` (never writes to the sheet).
+
+**Derived numbers**: `rules/hud.ts` (`calc()` readouts and the breakdown line under each), `rules/tempMods.ts`
+(`skillTotal`/`saveTotal`/`passiveOf` — the only places those totals are computed).
+
+**Wizard**: `features/wizard/` keeps its own draft (`WIZ`) and only touches storage via `createChar()` at the end.
+
+**Migrations**: `load()` always runs `migrateAll()`. When changing the shape of persisted state, add a migration and a
+case to `src/test/sheet.test.ts`.
+
+**Data files hold game rules only — no rendering, no DOM.**
+
+**Service worker**: `src/sw.ts` (Workbox, precaches the app; art is cached on first view) builds to `sw.js` — the same
+name as the original app's, so installed binders update themselves.
+
+## Persistence
+
+Everything is `localStorage`, no backend:
+- `dnd5e-binder-char-<id>` — one character's full state (JSON of `S`)
+- `dnd5e-binder-roster-v1` — the roster (`ROSTER`)
+- `dnd5e-binder-maps-v3` — the atlas: `{maps:[{id,name,w,h,pins}],active}` — text only; each map's picture is in
+  IndexedDB (`dnd5e-binder-media`, key `map:<id>`). The older single-map `dnd5e-binder-map-v2` (picture inline) is
+  moved across once by `migrate()` in `MapModal.tsx` and then removed.
+- `dnd5e-binder-bestiary-v1` — the bestiary entries (`{list:[…]}`, text only); pictures in IndexedDB under `beast:<id>`.
+  **Neither the maps nor the bestiary are part of `S`, a character export, or "Back up all".**
+- `dnd5e-binder-wide-v1` — UI-only wide-layout preference, independent of character/roster
+- `dnd5e-binder-tab-v1` — UI-only last-open tab (restored at boot by `restoreView()`), independent of character/roster
+- `dnd5e-binder-lang-v1` — UI-only language, `'en'` (default) or `'he'`; read by `src/i18n/i18n.ts` before
+  React renders, written only by the language controls (Settings → Language, and the corner of the character-select
+  screen). Never in `S` or any export. (`dnd5e-binder-lang-reload` in `sessionStorage` is a one-shot flag
+  set across that switch's reload, holding which screen to reopen: `'settings'` or `'chars'`.)
+- `dnd5e-binder-backup-v1` — backup bookkeeping only (last-export time per character id, nudge
+  snooze, iOS tip dismissed); drives the backup nudge bar. Never written into `S` or any export.
+- `dnd5e-binder-rescue-<id>-<ts>` — raw text of a save that failed to parse, parked by `load()`
+  before a blank sheet replaces it
+
+Characters can be exported/imported as standalone `.json` files (Settings, or the character-select
+screen) — see the `Characters/` folder for example exports. Import always creates a *new* roster
+entry rather than overwriting the current sheet. **The single-character export format is exactly
+`S` as JSON and must stay that way** — players have these files on disk. "Back up all" writes a
+separate bundle shape, `{format:'dnd5e-binder-bundle', version, exported, chars:[<plain character
+files>]}`; `parseImport()` recognises a bundle only by that `format` marker, so any other object is
+treated as a single character, exactly as before.
+
+## UI language (Hebrew)
+
+The app is written in English; Hebrew is an overlay. `src/i18n/engine.ts` (lazy-loaded, Hebrew only) runs a `MutationObserver` over
+`document.body` and swaps UI text that **exactly matches** a key in `I18N_HE` (text nodes, plus the
+`placeholder`/`title`/`aria-label`/`alt`/`data-placeholder`/option-label attributes). Anything without an
+entry simply stays English, so nothing can break and translation can grow a piece at a time. It is
+switched **only** from the two bilingual `translate="no"` `LangSwitch` controls — Settings → Language, and
+the top corner of the character-select screen (`LangSwitch` in `Roster.tsx`); the
+switch saves, writes `dnd5e-binder-lang-v1` and reloads back onto the screen it was made on. English mode
+installs no observer and does no work.
+
+**Display-time only, always.** Never edit `src/data/*.ts` to translate, and never translate by changing the
+strings the app copies into `S` (`grantKey`, `featureIsPristine`, library joins, `S.classLevel`… all compare
+English text). The engine skips `contenteditable` (the backstory editor's `innerText` is saved straight into
+`S`), `textarea`, `translate="no"`, and the containers that show *untranslated* game data (items, weapons,
+languages, proficiencies — see `SKIP` in `engine.ts`). Game data that HAS Hebrew entries (spells, features,
+race traits, backgrounds) is translated everywhere it appears, by exact match; one without an entry stays
+English. Long game-data sentences are never run through the regex patterns (`PROSE` in `engine.ts`), and the
+open-ended patterns only accept known vocabulary — a half-translated sentence is a bug.
+
+**Translating game data (spells, features, race traits, backgrounds, rules)** — done on the `experimental/hebrew-ui`
+branch for everything the data files hold (`node tools/i18n-check.mjs` reports 100% in every group); not yet
+merged to `main`. Weapons (`src/i18n/he/weapons.ts`: names, special texts, the picker's stat line), the class
+one-liners (`CLASS_FLAVOR`) and the conditions inside feature effects (`fx` cond, shown in ★ chips) are covered
+too (checker groups `weapons`, `names:class-flavor`, `effects`). Items, armor, languages and proficiencies
+are NOT translated. Read
+`i18n-glossary-he.md` first (terms, style rules, open ★ decisions). When game data is added or edited in
+`src/data/*.ts`, the new English string shows up as untranslated in the checker's coverage — translate it too.
+- Entries are `[English, Hebrew]` pairs passed to `heAdd([...])` in `src/i18n/he/<kind>.ts`, name and description
+  as separate pairs, English copied exactly from the data file. A second, different Hebrew for the same
+  English is recorded as a conflict instead of silently overwriting.
+- `node tools/i18n-check.mjs` is the accuracy gate — run it after every batch. It compares each Hebrew entry
+  with its English for every digit and `NdM` die, damage types, conditions, ability names, number words
+  (two/half/twice…), the terms in `tools/i18n-terms.mjs`, leftover English, and conflicting duplicates. It
+  exits non-zero on errors. It cannot judge style — a human proofreads.
+  `--todo spells:0` / `features:Bard` prints the next entries to translate; `--groups` lists the groups;
+  `--review spells:0` writes a side-by-side EN|HE page to `tools/review/` (git-ignored locally) for proofreading;
+  `--review-all` writes every group's page plus `tools/review/index.html`.
+- **A saved character keeps its own copy** of each spell/feature text from the day it was added, and the
+  library has been edited since — so a sheet often holds an *older or hand-pasted version* that no library
+  translation matches. `node tools/i18n-check.mjs --character Characters/<file>.json` lists exactly what is on
+  that sheet and still English, flagging the older versions with the library's current text; give each its own
+  `heAdd` entry (keep the numbers/terms in step with the library translation). This is how to cover one
+  player's sheet without translating the whole library.
+- The pickers' search boxes (spell/feature/race/background libraries, Combat cards, subclass/feat sheet) match
+  a name typed in either language: filters go through `srch()` in `src/util.ts`, which searches the English text
+  plus its Hebrew display text. Use `srch()` for any new filter over translated game data.
+- **Editable fields show library text in Hebrew too** (the unlocked Features tab's name/description, the
+  class a feature is filed under): `field()` in `engine.ts` swaps the *displayed value* of the feature
+  `[data-li]` / `[data-srcname]` inputs and textareas whose value is exactly a game-data string with an entry.
+  S keeps the English until the player types in that field (those fields write to S on `input`/`change`
+  only) — and then the Hebrew text is theirs, which is safe for features because grants are tracked by
+  `source.grantKey`, not the title. **Only extend this to a field whose text the app never looks up or
+  parses.** Spell rows are excluded on purpose: `SPELL_DB` is keyed by the English name and
+  `spellRulesCallout()` reads the English description. `BindInput` fields are out too: some (the header's class/race line) are parsed as English.
+
+**Adding or changing UI text:**
+- A new static label/placeholder/tooltip: add `'English exactly as rendered': 'עברית'` to `I18N_HE`
+  (keys are whitespace-collapsed; HTML entities are decoded, so write `&`, not `&amp;`). Split text sits
+  in separate DOM nodes where the app splits it — a paragraph with `<b>`/`<i>` needs one entry per piece.
+- A sentence with a number or name in it: add a `[regex, (m, tr, has) => hebrew]` to `I18N_HE_RX`
+  (`tr()` translates a captured piece through the dictionary; `has()` says whether a piece has an entry, for
+  patterns that must only accept known vocabulary — return `null` to decline; `heN(n, one, many)` picks
+  singular/plural).
+- A sentence the JS assembles from several fixed words (the Build summary line): wrap those words in
+  `I18N.t('…')` — the identity in English — and give each an entry. Don't rely on regexing the result.
+- A word that means something else elsewhere (weapon tag "Light" vs the cantrip): key it
+  `'<first class of its parent>|Light'` (see `wpn-tag|Light`) so it only applies in that element.
+- Keep HP/AC/DC, dice notation and the formula tokens PROF/LVL/STR… in Latin wherever the player is told what
+  to *type* — the formula fields parse those tokens. Elsewhere the engine writes ability abbreviations out in
+  full on screen ("+2 CHA" → "+2 כריזמה", "Dex +0" → "זריזות +0"; `abFull()` in `engine.ts`). It leaves alone
+  any text mentioning PROF/LVL (formula help and formulas) and English prose, and the context-keyed lookups.
+- Find what's still untranslated by running the app in Hebrew and calling `I18N.missing()` in the console
+  (`copy(I18N.missingSkeleton())` gives paste-ready dictionary lines). Game-data text will show up in it too.
+
+**The layout mirrors in Hebrew.** `engine.ts` puts `dir="rtl"` on `<html>`, and `src/styles/styles.css` is written with
+CSS logical properties (`margin-inline-start`, `padding-inline-end`, `border-inline-start`, `inset-inline-end`,
+`text-align:start`, `float:inline-end`, `border-start-end-radius`…), which render exactly like the old
+left/right values in English and flip on their own in Hebrew. **Write new CSS the same way — never a bare
+`left`/`right`/`margin-left`/`padding-right`/`border-left`** unless it must stay physical. The deliberate
+exceptions, and what can't be expressed logically, are in the "Right-to-left layout" block at the end of
+`src/styles/styles.css`: `left:50%` + `translateX(-50%)` centering; the campaign map (pan/zoom anchors top-left); the two
+Combat side handles (`writing-mode:vertical-rl` turns "inline" into up/down, so they keep physical sides and are
+swapped there by hand); slide-in transforms, which multiply by `var(--flip)` (1, or −1 in RTL). In JS, read
+`scrollLeft` direction-agnostically (it runs negative in an RTL scroller — see `Tabs.tsx`), swap
+ArrowLeft/ArrowRight in RTL, and set `style.insetInlineStart` rather than `style.left`. Number pairs that read
+left-to-right even in Hebrew (`current / max` HP) get `direction:ltr` in that block.
+
+Inside the mirrored page the engine still fixes up text direction. After translating a node it puts
+`dir="auto"` (or `rtl` when a line opens with an English name but is mostly Hebrew) on its *text box* — never
+on a flex/grid container, which `dir` would mirror. Untranslated English that is a sentence, or starts/ends on
+punctuation, gets `dir="auto"` too, so its full stop stays on the right end. Each run of Latin/number text
+inside Hebrew becomes an LTR island (U+2066/U+2069), so `1d4+4` / `+2` / `Bard 6` stay in one piece, and a bare
+signed number node (`+4`, `-10`, `±0`) is wrapped the same way so its sign doesn't jump to the other side.
+Where the app renders the player's own text next to a label, wrap it in `<bdi>` (see the Overview whisper
+lines). Arrows are not mirrored by bidi: in Hebrew text "forward/next" is `←` and "back" is `→` (`‹ ›` *are*
+mirrored automatically). Keep invisible bidi characters out of source: write them as
+`\u2066` escapes.
+
+**Fonts:** Cinzel and Crimson Pro have no Hebrew. `src/assets/fonts/david-libre-hebrew-{400,500,700}.woff2` (David Libre) are aliased to both
+family names in `src/styles/styles.css` with `unicode-range` limited to the Hebrew block. **Those `@font-face` weight/
+style descriptors must mirror the `@fontsource` imports in `src/main.tsx`** (Cinzel 500/700; Crimson Pro 400,
+600, 400 italic): the browser picks a weight/style set first and only then looks glyphs up inside it, so a
+Hebrew face with different descriptors gets chosen for Latin text too and strips it of glyphs. If you change
+those imports, change those rules to match.
+
+**Verifying:** run `npm run parity` (it covers Hebrew too), and check in a browser: English must look exactly as before (the only
+intended difference is that Hebrew text already in the app now uses the bundled font) — after any CSS change,
+screenshot the tabs and overlays in English before and after and diff them pixel for pixel; a logical-property
+slip shows up there at once. In Hebrew, click every tab/modal and check `I18N.missing()`, check both drawers
+slide in from the correct edge, the tab strip scrolls from the right at phone width, watch for clipped labels
+and Hebrew-only overflow at tablet widths, and confirm no translated text appears in a saved character (the
+export is still exactly `S`).
+
+## End-of-task changelog line
+
+After finishing a change (a bug fix, a new feature, a data addition/correction — anything the user
+might want in a GitHub commit message or release notes), end the response with a short suggested
+title line for it, clearly marked so it's easy to spot and copy, e.g.:
+
+> **Changelog:** Add advantage-on-save reminders to Features/Skills/Overview
+
+Keep it to one line, written the way a changelog entry reads (imperative, no trailing period), not
+a recap of the conversation. This is a convenience, not a commit — don't run any git commands
+because of it, and skip it entirely for pure investigation/discussion turns with no actual change.

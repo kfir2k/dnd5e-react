@@ -1,0 +1,172 @@
+import { observable, runInAction } from 'mobx';
+import { observer } from 'mobx-react-lite';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { CLASS_COLOR, CLASSES } from '../data/classes-races';
+import { maxHp } from '../features/combat/CombatHud';
+import { classArtSrc, hdCount, STRESS_MAX } from '../rules/build';
+import { fxStat } from '../rules/effects';
+import { restEndsToggles } from '../rules/features';
+import { tmRest } from '../rules/tempMods';
+import { S } from '../store/state';
+import { asset, num } from '../util';
+import { replay } from './common';
+
+// ---------- Immersion: class ambience, hit/heal flashes, rest ceremonies ----------
+
+/** Tints the page, header and browser chrome with the hero's class colour. */
+export const ClassAmbience = observer(() => {
+  const accent = CLASS_COLOR[S.classId] || '#c9a227';
+  const src = S.classId && CLASSES[S.classId] ? classArtSrc(S.classId) : '';
+  const dying = maxHp() > 0 && Math.max(0, num(S.hpCurrent)) <= 0;
+  useEffect(() => {
+    const root = document.documentElement.style;
+    root.setProperty('--class', accent);
+    root.setProperty('--class-dim', `${accent}30`);
+    // theme-color wants a flat colour: blend ~22% of the accent into the page background.
+    const h = accent.replace('#', '');
+    const mix = (i: number, b: number) =>
+      Math.round(parseInt(h.slice(i, i + 2), 16) * 0.22 + b * 0.78)
+        .toString(16)
+        .padStart(2, '0');
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', `#${mix(0, 0x14)}${mix(2, 0x10)}${mix(4, 0x0b)}`);
+  }, [accent]);
+  useEffect(() => {
+    // At 0 HP the whole binder dims under a slow red vignette, on every tab.
+    document.body.classList.toggle('hp-zero', dying);
+  }, [dying]);
+  const title = `${S.name ? `${S.name} — ` : ''}Character Binder`;
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
+  return <Scene src={src ? asset(src) : ''} />;
+});
+/** The backdrop: the hero's class art, two layers so a change crossfades once the new picture has loaded. */
+function Scene({ src }: { src: string }) {
+  const [st, setSt] = useState({ a: '', b: '', front: '' });
+  useEffect(() => {
+    if (!src) {
+      setSt(s => ({ ...s, front: '' }));
+      return;
+    }
+    let live = true;
+    const img = new Image();
+    img.onload = img.onerror = () => {
+      if (live) setSt(s => (s.front === 'a' ? { ...s, b: src, front: 'b' } : { ...s, a: src, front: 'a' }));
+    };
+    img.src = src;
+    return () => {
+      live = false;
+    };
+  }, [src]);
+  const layer = (k: 'a' | 'b') => (
+    <div
+      className={`scene-art${st.front === k ? ' on' : ''}`}
+      id={`sceneArt${k.toUpperCase()}`}
+      style={st[k] ? { backgroundImage: `url("${st[k]}")` } : undefined}
+    />
+  );
+  return (
+    <div className={`scene${st.front ? ' has-art' : ''}`} id="scene" aria-hidden="true">
+      {layer('a')}
+      {layer('b')}
+      <div className="scene-shade" />
+    </div>
+  );
+}
+// One fixed, pointer-transparent vignette: a red edge flash on damage, a soft green one on healing. The dying state
+// (body.hp-zero) reuses it.
+let vignette: HTMLDivElement | null = null;
+let flashTimer: ReturnType<typeof setTimeout>;
+export const Vignette = () =>
+  createPortal(
+    <div
+      id="fxVignette"
+      className="fx-vignette"
+      aria-hidden="true"
+      ref={el => {
+        vignette = el;
+      }}
+    />,
+    document.body,
+  );
+export function screenFlash(kind: 'hit' | 'heal') {
+  vignette?.classList.remove('hit', 'heal');
+  replay(vignette, kind);
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => vignette?.classList.remove('hit', 'heal'), 420);
+}
+
+// ---------- Rests ----------
+const veil = observable.box<{ id: number; kind: 'short' | 'long'; back: number; pact: boolean; eased: boolean } | null>(
+  null,
+);
+function ceremony(kind: 'short' | 'long', eased = false) {
+  const id = Date.now();
+  veil.set({
+    id,
+    kind,
+    back: Math.max(1, Math.floor(hdCount().n / 2)),
+    pact: CLASSES[S.classId]?.cast === 'pact',
+    eased,
+  });
+  setTimeout(() => {
+    if (veil.get()?.id === id) runInAction(() => veil.set(null));
+  }, 3000); // belt and braces if animations are off
+}
+/** A moon-blue or dawn-gold veil sweeps the screen with a one-line caption of what came back. */
+export const RestVeil = observer(() => {
+  const v = veil.get();
+  if (!v) return null;
+  return createPortal(
+    <div
+      key={v.id}
+      className={`rest-veil ${v.kind}`}
+      role="status"
+      aria-live="polite"
+      onAnimationEnd={e => {
+        if (e.target === e.currentTarget) veil.set(null);
+      }}
+    >
+      <div className="rest-veil-card">
+        {v.kind === 'long' ? (
+          <>
+            <b>☀ Long Rest</b>
+            <span>{`Dawn breaks. Hit points, spell slots and ${v.back} hit ${v.back === 1 ? 'die' : 'dice'} restored.`}</span>
+            {v.eased ? <span>Stress eased by 1.</span> : null}
+          </>
+        ) : (
+          <>
+            <b>🌙 Short Rest</b>
+            <span>{`An hour passes. Short-rest features${v.pact ? ' and pact slots' : ''} return.`}</span>
+          </>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+});
+export function shortRest() {
+  if (CLASSES[S.classId]?.cast === 'pact') for (const lv of S.spellLevels) lv.used = 0;
+  for (const f of S.features) if (f.combat && num(f.usesMax) > 0 && f.usesPer !== 'long') f.usesUsed = 0;
+  restEndsToggles();
+  tmRest('short');
+  ceremony('short');
+}
+export function longRest() {
+  S.hpCurrent = num(S.hpMax) + fxStat('hpmax');
+  S.hpTemp = 0;
+  for (const lv of S.spellLevels) lv.used = 0;
+  S.hdUsed = Math.max(0, num(S.hdUsed) - Math.max(1, Math.floor(hdCount().n / 2)));
+  S.deathS = [false, false, false];
+  S.deathF = [false, false, false];
+  for (const f of S.features) if (f.combat && num(f.usesMax) > 0) f.usesUsed = 0; // long rest recharges everything
+  restEndsToggles();
+  tmRest('long');
+  // Homebrew stress eases by one step per long rest (never below 0).
+  const stress = Math.max(0, Math.min(STRESS_MAX, num(S.stress)));
+  S.stress = Math.max(0, stress - 1);
+  ceremony('long', stress > 0);
+}

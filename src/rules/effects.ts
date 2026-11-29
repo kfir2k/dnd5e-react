@@ -1,0 +1,264 @@
+import { ABILITIES, asiLevels, RACES } from '../data/classes-races';
+import { S } from '../store/state';
+import type { Effect, Feature, LiveEffect } from '../types';
+import { fmt, mod, num } from '../util';
+import { bovHas } from './build';
+import { condActive } from './conditions';
+// ----- Racial bonus helpers -----
+// Ability total = base score you typed + racial bonus. Bonuses are never
+// written into the base score, so changing race can't double-apply them.
+export function raceInfo() {
+  const r = RACES[S.raceId];
+  if (!r) return null;
+  const sub = r.subs ? r.subs[S.subraceId] : null;
+  return {
+    r,
+    sub,
+  };
+}
+export function flexCount() {
+  const ri = raceInfo();
+  if (!ri) return 0;
+  if (ri.r.motm) return 2; // MotM lineages: choose a +2 and a +1
+  return (ri.sub && ri.sub.flex) || ri.r.flex || 0;
+}
+// What the lineage data itself grants.
+export function racialBonusRules(k: string) {
+  const ri = raceInfo();
+  if (!ri) return 0;
+  if (ri.r.motm) {
+    // flexBonus[0] gets +2, flexBonus[1] gets +1
+    let b = 0;
+    if (S.flexBonus[0] === k) b += 2;
+    if (S.flexBonus[1] === k && S.flexBonus[1] !== S.flexBonus[0]) b += 1;
+    return b;
+  }
+  let b = ((ri.r.bonus && ri.r.bonus[k]) || 0) + ((ri.sub && ri.sub.bonus && ri.sub.bonus[k]) || 0);
+  if (flexCount() > 0 && S.flexBonus.includes(k)) b += 1;
+  return b;
+}
+// What actually applies. RACES carries one canonical spread per lineage — Tiefling is +2 CHA
+// +1 INT, which is really the Asmodeus bloodline — but the variant bloodlines just move that
+// third point somewhere else (Dispater +1 DEX, Zariel +1 STR, and so on for a dozen more).
+// Fanning all 47 lineages out into every published variant would be a lot of near-identical
+// data for something a player can state in one line, so the whole spread is instead one
+// overridable field: take it over in Build ▸ Customize and type what your bloodline, uncommon
+// lineage or DM actually gave you. Same override rule as every other build-derived value.
+export function racialBonus(k: string) {
+  const ov = bovHas('raceBonus') && S.buildOverride.raceBonus;
+  return ov ? num(ov[k]) : racialBonusRules(k);
+}
+// Bonuses from Ability Score Improvements chosen at ASI levels, plus any DM-granted bonus picks
+// (S.asiExtra — outside the normal level progression, so they always count regardless of level).
+export function asiBonus(k: string) {
+  let b = 0;
+  const lvls = asiLevels(S.classId);
+  for (const L of lvls) {
+    if (L > num(S.level)) continue;
+    const e = S.asi[L];
+    if (e && e.choice === 'asi') {
+      if (e.a === k) b += 1;
+      if (e.b === k) b += 1;
+    }
+  }
+  (S.asiExtra || []).forEach(e => {
+    if (e.choice === 'asi') {
+      if (e.a === k) b += 1;
+      if (e.b === k) b += 1;
+    }
+  });
+  return b;
+}
+export function tempAbilityDelta(k: string) {
+  return num((S.tempAbility || {})[k]);
+}
+export function score(k: string): number {
+  return (Number(S.abilities[k]) || 0) + racialBonus(k) + asiBonus(k) + tempAbilityDelta(k) + fxAbility(k);
+}
+export function amod(k: string): number {
+  return mod(score(k));
+}
+// Uses-scale: ties a feature's max uses to a live stat instead of a fixed number that goes
+// stale the moment you level up or bump an ability score. 'prof' = proficiency bonus; any
+// ABILITIES key = that ability's modifier (Bardic Inspiration, Rabbit Hop, etc.). usesScaleBonus
+// adds a flat amount on top for the handful of features phrased "1 + mod" (Divine Sense).
+// Always floored at 1 so a scaled feature never silently shows "0 uses" from a bad modifier.
+export function usesScaleBase(scale: string | undefined) {
+  if (scale === 'prof') return num(S.profBonus);
+  if (scale === 'level') return num(S.level);
+  if (ABILITIES.some(([k]) => k === scale)) return amod(scale!);
+  return null;
+}
+export function usesScaleValue(scale: string | undefined, bonus?: number | undefined) {
+  const base = usesScaleBase(scale);
+  return base == null ? null : Math.max(1, base + num(bonus));
+}
+export function usesScaleLabel(scale: string | undefined) {
+  if (scale === 'prof') return 'your proficiency bonus';
+  if (scale === 'level') return 'your character level';
+  const ab = ABILITIES.find(([k]) => k === scale);
+  return ab ? `your ${ab[1]} modifier` : '';
+}
+// ----- Feature effects -----
+// Each feature can carry effects: {t:'stat',stat,n} flat bonus,
+// {t:'skill',skills:[...],grant} proficiency/expertise on one or more skills,
+// {t:'save',ab} save proficiency,
+// {t:'savenote',ab,cond} = ★ conditional advantage-on-save reminder shown on that save's tile
+//   (Skills tab & Overview, which share the same tiles) — same idea as {t:'note'} below, but for
+//   saving throws (e.g. Rage: advantage on STR saves while raging).
+// {t:'statformula',n,label} = a free-form formula (same PROF/LVL/ability-mod mini-language as a
+//   {t:'stat'} bonus's n) shown as its own tile in Combat's Custom Stats panel — e.g. "8+PROF+STR"
+//   for a Battle Master's Maneuver DC, "4+LVL" for a homebrew resource pool. Not tied to any one
+//   ability field the way {t:'save'}/{t:'savenote'} are; the whole formula is player-written.
+// {t:'note',skills:[...],kind,cond} = ★ conditional reminder shown on each affected skill's row,
+// {t:'statnote',stat,n?,cond} = ★ conditional reminder shown next to that stat on the Overview.
+// (skills:[...] is the current format; skill:'x' — a single string — is still read for old saved data.)
+export function xSkills(x: Effect) {
+  return x.skills || (x.skill ? [x.skill] : []);
+}
+// Switchable features (f.toggle): a mutagen, Hybrid Transformation, a rite — anything that is only
+// "on" some of the time. While switched off, none of its effects count anywhere. An effect marked
+// side:true is the feature's drawback (a mutagen's side effect); f.sideOff suppresses just those
+// (Strange Metabolism). Effects of a switched-on feature carry on:true so their ★ reminders light
+// up as "applies right now" without needing a matching Condition.
+export function featIsOn(f: Feature) {
+  return !f.toggle || !!f.on;
+}
+export function featHasSide(f: Feature) {
+  return (f.fx || []).some(x => x.side);
+}
+export function allFx() {
+  const out: LiveEffect[] = [];
+  (S.features || []).forEach(f => {
+    if (!featIsOn(f)) return;
+    (f.fx || []).forEach(x => {
+      if (x.side && f.sideOff) return;
+      out.push({
+        ...x,
+        src: f.title || 'Feature',
+        on: !!f.toggle,
+      });
+    });
+  });
+  return out;
+}
+// A reminder is "live" when its feature is switched on, or its condition matches an active state.
+export function fxLive(x: Effect & { on?: boolean }) {
+  return !!x.on || condActive(x.cond);
+}
+// An effect's amount: n (number or formula), or lv — a level table [[fromLevel,amount],…] for
+// bonuses that step up at set levels (a mutagen's +3, +4 at 11th, +5 at 18th).
+export function fxVal(x: Effect): number {
+  if (Array.isArray(x.lv)) {
+    let v = 0;
+    const L = num(S.level) || 1;
+    x.lv.forEach(([from, amt]) => {
+      if (L >= from) v = amt;
+    });
+    return v;
+  }
+  return fxAmount(x.n);
+}
+export function fxValLabel(x: Effect) {
+  return Array.isArray(x.lv) ? fmt(fxVal(x)) : fmtAmount(x.n);
+}
+// An effect amount can be a plain number or a mini-formula using PROF, LVL, and ability
+// modifiers (STR DEX CON INT WIS CHA) — e.g. "PROF", "DEX+1", "2*PROF". Resolved live against
+// the sheet, so these bonuses keep up with level-ups the same way "= PROF" uses do.
+export function fxAmount(n: any): number {
+  if (typeof n === 'number') return n;
+  const s = String(n ?? '').trim();
+  if (!s) return 0;
+  if (/^[+-]?\d+$/.test(s)) return +s;
+  const expr = s
+    .toLowerCase()
+    .replace(/prof/g, `(${num(S.profBonus)})`)
+    .replace(/lvl|level/g, `(${num(S.level)})`)
+    .replace(/str|dex|con|int|wis|cha/g, m => `(${amod(m)})`);
+  if (!/^[\d+\-*/() ]+$/.test(expr)) return 0; // unknown tokens — refuse rather than guess
+  try {
+    return Math.floor(Number(Function('"use strict";return(' + expr + ')')()) || 0);
+  } catch {
+    return 0;
+  }
+}
+// Chip/badge display for an amount: plain numbers as "+2"; formulas as "PROF (+3)" so the rule
+// and today's number both stay visible.
+export function fmtAmount(n: any) {
+  const s = String(n ?? '').trim();
+  return typeof n === 'number' || /^[+-]?\d*$/.test(s) ? fmt(fxAmount(n)) : `${s.toUpperCase()} (${fmt(fxAmount(n))})`;
+}
+export function fxStat(stat: string): number {
+  return allFx()
+    .filter(x => x.t === 'stat' && x.stat === stat)
+    .reduce((n, x) => n + fxVal(x), 0);
+}
+// Ability-score effects ({t:'stat',stat:'ab-str',…}) feed score() itself. The guard stops a formula
+// that mentions an ability (which resolves through score()) from looping back in here.
+export let fxAbBusy = false;
+export function fxAbility(k: string): number {
+  if (fxAbBusy) return 0;
+  fxAbBusy = true;
+  try {
+    return fxStat('ab-' + k);
+  } finally {
+    fxAbBusy = false;
+  }
+}
+export function fxStatRems(stat: string) {
+  return allFx().filter(x => x.t === 'statnote' && x.stat === stat);
+}
+export function fxSkillGrant(k: string) {
+  let g = 0;
+  allFx().forEach(x => {
+    if (x.t === 'skill' && xSkills(x).includes(k)) g = Math.max(g, x.grant === 'exp' ? 2 : 1);
+  });
+  return g;
+}
+export function effSkill(k: string) {
+  return Math.max(S.skills[k] || 0, fxSkillGrant(k));
+}
+export function fxSaveProf(k: string) {
+  return allFx().some(x => x.t === 'save' && x.ab === k);
+}
+export function fxSaveNotes(k: string) {
+  return allFx().filter(x => x.t === 'savenote' && x.ab === k);
+}
+export function fxStatFormulas() {
+  return allFx().filter(x => x.t === 'statformula');
+}
+export function fxNotes(k: string) {
+  return allFx().filter(x => x.t === 'note' && xSkills(x).includes(k));
+}
+// Compute what a conditional reminder means in actual numbers for this skill.
+// 'dprof' (and the older 'prof' alias) is a single adaptive rule: it grants proficiency
+// if you don't have it, or doubles it if you already do — so it always shows one real number.
+export function noteMath(k: string, ab: string, x: Effect) {
+  const P = num(S.profBonus),
+    eff = effSkill(k);
+  const base = amod(ab) + eff * P;
+  const kind = x.kind === 'prof' ? 'dprof' : x.kind;
+  if (kind === 'adv') return 'roll with advantage';
+  if (kind === 'dis') return 'roll with disadvantage';
+  if (kind === 'dprof')
+    return eff >= 2
+      ? `already ${fmt(base)} (expertise — no change)`
+      : eff >= 1
+        ? `roll ${fmt(amod(ab) + 2 * P)} instead of ${fmt(base)} (proficiency doubled)`
+        : `roll ${fmt(amod(ab) + 1 * P)} instead of ${fmt(base)} (situational proficiency, +${fmt(P)})`;
+  if (kind === 'flat') return `roll ${fmt(base + fxAmount(x.n))} instead of ${fmt(base)}`;
+  return x.text || ''; // old free-text reminders
+}
+// Terse version for the inline badge on the skill row: just the resulting number (or short word),
+// nothing to show if the effect wouldn't actually change anything (e.g. already at expertise).
+// noteMath() above still computes the full sentence, used as this badge's hover tooltip.
+export function noteBadge(k: string, ab: string, x: Effect) {
+  const P = num(S.profBonus),
+    eff = effSkill(k);
+  const kind = x.kind === 'prof' ? 'dprof' : x.kind;
+  if (kind === 'adv') return 'adv';
+  if (kind === 'dis') return 'dis';
+  if (kind === 'dprof') return eff >= 2 ? null : fmt(amod(ab) + (eff >= 1 ? 2 : 1) * P);
+  if (kind === 'flat') return fmt(amod(ab) + eff * P + fxAmount(x.n));
+  return x.text || null;
+}

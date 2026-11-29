@@ -1,0 +1,470 @@
+{
+  "name": "Cassian Starfall",
+  "classLevel": "Bard 6",
+  "background": "",
+  "playerName": "Kfir Kotler",
+  "race": "Changeling Fey",
+  "alignment": "",
+  "xp": "",
+  "inspiration": false,
+  "profBonus": 3,
+  "classId": "bard",
+  "level": 6,
+  "subclass": "",
+  "raceId": "changeling",
+  "subraceId": "",
+  "flexBonus": [
+    "cha",
+    "dex"
+  ],
+  "asi": {
+    "4": {
+      "choice": "asi",
+      "a": "dex",
+      "b": "cha",
+      "feat": ""
+    }
+  },
+  "abilities": {
+    "str": 9,
+    "dex": 17,
+    "con": 16,
+    "int": 11,
+    "wis": 16,
+    "cha": 17
+  },
+  "saveProf": {
+    "str": false,
+    "dex": true,
+    "con": false,
+    "int": false,
+    "wis": false,
+    "cha": true
+  },
+  "skills": {
+    "acrobatics": 0,
+    "animal": 0,
+    "arcana": 0,
+    "athletics": 0,
+    "deception": 2,
+    "history": 0,
+    "insight": 1,
+    "intimidation": 0,
+    "investigation": 0,
+    "medicine": 0,
+    "nature": 0,
+    "perception": 1,
+    "performance": 0,
+    "persuasion": 2,
+    "religion": 0,
+    "sleight": 0,
+    "stealth": 1,
+    "survival": 0
+  },
+  "favSkills": [],
+  "ac": 15,
+  "initiativeMisc": 0,
+  "speed": "30 ft.",
+  "vision": "None",
+  "hpMax": 38,
+  "hpCurrent": 38,
+  "hpTemp": 0,
+  "hdTotal": "6d8",
+  "hd": "",
+  "hdUsed": 0,
+  "deathS": [
+    false,
+    false,
+    false
+  ],
+  "deathF": [
+    false,
+    false,
+    false
+  ],
+  "attacks": [
+    {
+      "name": "Rapier",
+      "weapon": "rapier",
+      "die": "1d8",
+      "dmgStat": "auto",
+      "magic": 0,
+      "miscAtk": 0,
+      "miscDmg": 0,
+      "rolled": "",
+      "buffs": []
+    },
+    {
+      "name": "Dagger",
+      "weapon": "dagger",
+      "die": "1d4",
+      "dmgStat": "auto",
+      "magic": 0,
+      "miscAtk": 0,
+      "miscDmg": 0,
+      "rolled": "",
+      "buffs": []
+    }
+  ],
+  "atkNotes": "",
+  "equip": {
+    "armor": "leather",
+    "armorMagic": 0,
+    "shield": false,
+    "shieldMagic": 0,
+    "acAuto": true,
+    "head": "",
+    "neck": "",
+    "cloak": "",
+    "hands": "",
+    "ring1": "",
+    "ring2": "",
+    "boots": "",
+    "mainhand": "",
+    "offhand": ""
+  },
+  "money": {
+    "cp": 0,
+    "sp": 0,
+    "ep": 0,
+    "gp": 0,
+    "pp": 0
+  },
+  "equipment": [
+    {
+      "name": "Diplomat’s Pack",
+      "qty": "1",
+      "type": "T",
+      "desc": "",
+      "combat": false,
+      "att": false
+    },
+    {
+      "name": "Lute",
+      "qty": "1",
+      "type": "T",
+      "desc": "",
+      "combat": true,
+      "att": false,
+      "actionType": "item"
+    }
+  ],
+  "treasure": "",
+  "features": [
+    {
+      "title": "Shapechanger",
+      "desc": "Action: change your appearance (not size) — another humanoid's face, voice, body type, hair, etc. Lasts until you use this again or die.",
+      "fx": [],
+      "combat": false,
+      "usesMax": 0,
+      "usesPer": "short",
+      "usesUsed": 0,
+      "usesScale": "",
+      "source": {
+        "kind": "race",
+        "raceName": "Changeling"
+      }
+    },
+    {
+      "title": "Bardic Inspiration \\ Font of Inspiration \\ Unfailing Inspiration",
+      "desc": "Bonus action -  give a creature a d8 (grows with level) to add to one roll. CHA mod uses per short rest.\n\nWhen a creature adds one of your Bardic Inspiration dice to its ability check, attack roll, or saving throw and the roll fails, the creature can keep the Bardic Inspiration die.",
+      "fx": [],
+      "combat": true,
+      "usesMax": 5,
+      "usesPer": "short",
+      "usesUsed": 0,
+      "usesScale": "cha",
+      "source": {
+        "kind": "class",
+        "classId": "bard",
+        "className": "Bard"
+      }
+    },
+    {
+      "title": "Jack of All Trades",
+      "desc": "Add half proficiency (rounded down) to ability checks that don't already include it.",
+      "fx": [
+        {
+          "t": "note",
+          "skills": [
+            "acrobatics",
+            "animal",
+            "arcana",
+            "athletics",
+            "history",
+            "intimidation",
+            "medicine",
+            "nature",
+            "performance",
+            "religion",
+            "sleight",
+            "survival"
+          ],
+          "kind": "flat",
+          "cond": "",
+          "n": 1
+        }
+      ],
+      "combat": false,
+      "usesMax": 0,
+      "usesPer": "short",
+      "usesUsed": 0,
+      "usesScale": "",
+      "usesScaleBonus": 0,
+      "source": {
+        "kind": "class",
+        "classId": "bard",
+        "className": "Bard"
+      }
+    },
+    {
+      "title": "Song of Rest",
+      "desc": "Party regains extra 1d6 HP when spending hit dice on a short rest.",
+      "fx": [],
+      "combat": false,
+      "usesMax": 0,
+      "usesPer": "short",
+      "usesUsed": 0,
+      "usesScale": "",
+      "usesScaleBonus": 0,
+      "source": {
+        "kind": "class",
+        "classId": "bard",
+        "className": "Bard"
+      }
+    },
+    {
+      "title": "Silver Tongue (Eloquence)",
+      "desc": "When you make a Charisma (Persuasion) or Charisma (Deception) check, you can treat a d20 roll of 9 or lower as a 10.\n",
+      "fx": [],
+      "combat": false,
+      "usesMax": 0,
+      "usesPer": "short",
+      "usesUsed": 0,
+      "usesScale": "",
+      "source": {
+        "kind": "custom"
+      }
+    },
+    {
+      "title": "Unsettling Words (Eloquence)",
+      "desc": "As a bonus action, you can expend one use of your Bardic Inspiration and choose one creature you can see within 60 feet of you. Roll the Bardic Inspiration die. The creature must subtract the number rolled from the next saving throw it makes before the start of your next turn.",
+      "fx": [],
+      "combat": false,
+      "usesMax": 0,
+      "usesPer": "short",
+      "usesUsed": 0,
+      "usesScale": "",
+      "source": {
+        "kind": "custom"
+      }
+    },
+    {
+      "title": "Expertise",
+      "desc": "At 3rd level, choose two of your skill proficiencies. Your proficiency bonus is doubled for any ability check you make that uses either of the chosen proficiencies.",
+      "fx": [],
+      "combat": false,
+      "usesMax": 0,
+      "usesPer": "short",
+      "usesUsed": 0,
+      "usesScale": "",
+      "source": {
+        "kind": "custom"
+      }
+    },
+    {
+      "title": "Countercharm",
+      "desc": "start a performance that lasts until the end of your next turn. During that time, you and any friendly creatures within 30 feet of you have advantage on saving throws against being frightened or charmed. A creature must be able to hear you to gain this benefit. The performance ends early if you are incapacitated or silenced or if you voluntarily end it (no action required).",
+      "fx": [],
+      "combat": true,
+      "usesMax": 0,
+      "usesPer": "short",
+      "usesUsed": 0,
+      "usesScale": "",
+      "usesScaleBonus": 0,
+      "source": {
+        "kind": "class",
+        "classId": "bard",
+        "className": "Bard"
+      }
+    },
+    {
+      "title": "Universal Speech",
+      "desc": "you have gained the ability to make your speech intelligible to any creature. As an action, choose one or more creatures within 60 feet of you, up to a number equal to your Charisma modifier (minimum of one creature). The chosen creatures can magically understand you, regardless of the language you speak, for 1 hour.\n\nOnce you use this feature, you can't use it again until you finish a long rest, unless you expend a spell slot to use it again.",
+      "fx": [],
+      "combat": false,
+      "usesMax": 0,
+      "usesPer": "short",
+      "usesUsed": 0,
+      "usesScale": "",
+      "source": {
+        "kind": "custom"
+      }
+    }
+  ],
+  "profLang": "",
+  "languages": [
+    "Common",
+    "Elvish"
+  ],
+  "featuresLocked": true,
+  "spellClass": "Bard",
+  "spellAbility": "cha",
+  "spellLevels": [
+    {
+      "total": 0,
+      "used": 0,
+      "spells": [
+        {
+          "name": "Vicious Mockery",
+          "prep": false,
+          "meta": "1 Action · 60 ft · Instantaneous",
+          "desc": "Magical insults; 1d4 psychic damage and disadvantage on next attack (Wis save)."
+        },
+        {
+          "name": "Minor Illusion",
+          "prep": false,
+          "meta": "1 Action · 30 ft · 1 minute",
+          "desc": "Create a sound or a small static image for 1 minute."
+        },
+        {
+          "name": "Message",
+          "prep": false,
+          "meta": "1 Action · 120 ft · 1 round",
+          "desc": "Whisper a message to a creature within range; only it hears and can reply."
+        }
+      ]
+    },
+    {
+      "total": 4,
+      "used": 0,
+      "spells": [
+        {
+          "name": "Healing Word",
+          "prep": false,
+          "meta": "1 Bonus Action · 60 ft · Instantaneous",
+          "desc": "Heal 1d4 + modifier at range as a bonus action."
+        },
+        {
+          "name": "Dissonant Whispers",
+          "prep": false,
+          "meta": "1 Action · 60 ft · Instantaneous",
+          "desc": "3d6 psychic damage; target must use its reaction to flee you (Wis save)."
+        },
+        {
+          "name": "Silvery Barbs",
+          "prep": false,
+          "meta": "1 Reaction · 60 ft · Instantaneous",
+          "desc": "Reaction: force a reroll on a success must reroll the d20 and use the lower roll, and give someone else advantage."
+        },
+        {
+          "name": "Command",
+          "prep": false,
+          "meta": "1 Action · 60 ft · 1 round",
+          "desc": "One-word command a creature must obey - halt, flee, drop, grovel (Wis save)."
+        }
+      ]
+    },
+    {
+      "total": 3,
+      "used": 0,
+      "spells": [
+        {
+          "name": "Suggestion",
+          "prep": false,
+          "meta": "1 Action · 30 ft · Conc., up to 8 hours",
+          "desc": "If you or any of your companions damage the target, the spell ends (Wis save)."
+        },
+        {
+          "name": "Invisibility",
+          "prep": false,
+          "meta": "1 Action · Touch · Conc., up to 1 hour",
+          "desc": "Target turns invisible until it attacks or casts a spell."
+        },
+        {
+          "name": "Heat Metal",
+          "prep": false,
+          "meta": "1 Action · 60 ft · Conc., up to 1 min",
+          "desc": "A metal object glows red-hot; 2d8 fire, holders drop it or suffer."
+        }
+      ]
+    },
+    {
+      "total": 3,
+      "used": 0,
+      "spells": []
+    },
+    {
+      "total": 0,
+      "used": 0,
+      "spells": []
+    },
+    {
+      "total": 0,
+      "used": 0,
+      "spells": []
+    },
+    {
+      "total": 0,
+      "used": 0,
+      "spells": []
+    },
+    {
+      "total": 0,
+      "used": 0,
+      "spells": []
+    },
+    {
+      "total": 0,
+      "used": 0,
+      "spells": []
+    },
+    {
+      "total": 0,
+      "used": 0,
+      "spells": []
+    }
+  ],
+  "eqTab": "ALL",
+  "invEqOpen": true,
+  "customCards": [],
+  "states": [],
+  "concentration": null,
+  "turnPlans": [
+    {
+      "name": "Default",
+      "steps": []
+    }
+  ],
+  "turnPlanIdx": 0,
+  "cockpit": {
+    "hidden": [],
+    "pins": [],
+    "showAllSpells": false,
+    "showDeath": false,
+    "atkOpen": true
+  },
+  "age": "",
+  "height": "",
+  "weight": "",
+  "eyes": "",
+  "skin": "",
+  "hair": "",
+  "personality": "Medium",
+  "ideals": "",
+  "bonds": "",
+  "flaws": "",
+  "allies": "",
+  "factionName": "",
+  "backstory": "",
+  "notes": [
+    {
+      "title": "Session notes",
+      "body": ""
+    },
+    {
+      "title": "בניית הדמות",
+      "body": "16\n17\n9\n11\n16\n17"
+    }
+  ]
+}

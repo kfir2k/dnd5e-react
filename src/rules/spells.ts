@@ -1,0 +1,39 @@
+import { DMG_COLOR, DMG_TYPES } from '../data/equipment';
+// Spell damage/healing icon set — same tintable glyph system as AB_ICON/CLASS_ICON above, standing
+// in for what used to be a single 🔥/✨ emoji pair on the heal-toggle. Reuses the same 13 damage
+// types and colors the Attacks tab's damage-buff pills already use (DMG_TYPES/DMG_COLOR, defined
+// in data/equipment.ts — "fire glows orange" means the same thing everywhere in the app now)
+// rather than a second, differently-tinted palette, plus Healing as its own 14th icon on top.
+// Picked explicitly per spell (see the dmg-type-picker in spellRowEdit) rather than only inferred,
+// so a spell whose free-text damage line doesn't happen to name its type in words still gets one.
+export const SPELL_DMG_TYPES = [
+  ...DMG_TYPES.filter(([v]) => v).map(([v, l]) => [v, l, DMG_COLOR[v]]),
+  ['heal', 'Healing', '#7fd6a4'],
+];
+export const SPELL_DMG_ICON = Object.fromEntries(SPELL_DMG_TYPES.map(([k]) => [k, `dmg-${k}.svg`]));
+export const SPELL_DMG_COLOR = Object.fromEntries(SPELL_DMG_TYPES.map(([k, , c]) => [k, c]));
+// Same 13 damage-type words the free-text damage auto-fill (spellRulesCallout in data/spells.ts)
+// already scans for — used only to backfill dmgType the first time an older/hand-typed spell
+// renders (see renderSpellLevels); from then on dmgType is fully player-owned via the icon picker.
+export const SPELL_DMG_TYPE_RE =
+  /\b(acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder)\b/i;
+export function spellDmgTypeFromLabel(label: string | undefined) {
+  const m = (label || '').match(SPELL_DMG_TYPE_RE);
+  return m ? m[1].toLowerCase() : '';
+}
+// Power-tier accent (mirrors the elemental accents on Ability Scores/Skills): cantrips read as
+// cool silver sparks, low-level spells arcane blue, mid-level mystic violet, and 7th-9th the
+// same legendary gold as the rest of the sheet's "this is powerful" language.
+export function spellTier(L: number) {
+  return L === 0 ? 0 : L <= 3 ? 1 : L <= 6 ? 2 : 3;
+}
+// Chapter-mark numeral for a spell level's watermark — grimoire levels are I-IX, cantrips get
+// their own sigil (rendered separately since L===0 never reaches this).
+export function toRoman(n: number) {
+  return ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][n] || String(n);
+}
+// "Cantrip"/"1st"/"2nd"... — shared by the search results grouping and each spell row's
+// move-to-level select.
+export function ordinalLevel(L: number) {
+  return L === 0 ? 'Cantrip' : L + (L === 1 ? 'st' : L === 2 ? 'nd' : L === 3 ? 'rd' : 'th');
+}

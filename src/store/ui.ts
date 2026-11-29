@@ -1,0 +1,95 @@
+import { observable } from 'mobx';
+import type { Effect } from '../types';
+
+export interface FxDraft extends Partial<Effect> {
+  _pickerOpen?: boolean;
+  _editIdx?: number;
+}
+export interface CkUndo {
+  msg: string;
+  slot?: number;
+  prevUsed?: number;
+  prevConc?: { name: string } | null;
+  itemIdx?: number | null;
+  noop?: boolean;
+}
+export interface TurnStep {
+  stepIdx: number;
+  atkIdx: number;
+  name: string;
+}
+
+// View state that is deliberately not part of the sheet: open panels, filters, searches, drafts.
+// Nothing here is saved or exported.
+export const ui = observable({
+  // shell
+  tab: 'overview',
+  wide: false,
+  saveStatus: 'saved',
+  saveFlash: false,
+  charSelect: false,
+  settings: false,
+  map: false,
+  wizard: false,
+  levelUp: false,
+  /** Bumped when backup bookkeeping or the roster changes, so views of localStorage re-read it. */
+  rosterTick: 0,
+  storagePersisted: null as boolean | null,
+  // combat
+  ckFilter: 'all',
+  ckSearch: '',
+  ckUndo: null as CkUndo | null,
+  ckOpenKey: null as string | null,
+  ckPlanRename: false,
+  ckRulesOpen: new Set<number>(),
+  ckStateOpen: new Set<string>(),
+  ckPlanOpen: new Set<number>(),
+  conditions: false,
+  customStats: false,
+  quickRef: false,
+  atkOpen: new Set<number>(),
+  atkLegend: false,
+  wpnModal: null as number | null,
+  turnWiz: null as TurnStep[] | null,
+  // skills
+  profModal: false,
+  tmCompose: false,
+  tmKind: 'pen',
+  // spells
+  spellModal: null as { L: number; i: number } | null,
+  // inventory
+  eqDrawer: null as { idx: number | null } | null,
+  eqSearch: '',
+  eqSelectMode: false,
+  eqSelected: new Set<number>(),
+  itemIndex: false,
+  packModal: false,
+  equipSlot: null as string | null,
+  armorModal: false,
+  bagSel: null as number | null,
+  bagQ: '',
+  toast: null as { id: number; msg: string; undo?: () => void } | null,
+  // features
+  fxDraft: {} as Record<string, FxDraft>,
+  libScopeMine: true,
+  mutBookOpen: false,
+  featCollapsed: new Set<string>(),
+  // notes
+  noteSel: null as number | null,
+  noteReading: false,
+  noteSearch: '',
+  noteFilters: new Set<string>(),
+  // build
+  classPicker: false,
+  racePicker: false,
+  raceFilter: '',
+});
+
+let toastSeq = 0;
+/**
+ * `undo`, when given, shows an "Undo" button that reverts the change (multi-item actions — packs,
+ * kits, bulk paste, bulk delete — where reversing a mistake item by item would be tedious).
+ */
+export function eqToast(msg: string, undo?: () => void) {
+  ui.toast = { id: ++toastSeq, msg, undo };
+}

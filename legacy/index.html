@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D&D 5e Character Binder</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14100b">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="5e Binder">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="immersive.css">
+</head>
+<body>
+
+<!-- The backdrop: the hero's class art (two layers, for a crossfade) under a fixed shade tinted by the
+     class colour (immersive.css; syncHeaderArt() in app.js picks the picture). -->
+<div class="scene" id="scene" aria-hidden="true">
+  <div class="scene-art" id="sceneArtA"></div>
+  <div class="scene-art" id="sceneArtB"></div>
+  <div class="scene-shade"></div>
+</div>
+
+<header>
+  <div class="title-block">
+    <span class="hdr-sigil" id="hdrSigil" aria-hidden="true"></span>
+    <div class="title-text">
+      <input id="charNameHeader" data-bind="name" placeholder="Character Name" autocomplete="off">
+      <div class="subtitle">
+        <input data-bind="classLevel" placeholder="Class &amp; Level" size="14">
+        <input data-bind="race" placeholder="Race" size="10">
+        <input data-bind="background" placeholder="Background" size="10">
+      </div>
+    </div>
+  </div>
+  <div class="rest-inline">
+    <button class="icon-btn sm lvlup-btn" id="levelUpBtn" aria-label="Level up" title="Walk through this level's HP, ASI/Feat and a reminder of what's new">⬆ <span class="btn-lbl">Level Up</span></button>
+    <button class="icon-btn sm" id="shortRestBtn" aria-label="Short rest" title="Spend hit dice to heal; Warlock pact slots return.">🌙 <span class="btn-lbl">Short Rest</span></button>
+    <button class="icon-btn sm" id="longRestBtn" aria-label="Long rest" title="Full HP, all slots, half your hit dice back.">☀ <span class="btn-lbl">Long Rest</span></button>
+  </div>
+  <div class="header-right">
+    <span id="saveStatus" class="save-status" role="status" aria-live="polite">saved</span>
+    <button type="button" class="chud-wide-btn" data-widetoggle aria-label="Toggle wide layout" title="Widen the layout for more room" aria-pressed="false">⤢</button>
+    <button class="icon-btn" id="charsBtn" aria-label="Characters" title="Choose or manage characters">🎭 <span class="btn-lbl">Characters</span></button>
+    <button class="icon-btn" id="mapBtn" aria-label="Map" title="Open the map">🗺 <span class="btn-lbl">Map</span></button>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Back up, import or reset characters">⚙ <span class="btn-lbl">Settings</span></button>
+  </div>
+</header>
+
+<div class="safety-bar" id="safetyBar" role="status" aria-live="polite" hidden></div>
+
+<nav id="tabs" role="tablist" aria-label="Character sheet sections"></nav>
+
+<main id="pages"></main>
+
+<div class="char-select" id="charSelect">
+  <!-- Same bilingual control as Settings → Language, so a Hebrew reader can switch before opening a sheet. -->
+  <span class="lang-seg cs-lang" role="group" aria-label="Language / שפה" translate="no">
+    <button type="button" class="lang-opt" data-lang="en" lang="en" aria-pressed="false">English</button>
+    <button type="button" class="lang-opt" data-lang="he" lang="he" aria-pressed="false">עברית</button>
+  </span>
+  <div class="cs-inner">
+    <h1 class="cs-title">Choose Your Adventurer</h1>
+    <p class="cs-sub">Tap a character to open their sheet. Everything saves automatically as you play.</p>
+    <div class="cs-grid" id="csGrid"></div>
+    <button class="cs-back" id="csBack">↩ Back to the current sheet</button>
+    <input type="file" id="csImportFile" accept=".json,application/json" style="display:none">
+  </div>
+</div>
+
+<div class="wiz-shell" id="wizShell">
+  <div class="wiz-backdrop" id="wizBackdrop"><div class="wiz-bd-layer"></div><div class="wiz-bd-layer"></div></div>
+  <canvas id="wizEmbers"></canvas>
+  <div class="wiz-tint-layer"></div>
+  <div class="wiz-vignette"></div>
+  <div class="wiz-veil" id="wizVeil"></div>
+  <div class="wiz-topbar">
+    <div class="wiz-tag"><span id="wizTopRoman">I</span> · <b id="wizTopLabel">Concept</b></div>
+    <button class="wiz-exit" id="wizExitBtn" type="button">Exit to manual Build</button>
+  </div>
+  <div class="wiz-scenewrap" id="wizSceneWrap"></div>
+  <div class="wiz-rail-fixed">
+    <button class="wiz-rail-nav" id="wizBack" type="button">‹ Back</button>
+    <div class="wiz-rail-track" id="wizRailTrack"></div>
+    <button class="wiz-rail-nav primary" id="wizNext" type="button">Continue ›</button>
+  </div>
+</div>
+
+<!-- The atlas: several maps, each a picture with pins (map.js). Pan with one finger, pinch with two. -->
+<div class="modal-bg map-modal-bg" id="mapModal">
+  <div class="map-shell">
+    <div class="map-top">
+      <div class="map-tabs" id="mapTabs"></div>
+      <input type="file" id="mapImageFile" accept="image/*" style="display:none">
+      <button class="icon-btn sm map-menu-btn" id="mapMenuBtn" title="Rename this map, change its picture or delete it" aria-label="Map options">⋯</button>
+      <button class="close-x" id="mapClose" aria-label="Close the map">✕</button>
+    </div>
+    <div class="map-menu" id="mapMenu" hidden>
+      <input type="text" id="mapNameInput" placeholder="Map name" maxlength="40" dir="auto">
+      <button class="icon-btn sm" id="mapReplaceBtn" title="Swap in a new picture — the pins keep their places">🖼 Change picture</button>
+      <button class="icon-btn sm danger" id="mapDeleteBtn">Delete map</button>
+      <button class="icon-btn sm" id="mapMenuDone">Done</button>
+    </div>
+    <div class="map-stage" id="mapStage">
+      <div class="map-empty" id="mapEmpty">
+        <span class="map-empty-mark" aria-hidden="true">🗺</span>
+        <p>Add a picture of your game's map, then pin your party's position, places and quests on it. You can keep several maps — a world, a city, a dungeon.</p>
+        <button class="icon-btn" id="mapUploadBtnBig">🖼 Add a map picture</button>
+      </div>
+      <div class="map-viewport" id="mapViewport">
+        <img id="mapImg" class="map-img" alt="Campaign map" draggable="false">
+        <div id="mapPinLayer" class="map-pin-layer"></div>
+      </div>
+      <div class="map-hint" id="mapHint" hidden></div>
+      <aside class="map-pinlist" id="mapPinList" hidden></aside>
+      <div class="map-dock" id="mapDock">
+        <div class="map-dock-group">
+          <button type="button" class="map-tool map-pintool" data-pintype="party" title="Mark where your party is">📍<span>Party</span></button>
+          <button type="button" class="map-tool map-pintool" data-pintype="place" title="Mark a town, a keep, a landmark">🏰<span>Place</span></button>
+          <button type="button" class="map-tool map-pintool" data-pintype="quest" title="Mark a quest">⭐<span>Quest</span></button>
+          <button type="button" class="map-tool map-pintool" data-pintype="waypoint" title="Mark a waypoint">🚩<span>Waypoint</span></button>
+          <button type="button" class="map-tool map-pintool" data-pintype="danger" title="Mark a danger">☠️<span>Danger</span></button>
+        </div>
+        <div class="map-dock-group">
+          <button type="button" class="map-tool" id="mapPinsBtn" title="List this map's pins">☰<span>Pins</span></button>
+          <button type="button" class="map-tool" id="mapZoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+          <button type="button" class="map-tool" id="mapZoomReset" title="Fit the whole map on screen">⤢<span>Fit</span></button>
+          <button type="button" class="map-tool" id="mapZoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="map-selected-bar" id="mapSelectedBar">
+      <div class="map-seltype" id="mapSelType"></div>
+      <input type="text" id="mapSelLabel" placeholder="Label" maxlength="40" dir="auto">
+      <input type="text" id="mapSelNote" placeholder="Note (optional)" maxlength="160" dir="auto">
+      <button class="icon-btn sm danger" id="mapPinRemoveBtn">Remove</button>
+      <button class="icon-btn sm" id="mapPinDoneBtn">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="settingsModal">
+  <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <button class="close-x" id="settingsClose" aria-label="Close settings">✕</button>
+    <h2 id="settingsTitle">Settings</h2>
+    <p>Your characters auto-save in this browser only, and the browser can clear that storage. Back up now and then to keep them safe, or to move them to another device.</p>
+    <p class="backup-info" id="backupInfo"></p>
+    <!-- The one place the UI language is switched. translate="no" + fixed bilingual text, so it reads
+         the same in either language and the Hebrew overlay (i18n.js) never touches it. -->
+    <div class="settings-group lang-group" translate="no">
+      <div class="settings-row lang-row">
+        <span class="settings-ico">🌐</span>
+        <span class="settings-txt"><b>Language · שפה</b></span>
+        <span class="lang-seg" role="group" aria-label="Language / שפה">
+          <button type="button" class="lang-opt" data-lang="en" lang="en" aria-pressed="false">English</button>
+          <button type="button" class="lang-opt" data-lang="he" lang="he" aria-pressed="false">עברית</button>
+        </span>
+      </div>
+    </div>
+    <div class="settings-group">
+    </div>
+    <div class="settings-group">
+      <button class="icon-btn settings-row" id="exportBtn"><span class="settings-ico">⇩</span><span class="settings-txt"><b>Back up this character</b><small>Save this sheet as a dated .json file</small></span></button>
+      <button class="icon-btn settings-row" id="exportAllBtn"><span class="settings-ico">⇊</span><span class="settings-txt"><b>Back up all characters</b><small>Every hero on this device in one file</small></span></button>
+      <button class="icon-btn settings-row" id="importBtn"><span class="settings-ico">⇧</span><span class="settings-txt"><b>Import / restore</b><small>A character or full backup file — added as new heroes, nothing overwritten</small></span></button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+    </div>
+    <div class="settings-group settings-danger">
+      <button class="icon-btn settings-row danger" id="resetBtn"><span class="settings-ico">↺</span><span class="settings-txt"><b>Reset this character</b><small>Wipes this sheet back to a blank one</small></span></button>
+    </div>
+    <p class="settings-credit">Class, ability, damage-type and spell icons by <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (CC BY 3.0) — Lorc, Delapouite, Skoll, sbed, carl-olsen.</p>
+  </div>
+</div>
+
+<script src="data-classes-races.js"></script>
+<script src="data-spells.js"></script>
+<script src="data-rules.js"></script>
+<script src="data-items.js"></script>
+<script src="data-equipment.js"></script>
+<script src="data-libraries.js"></script>
+<script src="data-backgrounds.js"></script>
+<script src="i18n-he.js"></script>
+<script src="i18n-he-spells.js"></script>
+<script src="i18n-he-features.js"></script>
+<script src="i18n-he-rules.js"></script>
+<script src="i18n-he-weapons.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+<script src="wizard.js"></script>
+<script src="media.js"></script>
+<script src="map.js"></script>
+<script src="bestiary.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+}
+</script>
+</body>
+</html>
