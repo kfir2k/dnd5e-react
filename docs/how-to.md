@@ -127,6 +127,22 @@ Uploads your saved versions to GitHub. **Pushing to `main` publishes the site au
 
 That's it: `add` → `commit` → `push`.
 
+### Or use the buttons in VS Code
+
+The **Source Control** panel (the branch icon on the left bar, or **Ctrl+Shift+G**) does the same thing without typing:
+
+| In the terminal | In Source Control |
+| --- | --- |
+| `git status` | The **Changes** list. Click a file to see exactly what changed (old on the left, new on the right). |
+| `git add .` | Hover **Changes** and click **+** (or **+** on a single file to add just that one). |
+| `git commit -m "…"` | Type the description in the **Message** box at the top, then click **✓ Commit**. |
+| `git push` | Click **Sync Changes** (or **⋯ → Push**). |
+| `git pull` | **Sync Changes** also pulls first, or **⋯ → Pull**. |
+| `git restore <file>` | The **↶** (Discard Changes) icon on a file. Cannot be undone. |
+
+If you click **Commit** without adding anything first, VS Code asks whether to add all changes. Answering **Yes**
+is the same as `git add .`.
+
 ---
 
 ## 5. Watch it publish
