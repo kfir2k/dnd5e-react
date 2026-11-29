@@ -23,6 +23,9 @@ npm run preview    # serve that build
 
 Pushing to `main` deploys to GitHub Pages. In the repository settings, set **Pages → Source** to **GitHub Actions** once.
 
+New to this? [docs/how-to.md](docs/how-to.md) walks through setting up from zero, running and debugging locally, and
+uploading and publishing a fix, one command at a time.
+
 ## What it does
 
 - **Build** — pick class, level, subclass and race; proficiency bonus, hit dice, saves and spell slots follow. Anything can
