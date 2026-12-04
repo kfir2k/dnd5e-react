@@ -1824,8 +1824,30 @@ button.doll-armtxt{font:inherit;color:inherit;background:none;border:none;paddin
 
 /* ===== Add a Condition — a small centered modal (.modal-bg/.modal, same idiom as the weapon
    picker) with one-tap preset buttons. ===== */
-.modal.cond-modal{max-width:400px}
-.ck-cond-grid{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto}
+/* Grouped cards, each with its rule on it; search on top; what's on sits above the groups. */
+.modal.cond-modal{max-width:760px}
+.cond-search{width:100%;margin:2px 0 8px}
+.cond-active{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+.cond-active-chip{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--red);color:#e08a80;
+  background:rgba(192,80,70,.12);border-radius:999px;padding:2px 4px 2px 10px;font-size:.84rem;
+}
+.cond-active-chip.buff{border-color:var(--gold);color:var(--gold-lt);background:rgba(201,162,39,.12)}
+.cond-active-chip button{background:none;border:none;color:inherit;cursor:pointer;font-size:.8rem;padding:0 4px}
+.ck-cond-grid{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow-y:auto;padding-inline-end:2px}
+.cond-group-h{margin:0 0 5px;font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold-dim)}
+.cond-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.ck-cond-btn.cond-card{flex-direction:column;align-items:flex-start;gap:3px;padding:8px 11px}
+.cond-card-name{font-family:'Cinzel',serif;font-size:.86rem;color:var(--text)}
+.ck-cond-btn.on .cond-card-name{color:inherit}
+.cond-card-blurb{font-family:'Crimson Pro',serif;font-size:.84rem;line-height:1.3;color:var(--muted);text-transform:none;letter-spacing:0}
+.cond-lvl{display:inline-flex;align-items:center;gap:6px}
+.cond-lvl button{
+  width:24px;height:24px;border-radius:5px;border:1px solid var(--border-lt);background:var(--panel2);
+  color:var(--gold-lt);cursor:pointer;line-height:1;
+}
+.cond-lvl button:disabled{opacity:.35;cursor:default}
+.cond-lvl b{font-size:.82rem;color:var(--gold-lt)}
 .ck-cond-btn{
   display:flex;align-items:center;gap:8px;background:var(--panel3);border:1px solid var(--border-lt);
   border-radius:8px;color:var(--muted);font-size:.88rem;padding:9px 12px;cursor:pointer;text-align:start;
@@ -2068,6 +2090,49 @@ button.doll-armtxt{font:inherit;color:inherit;background:none;border:none;paddin
 .lib-results .item:hover,.lib-results .item.hi{background:var(--panel3)}
 .lib-results .item small{display:block;color:var(--muted);font-size:.73rem;margin-top:1px;font-style:italic}
 .lib-results .empty{padding:12px;color:var(--faint);font-style:italic;font-size:.85rem}
+/* The feature picker: one search over every library, opening a wide panel with filters, ranked rows and
+   a preview. The panel spans the whole edit bar instead of the narrow dropdown the other searches use. */
+.fp{position:relative;flex:1 1 100%;min-width:0}
+.fx-addrow .fp{flex:1 1 100%}
+.fp .fp-search{width:100%;flex:1 1 auto}
+.lib-results.fp-panel{width:100%;max-width:none;max-height:min(70vh,620px);overflow:hidden;flex-direction:column}
+.lib-results.fp-panel.open{display:flex}
+.fp-filters{
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--border);
+  background:var(--panel2);
+}
+.fp-chip{
+  background:transparent;border:1px solid var(--border-lt);border-radius:999px;color:var(--muted);
+  font-size:.78rem;padding:3px 11px;cursor:pointer;
+}
+.fp-chip:hover{border-color:var(--gold-dim);color:var(--text)}
+.fp-chip.on{background:var(--gold-dim);border-color:var(--gold);color:var(--gold-lt)}
+.fp-filters .lib-scope{margin-inline-start:auto}
+.fp-list{overflow-y:auto;flex:1;min-height:0}
+.lib-results .item.fp-row{padding:8px 12px;border-inline-start:3px solid transparent}
+.lib-results .item.fp-row.sel{background:var(--panel3);border-inline-start-color:var(--gold)}
+.fp-row.locked .fp-name{opacity:.6}
+.fp-row-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.fp-name{font-weight:700;color:var(--gold-lt);font-size:.93rem}
+.fp-src{color:var(--faint);font-size:.74rem}
+.fp-add{
+  margin-inline-start:auto;background:transparent;border:1px solid var(--gold-dim);border-radius:6px;
+  color:var(--gold);font-size:.74rem;padding:2px 10px;cursor:pointer;white-space:nowrap;
+}
+.fp-add:hover{background:var(--gold-dim);color:var(--gold-lt)}
+.fp-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.fp-badges:empty{display:none}
+.fp-badge{font-size:.68rem;border:1px solid var(--border-lt);border-radius:4px;padding:0 6px;color:var(--muted)}
+.fp-badge.have{border-color:var(--green);color:var(--green)}
+.fp-badge.locked{border-color:var(--gold-dim);color:var(--gold-dim)}
+.lib-results .item small.fp-desc{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;
+}
+.fp-preview{margin-top:6px;font-size:.84rem;line-height:1.4}
+.fp-text{margin:0 0 4px;color:var(--text)}
+.fp-fx{margin:0;padding-inline-start:18px;color:var(--ember-lt)}
+.fp-fx li.side{color:#f0a196}
+.fp-modes{margin:4px 0 0;color:var(--muted)}
 
 /* Gear Index modal — a real modal instead of a focus/blur dropdown, so opening it is a single
    deterministic click and it stays open while you tap in several items. */

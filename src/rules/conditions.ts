@@ -25,6 +25,35 @@ export const STATE_PRESETS = (() => {
   });
   return list;
 })();
+// How the condition picker groups the presets, so a player scanning for "can I still act?" or "am I
+// slowed?" finds it under the question it answers. A preset missing here lands in the last group.
+export const CONDITION_GROUPS: { label: string; keys: string[] }[] = [
+  { label: "Can't act", keys: ['incapacitated', 'paralyzed', 'petrified', 'stunned', 'unconscious'] },
+  { label: 'Senses', keys: ['blinded', 'deafened', 'invisible'] },
+  { label: 'Movement', keys: ['grappled', 'prone', 'restrained'] },
+  { label: 'Mind', keys: ['charmed', 'frightened'] },
+  { label: 'Body', keys: ['poisoned', 'exhaustion'] },
+  { label: 'Yours', keys: ['raging'] },
+];
+export function conditionGroups() {
+  const placed = new Set(CONDITION_GROUPS.flatMap(g => g.keys));
+  return CONDITION_GROUPS.map((g, i) => ({
+    label: g.label,
+    presets: [
+      ...g.keys.map(k => statePresetFor(k)).filter(p => !!p),
+      ...(i === CONDITION_GROUPS.length - 1 ? STATE_PRESETS.filter(p => !placed.has(p.key)) : []),
+    ] as typeof STATE_PRESETS,
+  }));
+}
+/** Exhaustion's six levels, one line each (RULES_DB's Exhaustion text, split). */
+export const EXHAUSTION_LEVELS = [
+  'Disadvantage on ability checks',
+  'Speed halved',
+  'Disadvantage on attack rolls and saving throws',
+  'Hit point maximum halved',
+  'Speed reduced to 0',
+  'Death',
+];
 export function statePresetFor(key: string) {
   return STATE_PRESETS.find(p => p.key === key);
 }

@@ -6,9 +6,8 @@ import { useClickAway } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
 import { Area, BindArea, Field, Pick } from '../../components/fields';
 import { AB_COLOR } from '../../components/glyphs';
-import { BACKGROUND_LIB } from '../../data/backgrounds';
 import { ABILITIES, SKILLS } from '../../data/classes-races';
-import { FEATURE_LIB, LANGUAGES, PROFICIENCIES, RACE_LIB } from '../../data/libraries';
+import { LANGUAGES, PROFICIENCIES } from '../../data/libraries';
 import {
   featHasSide,
   fxAmount,
@@ -19,9 +18,6 @@ import {
 } from '../../rules/effects';
 import {
   ADD_TEMPLATES,
-  backgroundEntryIsMine,
-  backgroundEntryToFeature,
-  classIdFromGroupName,
   FEAT_GROUP_DEFS,
   FX_STATS,
   featureGroupKind,
@@ -31,20 +27,18 @@ import {
   fxChipLabel,
   hasMutagencraft,
   isMutagen,
-  libEntryIsMine,
   libEntryToFeature,
   mutBrewCap,
   mutFormulaCap,
   mutLib,
-  raceEntryIsMine,
-  raceEntryToFeature,
   srcKindMeta,
 } from '../../rules/features';
 import { S } from '../../store/state';
 import type { FxDraft } from '../../store/ui';
 import { ui } from '../../store/ui';
-import type { Effect, Feature, FeatureSource, LibEntry, NamedEntry } from '../../types';
-import { capLetter, fmt, num, setPath, srch } from '../../util';
+import type { Effect, Feature, FeatureSource, NamedEntry } from '../../types';
+import { capLetter, fmt, num, setPath } from '../../util';
+import { FeaturePicker } from './FeaturePicker';
 import { switchFeature } from './switches';
 export function skillPickView(i: number, checked: string[]) {
   return (
@@ -547,39 +541,6 @@ const LibraryInner = observer(<T,>(p: InnerProps<T>) => {
   );
 }) as <T>(p: InnerProps<T>) => ReactNode;
 
-const libMatches = (e: LibEntry, q: string) =>
-  !q || srch(e.n).includes(q) || srch(e.g).includes(q) || srch(e.d || '').includes(q);
-const scoped = (lib: LibEntry[], mine: (e: LibEntry) => boolean) => (q: string) => {
-  const order = [...new Set(lib.map(e => e.g))];
-  return lib
-    .filter(e => (!ui.libScopeMine || mine(e)) && libMatches(e, q))
-    .sort((a, b) => order.indexOf(a.g) - order.indexOf(b.g));
-};
-const entryRow = (e: LibEntry, level: boolean) => (
-  <>
-    {`${e.combat ? '⚔ ' : ''}${level && e.l ? `${e.l} · ` : ''}${e.n}`}
-    <small>{e.d || ''}</small>
-  </>
-);
-const scopeHint = (what: string) =>
-  `No matches${ui.libScopeMine ? ` — "Mine only" is on, tap it to search ${what}` : ''}`;
-
-// "Smart" add: library entries already know if they're combat-relevant and how many uses per rest, so a
-// feature like Action Surge shows up on the Combat tab immediately. "Cleric — Life Domain" groups are
-// subclass features and get their own source kind.
-function addLibFeature(ent: LibEntry) {
-  const isSub = ent.g.includes(' — ');
-  const source: FeatureSource =
-    ent.g === 'Feats'
-      ? { kind: 'feat' }
-      : {
-          kind: isSub ? 'subclass' : 'class',
-          classId: classIdFromGroupName(ent.g),
-          className: ent.g,
-          ...(isSub ? { subclassName: ent.g.split(' — ')[1] } : {}),
-        };
-  S.features.push(libEntryToFeature(ent, source));
-}
 function addBlank(source: FeatureSource) {
   S.features.push({ ...ADD_TEMPLATES.features(), source });
   requestAnimationFrame(() => {
@@ -1395,83 +1356,7 @@ export const FeaturesPage = observer(() => {
           id="featuresEditBar"
           style={{ margin: '0 0 12px', display: locked ? 'none' : undefined }}
         >
-          <div
-            style={{
-              position: 'relative',
-              flex: '0 0 300px',
-            }}
-          >
-            <Library
-              id="libSearch"
-              panelId="libResults"
-              style={{ width: '100%' }}
-              placeholder="+ Search class features & feats…"
-              entries={scoped(FEATURE_LIB, libEntryIsMine)}
-              group={e => e.g}
-              render={e => entryRow(e, true)}
-              onPick={addLibFeature}
-              empty={scopeHint('the whole library')}
-            />
-          </div>
-          <div
-            style={{
-              position: 'relative',
-              flex: '0 0 260px',
-            }}
-          >
-            <Library
-              id="raceSearch"
-              panelId="raceResults"
-              style={{ width: '100%' }}
-              placeholder="+ Search race traits…"
-              entries={scoped(RACE_LIB, raceEntryIsMine)}
-              group={e => e.g}
-              render={e => entryRow(e, false)}
-              onPick={e => {
-                S.features.push(raceEntryToFeature(e, { kind: 'race', raceName: e.g }));
-              }}
-              empty={scopeHint('every heritage')}
-            />
-          </div>
-          <div
-            style={{
-              position: 'relative',
-              flex: '0 0 240px',
-            }}
-          >
-            <Library
-              id="backgroundSearch"
-              panelId="backgroundResults"
-              style={{ width: '100%' }}
-              placeholder="+ Search background traits…"
-              entries={scoped(BACKGROUND_LIB, backgroundEntryIsMine)}
-              group={e => e.g}
-              render={e => entryRow(e, false)}
-              onPick={e => {
-                S.features.push(backgroundEntryToFeature(e, { kind: 'background', backgroundName: e.g }));
-              }}
-              empty={scopeHint('every background')}
-            />
-          </div>
-          <button
-            type="button"
-            className={`lib-scope${ui.libScopeMine ? ' on' : ''}`}
-            id="libScope"
-            title="Narrow all three searches to what your class, subclass, heritage and background actually give you"
-            onClick={() => {
-              ui.libScopeMine = !ui.libScopeMine;
-            }}
-          >
-            {ui.libScopeMine ? '⌾ Mine only' : '◎ Whole library'}
-          </button>
-          <span
-            className="prep-note"
-            style={{
-              margin: '0',
-            }}
-          >
-            effects come pre-attached
-          </span>
+          <FeaturePicker />
         </div>
         <div className="fv-toggle" id="featuresViewToggle">
           <button

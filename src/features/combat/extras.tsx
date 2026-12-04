@@ -1,6 +1,6 @@
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
-import { Children, useEffect, useRef } from 'react';
+import { Children, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CloseX, gi, Modal } from '../../components/common';
 import { Field } from '../../components/fields';
@@ -9,7 +9,7 @@ import { ABILITIES, SKILLS } from '../../data/classes-races';
 import { RULES_DB } from '../../data/rules';
 import { atkSummary } from '../../rules/attacks';
 import { ck } from '../../rules/cockpit';
-import { STATE_PRESETS, statePresetFor } from '../../rules/conditions';
+import { conditionGroups, EXHAUSTION_LEVELS, statePresetFor } from '../../rules/conditions';
 import {
   allFx,
   fxAmount,
@@ -27,27 +27,84 @@ import { saveTotal, skillTotal } from '../../rules/tempMods';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
 import type { Condition } from '../../types';
-import { fmt, num } from '../../util';
+import { fmt, num, srch } from '../../util';
 import { toggleFeature } from '../features/FeaturesPage';
 import { addConditionByName, toggleCondition } from '../skills/SkillsPage';
 import { atkCondBonusView } from './Attacks';
 import { consumeItem } from './cards';
+
 // The condition-picker — a small centered modal (same .modal-bg/.modal idiom as the weapon
 // picker) with one-tap preset buttons. Tapping a preset toggles it on/off; the modal stays open
 // so several can be added in one go, and the custom-text row underneath covers anything not in
 // STATE_PRESETS.
-export function conditionPresetGridView() {
-  const activeKeys = new Set(S.states.map(s => s.key).filter(Boolean));
-  return STATE_PRESETS.map((p, ix) => (
-    <button
-      key={ix}
-      className={`ck-cond-btn ${p.bad ? 'bad' : 'buff'} ${activeKeys.has(p.key) ? 'on' : ''}`}
-      onClick={() => toggleCondition(p.key, true)}
-      title={p.blurb}
-    >
-      {p.name}
-    </button>
-  ));
+// ---------- Condition picker ----------
+// Grouped by the question each answers (can I act? can I see? can I move?), each card with its one-line
+// rule, so nothing hides behind a hover. Tapping toggles it and the picker stays open for the next one;
+// what's already on sits at the top with ✕. Exhaustion carries its level (1–6) and that level's effect.
+const condMatches = (q: string, name: string, blurb: string) => !q || srch(name).includes(q) || srch(blurb).includes(q);
+export function exhaustionLevel(s: Condition) {
+  return Math.min(6, Math.max(1, num(s.lvl) || 1));
+}
+function stepExhaustion(e: React.MouseEvent, s: Condition, d: number) {
+  e.stopPropagation();
+  s.lvl = Math.min(6, Math.max(1, exhaustionLevel(s) + d));
+}
+const ExhaustionStepper = observer(({ s }: { s: Condition }) => {
+  const L = exhaustionLevel(s);
+  return (
+    <span className="cond-lvl" onClick={e => e.stopPropagation()}>
+      <button type="button" onClick={e => stepExhaustion(e, s, -1)} aria-label="One level less" disabled={L <= 1}>
+        −
+      </button>
+      <b>{`Level ${L}`}</b>
+      <button type="button" onClick={e => stepExhaustion(e, s, 1)} aria-label="One level more" disabled={L >= 6}>
+        +
+      </button>
+    </span>
+  );
+});
+export const ConditionPicker = observer(({ q }: { q: string }) => {
+  const groups = conditionGroups()
+    .map(g => ({ ...g, presets: g.presets.filter(p => condMatches(q, p.name, p.blurb)) }))
+    .filter(g => g.presets.length);
+  if (!groups.length) return <p className="prep-note">No condition matches — add it as a custom one below.</p>;
+  return (
+    <>
+      {groups.map(g => (
+        <section key={g.label} className="cond-group">
+          <h3 className="cond-group-h">{g.label}</h3>
+          <div className="cond-cards">
+            {g.presets.map(p => {
+              const st = S.states.find(x => x.key === p.key);
+              return (
+                <button
+                  key={p.key}
+                  type="button"
+                  className={`ck-cond-btn cond-card ${p.bad ? 'bad' : 'buff'} ${st ? 'on' : ''}`}
+                  onClick={() => toggleCondition(p.key, true)}
+                  aria-pressed={!!st}
+                >
+                  <span className="cond-card-name">{`${st ? '✓ ' : ''}${p.name}`}</span>
+                  {p.key === 'exhaustion' && st ? (
+                    <>
+                      <ExhaustionStepper s={st} />
+                      <span className="cond-card-blurb">{exhaustionText(exhaustionLevel(st))}</span>
+                    </>
+                  ) : (
+                    <span className="cond-card-blurb">{p.blurb}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </>
+  );
+});
+/** "Speed halved" … — every level's effect up to L (they stack). */
+export function exhaustionText(L: number) {
+  return EXHAUSTION_LEVELS.slice(0, L).join(' · ');
 }
 export function customStatsPanelView() {
   const formulas = fxStatFormulas(),
@@ -442,7 +499,9 @@ export const StatesList = observer(() => (
             onClick={e => tapConditionChip(e, s.id)}
           >
             <span className="ck-cond-main">
-              <span className="ck-cond-name">{s.name}</span>
+              <span className="ck-cond-name">
+                {s.key === 'exhaustion' ? `${s.name} ${exhaustionLevel(s)}` : s.name}
+              </span>
               {durHtml}
               <button
                 className="ck-cond-del"
@@ -455,7 +514,12 @@ export const StatesList = observer(() => (
                 ✕
               </button>
             </span>
-            {p && p.blurb ? <span className="ck-cond-blurb">{p.blurb}</span> : null}
+            {p && p.blurb ? (
+              <span className="ck-cond-blurb">
+                {s.key === 'exhaustion' ? exhaustionText(exhaustionLevel(s)) : p.blurb}
+              </span>
+            ) : null}
+            {open && s.key === 'exhaustion' ? <ExhaustionStepper s={s} /> : null}
           </span>
         );
       })
@@ -557,8 +621,10 @@ export const RulesDrawer = observer(() => (
 
 export const ConditionsModal = observer(() => {
   const ref = useRef<HTMLInputElement>(null);
+  const [q, setQ] = useState('');
   const close = () => {
     ui.conditions = false;
+    setQ('');
   };
   const add = () => {
     if (ref.current && addConditionByName(ref.current.value)) ref.current.value = '';
@@ -566,9 +632,29 @@ export const ConditionsModal = observer(() => {
   return (
     <Modal open={ui.conditions} onClose={close} className="modal cond-modal" bgId="conditionsModal">
       <CloseX onClick={close} />
-      <h2>Add a Condition</h2>
+      <h2>Conditions</h2>
+      <Field
+        type="text"
+        className="cond-search"
+        placeholder="Search conditions or effects…"
+        value={q}
+        onText={v => setQ(v)}
+      />
+      {S.states.length ? (
+        <div className="cond-active">
+          <span className="ck-k">Active</span>
+          {S.states.map(st => (
+            <span key={st.id} className={`cond-active-chip ${statePresetFor(st.key)?.bad === false ? 'buff' : 'bad'}`}>
+              {st.key === 'exhaustion' ? `${st.name} ${exhaustionLevel(st)}` : st.name}
+              <button type="button" onClick={() => removeCondition(st.id)} title="Remove" aria-label="Remove">
+                ✕
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : null}
       <div className="ck-cond-grid" id="ckCondGrid">
-        {conditionPresetGridView()}
+        <ConditionPicker q={q.trim().toLowerCase()} />
       </div>
       <div className="fx-addrow" style={{ marginTop: '12px' }}>
         <Field

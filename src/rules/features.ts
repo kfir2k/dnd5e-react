@@ -4,7 +4,16 @@ import { FEATS, FEATURE_LIB } from '../data/libraries';
 import { S } from '../store/state';
 import type { Attack, Effect, Feature, FeatureSource, LibEntry, Note } from '../types';
 import { num } from '../util';
-import { fmtAmount, fxValLabel, raceInfo, usesLvValue, usesScaleValue, usesUnlimited, xSkills } from './effects';
+import {
+  fmtAmount,
+  fxDescribe,
+  fxValLabel,
+  raceInfo,
+  usesLvValue,
+  usesScaleValue,
+  usesUnlimited,
+  xSkills,
+} from './effects';
 import { raceTraitApplies } from './grants';
 import { nextSessionLabel } from './notes';
 export const FX_STATS: Record<string, string> = {
@@ -53,7 +62,8 @@ export function fxChipLabel(x: Effect) {
     const amt = String(x.n ?? '').trim();
     return `★ ${FX_STATS[x.stat!]}${amt ? ' ' + fmtAmount(x.n) : ''}${x.cond ? ' (' + x.cond + ')' : ''}`;
   }
-  return '?';
+  // The Combat kinds (dmg, resist, atknote, attack, acbase) read as the same sentence Combat's Active list uses.
+  return fxDescribe({ title: '', fx: [x] } as unknown as Feature)[0]?.text || 'Effect';
 }
 // Maps a FEATURE_LIB group name ("Barbarian", "Ranger — Gloom Stalker") back to a CLASSES key,
 // so a class feature can wear its owning class's own icon/color (the same ones the Build screen

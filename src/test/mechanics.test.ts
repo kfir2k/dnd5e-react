@@ -20,7 +20,7 @@ import { applyBuild } from '../rules/build';
 import { grantedAttacks } from '../rules/cockpit';
 import { condActive } from '../rules/conditions';
 import { fxDescribe, fxResists, fxStat, fxSummary, usesUnlimited } from '../rules/effects';
-import { costLabel, libEntryToFeature, restEndsToggles, stepValue } from '../rules/features';
+import { costLabel, fxChipLabel, libEntryToFeature, restEndsToggles, stepValue } from '../rules/features';
 import { formLimitNote, inForm, wildShapeLimits } from '../rules/forms';
 import { canBurnSlot, canCreateSlot, dieNow, recoverFits, recoverMaxLv, slotDiceAt } from '../rules/slots';
 import { migrateAll, startDerived } from '../store/migrate';
@@ -511,5 +511,18 @@ describe('Combat "Active now" sentences', () => {
       { text: 'Advantage on melee weapon attacks made with Strength', side: false },
       { text: 'AC: attacks against you have advantage until your next turn', side: true },
     ]);
+  });
+});
+
+describe('Features tab effect chips', () => {
+  it('label every effect kind in words, never "?"', () => {
+    build('barbarian', 5);
+    expect(feat('Rage').fx.map(fxChipLabel)).toEqual([
+      '★ Strength save: advantage (while raging)',
+      '★ Athletics: advantage (while raging)',
+      '+2 damage on melee weapon attacks made with Strength',
+      'Resistance to bludgeoning, piercing and slashing damage',
+    ]);
+    for (const e of FEATURE_LIB) for (const x of e.fx || []) expect(fxChipLabel(x), `${e.g} · ${e.n}`).not.toBe('?');
   });
 });

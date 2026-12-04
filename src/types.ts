@@ -251,6 +251,8 @@ export interface Condition {
   name: string;
   key: string;
   dur: number | null;
+  /** Exhaustion level (1–6). Absent = 1, written only once changed. */
+  lvl?: number;
 }
 export interface PlanStep {
   key: string;

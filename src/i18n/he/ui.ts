@@ -1642,3 +1642,52 @@ Object.assign(I18N_HE,{
     [/^Unarmored AC = (.+)$/,m=>`AC ללא שריון = ${m[1]}`],
   );
 }
+// ---- Condition picker: grouped cards, search, active row, exhaustion levels ----
+Object.assign(I18N_HE,{
+  'Conditions':'מצבים',
+  'Search conditions or effects…':'חיפוש מצבים או השפעות…',
+  "Can't act":'לא יכול לפעול',
+  'Senses':'חושים',
+  'Movement':'תנועה',
+  'Mind':'תודעה',
+  'Body':'גוף',
+  'Yours':'שלך',
+  'No condition matches — add it as a custom one below.':'אין מצב מתאים — אפשר להוסיף אותו כמצב מותאם למטה.',
+  'One level less':'רמה אחת פחות',
+  'One level more':'רמה אחת יותר',
+  'Disadvantage on ability checks':'חיסרון בבדיקות תכונה',
+  'Speed halved':'המהירות מחולקת בחצי',
+  'Disadvantage on attack rolls and saving throws':'חיסרון בגלגולי התקפה ובהצלות',
+  'Hit point maximum halved':'מקסימום נקודות החיים מחולק בחצי',
+  'Speed reduced to 0':'המהירות יורדת ל-0',
+  'Death':'מוות',
+});
+I18N_HE_RX.push(
+  // A switched-on card in the picker: "✓ Prone"
+  [/^✓ (.+)$/,(m,tr,has)=>has(m[1])?`✓ ${tr(m[1])}`:null],
+  // Exhaustion with its level: "Exhaustion 3"; its stacked effects "Disadvantage on ability checks · Speed halved"
+  [/^Exhaustion ([1-6])$/,m=>`תשישות ${m[1]}`],
+  [/^[A-Z][^·]+(?: · [A-Z][^·]+)+$/,(m,tr,has)=>{const p=m[0].split(' · ');return p.every(has)?p.map(tr).join(' · '):null;}],
+);
+// ---- Feature picker: one search over every library ----
+Object.assign(I18N_HE,{
+  '+ Add a feature — search class features, feats, race and background traits…':'+ הוספת יכולת — חיפוש יכולות מקצוע, כישרונות, תכונות גזע ורקע…',
+  'Only what your class, subclass, heritage and background give you (plus feats)':'רק מה שהמקצוע, תת-המקצוע, המוצא והרקע שלך נותנים (וכישרונות)',
+  'Matching names':'שמות תואמים',
+  'Mentioned in the description':'מוזכר בתיאור',
+  '◉ Switch':'◉ מתג',
+  '✓ On your sheet':'✓ בגיליון שלך',
+  'No matches in your own features — switch to "Whole library" to search every book.':'אין התאמות ביכולות שלך — אפשר לעבור ל"כל הספרייה" כדי לחפש בכל הספרים.',
+  'No matches.':'אין התאמות.',
+  'Choose one each time:':'בוחרים אחת בכל פעם:',
+  'Uses per long rest':'שימושים למנוחה ארוכה',
+  'Uses per short rest':'שימושים למנוחה קצרה',
+});
+I18N_HE_RX.push(
+  [/^🔒 Unlocks at level (\d+)$/,m=>`🔒 נפתח ברמה ${m[1]}`],
+  [/^Costs (.+)$/,(m,tr,has)=>has(m[1])?`עולה ${tr(m[1])}`:null],
+  [/^Choose (.+)$/,(m,tr,has)=>has(m[1])?`בחירת ${tr(m[1])}`:null],
+  [/^(\d+) more — keep typing to narrow the list\.$/,m=>`עוד ${m[1]} — אפשר להמשיך להקליד כדי לצמצם את הרשימה.`],
+  // The picker's mode list: "Archer, Chalice, Dragon"
+  [/^[A-Z][\w' -]+(?:, [A-Z][\w' -]+)+$/,(m,tr,has)=>{const p=m[0].split(', ');return p.every(has)?p.map(tr).join(', '):null;}],
+);
