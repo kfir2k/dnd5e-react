@@ -1,6 +1,7 @@
 import { observer } from 'mobx-react-lite';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { useClickAway } from '../../components/common';
+import { CloseX, Modal } from '../../components/common';
+import { dialogOpen, uiConfirm } from '../../components/dialogs';
 import { Field } from '../../components/fields';
 import { BACKGROUND_LIB } from '../../data/backgrounds';
 import { CLASSES } from '../../data/classes-races';
@@ -20,12 +21,11 @@ import type { Feature, FeatureSource, LibEntry } from '../../types';
 import { num, srch } from '../../util';
 
 // ---------- Adding a feature from the libraries ----------
-// One search over everything a sheet can take from the books — class and subclass features, feats, race
-// traits, background traits — instead of three boxes the player had to choose between. Results are ranked
-// (a name that starts with what you typed first, then names that contain it, then entries that only
-// mention it in their text), each row says where it comes from and what kind of thing it is, whether it's
-// already on the sheet or unlocks later, and a tap opens its full text and exactly what it does before
-// adding it.
+// A small "+ Feature" button opens one search over everything a sheet can take from the books — class and
+// subclass features, feats, race traits, background traits. Results are ranked (a name that starts with what
+// you typed first, then names that contain it, then entries that only mention it in their text), each row
+// says where it comes from, whether it's already on the sheet or unlocks later, and a tap anywhere on a row
+// adds it. "Details" opens its full text and exactly what it does without adding it.
 
 type Kind = 'class' | 'subclass' | 'feat' | 'race' | 'background';
 interface PickEntry {
@@ -114,20 +114,31 @@ function badges(e: LibEntry): string[] {
 
 export const FeaturePicker = observer(() => {
   const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="add-btn fp-open" id="featureAddBtn" onClick={() => setOpen(true)}>
+        + Feature
+      </button>
+      {open ? <FeaturePickerModal onClose={() => setOpen(false)} /> : null}
+    </>
+  );
+});
+
+const FeaturePickerModal = observer(({ onClose }: { onClose: () => void }) => {
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<Kind | 'all'>('all');
   const [sel, setSel] = useState(-1);
-  const box = useRef<HTMLDivElement>(null);
+  const [peek, setPeek] = useState(-1);
+  const [added, setAdded] = useState('');
   const list = useRef<HTMLDivElement>(null);
-  useClickAway(box, open, () => setOpen(false));
+  const search = useRef<HTMLInputElement>(null);
   const qq = q.trim().toLowerCase();
+  useEffect(() => search.current?.focus(), []);
 
-  const rows = open
-    ? ALL.filter(p => (kind === 'all' || p.kind === kind) && (!ui.libScopeMine || isMine(p)))
-        .map(p => ({ ...p, s: score(p, qq) }))
-        .filter(p => p.s >= 0)
-        .sort((a, b) => a.s - b.s || Number(isMine(b)) - Number(isMine(a)) || a.order - b.order)
-    : [];
+  const rows = ALL.filter(p => (kind === 'all' || p.kind === kind) && (!ui.libScopeMine || isMine(p)))
+    .map(p => ({ ...p, s: score(p, qq) }))
+    .filter(p => p.s >= 0)
+    .sort((a, b) => a.s - b.s || Number(isMine(b)) - Number(isMine(a)) || a.order - b.order);
   const shown = rows.slice(0, LIMIT);
   // Keep the highlighted row in view while moving with the arrow keys.
   useEffect(() => {
@@ -144,24 +155,38 @@ export const FeaturePicker = observer(() => {
     }
     return i === 0 || shown[i - 1].e.g !== p.e.g ? p.e.g : null;
   };
-  const add = (i: number) => {
-    const p = shown[i];
-    if (p) addFromLibrary(p);
+  // A tap anywhere on a row adds it. One already on the sheet asks first, so a stray double tap doesn't
+  // leave two copies (some feats can be taken twice, so it isn't refused outright).
+  const add = async (p: PickEntry | undefined) => {
+    if (!p) return;
+    if (
+      onSheet(p.e) &&
+      !(await uiConfirm(`"${p.e.n}" is already on your sheet. Add another copy?`, { ok: 'Add again' }))
+    )
+      return;
+    addFromLibrary(p);
+    setAdded(p.e.n);
+  };
+  const close = () => {
+    if (!dialogOpen()) onClose();
   };
   return (
-    <div ref={box} className="fp">
+    <Modal open onClose={close} className="modal fp-modal" bgId="featurePickerModal">
+      <div className="fp-head">
+        <h2>Add a feature</h2>
+        <CloseX onClick={close} />
+      </div>
       <Field
         type="text"
         id="libSearch"
         className="fp-search"
-        placeholder="+ Add a feature — search class features, feats, race and background traits…"
+        placeholder="Search class features, feats, race and background traits…"
         autoComplete="off"
+        inputRef={search}
         value={q}
-        onFocus={() => setOpen(true)}
         onText={v => {
           setQ(v);
           setSel(-1);
-          setOpen(true);
         }}
         onKeyDown={e => {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -170,100 +195,113 @@ export const FeaturePicker = observer(() => {
             setSel(Math.max(0, Math.min(shown.length - 1, sel + d)));
           } else if (e.key === 'Enter') {
             e.preventDefault();
-            add(Math.max(sel, 0));
-          } else if (e.key === 'Escape') setOpen(false);
+            add(shown[Math.max(sel, 0)]);
+          }
         }}
       />
-      <div id="libResults" className={`lib-results fp-panel${open ? ' open' : ''}`}>
-        {open ? (
-          <>
-            <div className="fp-filters">
-              {KINDS.map(([k, label]) => (
-                <button
-                  key={k}
-                  type="button"
-                  className={`fp-chip${kind === k ? ' on' : ''}`}
-                  onClick={() => {
-                    setKind(k);
-                    setSel(-1);
+      <div className="fp-filters">
+        {KINDS.map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            className={`fp-chip${kind === k ? ' on' : ''}`}
+            onClick={() => {
+              setKind(k);
+              setSel(-1);
+            }}
+          >
+            {label}
+          </button>
+        ))}
+        <button
+          type="button"
+          className={`lib-scope${ui.libScopeMine ? ' on' : ''}`}
+          id="libScope"
+          title="Only what your class, subclass, heritage and background give you (plus feats)"
+          onClick={() => {
+            ui.libScopeMine = !ui.libScopeMine;
+            setSel(-1);
+          }}
+        >
+          {ui.libScopeMine ? '⌾ Mine only' : '◎ Whole library'}
+        </button>
+      </div>
+      <div id="libResults" className="fp-list" ref={list}>
+        {shown.length ? (
+          shown.map((p, i) => {
+            const h = heading(i);
+            const locked = lockedAt(p);
+            const have = onSheet(p.e);
+            const open = peek === p.order;
+            return (
+              <Fragment key={p.order}>
+                {h ? <div className="grp">{h}</div> : null}
+                <div
+                  className={`item fp-row${sel === i ? ' sel' : ''}${locked ? ' locked' : ''}${have ? ' have' : ''}`}
+                  role="button"
+                  tabIndex={0}
+                  title={`Add "${p.e.n}"`}
+                  onClick={() => add(p)}
+                  onKeyDown={e => {
+                    if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault();
+                      add(p);
+                    }
                   }}
                 >
-                  {label}
-                </button>
-              ))}
-              <button
-                type="button"
-                className={`lib-scope${ui.libScopeMine ? ' on' : ''}`}
-                id="libScope"
-                title="Only what your class, subclass, heritage and background give you (plus feats)"
-                onClick={() => {
-                  ui.libScopeMine = !ui.libScopeMine;
-                  setSel(-1);
-                }}
-              >
-                {ui.libScopeMine ? '⌾ Mine only' : '◎ Whole library'}
-              </button>
-            </div>
-            <div className="fp-list" ref={list}>
-              {shown.length ? (
-                shown.map((p, i) => {
-                  const h = heading(i);
-                  const locked = lockedAt(p);
-                  const have = onSheet(p.e);
-                  const expanded = sel === i;
-                  return (
-                    <Fragment key={p.order}>
-                      {h ? <div className="grp">{h}</div> : null}
-                      <div
-                        className={`item fp-row${expanded ? ' sel' : ''}${locked ? ' locked' : ''}${have ? ' have' : ''}`}
-                        onClick={() => setSel(expanded ? -1 : i)}
-                      >
-                        <div className="fp-row-top">
-                          <span className="fp-name">{p.e.n}</span>
-                          <span className="fp-src">{p.e.g}</span>
-                          {num(p.e.l) > 0 && p.kind !== 'feat' ? (
-                            <span className="fp-src">{`Level ${p.e.l}`}</span>
-                          ) : null}
-                          <button
-                            type="button"
-                            className="fp-add"
-                            onClick={e => {
-                              e.stopPropagation();
-                              addFromLibrary(p);
-                            }}
-                          >
-                            + Add
-                          </button>
-                        </div>
-                        <div className="fp-badges">
-                          {have ? <span className="fp-badge have">✓ On your sheet</span> : null}
-                          {locked ? <span className="fp-badge locked">{`🔒 Unlocks at level ${locked}`}</span> : null}
-                          {badges(p.e).map(b => (
-                            <span key={b} className="fp-badge">
-                              {b}
-                            </span>
-                          ))}
-                        </div>
-                        {expanded ? <FeaturePreview e={p.e} /> : <small className="fp-desc">{p.e.d || ''}</small>}
-                      </div>
-                    </Fragment>
-                  );
-                })
-              ) : (
-                <div className="empty">
-                  {ui.libScopeMine
-                    ? 'No matches in your own features — switch to "Whole library" to search every book.'
-                    : 'No matches.'}
+                  <div className="fp-row-top">
+                    <span className="fp-plus" aria-hidden="true">
+                      +
+                    </span>
+                    <span className="fp-name">{p.e.n}</span>
+                    <span className="fp-src">{p.e.g}</span>
+                    {num(p.e.l) > 0 && p.kind !== 'feat' ? <span className="fp-src">{`Level ${p.e.l}`}</span> : null}
+                    <button
+                      type="button"
+                      className={`fp-more${open ? ' on' : ''}`}
+                      aria-expanded={open}
+                      onClick={e => {
+                        e.stopPropagation();
+                        setPeek(open ? -1 : p.order);
+                      }}
+                    >
+                      {open ? 'Less ▴' : 'Details ▾'}
+                    </button>
+                  </div>
+                  <div className="fp-badges">
+                    {have ? <span className="fp-badge have">✓ On your sheet</span> : null}
+                    {locked ? <span className="fp-badge locked">{`🔒 Unlocks at level ${locked}`}</span> : null}
+                    {badges(p.e).map(b => (
+                      <span key={b} className="fp-badge">
+                        {b}
+                      </span>
+                    ))}
+                  </div>
+                  {open ? <FeaturePreview e={p.e} /> : <small className="fp-desc">{p.e.d || ''}</small>}
                 </div>
-              )}
-              {rows.length > LIMIT ? (
-                <div className="empty">{`${rows.length - LIMIT} more — keep typing to narrow the list.`}</div>
-              ) : null}
-            </div>
-          </>
+              </Fragment>
+            );
+          })
+        ) : (
+          <div className="empty">
+            {ui.libScopeMine
+              ? 'No matches in your own features — switch to "Whole library" to search every book.'
+              : 'No matches.'}
+          </div>
+        )}
+        {rows.length > LIMIT ? (
+          <div className="empty">{`${rows.length - LIMIT} more — keep typing to narrow the list.`}</div>
         ) : null}
       </div>
-    </div>
+      <div className="fp-foot" aria-live="polite">
+        <span className={`fp-added${added ? ' ok' : ''}`}>
+          {added ? `Added "${added}"` : 'Tap a feature to add it to your sheet.'}
+        </span>
+        <button type="button" className="add-btn" onClick={close}>
+          Done
+        </button>
+      </div>
+    </Modal>
   );
 });
 /** The full text, and what it does in plain sentences (the same ones Combat's Active list uses). */

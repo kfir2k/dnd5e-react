@@ -2090,16 +2090,19 @@ button.doll-armtxt{font:inherit;color:inherit;background:none;border:none;paddin
 .lib-results .item:hover,.lib-results .item.hi{background:var(--panel3)}
 .lib-results .item small{display:block;color:var(--muted);font-size:.73rem;margin-top:1px;font-style:italic}
 .lib-results .empty{padding:12px;color:var(--faint);font-style:italic;font-size:.85rem}
-/* The feature picker: one search over every library, opening a wide panel with filters, ranked rows and
-   a preview. The panel spans the whole edit bar instead of the narrow dropdown the other searches use. */
-.fp{position:relative;flex:1 1 100%;min-width:0}
-.fx-addrow .fp{flex:1 1 100%}
-.fp .fp-search{width:100%;flex:1 1 auto}
-.lib-results.fp-panel{width:100%;max-width:none;max-height:min(70vh,620px);overflow:hidden;flex-direction:column}
-.lib-results.fp-panel.open{display:flex}
+/* The feature picker: a small "+ Feature" button opening a modal with one search over every library,
+   filter chips and ranked rows. A tap anywhere on a row adds it; "Details" opens the preview instead. */
+.fv-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.fv-bar .fv-toggle{margin-bottom:0}
+.fv-bar .fx-addrow{margin-top:0}
+.fx-addrow .fp-open{margin-top:0;padding:6px 16px}
+.modal.fp-modal{max-width:720px;display:flex;flex-direction:column;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px)}
+.fp-modal .fp-search{width:100%;margin:2px 0 8px}
+.fp-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.fp-head h2{margin:0;flex:1}
+.modal.fp-modal .fp-head .close-x{float:none}
 .fp-filters{
-  display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--border);
-  background:var(--panel2);
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 0 9px;border-bottom:1px solid var(--border);
 }
 .fp-chip{
   background:transparent;border:1px solid var(--border-lt);border-radius:999px;color:var(--muted);
@@ -2108,26 +2111,43 @@ button.doll-armtxt{font:inherit;color:inherit;background:none;border:none;paddin
 .fp-chip:hover{border-color:var(--gold-dim);color:var(--text)}
 .fp-chip.on{background:var(--gold-dim);border-color:var(--gold);color:var(--gold-lt)}
 .fp-filters .lib-scope{margin-inline-start:auto}
-.fp-list{overflow-y:auto;flex:1;min-height:0}
-.lib-results .item.fp-row{padding:8px 12px;border-inline-start:3px solid transparent}
-.lib-results .item.fp-row.sel{background:var(--panel3);border-inline-start-color:var(--gold)}
+.fp-list{overflow-y:auto;flex:1;min-height:120px;margin:0 -22px;border-bottom:1px solid var(--border)}
+.fp-list .grp{
+  color:var(--gold);font-size:.68rem;letter-spacing:1.6px;text-transform:uppercase;
+  font-family:'Cinzel',serif;padding:9px 22px 4px;
+}
+.fp-list .empty{padding:12px 22px;color:var(--faint);font-style:italic;font-size:.85rem}
+.fp-row{
+  padding-block:8px;padding-inline:19px 22px;cursor:pointer;font-size:.88rem;color:var(--text);
+  border-top:1px solid #2a2318;border-inline-start:3px solid transparent;-webkit-tap-highlight-color:transparent;
+}
+.fp-list .grp + .fp-row{border-top:none}
+.fp-row:hover,.fp-row:focus-visible{background:var(--panel3);outline:none}
+.fp-row.sel{background:var(--panel3);border-inline-start-color:var(--gold)}
+.fp-row:active{background:var(--gold-dim)}
 .fp-row.locked .fp-name{opacity:.6}
 .fp-row-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.fp-plus{color:var(--gold);font-weight:700;width:.8em;text-align:center}
 .fp-name{font-weight:700;color:var(--gold-lt);font-size:.93rem}
 .fp-src{color:var(--faint);font-size:.74rem}
-.fp-add{
-  margin-inline-start:auto;background:transparent;border:1px solid var(--gold-dim);border-radius:6px;
-  color:var(--gold);font-size:.74rem;padding:2px 10px;cursor:pointer;white-space:nowrap;
+.fp-more{
+  margin-inline-start:auto;background:transparent;border:1px solid var(--border-lt);border-radius:6px;
+  color:var(--muted);font-size:.72rem;padding:2px 9px;cursor:pointer;white-space:nowrap;
 }
-.fp-add:hover{background:var(--gold-dim);color:var(--gold-lt)}
+.fp-more:hover,.fp-more.on{border-color:var(--gold-dim);color:var(--gold-lt)}
 .fp-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .fp-badges:empty{display:none}
 .fp-badge{font-size:.68rem;border:1px solid var(--border-lt);border-radius:4px;padding:0 6px;color:var(--muted)}
 .fp-badge.have{border-color:var(--green);color:var(--green)}
 .fp-badge.locked{border-color:var(--gold-dim);color:var(--gold-dim)}
-.lib-results .item small.fp-desc{
+small.fp-desc{
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;
+  color:var(--muted);font-size:.73rem;font-style:italic;
 }
+.fp-foot{display:flex;align-items:center;gap:10px;padding-top:12px}
+.fp-added{flex:1;color:var(--muted);font-size:.82rem;font-style:italic}
+.fp-added.ok::before{content:"✓ ";color:var(--green)}
+.fp-foot .add-btn{margin-top:0;padding:6px 18px}
 .fp-preview{margin-top:6px;font-size:.84rem;line-height:1.4}
 .fp-text{margin:0 0 4px;color:var(--text)}
 .fp-fx{margin:0;padding-inline-start:18px;color:var(--ember-lt)}

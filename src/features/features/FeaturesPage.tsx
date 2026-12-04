@@ -1351,32 +1351,31 @@ export const FeaturesPage = observer(() => {
             {locked ? '🔒' : '🔓'}
           </button>
         </h2>
-        <div
-          className="fx-addrow"
-          id="featuresEditBar"
-          style={{ margin: '0 0 12px', display: locked ? 'none' : undefined }}
-        >
-          <FeaturePicker />
-        </div>
-        <div className="fv-toggle" id="featuresViewToggle">
-          <button
-            type="button"
-            className={S.featuresView !== 'level' ? 'on' : ''}
-            onClick={() => {
-              S.featuresView = 'source';
-            }}
-          >
-            By Source
-          </button>
-          <button
-            type="button"
-            className={S.featuresView === 'level' ? 'on' : ''}
-            onClick={() => {
-              S.featuresView = 'level';
-            }}
-          >
-            By Level
-          </button>
+        {/* One toolbar row: the view switch, and (unlocked) "+ Feature" at the far end. */}
+        <div className="fv-bar">
+          <div className="fv-toggle" id="featuresViewToggle">
+            <button
+              type="button"
+              className={S.featuresView !== 'level' ? 'on' : ''}
+              onClick={() => {
+                S.featuresView = 'source';
+              }}
+            >
+              By Source
+            </button>
+            <button
+              type="button"
+              className={S.featuresView === 'level' ? 'on' : ''}
+              onClick={() => {
+                S.featuresView = 'level';
+              }}
+            >
+              By Level
+            </button>
+          </div>
+          <div className="fx-addrow" id="featuresEditBar" style={locked ? { display: 'none' } : undefined}>
+            <FeaturePicker />
+          </div>
         </div>
         <div id="featureList">
           <FeatureList />

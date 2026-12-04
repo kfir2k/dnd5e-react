@@ -926,6 +926,8 @@ I18N_HE_RX.push(
   [/^Unequipped (.+)$/,m=>`הוסר: ${m[1]}`],
   [/^(.+) is not on the armor table$/,m=>`${m[1]} אינו בטבלת השריונות`],
   [/^(.+) is not a shield$/,m=>`${m[1]} אינו מגן`],
+  // The feature picker: Added "Rage" (before the general "Added …" below, so the name is translated)
+  [/^Added "(.+)"$/,(m,tr)=>`נוספה: "${tr(m[1])}"`],
   [/^Added (\d+) items?$/,m=>heN(m[1],'נוסף פריט אחד',`נוספו ${m[1]} פריטים`)],
   [/^Added (.+) \+ (\d+) craftable items$/,m=>`נוסף ${m[1]} + ${m[2]} פריטים ניתנים לייצור`],
   [/^Added (.+) — (\d+) items$/,m=>`נוסף ${m[1]} — ${m[2]} פריטים`],
@@ -1671,7 +1673,13 @@ I18N_HE_RX.push(
 );
 // ---- Feature picker: one search over every library ----
 Object.assign(I18N_HE,{
-  '+ Add a feature — search class features, feats, race and background traits…':'+ הוספת יכולת — חיפוש יכולות מקצוע, כישרונות, תכונות גזע ורקע…',
+  '+ Feature':'+ יכולת',
+  'Add a feature':'הוספת יכולת',
+  'Search class features, feats, race and background traits…':'חיפוש יכולות, כישרונות ותכונות…',
+  'Details ▾':'פרטים ▾',
+  'Less ▴':'פחות ▴',
+  'Tap a feature to add it to your sheet.':'הקשה על יכולת מוסיפה אותה לגיליון.',
+  'Add again':'להוסיף שוב',
   'Only what your class, subclass, heritage and background give you (plus feats)':'רק מה שהמקצוע, תת-המקצוע, המוצא והרקע שלך נותנים (וכישרונות)',
   'Matching names':'שמות תואמים',
   'Mentioned in the description':'מוזכר בתיאור',
@@ -1684,6 +1692,8 @@ Object.assign(I18N_HE,{
   'Uses per short rest':'שימושים למנוחה קצרה',
 });
 I18N_HE_RX.push(
+  [/^Add "(.+)"$/,(m,tr)=>`להוסיף את "${tr(m[1])}"`],
+  [/^"(.+)" is already on your sheet\. Add another copy\?$/,(m,tr)=>`"${tr(m[1])}" כבר בגיליון שלך. להוסיף עותק נוסף?`],
   [/^🔒 Unlocks at level (\d+)$/,m=>`🔒 נפתח ברמה ${m[1]}`],
   [/^Costs (.+)$/,(m,tr,has)=>has(m[1])?`עולה ${tr(m[1])}`:null],
   [/^Choose (.+)$/,(m,tr,has)=>has(m[1])?`בחירת ${tr(m[1])}`:null],
