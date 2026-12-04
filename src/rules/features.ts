@@ -218,23 +218,36 @@ export function restEndsToggles(kind: 'short' | 'long' = 'long') {
 }
 // ----- Spending uses -----
 // The feature whose uses something spends: its own (cost), or another one named by costFrom
-// (Wild Companion and Starry Form spend Wild Shape uses). Matched by title.
+// (Wild Companion and Starry Form spend Wild Shape uses). Matched by title — or by the same title with a
+// class note after it, so an oath's option finds "Channel Divinity (Paladin)" (one pool, as the
+// multiclassing rules have it: a second class with Channel Divinity adds options, not uses).
 export function costSource(f: Feature): Feature | null {
-  if (f.costFrom) return (S.features || []).find(o => o !== f && o.title === f.costFrom) || null;
-  return num(f.cost) > 0 ? f : null;
+  if (f.costFrom) {
+    const list = (S.features || []).filter(o => o !== f);
+    return (
+      list.find(o => o.title === f.costFrom) || list.find(o => (o.title || '').startsWith(`${f.costFrom} (`)) || null
+    );
+  }
+  return num(f.cost) > 0 || f.costOpts?.length ? f : null;
 }
-export function costAmount(f: Feature) {
-  return Math.max(1, num(f.cost) || 1);
+export function costAmount(f: Feature, n?: number) {
+  return Math.max(1, num(n ?? f.cost) || 1);
+}
+/** "1", or "1–3" when the cost is chosen each time. */
+export function costLabel(f: Feature) {
+  const o = f.costOpts || [];
+  return o.length > 1 ? `${Math.min(...o)}–${Math.max(...o)}` : String(costAmount(f, o[0]));
 }
 export function usesLeft(f: Feature) {
   if (usesUnlimited(f)) return Infinity;
   return Math.max(0, num(f.usesMax) - num(f.usesUsed));
 }
-/** Spend what switching `f` on costs. Never refuses — caps are shown, not enforced; returns what to undo. */
-export function spendFor(f: Feature): { src: Feature; n: number; short: boolean } | null {
+/** Spend what switching `f` on costs (`n` when the cost is chosen). Never refuses — caps are shown, not
+ *  enforced; returns what to undo. */
+export function spendFor(f: Feature, chosen?: number): { src: Feature; n: number; short: boolean } | null {
   const src = costSource(f);
   if (!src || usesUnlimited(src)) return null;
-  const n = costAmount(f);
+  const n = costAmount(f, chosen);
   const short = usesLeft(src) < n;
   src.usesUsed = Math.min(num(src.usesMax), num(src.usesUsed) + n);
   return { src, n, short };
@@ -372,7 +385,13 @@ export function libMechanics(ent: LibEntry): Partial<Feature> {
   if (ent.step) out.step = { ...ent.step };
   if (ent.form) out.form = true;
   if (ent.onTempHp) out.onTempHp = ent.onTempHp;
-  if (Object.keys(out).length || (ent.fx || []).some(x => NEW_FX.has(x.t))) out.mechV = MECH_V;
+  if (ent.usesPerLv) out.usesPerLv = ent.usesPerLv.map(r => r.slice());
+  if (ent.dieLv) out.dieLv = ent.dieLv.map(r => r.slice());
+  if (ent.costOpts) out.costOpts = ent.costOpts.slice();
+  if (ent.slotDice) out.slotDice = { ...ent.slotDice };
+  if (ent.slotConvert) out.slotConvert = ent.slotConvert.slice();
+  if (ent.slotRecover) out.slotRecover = { ...ent.slotRecover };
+  if (Object.keys(out).length || (ent.fx || []).some(x => x.t in NEW_FX)) out.mechV = MECH_V;
   return out;
 }
 // ----- Bringing older cards up to date -----
@@ -381,45 +400,92 @@ export function libMechanics(ent: LibEntry): Partial<Feature> {
 // it. On load, a card still tied to its library entry gains what it is missing — only fields it has
 // no value for, and the newer effect kinds it has none of — once; mechV marks it done, so anything
 // the player then removes stays removed.
-const MECH_V = 1;
-const NEW_FX = new Set(['dmg', 'atknote', 'resist', 'attack', 'acbase']);
+// Version 2 (Monk, Sorcerer, Paladin, Cleric, Bard, Battle Master): formula and level-table uses, the
+// recharge rest by level, the die on the card, chosen costs, slot spending/conversion/recovery.
+const MECH_V = 2;
+/** Effect kinds, and the mechanics version that introduced them (only newer ones are added to a card). */
+const NEW_FX: Record<string, number> = { dmg: 1, atknote: 1, resist: 1, attack: 1, acbase: 1 };
+/** Card fields, and the version that introduced them. */
+const MECH_KEYS = [
+  ['cost', 1],
+  ['costFrom', 1],
+  ['state', 1],
+  ['modes', 1],
+  ['step', 1],
+  ['form', 1],
+  ['onTempHp', 1],
+  ['usesPerLv', 2],
+  ['dieLv', 2],
+  ['costOpts', 2],
+  ['slotDice', 2],
+  ['slotConvert', 2],
+  ['slotRecover', 2],
+] as const;
 export function upgradeLibMechanics() {
   (S.features || []).forEach(f => {
-    if (num(f.mechV) >= MECH_V) return;
+    const was = num(f.mechV);
+    if (was >= MECH_V) return;
     const ent = libEntryFor(f);
     if (!ent) return;
     const m = libMechanics(ent);
-    if (!m.mechV) return;
-    // A hand-set use count stays the player's: the table only moves in when the count is still one the
-    // library itself would have given (or none at all).
-    if (m.usesLv && f.usesLv == null) {
-      const mx = num(f.usesMax);
-      if (!mx || mx === num(ent.usesMax) || m.usesLv.some(r => r[1] === mx)) {
-        f.usesLv = m.usesLv;
-        if (ent.usesPer) f.usesPer = ent.usesPer;
-      }
+    let changed = false;
+    // A hand-set use count stays the player's: the table/formula only moves in when the count is still one
+    // the library itself would have given (or none at all).
+    const mx = num(f.usesMax);
+    const libCount = !mx || mx === num(ent.usesMax);
+    if (was < 1 && m.usesLv && f.usesLv == null && (libCount || m.usesLv.some(r => r[1] === mx))) {
+      f.usesLv = m.usesLv;
+      if (ent.usesPer) f.usesPer = ent.usesPer;
+      changed = true;
     }
-    for (const k of ['cost', 'costFrom', 'state', 'modes', 'step', 'form', 'onTempHp'] as const)
-      if (m[k] != null && f[k] == null) (f as any)[k] = m[k];
-    if (ent.toggle && !f.toggle) {
+    if (was < 2 && ent.usesScale && !f.usesScale && !f.usesLv && libCount) {
+      f.usesScale = ent.usesScale;
+      f.usesScaleBonus = ent.usesScaleBonus || 0;
+      if (ent.usesPer) f.usesPer = ent.usesPer;
+      changed = true;
+    }
+    for (const [k, v] of MECH_KEYS)
+      if (was < v && m[k] != null && f[k] == null) {
+        (f as any)[k] = m[k];
+        changed = true;
+      }
+    if (was < 1 && ent.toggle && !f.toggle) {
       f.toggle = true;
       f.on = false;
       if (ent.ends) f.toggleEnds = ent.ends;
+      changed = true;
     }
     if (ent.actionType && !f.actionType) f.actionType = ent.actionType;
+    if (!f.combat && ent.combat && changed) f.combat = true;
     const have = new Set((f.fx || []).map(x => x.t));
-    for (const x of ent.fx || []) if (NEW_FX.has(x.t) && !have.has(x.t)) f.fx.push({ ...x });
-    f.mechV = MECH_V;
+    for (const x of ent.fx || []) {
+      if (num(NEW_FX[x.t]) > was && !have.has(x.t)) {
+        f.fx.push({ ...x });
+        changed = true;
+      }
+      // A flat bonus the library has since turned into a level table (Unarmored Movement +10 → +10…+30 ft.):
+      // the card's own bonus moves over only while it still holds the library's old first-level amount.
+      if (was < 2 && Array.isArray(x.lv) && x.t === 'stat') {
+        const own = (f.fx || []).find(y => y.t === 'stat' && y.stat === x.stat && !y.lv);
+        if (own && num(own.n) === num(x.lv[0]?.[1])) {
+          own.lv = x.lv.map(r => r.slice());
+          delete own.n;
+          changed = true;
+        }
+      }
+    }
+    if (changed || m.mechV) f.mechV = MECH_V;
   });
 }
 function libEntryFor(f: Feature) {
   const key = f.source?.grantKey || '';
+  const g = f.source?.className;
   if (key) {
     const parts = key.split('|');
-    if (parts[0] === 'class' || parts[0] === 'sub') return FEATURE_LIB.find(e => e.n === parts[parts.length - 1]);
-    return null;
+    if (parts[0] !== 'class' && parts[0] !== 'sub') return null;
+    const n = parts[parts.length - 1];
+    return FEATURE_LIB.find(e => e.n === n && e.g === g) || FEATURE_LIB.find(e => e.n === n) || null;
   }
-  const g = f.source?.className;
   return g ? FEATURE_LIB.find(e => e.n === f.title && e.g === g) || null : null;
 }
 // Same job for RACE_LIB entries — shared by the race-trait search box below and the heritage

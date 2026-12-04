@@ -5303,6 +5303,22 @@ html[lang="he"] .ck-death.ck-collapsed h2::after{content:' — מוסתר כל �
 button.ck-state.tg .tg-mode{font-weight:700}
 button.ck-state.tg .tg-sum{display:block;font-size:.66rem;opacity:.85;line-height:1.25}
 .ck-state.resist{border-color:rgba(140,170,220,.55);color:#a9c2ec}
+/* Active now: each switched-on feature under the HP panel, its effects as full sentences. */
+.ck-onlist{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-bottom:10px;
+}
+.ck-on-item{
+  background:var(--panel2);border:1px solid var(--border);border-inline-start:3px solid var(--ember-lt,#ffb27a);
+  border-radius:6px;padding:7px 10px;
+}
+.ck-on-head{display:flex;align-items:center;gap:8px}
+.ck-on-name{font-family:'Cinzel',serif;color:var(--ember-lt,#ffb27a);font-size:.88rem}
+.ck-on-mode{color:var(--gold-lt);font-size:.82rem}
+.ck-on-off{margin-inline-start:auto;padding:1px 10px;font-size:.72rem}
+.ck-on-fx{margin:4px 0 0;padding-inline-start:18px;font-size:.84rem;line-height:1.35;color:var(--text)}
+.ck-on-fx li{margin:1px 0}
+.ck-on-fx li.side{color:#f0a196}
+.ck-on-drawback{font-weight:700}
 /* Feature card second line: −/+ counter for big pools, what it costs from another feature, a climbing DC. */
 .ck-counter{display:inline-flex;align-items:center;gap:6px}
 .ck-counter button{
@@ -5358,6 +5374,17 @@ button.ck-state.tg .tg-sum{display:block;font-size:.66rem;opacity:.85;line-heigh
 .form-add{margin-top:10px}
 .mode-opts .sel-opt{flex-direction:column;align-items:flex-start}
 .mode-opts .sel-opt small{font-size:.78rem;color:var(--muted)}
+.mode-opts .sel-opt.over,.spend-opts .sel-opt.over{opacity:.6}
+/* Choices made when a feature is used (SpendPicker): cost, slot, slots to recover, slot trade. */
+.spend-opts{display:flex;flex-wrap:wrap;gap:6px}
+.spend-opts .sel-opt{min-width:48px;justify-content:center;font-family:'Cinzel',serif}
+.spend-h{font-size:.9rem;color:var(--gold);margin:12px 0 4px}
+.spend-rows{display:flex;flex-direction:column;gap:4px}
+.spend-row{display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid var(--border)}
+.spend-row > span:first-child{min-width:5.5em}
+.spend-row small{flex:1;color:var(--muted);font-size:.8rem}
+.spend-foot{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:10px}
+.ck-die{font-family:'Crimson Pro',serif;font-weight:600;font-size:.85rem;color:var(--gold-lt);border:1px solid var(--gold-dim);border-radius:4px;padding:0 5px}
 .form-editor{display:flex;flex-direction:column;gap:8px}
 .form-editor h4{margin:6px 0 0;color:var(--gold)}
 .form-row{display:flex;gap:8px;flex-wrap:wrap}

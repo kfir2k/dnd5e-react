@@ -9,7 +9,14 @@ import { AB_COLOR } from '../../components/glyphs';
 import { BACKGROUND_LIB } from '../../data/backgrounds';
 import { ABILITIES, SKILLS } from '../../data/classes-races';
 import { FEATURE_LIB, LANGUAGES, PROFICIENCIES, RACE_LIB } from '../../data/libraries';
-import { featHasSide, fxAmount, usesScaleLabel, usesScaleValue, xSkills } from '../../rules/effects';
+import {
+  featHasSide,
+  fxAmount,
+  usesScaleIsFormula,
+  usesScaleLabel,
+  usesScaleValue,
+  xSkills,
+} from '../../rules/effects';
 import {
   ADD_TEMPLATES,
   backgroundEntryIsMine,
@@ -1179,8 +1186,11 @@ export function featureCardEditView(f: Feature, i: number) {
               {ABILITIES.map(([k, l]) => (
                 <option key={k} value={k}>{`= ${l} mod`}</option>
               ))}
+              {usesScaleIsFormula(f.usesScale) ? (
+                <option value={f.usesScale}>{`= ${String(f.usesScale).toUpperCase()}`}</option>
+              ) : null}
             </Pick>
-            {f.usesScale ? (
+            {f.usesScale && !usesScaleIsFormula(f.usesScale) ? (
               <Pick
                 onPick={v => setUsesScale(f, f.usesScale || '', num(v))}
                 title="Flat amount added on top, if any — e.g. Divine Sense is 1 + CHA mod"

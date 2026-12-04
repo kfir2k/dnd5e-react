@@ -1,8 +1,19 @@
 import { fxAmount } from '../../rules/effects';
-import { isMutagen, refundFor, spendFor, stepUse } from '../../rules/features';
+import { costSource, isMutagen, refundFor, spendFor, stepUse } from '../../rules/features';
 import { enterForm, inForm, revertForm } from '../../rules/forms';
+import {
+  burnSlot,
+  createSlot,
+  pointsLeft,
+  recoverSlots,
+  restoreSlots,
+  slotDiceAt,
+  slotsSnapshot,
+  spendSlot,
+} from '../../rules/slots';
+import { ordinalLevel } from '../../rules/spells';
 import { S } from '../../store/state';
-import { ui } from '../../store/ui';
+import { type CkUndo, ui } from '../../store/ui';
 import type { BeastForm } from '../../types';
 import { num } from '../../util';
 // ---------- Switching a feature on and off ----------
@@ -63,11 +74,21 @@ export function activateFeature(i: number, opts: { mode?: string; form?: BeastFo
     };
   }
 }
-/** A feature that spends uses without being a switch (Wild Companion spends a Wild Shape use). */
-export function useFeature(i: number) {
+/** A feature that spends uses without being a switch (Wild Companion spends a Wild Shape use). A cost
+ *  chosen each time (Focused Aim) or a slot to spend (Divine Smite) opens a picker first; the picker then
+ *  calls back with `n` / useWithSlot. */
+export function useFeature(i: number, n?: number) {
   const f = S.features[i];
   if (!f) return;
-  const spent = spendFor(f);
+  if (n == null && (f.costOpts?.length || 0) > 1) {
+    ui.spendPick = { i, kind: 'cost' };
+    return;
+  }
+  if (f.slotDice) {
+    ui.spendPick = { i, kind: 'slot' };
+    return;
+  }
+  const spent = spendFor(f, n ?? f.costOpts?.[0]);
   if (f.step) stepUse(f);
   if (!spent) return;
   const left = Math.max(0, num(spent.src.usesMax) - num(spent.src.usesUsed));
@@ -79,10 +100,55 @@ export function useFeature(i: number) {
     featN: spent.short ? 0 : spent.n,
   };
 }
-/** Undo for the two above: give the use back and switch the feature off again. */
-export function undoFeatureSpend(u: { featSrc?: number; featN?: number; featOn?: number; prevTemp?: number }) {
+/** Divine Smite: spend a slot of level L; the message names the dice to roll. */
+export function useWithSlot(i: number, L: number) {
+  const f = S.features[i];
+  if (!f?.slotDice) return;
+  const prevUsed = spendSlot(L);
+  const sd = f.slotDice;
+  const vs = sd.vs ? ` (${slotDiceAt(sd, L, true)} vs ${sd.vs})` : '';
+  ui.ckUndo = {
+    msg: `${f.title} — ${ordinalLevel(L)}-level slot: roll ${slotDiceAt(sd, L)}${sd.type ? ` ${sd.type}` : ''}${vs}.`,
+    slot: L,
+    prevUsed,
+    prevConc: S.concentration,
+  };
+}
+/** Arcane Recovery & co.: give back the picked slots and spend the feature's use (and what it costs). */
+export function recoverWith(i: number, pick: Record<number, number>) {
+  const f = S.features[i];
+  if (!f?.slotRecover) return;
+  const slots = slotsSnapshot();
+  const src = costSource(f);
+  const feats: [number, number][] = [[i, num(f.usesUsed)]];
+  if (src && src !== f) feats.push([S.features.indexOf(src), num(src.usesUsed)]);
+  recoverSlots(pick);
+  if (num(f.usesMax) > 0) f.usesUsed = Math.min(num(f.usesMax), num(f.usesUsed) + 1);
+  if (src && src !== f) spendFor(f);
+  const n = Object.values(pick).reduce((a, b) => a + b, 0);
+  ui.ckUndo = { msg: `${f.title} — ${n} slot${n === 1 ? '' : 's'} recovered.`, restore: { slots, feats } };
+}
+/** Flexible Casting: points → a slot of level L, or a slot of level L → points. */
+export function convertSlot(i: number, L: number, toSlot: boolean) {
+  const f = S.features[i];
+  if (!f?.slotConvert) return;
+  const slots = slotsSnapshot();
+  const feats: [number, number][] = [[i, num(f.usesUsed)]];
+  const ok = toSlot ? createSlot(f, L) : burnSlot(f, L);
+  if (!ok) return;
+  ui.ckUndo = {
+    msg: toSlot
+      ? `${f.title} — ${f.slotConvert[L - 1]} spent for a ${ordinalLevel(L)}-level slot.`
+      : `${f.title} — ${ordinalLevel(L)}-level slot turned into ${L}, ${pointsLeft(f)} now.`,
+    restore: { slots, feats },
+  };
+}
+/** Undo for the ones above: give the use back and switch the feature off again. */
+export function undoFeatureSpend(u: CkUndo) {
   const src = u.featSrc != null ? S.features[u.featSrc] : null;
   if (src && u.featN) refundFor(src, u.featN);
   if (u.featOn != null) deactivateFeature(u.featOn);
   if (u.prevTemp != null) S.hpTemp = u.prevTemp;
+  if (u.restore?.slots) restoreSlots(u.restore.slots);
+  for (const [k, used] of u.restore?.feats || []) if (S.features[k]) S.features[k].usesUsed = used;
 }

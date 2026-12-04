@@ -1,52 +1,136 @@
-# Circle of the Land (Druid subclass)
+# Druid: Circle of the Land
 
 Source: https://dnd5e.wikidot.com/druid:land
-Fetched: 2026-09-05
-(Colon in the wikidot slug "druid:land" replaced with a dash in this filename.)
+Fetched: 2026-12-04 (raw HTML via curl, converted to text; complete page content, verbatim)
 
-## Class Features
+**_The Circle of the Land is made up of mystics and sages who safeguard ancient knowledge and rites through a vast oral tradition. These druids meet within sacred circles of trees or standing stones to whisper primal secrets in Druidic. The circle's wisest members preside as the chief priests of communities that hold to the Old Faith and serve as advisors to the rulers of those folk. As a member of this circle, your magic is influenced by the land where you were initiated into the circle's mysterious rites._**
 
-**Bonus Cantrip (Level 2)**
-"You learn one additional druid cantrip of your choice. This cantrip doesn't count against the
-number of druid cantrips you know."
+Source: Player's Handbook
 
-**Natural Recovery (Level 2)**
-Once per day during a short rest, regain spell slots with a combined level equal to or less than
-half your druid level (rounded up), none of them 6th level or higher. Example: a 4th-level druid
-can recover up to two levels' worth of slots. Recharges after a long rest.
+#### Bonus Cantrip
 
-**Circle Spells (Levels 3, 5, 7, 9)**
-Choose one terrain type at 2nd level; the listed spells for that terrain are always prepared for
-you and don't count against your number of prepared spells.
+When you choose this circle at 2nd level, you learn one additional druid cantrip of your choice. This cantrip doesn’t count against the number of druid cantrips you know.
 
-- **Arctic:** Hold Person, Spike Growth (3rd) | Sleet Storm, Slow (5th) | Freedom of Movement, Ice
-  Storm (7th) | Commune with Nature, Cone of Cold (9th)
-- **Coast:** Mirror Image, Misty Step (3rd) | Water Breathing, Water Walk (5th) | Control Water,
-  Freedom of Movement (7th) | Conjure Elemental, Scrying (9th)
-- **Desert:** Blur, Silence (3rd) | Create Food and Water, Protection from Energy (5th) | Blight,
-  Hallucinatory Terrain (7th) | Insect Plague, Wall of Stone (9th)
-- **Forest:** Barkskin, Spider Climb (3rd) | Call Lightning, Plant Growth (5th) | Divination,
-  Freedom of Movement (7th) | Commune with Nature, Tree Stride (9th)
-- **Grassland:** Invisibility, Pass Without Trace (3rd) | Daylight, Haste (5th) | Divination,
-  Freedom of Movement (7th) | Dream, Insect Plague (9th)
-- **Mountain:** Spider Climb, Spike Growth (3rd) | Lightning Bolt, Meld into Stone (5th) | Stone
-  Shape, Stoneskin (7th) | Passwall, Wall of Stone (9th)
-- **Swamp:** Darkness, Melf's Acid Arrow (3rd) | Water Walk, Stinking Cloud (5th) | Freedom of
-  Movement, Locate Creature (7th) | Insect Plague, Scrying (9th)
-- **Underdark:** Spider Climb, Web (3rd) | Gaseous Form, Stinking Cloud (5th) | Greater
-  Invisibility, Stone Shape (7th) | Cloudkill, Insect Plague (9th)
+#### Natural Recovery
 
-**Land's Stride (Level 6)**
-"Moving through nonmagical difficult terrain costs you no extra movement." You can move through
-nonmagical plants without being slowed by them and without taking damage from them if they have
-thorns, spines, or a similar hazard. You also have advantage on saving throws against plants that
-are magically created or manipulated to impede movement.
+Starting at 2nd level, you can regain some of your magical energy by sitting in meditation and communing with nature. During a short rest, you choose expended spell slots to recover. The spell slots can have a combined level that is equal to or less than half your druid level (rounded up), and none of the slots can be 6th level or higher. You can't use this feature again until you finish a long rest.
 
-**Nature's Ward (Level 10)**
-You can't be charmed or frightened by elementals or fey, and you're immune to poison and disease.
+For example, when you are a 4th-level druid, you can recover up to two levels worth of spell slots. You can recover either a 2nd-level slot or two 1st-level slots.
 
-**Nature's Sanctuary (Level 14)**
-A beast or plant creature that attacks you must first succeed on a Wisdom saving throw (against
-your spell save DC) or choose a different target; a creature that succeeds is immune to this
-effect for 24 hours. This doesn't work against a creature you or your allies have charmed,
-frightened, or magically forced to fight.
+#### Circle Spells
+
+Your mystical connection to the land infuses you with the ability to cast certain spells. At 3rd, 5th, 7th, and 9th level you gain access to circle spells connected to the land where you became a druid. Choose that land – arctic, coast, desert, forest, grassland, mountain, swamp, or Underdark – and consult the associated list of spells.
+
+Once you gain access to a circle spell, you always have it prepared, and it doesn't count against the number of spells you can prepare each day. If you gain access to a spell that doesn't appear on the druid spell list, the spell is nonetheless a druid spell for you.
+
+| Arctic |
+
+| Druid Level | Circle Spells |
+
+| 3rd | Hold Person, Spike Growth |
+
+| 5th | Sleet Storm, Slow |
+
+| 7th | Freedom of Movement, Ice Storm |
+
+| 9th | Commune with Nature, Cone of Cold |
+
+| Coast |
+
+| Druid Level | Circle Spells |
+
+| 3rd | Mirror Image, Misty Step |
+
+| 5th | Water Breathing, Water Walk |
+
+| 7th | Control Water, Freedom of Movement |
+
+| 9th | Conjure Elemental, Scrying |
+
+| Desert |
+
+| Druid Level | Circle Spells |
+
+| 3rd | Blur, Silence |
+
+| 5th | Create Food and Water, Protection from Energy |
+
+| 7th | Blight, Hallucinatory Terrain |
+
+| 9th | Insect Plague, Wall of Stone |
+
+| Forest |
+
+| Druid Level | Circle Spells |
+
+| 3rd | Barkskin, Spider Climb |
+
+| 5th | Call Lightning, Plant Growth |
+
+| 7th | Divination, Freedom of Movement |
+
+| 9th | Commune with Nature, Tree Stride |
+
+| Grassland |
+
+| Druid Level | Circle Spells |
+
+| 3rd | Invisibility, Pass Without Trace |
+
+| 5th | Daylight, Haste |
+
+| 7th | Divination, Freedom of Movement |
+
+| 9th | Dream, Insect Plague |
+
+| Mountain |
+
+| Druid Level | Circle Spells |
+
+| 3rd | Spider Climb, Spike Growth |
+
+| 5th | Lightning Bolt, Meld into Stone |
+
+| 7th | Stone Shape, Stoneskin |
+
+| 9th | Passwall, Wall of Stone |
+
+| Swamp |
+
+| Druid Level | Circle Spells |
+
+| 3rd | Darkness, Melf's Acid Arrow |
+
+| 5th | Water Walk, Stinking Cloud |
+
+| 7th | Freedom of Movement, Locate Creature |
+
+| 9th | Insect Plague, Scrying |
+
+| Underdark |
+
+| Druid Level | Circle Spells |
+
+| 3rd | Spider Climb, Web |
+
+| 5th | Gaseous Form, Stinking Cloud |
+
+| 7th | Greater Invisibility, Stone Shape |
+
+| 9th | Cloudkill, Insect Plague |
+
+#### Land's Stride
+
+Starting at 6th level, moving through nonmagical difficult terrain costs you no extra movement. You can also pass through nonmagical plants without being slowed by them and without taking damage from them if they have thorns, spines, or a similar hazard.
+
+In addition, you have advantage on saving throws against plants that are magically created or manipulated to impede movement, such as those created by the Entangle spell.
+
+#### Nature's Ward
+
+When you reach 10th level, you can't be charmed or frightened by elementals or fey, and you are immune to poison and disease.
+
+#### Nature's Sanctuary
+
+When you reach 14th level, creatures of the natural world sense your connection to nature and become hesitant to attack you. When a beast or plant creature attacks you, that creature must make a Wisdom saving throw against your druid spell save DC. On a failed save, the creature must choose a different target, or the attack automatically misses. On a successful save, the creature is immune to this effect for 24 hours.
+
+The creature is aware of this effect before it makes its attack against you.

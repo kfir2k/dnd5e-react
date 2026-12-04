@@ -11,7 +11,15 @@ import { SlotTracker } from '../spells/SpellsPage';
 import { AttacksPanel, WeaponModal } from './Attacks';
 import { CombatHud } from './CombatHud';
 import { CkPop, DoSomething, PlanDragGhost, startPlanDrag, TurnPlanPanel } from './cards';
-import { ConcentrationChip, ConditionsModal, EdgePanels, Reminders, RulesDrawer, StatesList } from './extras';
+import {
+  ActiveFeatures,
+  ConcentrationChip,
+  ConditionsModal,
+  EdgePanels,
+  Reminders,
+  RulesDrawer,
+  StatesList,
+} from './extras';
 import { FeaturePickers, FormCard } from './FormCard';
 import { TurnWizard } from './TurnWizard';
 
@@ -34,6 +42,7 @@ export const CombatPage = observer(() => {
   return (
     <div className="cbt" style={{ display: 'contents' }} onPointerDown={startPlanDrag}>
       <CombatHud />
+      <ActiveFeatures />
       <div className="ck-cond-row" id="ckCondRow">
         <span className="ck-conc ck-conc-chip">
           <ConcentrationChip />

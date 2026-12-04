@@ -4,7 +4,7 @@ import { spellDescDefault, spellMetaDefault, spellRulesCallout, spellTagsDefault
 import { computedBaseAC } from '../rules/attacks';
 import { dropForeignSkillPicks, dropUnearnedAsi } from '../rules/build';
 import { normalizeCockpit } from '../rules/cockpit';
-import { fxStat, usesLvValue, usesScaleValue } from '../rules/effects';
+import { fxStat, lvAt, usesLvValue, usesScaleValue } from '../rules/effects';
 import { upgradeLibMechanics } from '../rules/features';
 import { spellDmgTypeFromLabel } from '../rules/spells';
 import { num } from '../util';
@@ -89,6 +89,13 @@ export function startDerived() {
       if (sv == null) continue;
       if (num(f.usesMax) !== sv) f.usesMax = sv;
       if (num(f.usesUsed) > sv) f.usesUsed = sv;
+    }
+  });
+  // …and the rest that recharges them, where that changes with level (Font of Inspiration at 5th).
+  autorun(() => {
+    for (const f of S.features) {
+      const per = lvAt(f.usesPerLv);
+      if ((per === 'short' || per === 'long') && f.usesPer !== per) f.usesPer = per;
     }
   });
   // With Auto AC on, armor + DEX + shield + features drive the AC field.

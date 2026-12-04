@@ -107,41 +107,64 @@ feature and a mutagen) and the layout shift it causes; no saved-state difference
 
 ---
 
-## Wave 2 — TO DO: Monk, Sorcerer, Paladin, Cleric, Bard, Battle Master, slot recovery
+## Wave 2 — DONE (2026-12-04, not yet committed at time of writing)
 
-Before each class: read its `wikidot-cache/classes/<class>.md` (and subclass pages) **in full**; if
-a feature's text there is summarised rather than verbatim, fetch the page raw (see "How to fetch"
-below), overwrite the cache file with the complete page, then add data. Check exact feature titles
-in `FEATURE_LIB` before writing `costFrom` (matched by title).
+Pages re-fetched raw and cached in full (the old cache files were summaries): `monk`, `sorcerer`,
+`paladin`, `cleric`, `bard`, `wizard`, `fighter:battle-master`, `druid:land`.
 
-Mechanism additions this wave needs (build these first, with tests):
-1. **Formula uses** — `usesScale` accepting a formula like `'5*LVL'` (Lay on Hands pool) via
-   `fxAmount()` in `usesScaleBase()`; the −/+ counter already handles big pools.
-2. **Spend a spell slot** — a "Use" that asks which slot level and shows the dice for it (Divine
-   Smite: 2d8 + 1d8 per level above 1st, max 5d8; +1d8 vs undead/fiends). Generic field, e.g.
-   `slotDice:{base:'2d8',per:'1d8',max:'5d8'}`.
-3. **Variable cost** — `cost` chosen at use time where the rule says so (Twinned Spell = spell level).
-4. **Uses-per-rest by level** — `usesPerLv` (Bard's Font of Inspiration: long → short at 5th).
-5. **Slot ↔ point conversion** — Sorcerer Flexible Casting (create slot: 2/3/5/6/7 points for 1st–5th;
-   slot → points = its level). A small panel built from data, not a Sorcerer screen.
-6. **Slot recovery** — Arcane Recovery / Natural Recovery: pick spent slots totaling ≤ half level
-   (rounded up), none 6th+, once per day.
-7. **`ab:'best'`** for granted attacks (Martial Arts uses the better of STR/DEX).
+### Mechanism added (all optional fields; `MECH_V` is now 2)
 
-Data:
-- **Monk** — Ki = monk level from 2nd (short rest); Flurry of Blows / Patient Defense / Step of the
-  Wind / Stunning Strike `costFrom` Ki; Unarmored Defense `acbase:'10+DEX+WIS'`; Martial Arts die
-  `lv [[1,'1d4'],[5,'1d6'],[11,'1d8'],[17,'1d10']]` as an unarmed-strike `attack`; Unarmored Movement
-  speed by level.
-- **Sorcerer** — Sorcery Points = level from 2nd (long rest); each Metamagic option `costFrom`
-  'Sorcery Points' with its cost; Flexible Casting panel.
-- **Paladin** — Lay on Hands pool 5×level (−/+ counter); Divine Smite (slot spend); Improved Divine
-  Smite `dmg` 1d8 radiant melee; Channel Divinity + oath options `costFrom`.
-- **Cleric** — Channel Divinity `usesLv [[2,1],[6,2],[18,3]]` short rest; domain options `costFrom`.
-- **Bard** — Bardic Inspiration die by level (d6/d8/d10/d12 at 1/5/10/15) shown on the card; Font
-  of Inspiration via `usesPerLv`.
-- **Battle Master** — each maneuver `costFrom:'Combat Superiority'`; superiority die d8 → d10 (10th)
-  → d12 (18th) shown.
+| Field | Meaning | Example |
+| --- | --- | --- |
+| `usesScale` formula | Anything that isn't `prof`/`level`/an ability is read as an `fxAmount` formula | Lay on Hands `'5*LVL'` |
+| `usesPerLv` | Recharge rest by level, kept in step by `startDerived()` | Bardic Inspiration `[[1,'long'],[5,'short']]` |
+| `dieLv` | Die shown on the Combat card | Superiority die `[[3,'d8'],[10,'d10'],[18,'d12']]` |
+| `costOpts` | Cost chosen each time in a picker | Focused Aim `[1,2,3]`, Twinned Spell `[1…9]`, Empty Body `[4,8]` |
+| `slotDice` | "Use" spends a slot chosen in a picker; message names the dice | Divine Smite `{dice:'2d8',per:'1d8',max:5,type:'radiant',vs:'undead or fiend',vsMax:6}` |
+| `slotConvert` | ⇄ panel: its uses ↔ slots (cost per slot level) | Sorcery Points `[2,3,5,6,7]` |
+| `slotRecover` | "Recover slots" picker: `budget` (combined levels, formula) or `count`, up to `maxLv` | Arcane Recovery `{budget:'(LVL+1)/2',maxLv:5}`; Harness Divine Power `{count:1,maxLv:'(PROF+1)/2'}` |
+| `ab:'best'` | Granted attack uses the better of STR/DEX | Martial Arts unarmed strike |
+
+- `costFrom` also matches a title with a class note: `'Channel Divinity'` finds `Channel Divinity
+  (Paladin)` — one pool, as the multiclassing rule has it.
+- Code: `src/rules/slots.ts` (slot dice, conversion, recovery, `dieNow`), `src/features/combat/SpendPicker.tsx`
+  (one modal for cost / slot / recover / convert, opened through `ui.spendPick`), `useWithSlot`,
+  `recoverWith`, `convertSlot` in `switches.ts`; Undo restores slots and uses via `CkUndo.restore`.
+- `upgradeLibMechanics()` now adds only what is newer than the card's `mechV` (a v1 Rage that lost its
+  resistance doesn't get it back), fills `usesScale` on cards that had no count (old Ki/Lay on Hands),
+  and turns a flat `stat` bonus into the library's level table while it still holds the first-level
+  amount (Unarmored Movement +10 → +10…+30). `libEntryFor()` prefers the row in the card's own group.
+
+### Data
+- **Monk** — Ki = level (short rest); Flurry of Blows, Patient Defense, Step of the Wind (new rows),
+  Stunning Strike, Diamond Soul, Quickened Healing (optional, new), Focused Aim (optional, new), Empty
+  Body all spend Ki; Unarmored Defense `acbase 10+DEX+WIS`; Martial Arts die + Unarmed Strike attack;
+  Unarmored Movement +10/15/20/25/30.
+- **Sorcerer** — Sorcery Points = level (long rest) with Flexible Casting; Metamagic is now a pool
+  (2/3/4 at 3/10/17) of 10 options (Seeking/Transmuted from Tasha's; the UA Seeking Spell left out),
+  each spending its points; Magical Guidance spends 1.
+- **Paladin** — Lay on Hands 5×level; Divine Smite slot spend; Improved Divine Smite +1d8 radiant
+  melee; Channel Divinity (Paladin) 1/short rest (new row); Harness Divine Power (optional, new).
+- **Cleric** — Channel Divinity 1/2/3 at 2/6/18; Channel Divinity: Turn Undead (new row); Harness
+  Divine Power (optional, new). 35 domain/oath Channel Divinity options now spend Channel Divinity.
+- **Bard** — Bardic Inspiration die d6→d12, short rest from 5th. **Battle Master** — 16 maneuvers
+  spend a superiority die; die d8→d10→d12. **Wizard / Land Druid** — Arcane / Natural Recovery.
+- Hebrew for every new string (`he/features.ts`, end) and the new UI (`he/ui.ts`, "wave 2" block).
+
+### Verified
+`npm run check` (59 tests — Wave 2 cases in `mechanics.test.ts`; the test `build()` now seeds a
+proficiency bonus matching the level, else the load treats it as a hand override), `npm run e2e`,
+`node tools/i18n-check.mjs` (100%, 0 errors, 0 warnings). Parity: DOM differs only on the Battle
+Master sheet (die chip, maneuver cost line); flows — see the commit notes.
+
+### Known gaps left for later
+- Flexible Casting can only refill a *spent* slot, not create one above the slot count.
+- Unarmored Defense/Movement don't check for a shield; Martial Arts doesn't change monk *weapons* to DEX
+  or the die.
+- Harness Divine Power's own use counter is spent by the recover picker, but the Combat card has no
+  plain "Use" (the picker is the only way).
+- Sorcerous Restoration (4 points on a short rest) and Divine Strike riders are still text only.
+- `npx vitest` can resolve a different runner on this machine — use `npm test`.
 
 ## Wave 3 — TO DO
 
@@ -159,13 +182,13 @@ Data:
 
 1. Pull the branch with this work; `npm install`.
 2. Read `CLAUDE.md` ("Complex features as data") and this file.
-3. Tell Claude Code: "Continue Wave 2 of `plans/complex-features-combat-plan.md`".
+3. Tell Claude Code: "Continue Wave 3 of `plans/complex-features-combat-plan.md`".
 
 ### How to fetch wikidot pages verbatim (WebFetch can only paraphrase them)
 WebFetch refuses to quote these pages word for word, which `CLAUDE.md` requires for mechanical data.
 What worked: download the raw HTML with `curl -sSL -A "Mozilla/5.0" https://dnd5e.wikidot.com/<page>`
 into a fresh scratch folder, convert the `#page-content` div to text with a small Node script (one
-table row per line), and save the **whole** page as `wikidot-cache/classes[/subclasses]/<slug>.md`
+table row per line — collapse the newlines inside each `<tr>` first, or cells land on separate lines), and save the **whole** page as `wikidot-cache/classes[/subclasses]/<slug>.md`
 with its source URL and date. Beasts: `curl https://api.open5e.com/v1/monsters/<slug>/?format=json`
 (check `document__slug` is `wotc-srd`; take to-hit/damage from each action's own text — Open5e's
 `attack_bonus` disagrees with the text for a few beasts).

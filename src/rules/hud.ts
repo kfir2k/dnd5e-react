@@ -109,10 +109,14 @@ export interface HudReminder {
 }
 export function hudReminders(k: string): HudReminder[] {
   if (k === 'prof') return [];
-  const list: HudReminder[] = fxStatRems(k).map(r => ({
-    amt: r.n != null && String(r.n).trim() !== '' ? fxAmount(r.n) : null,
-    label: r.src + (r.cond ? ` — ${r.cond}` : ''),
-  }));
+  // A switched-on feature's reminder (Reckless Attack's "attacks against you have advantage") is spelled out
+  // in Combat's Active list instead, so it isn't repeated under the number.
+  const list: HudReminder[] = fxStatRems(k)
+    .filter(r => !r.on)
+    .map(r => ({
+      amt: r.n != null && String(r.n).trim() !== '' ? fxAmount(r.n) : null,
+      label: r.src + (r.cond ? ` — ${r.cond}` : ''),
+    }));
   // Built-in conditions (Prone, Restrained, Grappled…) aren't features and carry no effects of their own.
   if (k === 'speed') for (const label of activeSpeedNotes()) list.push({ amt: null, label, warn: true });
   return list;

@@ -2,7 +2,7 @@ import { SP_DUR, SPELL_DB } from '../data/spells';
 import { S } from '../store/state';
 import type { Cockpit, CockpitCard, Spell } from '../types';
 import { fmt, num } from '../util';
-import { amod, fxAtkDmg, fxAttacks, fxDice, fxVal } from './effects';
+import { amod, bestAb, fxAtkDmg, fxAttacks, fxDice, fxVal } from './effects';
 // ⚔ Combat tab panel — pulls in every feature flagged "Show in Combat". Kept deliberately compact:
 // one slim row per feature (name + pips), no card, no always-visible description — tap a row to
 // unfold its text only if you need the reminder, tap a pip to track a use. Nothing to skim past.
@@ -108,7 +108,7 @@ export function grantedAttacks(): GrantedAttack[] {
   const out: GrantedAttack[] = [];
   const P = num(S.profBonus);
   fxAttacks().forEach(x => {
-    const ab = x.ab || 'str';
+    const ab = bestAb(x.ab);
     const m = amod(ab);
     // A feature's natural weapon still takes the usual riders (Rage +2 on a STR melee bite).
     const melee = !/^range/i.test(x.reach || '');

@@ -10,6 +10,7 @@ import { ui } from '../../store/ui';
 import type { BeastAttack, BeastForm } from '../../types';
 import { fmt, mod, num, srch } from '../../util';
 import { activateFeature } from '../features/switches';
+import { SpendPicker } from './SpendPicker';
 // ---------- Beast form on Combat (Wild Shape) ----------
 // While the character is in a form, this card sits at the top of Combat: the form's own hit points (damage
 // from the HUD comes off these first), AC, speeds, physical scores and traits. Its attacks are already in
@@ -110,6 +111,7 @@ export const FeaturePickers = () => (
   <>
     <ModePicker />
     <FormPicker />
+    <SpendPicker />
   </>
 );
 const ModePicker = observer(() => {

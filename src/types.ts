@@ -32,7 +32,7 @@ export interface Effect {
   types?: string[];
   /** attack: the attack's name. */
   name?: string;
-  /** attack: fixed to-hit bonus. Without it: proficiency + the `ab` modifier. */
+  /** attack: fixed to-hit bonus. Without it: proficiency + the `ab` modifier ('best' = the better of STR/DEX). */
   hit?: number;
   /** attack: reach / range text. */
   reach?: string;
@@ -97,6 +97,38 @@ export interface Feature {
   onTempHp?: string;
   /** Library mechanics version this card was brought up to (see upgradeLibMechanics). */
   mechV?: number;
+  /** The rest that recharges it, by level [[fromLevel, 'long' | 'short'], …] (Font of Inspiration). */
+  usesPerLv?: (number | string)[][];
+  /** A die that grows with level, shown on the card [[fromLevel, 'd6'], …] (Bardic Inspiration). */
+  dieLv?: (number | string)[][];
+  /** The cost is chosen each time from these amounts (Focused Aim 1–3 ki; Twinned Spell = spell level). */
+  costOpts?: number[];
+  /** Using it spends a spell slot of the player's choice; the dice it deals by slot level (Divine Smite). */
+  slotDice?: SlotDice;
+  /** Points ⇄ slots: what a slot of 1st, 2nd … level costs in this feature's uses (Flexible Casting). */
+  slotConvert?: number[];
+  /** Using it recovers spent spell slots (Arcane Recovery, Harness Divine Power). */
+  slotRecover?: SlotRecover;
+}
+export interface SlotDice {
+  /** Dice with a 1st-level slot ('2d8'). */
+  dice: string;
+  /** Dice added per slot level above 1st ('1d8'). */
+  per: string;
+  /** Most dice it can reach. */
+  max: number;
+  type?: string;
+  /** One more die against these targets ('undead or fiend'), up to vsMax dice. */
+  vs?: string;
+  vsMax?: number;
+}
+export interface SlotRecover {
+  /** Combined slot levels recovered — a formula ('(LVL+1)/2' = half your level, rounded up). */
+  budget?: string;
+  /** …or this many slots. */
+  count?: number;
+  /** Highest slot level it can recover (a number or a formula). */
+  maxLv: number | string;
 }
 export interface FeatureMode {
   n: string;
@@ -443,6 +475,12 @@ export interface LibEntry {
   step?: FeatureStep;
   form?: boolean;
   onTempHp?: string;
+  usesPerLv?: (number | string)[][];
+  dieLv?: (number | string)[][];
+  costOpts?: number[];
+  slotDice?: SlotDice;
+  slotConvert?: number[];
+  slotRecover?: SlotRecover;
 }
 export interface SpellDef {
   n: string;

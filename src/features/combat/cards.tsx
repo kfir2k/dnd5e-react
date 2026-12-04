@@ -25,7 +25,8 @@ import {
   spellIsConc,
 } from '../../rules/cockpit';
 import { featMode, fxSummary, usesUnlimited } from '../../rules/effects';
-import { costSource, stepValue } from '../../rules/features';
+import { costLabel, costSource, stepValue } from '../../rules/features';
+import { dieNow } from '../../rules/slots';
 import { ordinalLevel, spellTier } from '../../rules/spells';
 import { dmgTextColor } from '../../rules/weapons';
 import { S } from '../../store/state';
@@ -903,15 +904,58 @@ const FeatSub = observer(({ f, gi }: { f: Feature; gi: number }) => {
         </span>
       </Fragment>,
     );
+  const die = dieNow(f);
+  if (die)
+    parts.push(
+      <span key="d" className="ck-die" title="Its die at your level">
+        {die}
+      </span>,
+    );
   if (costsOther) {
     const left = usesUnlimited(src) ? '∞' : String(Math.max(0, num(src.usesMax) - num(src.usesUsed)));
     parts.push(
       <span
         key="c"
         className={`ck-cost${left === '0' ? ' empty' : ''}`}
-      >{`Costs ${num(f.cost) || 1} ${src.title} · ${left} left`}</span>,
+      >{`Costs ${costLabel(f)} ${src.title} · ${left} left`}</span>,
     );
   }
+  if (f.slotDice)
+    parts.push(
+      <button
+        key="sd"
+        type="button"
+        className="ck-quickuse"
+        onClick={() => useFeature(gi)}
+        title="Spend a spell slot — pick its level"
+      >
+        {`Use · ${f.slotDice.dice}+`}
+      </button>,
+    );
+  if (f.slotRecover)
+    parts.push(
+      <button
+        key="sr"
+        type="button"
+        className="ck-quickuse"
+        onClick={() => (ui.spendPick = { i: gi, kind: 'recover' })}
+        title="Choose spent slots to recover"
+      >
+        Recover slots
+      </button>,
+    );
+  if (f.slotConvert)
+    parts.push(
+      <button
+        key="sc"
+        type="button"
+        className="ck-quickuse"
+        onClick={() => (ui.spendPick = { i: gi, kind: 'convert' })}
+        title="Trade points for spell slots, or slots for points"
+      >
+        ⇄ Slots
+      </button>,
+    );
   if (f.step)
     parts.push(
       <span key="s" className="ck-step">
@@ -926,7 +970,7 @@ const FeatSub = observer(({ f, gi }: { f: Feature; gi: number }) => {
         </button>
       </span>,
     );
-  else if (!f.toggle && src)
+  else if (!f.toggle && src && !f.slotDice && !f.slotRecover && !(src === f && f.slotConvert))
     parts.push(
       <button key="b" type="button" className="ck-quickuse" onClick={() => useFeature(gi)}>
         Use
@@ -964,7 +1008,7 @@ function undoLast() {
   const u = ui.ckUndo;
   ui.ckUndo = null;
   if (!u || u.noop) return;
-  if (u.featSrc != null || u.featOn != null) undoFeatureSpend(u);
+  if (u.featSrc != null || u.featOn != null || u.restore) undoFeatureSpend(u);
   else if (u.itemIdx != null) {
     const e = S.equipment[u.itemIdx];
     if (e) e.qty = String(num(e.qty) + 1);

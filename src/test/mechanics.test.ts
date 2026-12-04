@@ -3,16 +3,26 @@
 import { configure, runInAction } from 'mobx';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { BEAST_FORMS } from '../data/beasts';
+import { FEATURE_LIB } from '../data/libraries';
 import { applyHpDelta } from '../features/combat/CombatHud';
 import { commitEffect, editEffect } from '../features/features/FeaturesPage';
-import { activateFeature, switchFeature, undoFeatureSpend, useFeature } from '../features/features/switches';
+import {
+  activateFeature,
+  convertSlot,
+  recoverWith,
+  switchFeature,
+  undoFeatureSpend,
+  useFeature,
+  useWithSlot,
+} from '../features/features/switches';
 import { atkSummary, computedBaseAC } from '../rules/attacks';
 import { applyBuild } from '../rules/build';
 import { grantedAttacks } from '../rules/cockpit';
 import { condActive } from '../rules/conditions';
-import { fxResists, fxSummary, usesUnlimited } from '../rules/effects';
-import { restEndsToggles, stepValue } from '../rules/features';
+import { fxDescribe, fxResists, fxStat, fxSummary, usesUnlimited } from '../rules/effects';
+import { costLabel, libEntryToFeature, restEndsToggles, stepValue } from '../rules/features';
 import { formLimitNote, inForm, wildShapeLimits } from '../rules/forms';
+import { canBurnSlot, canCreateSlot, dieNow, recoverFits, recoverMaxLv, slotDiceAt } from '../rules/slots';
 import { migrateAll, startDerived } from '../store/migrate';
 import { defaultState, replaceState, S } from '../store/state';
 import { ui } from '../store/ui';
@@ -29,7 +39,8 @@ function use(over: Record<string, unknown> = {}) {
 }
 const ABS = { str: 16, dex: 14, con: 14, int: 10, wis: 14, cha: 10 };
 function build(classId: string, level: number, subclass = '') {
-  use({ classId, level, subclass, autoGrant: true, abilities: { ...ABS } });
+  // A saved proficiency bonus that doesn't match the level loads as a hand-typed override, so start in step.
+  use({ classId, level, subclass, autoGrant: true, abilities: { ...ABS }, profBonus: 2 + Math.floor((level - 1) / 4) });
   applyBuild();
 }
 const feat = (title: string) => S.features.find(f => f.title === title) as Feature;
@@ -226,11 +237,67 @@ describe('older saved cards', () => {
     expect(rage.toggle).toBe(true);
     expect(rage.usesMax).toBe(3);
     expect(rage.fx.some(x => x.t === 'dmg')).toBe(true);
-    expect(rage.mechV).toBe(1);
+    expect(rage.mechV).toBe(2);
     // Something the player removes afterwards stays removed.
     rage.fx = rage.fx.filter(x => x.t !== 'resist');
     migrateAll();
     expect(rage.fx.some(x => x.t === 'resist')).toBe(false);
+  });
+
+  it('a card brought up to version 1 does not get back what the player removed when version 2 runs', () => {
+    use({
+      classId: 'barbarian',
+      level: 3,
+      features: [
+        {
+          title: 'Rage',
+          desc: 'x',
+          fx: [{ t: 'savenote', ab: 'str', cond: 'while raging' }],
+          toggle: true,
+          cost: 1,
+          mechV: 1,
+          source: { kind: 'class', classId: 'barbarian', className: 'Barbarian', grantKey: 'class|barbarian|Rage' },
+        },
+      ],
+    });
+    expect(S.features[0].fx.some(x => x.t === 'resist')).toBe(false);
+    expect(S.features[0].mechV).toBe(2);
+  });
+
+  it('older Lay on Hands, Ki and Unarmored Movement cards gain the pool formula and the speed table', () => {
+    use({
+      classId: 'monk',
+      level: 6,
+      features: [
+        {
+          title: 'Ki',
+          desc: 'x',
+          fx: [],
+          combat: true,
+          usesMax: 0,
+          source: { kind: 'class', classId: 'monk', className: 'Monk', grantKey: 'class|monk|Ki' },
+        },
+        {
+          title: 'Unarmored Movement',
+          desc: 'x',
+          fx: [{ t: 'stat', stat: 'speed', n: 10 }],
+          source: { kind: 'class', classId: 'monk', className: 'Monk', grantKey: 'class|monk|Unarmored Movement' },
+        },
+        {
+          title: 'Lay on Hands',
+          desc: 'x',
+          fx: [],
+          combat: true,
+          usesMax: 0,
+          source: { kind: 'class', classId: 'paladin', className: 'Paladin', grantKey: 'class|paladin|Lay on Hands' },
+        },
+      ],
+    });
+    expect(feat('Ki').usesMax).toBe(6);
+    expect(feat('Ki').usesPer).toBe('short');
+    expect(fxStat('speed')).toBe(15);
+    expect(feat('Lay on Hands').usesMax).toBe(30);
+    expect(feat('Lay on Hands').usesPer).toBe('long');
   });
 
   it("a hand-set use count isn't replaced by the level table", () => {
@@ -250,5 +317,199 @@ describe('older saved cards', () => {
     });
     expect(S.features[0].usesLv).toBeUndefined();
     expect(S.features[0].usesMax).toBe(9);
+  });
+});
+
+// ---------- Wave 2: Monk, Paladin, Cleric, Sorcerer, Bard, Battle Master, slot recovery ----------
+const addLib = (n: string, g: string) => {
+  const ent = FEATURE_LIB.find(e => e.n === n && e.g === g)!;
+  S.features.push(libEntryToFeature(ent, { kind: 'class', className: g }));
+};
+const slotsUsed = () => S.spellLevels.map(lv => lv.used);
+
+describe('Monk', () => {
+  it('Ki equals the monk level; Flurry of Blows spends one and Undo gives it back', () => {
+    build('monk', 5);
+    expect(feat('Ki').usesMax).toBe(5);
+    useFeature(idx('Flurry of Blows'));
+    expect(feat('Ki').usesUsed).toBe(1);
+    undoFeatureSpend(ui.ckUndo!);
+    expect(feat('Ki').usesUsed).toBe(0);
+  });
+
+  it('Focused Aim asks how much ki to spend', () => {
+    build('monk', 5);
+    useFeature(idx('Focused Aim'));
+    expect(ui.spendPick).toEqual({ i: idx('Focused Aim'), kind: 'cost' });
+    ui.spendPick = null;
+    useFeature(idx('Focused Aim'), 3);
+    expect(feat('Ki').usesUsed).toBe(3);
+    expect(costLabel(feat('Focused Aim'))).toBe('1–3');
+  });
+
+  it('Unarmored Defense, Unarmored Movement and the Martial Arts unarmed strike follow the level', () => {
+    build('monk', 6);
+    S.abilities.dex = 18;
+    expect(computedBaseAC()).toBe(10 + 4 + 2);
+    expect(fxStat('speed')).toBe(15);
+    expect(dieNow(feat('Martial Arts'))).toBe('d6');
+    const fist = grantedAttacks().find(a => a.name === 'Unarmed Strike')!;
+    expect(fist.hit).toBe(3 + 4); // proficiency + DEX, the better of STR/DEX
+    expect(fist.dmg).toBe('1d6+4');
+  });
+});
+
+describe('Paladin', () => {
+  it('Lay on Hands is a pool of 5 × level', () => {
+    build('paladin', 5);
+    expect(feat('Lay on Hands').usesMax).toBe(25);
+  });
+
+  it('Divine Smite spends the chosen slot and names the dice; Undo gives the slot back', () => {
+    build('paladin', 5);
+    expect(S.spellLevels[2].total).toBeGreaterThan(0);
+    useFeature(idx('Divine Smite'));
+    expect(ui.spendPick?.kind).toBe('slot');
+    ui.spendPick = null;
+    useWithSlot(idx('Divine Smite'), 2);
+    expect(S.spellLevels[2].used).toBe(1);
+    expect(ui.ckUndo!.msg).toContain('3d8 radiant (4d8 vs undead or fiend)');
+    const sd = feat('Divine Smite').slotDice!;
+    expect(slotDiceAt(sd, 5)).toBe('5d8');
+    expect(slotDiceAt(sd, 5, true)).toBe('6d8');
+    expect(slotDiceAt(sd, 4, true)).toBe('6d8');
+  });
+
+  it("an oath's Channel Divinity option spends the paladin's Channel Divinity", () => {
+    build('paladin', 3, 'Oath of Devotion');
+    useFeature(idx('Sacred Weapon (Channel Divinity)'));
+    expect(feat('Channel Divinity (Paladin)').usesUsed).toBe(1);
+  });
+
+  it('Improved Divine Smite adds 1d8 radiant to melee weapon damage', () => {
+    build('paladin', 11);
+    S.attacks = [weapon('longsword', '1d8'), weapon('longbow', '1d8')];
+    expect(atkSummary(S.attacks[0]).dmg).toContain('+1d8 radiant');
+    expect(atkSummary(S.attacks[1]).dmg).not.toContain('radiant');
+  });
+});
+
+describe('Cleric', () => {
+  it('Channel Divinity uses follow the table; Turn Undead spends one', () => {
+    build('cleric', 6);
+    expect(feat('Channel Divinity').usesMax).toBe(2);
+    useFeature(idx('Channel Divinity: Turn Undead'));
+    expect(feat('Channel Divinity').usesUsed).toBe(1);
+    build('cleric', 18);
+    expect(feat('Channel Divinity').usesMax).toBe(3);
+  });
+
+  it('Harness Divine Power regains one slot no higher than half the proficiency bonus', () => {
+    build('cleric', 5);
+    const h = feat('Harness Divine Power (Cleric)');
+    expect(recoverMaxLv(h)).toBe(2);
+    S.spellLevels[2].used = 2;
+    S.spellLevels[3].used = 1;
+    expect(recoverFits(h, { 3: 1 })).toBe(false);
+    expect(recoverFits(h, { 2: 2 })).toBe(false);
+    recoverWith(idx('Harness Divine Power (Cleric)'), { 2: 1 });
+    expect(S.spellLevels[2].used).toBe(1);
+    expect(feat('Channel Divinity').usesUsed).toBe(1);
+    expect(h.usesUsed).toBe(1);
+    undoFeatureSpend(ui.ckUndo!);
+    expect(S.spellLevels[2].used).toBe(2);
+    expect(feat('Channel Divinity').usesUsed).toBe(0);
+    expect(h.usesUsed).toBe(0);
+  });
+});
+
+describe('slot recovery: Arcane Recovery', () => {
+  it('recovers combined levels up to half the wizard level (rounded up), none above 5th', () => {
+    build('wizard', 5);
+    const ar = feat('Arcane Recovery');
+    S.spellLevels[1].used = 2;
+    S.spellLevels[2].used = 1;
+    S.spellLevels[3].used = 1;
+    expect(recoverFits(ar, { 1: 1, 2: 1 })).toBe(true);
+    expect(recoverFits(ar, { 3: 1, 1: 1 })).toBe(false);
+    const before = slotsUsed();
+    recoverWith(idx('Arcane Recovery'), { 3: 1 });
+    expect(S.spellLevels[3].used).toBe(0);
+    expect(ar.usesUsed).toBe(1);
+    undoFeatureSpend(ui.ckUndo!);
+    expect(slotsUsed()).toEqual(before);
+    expect(ar.usesUsed).toBe(0);
+  });
+});
+
+describe('Sorcerer', () => {
+  it('sorcery points equal the level and trade with spell slots', () => {
+    build('sorcerer', 5);
+    const sp = feat('Sorcery Points');
+    expect(sp.usesMax).toBe(5);
+    // A slot → points never goes past the maximum.
+    expect(canBurnSlot(sp, 1)).toBe(false);
+    sp.usesUsed = 4;
+    convertSlot(idx('Sorcery Points'), 3, false);
+    expect(sp.usesUsed).toBe(1);
+    expect(S.spellLevels[3].used).toBe(1);
+    // Points → a spent 3rd-level slot back for 5 points; not enough points here.
+    expect(canCreateSlot(sp, 3)).toBe(false);
+    sp.usesUsed = 0;
+    convertSlot(idx('Sorcery Points'), 3, true);
+    expect(S.spellLevels[3].used).toBe(0);
+    expect(sp.usesUsed).toBe(5);
+    undoFeatureSpend(ui.ckUndo!);
+    expect(S.spellLevels[3].used).toBe(1);
+    expect(sp.usesUsed).toBe(0);
+  });
+
+  it('Metamagic options spend sorcery points; Twinned Spell asks for the spell level', () => {
+    build('sorcerer', 5);
+    addLib('Quickened Spell', 'Sorcerer');
+    addLib('Twinned Spell', 'Sorcerer');
+    useFeature(idx('Quickened Spell'));
+    expect(feat('Sorcery Points').usesUsed).toBe(2);
+    useFeature(idx('Twinned Spell'));
+    expect(ui.spendPick?.kind).toBe('cost');
+    useFeature(idx('Twinned Spell'), 3);
+    expect(feat('Sorcery Points').usesUsed).toBe(5);
+  });
+});
+
+describe('Bard and Battle Master', () => {
+  it('Bardic Inspiration recharges on a short rest from 5th level and its die grows', () => {
+    build('bard', 4);
+    expect(feat('Bardic Inspiration').usesPer).toBe('long');
+    expect(dieNow(feat('Bardic Inspiration'))).toBe('d6');
+    build('bard', 5);
+    expect(feat('Bardic Inspiration').usesPer).toBe('short');
+    expect(dieNow(feat('Bardic Inspiration'))).toBe('d8');
+  });
+
+  it('a maneuver spends a superiority die, which grows to d10 at 10th level', () => {
+    build('fighter', 10, 'Battle Master');
+    addLib('Trip Attack', 'Fighter — Battle Master');
+    useFeature(idx('Trip Attack'));
+    expect(feat('Combat Superiority').usesUsed).toBe(1);
+    expect(dieNow(feat('Combat Superiority'))).toBe('d10');
+  });
+});
+
+describe('Combat "Active now" sentences', () => {
+  it("spell out what Rage and Reckless Attack do, without repeating Rage's own state", () => {
+    build('barbarian', 5);
+    switchFeature(idx('Rage'));
+    expect(fxDescribe(feat('Rage')).map(l => l.text)).toEqual([
+      'Advantage on Strength saving throws',
+      'Advantage on Athletics checks',
+      '+2 damage on melee weapon attacks made with Strength',
+      'Resistance to bludgeoning, piercing and slashing damage',
+    ]);
+    switchFeature(idx('Reckless Attack'));
+    expect(fxDescribe(feat('Reckless Attack'))).toEqual([
+      { text: 'Advantage on melee weapon attacks made with Strength', side: false },
+      { text: 'AC: attacks against you have advantage until your next turn', side: true },
+    ]);
   });
 });

@@ -17,6 +17,8 @@ export interface CkUndo {
   featN?: number;
   featOn?: number;
   prevTemp?: number;
+  /** Put back: every slot level's used count, and features' used counts [index, used]. */
+  restore?: { slots?: number[]; feats?: [number, number][] };
 }
 export interface TurnStep {
   stepIdx: number;
@@ -58,6 +60,8 @@ export const ui = observable({
   /** Feature index whose mode / beast form is being picked before it switches on. */
   modePick: null as number | null,
   formPick: null as number | null,
+  /** A feature being used that needs a choice first: its cost, a slot, slots to recover, or a slot trade. */
+  spendPick: null as { i: number; kind: 'cost' | 'slot' | 'recover' | 'convert' } | null,
   formSearch: '',
   /** The "your own form" editor inside the beast picker (index into S.forms, or -1 for a new one). */
   formEdit: null as number | null,

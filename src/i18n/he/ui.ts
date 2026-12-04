@@ -1521,7 +1521,7 @@ I18N_HE_RX.push(
   [/^(.+) — no (.+?)(?: uses?)? left to spend \(switched on anyway\)\.$/,(m,tr)=>`${tr(m[1])} — לא נותרו שימושים ב${tr(m[2])} (הופעל בכל זאת).`],
   [/^(.+) — no (.+) uses left\.$/,(m,tr)=>`${tr(m[1])} — לא נותרו שימושים ב${tr(m[2])}.`],
   // Feature card: "Costs 1 Wild Shape · 1 left"
-  [/^Costs (\d+) (.+) · (\d+|∞) left$/,(m,tr)=>`עולה ${m[1]} ${tr(m[2])} · נותרו ${m[3]}`],
+  [/^Costs (\d+(?:–\d+)?) (.+) · (\d+|∞) left$/,(m,tr)=>`עולה ${m[1]} ${tr(m[2])} · נותרו ${m[3]}`],
   // What a switched-on feature does right now (one node per effect)
   [/^([+−-]\d+)( melee)? dmg$/,m=>`${m[1]} נזק${m[2]?' בקרב קרוב':''}`],
   [/^\+(\d+d\d+)( melee)? dmg$/,m=>`+${m[1]} נזק${m[2]?' בקרב קרוב':''}`],
@@ -1549,3 +1549,96 @@ I18N_HE_RX.push(
   [/^(\d+)(?:st|nd|rd|th) \((\d+)d8\)$/,m=>`רמה ${m[1]} (${m[2]}d8)`],
   [/^(\d+) \/ (\d+)$/,m=>`${m[1]} / ${m[2]}`],
 );
+// ---- Feature mechanics, wave 2: chosen costs, spending a slot (Divine Smite), recovering slots, Flexible Casting ----
+Object.assign(I18N_HE,{
+  'Its die at your level':'הקובייה שלה ברמה שלך',
+  'Spend a spell slot — pick its level':'הוצאת משבצת כישוף — בחירת הרמה',
+  'Choose spent slots to recover':'בחירת משבצות שנוצלו להחזרה',
+  'Recover slots':'החזרת משבצות',
+  'Trade points for spell slots, or slots for points':'המרת נקודות במשבצות כישוף, או משבצות בנקודות',
+  '⇄ Slots':'⇄ משבצות',
+  'How many this time?':'כמה הפעם?',
+  'Spend a spell slot — the higher the slot, the more dice.':'הוצאת משבצת כישוף — ככל שהמשבצת גבוהה יותר, יותר קוביות.',
+  'No spell slots on this sheet.':'אין משבצות כישוף בגיליון הזה.',
+  'No spent slots it can recover.':'אין משבצות שנוצלו שאפשר להחזיר.',
+  'One fewer':'אחת פחות',
+  'One more':'אחת יותר',
+  'Recover':'החזרה',
+  'Create a spell slot':'יצירת משבצת כישוף',
+  'Turn a slot into points':'המרת משבצת לנקודות',
+  'A slot can only be created where one has been spent; points never go above the maximum.':'אפשר ליצור משבצת רק במקום משבצת שנוצלה; הנקודות לא עולות מעל המקסימום.',
+  'undead or fiend':'בלתי-מת או שד',
+});
+const heDmgWord=(t: string,tr: (s: string)=>string)=>t?' '+tr(t.charAt(0).toUpperCase()+t.slice(1)):'';
+I18N_HE_RX.push(
+  // Divine Smite's button and slot picker: "Use · 2d8+", "2nd level · 3d8 radiant", "4d8 vs undead or fiend · "
+  [/^Use · (\d+d\d+)\+$/,m=>`שימוש · ${m[1]}+`],
+  [/^(\d+)(?:st|nd|rd|th) level · (\d+d\d+)(?: (\w+))?$/,(m,tr)=>`רמה ${m[1]} · ${m[2]}${heDmgWord(m[3]||'',tr)}`],
+  [/^(\d+d\d+) vs (.+?) ·\s*$/,(m,tr)=>`${m[1]} נגד ${tr(m[2])} · `],
+  [/^(\d+) of (\d+) left$/,m=>`נותרו ${m[1]} מתוך ${m[2]}`],
+  [/^(\d+)(?:st|nd|rd|th) level$/,m=>`רמה ${m[1]}`],
+  [/^(\d+) spent$/,m=>`${heN(m[1],'אחת נוצלה',`${m[1]} נוצלו`)}`],
+  [/^How many (.+) this time\? (\d+) left\.$/,(m,tr)=>`כמה ${tr(m[1])} הפעם? נותרו ${m[2]}.`],
+  [/^(\d+) of (\d+) (.+) left\.$/,(m,tr)=>`נותרו ${m[1]} מתוך ${m[2]} ${tr(m[3])}.`],
+  [/^Recover one spent slot of (\d+)(?:st|nd|rd|th) level or lower\.$/,m=>`החזרת משבצת אחת שנוצלה ברמה ${m[1]} או נמוכה ממנה.`],
+  [/^Recover up to (\d+) spent slots of (\d+)(?:st|nd|rd|th) level or lower\.$/,m=>`החזרת עד ${m[1]} משבצות שנוצלו ברמה ${m[2]} או נמוכה ממנה.`],
+  [/^Recover spent slots with a combined level up to (\d+), none above (\d+)(?:st|nd|rd|th)\.$/,m=>`החזרת משבצות שנוצלו בסכום רמות של עד ${m[1]}, אף אחת מעל רמה ${m[2]}.`],
+  // Undo bar
+  [/^(.+) — (\d+)(?:st|nd|rd|th)-level slot: roll (\d+d\d+)(?: (\w+))?(?: \((\d+d\d+) vs (.+)\))?\.$/,(m,tr)=>`${tr(m[1])} — משבצת ברמה ${m[2]}: להטיל ${m[3]}${heDmgWord(m[4]||'',tr)}${m[5]?` (${m[5]} נגד ${tr(m[6])})`:''}.`],
+  [/^(.+) — (\d+) slots? recovered\.$/,(m,tr)=>`${tr(m[1])} — ${heN(m[2],'משבצת אחת הוחזרה',`${m[2]} משבצות הוחזרו`)}.`],
+  [/^(.+) — (\d+) spent for a (\d+)(?:st|nd|rd|th)-level slot\.$/,(m,tr)=>`${tr(m[1])} — הוצאו ${m[2]} תמורת משבצת ברמה ${m[3]}.`],
+  [/^(.+) — (\d+)(?:st|nd|rd|th)-level slot turned into (\d+), (\d+) now\.$/,(m,tr)=>`${tr(m[1])} — משבצת ברמה ${m[2]} הומרה ל-${m[3]}, כעת ${m[4]}.`],
+);
+// ---- Combat "Active now": what a switched-on feature does, one full sentence per effect ----
+Object.assign(I18N_HE,{
+  'Switch it off':'כיבוי',
+  'Off':'כיבוי',
+  'Drawback:':'מחיר:',
+});
+{
+  const cap=(w: string)=>w.charAt(0).toUpperCase()+w.slice(1);
+  const heList=(xs: string[])=>xs.length<2?xs.join(''):`${xs.slice(0,-1).join(', ')} ו${xs[xs.length-1]}`;
+  const enList=(s: string)=>s.split(/, | and /);
+  // Every piece must have an entry, or the whole sentence stays English (never half-translated).
+  type Tr=(s: string)=>string; type Has=(s: string)=>boolean;
+  const words=(s: string,tr: Tr,has: Has)=>{const p=enList(s).map(cap);return p.every(has)?heList(p.map(tr)):null;};
+  const scope=(m: string|undefined,ab: string|undefined,tr: Tr)=>`${m?'התקפות נשק בקרב קרוב':'התקפות'}${ab?` ב${tr(ab)}`:''}`;
+  const when=(c: string|undefined,tr: Tr,has: Has)=>c==null?'':has(c)?` (${tr(c)})`:null;
+  const STAT: Record<string,string>={AC:'ל-AC',initiative:'ליוזמה','passive Perception':'לתפיסה פסיבית','hit point maximum':'למקסימום נקודות החיים'};
+  const STAT_NAME: Record<string,string>={AC:'AC',speed:'מהירות',initiative:'יוזמה','passive Perception':'תפיסה פסיבית','hit point maximum':'מקסימום נקודות החיים',darkvision:'ראיית חושך'};
+  I18N_HE_RX.push(
+    // "+2 damage on melee weapon attacks made with Strength" · "+1d8 radiant damage on melee weapon attacks, once per turn"
+    [/^([+−-]\d+(?: \+\d+d\d+)?|\+\d+d\d+)(?: (\w+))? damage on (melee weapon )?attacks(?: made with (\w+))?(, once per turn)?(?: \((.+)\))?$/,(m,tr,has)=>{
+      if(m[2]&&!has(cap(m[2]))) return null;
+      const w=when(m[6],tr,has); if(w===null) return null;
+      return `${m[1]} נזק${m[2]?` ${tr(cap(m[2]))}`:''} ב${scope(m[3],m[4],tr)}${m[5]?', פעם בתור':''}${w}`;
+    }],
+    [/^Resistance to all damage except (\w+)$/,(m,tr,has)=>has(cap(m[1]))?`עמידות לכל הנזק חוץ מ${tr(cap(m[1]))}`:null],
+    [/^Resistance to (.+) damage$/,(m,tr,has)=>{const l=words(m[1],tr,has);return l?`עמידות לנזק ${l}`:null;}],
+    [/^([+−-]\d+) to your (\w+) score$/,(m,tr)=>`${m[1]} לציון ה${tr(m[2])}`],
+    [/^([+−-]\d+) ft\. speed$/,m=>`${m[1]} רגל למהירות`],
+    [/^([+−-]\d+) ft\. darkvision$/,m=>`${m[1]} רגל לראיית חושך`],
+    [/^([+−-]\d+) (AC|initiative|passive Perception|hit point maximum)$/,m=>`${m[1]} ${STAT[m[2]]}`],
+    [/^(Advantage|Disadvantage) on (\w+) saving throws(?: \((.+)\))?$/,(m,tr,has)=>{
+      const w=when(m[3],tr,has); if(w===null) return null;
+      return `${m[1]==='Advantage'?'יתרון':'חיסרון'} בהצלות ${tr(m[2])}${w}`;
+    }],
+    [/^(Advantage|Disadvantage) on (?!melee |attacks)(.+) checks(?: \((.+)\))?$/,(m,tr,has)=>{
+      const l=words(m[2],tr,has); const w=when(m[3],tr,has); if(!l||w===null) return null;
+      return `${m[1]==='Advantage'?'יתרון':'חיסרון'} בבדיקות ${l}${w}`;
+    }],
+    [/^([+−-]\d+(?: \(.+\))?) to (.+) checks$/,(m,tr,has)=>{const l=words(m[2],tr,has);return l?`${m[1]} לבדיקות ${l}`:null;}],
+    [/^Proficiency boost on (.+) checks$/,(m,tr,has)=>{const l=words(m[1],tr,has);return l?`חיזוק מיומנות בבדיקות ${l}`:null;}],
+    [/^(Advantage|Disadvantage) on (melee weapon )?attacks(?: made with (\w+))?(?: \((.+)\))?$/,(m,tr,has)=>{
+      const w=when(m[4],tr,has); if(w===null) return null;
+      return `${m[1]==='Advantage'?'יתרון':'חיסרון'} ב${scope(m[2],m[3],tr)}${w}`;
+    }],
+    [/^On a critical hit, roll (\d+) extra weapon damage (?:die|dice)$/,m=>`בפגיעה קריטית מטילים ${heN(m[1],'קוביית נזק נשק נוספת אחת',`${m[1]} קוביות נזק נשק נוספות`)}`],
+    [/^(?:([+−-]\d+) )?(AC|speed|initiative|passive Perception|hit point maximum|darkvision): (.+)$/,(m,tr,has)=>has(m[3])?`${m[1]?`${m[1]} `:''}${STAT_NAME[m[2]]}: ${tr(m[3])}`:null],
+    [/^Grants an attack: (.+?)(?: \((\d+d\d+)(?: (\w+))?\))?$/,(m,tr,has)=>{
+      if(!has(m[1])||(m[3]&&!has(cap(m[3])))) return null;
+      return `מעניק התקפה: ${tr(m[1])}${m[2]?` (${m[2]}${m[3]?` ${tr(cap(m[3]))}`:''})`:''}`;
+    }],
+    [/^Unarmored AC = (.+)$/,m=>`AC ללא שריון = ${m[1]}`],
+  );
+}
