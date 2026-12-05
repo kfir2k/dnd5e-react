@@ -8,7 +8,7 @@ import { CardView } from './PartyPanel';
 import { PARTY, partyAvailable, partyOrder } from './party';
 
 // ---------- Party drawer (bottom of Combat) ----------
-// Lowered, the party is a small floating pill at the bottom of Combat: each player a little portrait in an HP ring
+// Lowered, the party is a small floating pill in the bottom corner of Combat (where a line starts): each player a little portrait in an HP ring
 // with their HP beside it, so it costs almost no screen. Tap the pill or swipe it up and a sheet slides up with
 // every player's full card; swipe the sheet down, tap outside it or press Escape to lower it again. Not at a table,
 // the pill just reads "⚔ Party" and opens the Party Table panel. Lives under <body> (a fixed element inside an
@@ -143,7 +143,7 @@ export const PartyDrawer = observer(() => {
           role="button"
           tabIndex={0}
           aria-label={at ? 'Show the party' : 'Party table'}
-          style={pill.drag ? { transform: `translateX(-50%) translateY(${pill.drag}px)` } : undefined}
+          style={pill.drag ? { transform: `translateY(${pill.drag}px)` } : undefined}
           onKeyDown={e => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();

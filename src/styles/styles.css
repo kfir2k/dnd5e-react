@@ -5331,13 +5331,14 @@ html[lang="he"] .title-block{min-width:360px}
 /* ---------- Party drawer (bottom of Combat; party/PartyDrawer.tsx) ----------
    Lowered: a small floating pill (.pdr-pill), one ring + HP per player. Raised: a sheet (.pdr) slides up with the
    full cards. Both sit below modals (z 50), so an invite or a dialog always lands on top. */
-body.pdr-on #page-combat{padding-block-end:72px}
+body.pdr-on #page-combat{padding-block-end:64px}
 /* The raised sheet covers the page: the Combat side tabs step aside until it is lowered. */
 body.pdr-raised :is(.ck-quickref-handle,.ck-customstats-handle){visibility:hidden}
 
 .pdr-pill{
-  position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:48;
-  display:flex;align-items:center;gap:10px;max-inline-size:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none;
+  /* tucked into the bottom corner where a line starts (bottom-left; bottom-right in Hebrew), out of the fight's way */
+  position:fixed;bottom:12px;inset-inline-start:12px;z-index:48;
+  display:flex;align-items:center;gap:10px;max-inline-size:min(420px,calc(100vw - 24px));overflow-x:auto;scrollbar-width:none;
   block-size:44px;padding-block:0;padding-inline:8px 12px;border-radius:22px;cursor:pointer;touch-action:none;
   background:rgba(31,25,19,.92);border:1px solid var(--gold-dim);
   box-shadow:0 8px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(227,193,92,.15);
