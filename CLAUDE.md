@@ -22,6 +22,9 @@ Node 22+ is required.
   confirm it is the one you meant. `PARITY_LANG=he` and `PARITY_SIZE=390x844` run it in Hebrew / at another screen size;
   `node tools/parity/flows.mjs "<part of a scenario name>"` runs one scenario (`TRACE=1` for step detail). A step that runs
   in neither app is reported too: fix the scenario, it is no longer testing anything. Once the app has moved on far enough, retire it together with `legacy/`.
+- After `npm install <pkg>` on Windows, check `git diff package-lock.json` for removed entries: npm can drop
+  Linux-only optional packages (it dropped `@emnapi/core`/`@emnapi/runtime`, needed by Rolldown's wasm fallback),
+  and then CI's `npm ci` fails at once. Put such entries back from the previous lockfile.
 - Pushing to `main` deploys `dist/` to GitHub Pages (`.github/workflows/deploy.yml`; Pages source = GitHub Actions).
   The build uses relative URLs, so it works from any folder — but not from `file://`.
 
