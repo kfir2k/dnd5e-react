@@ -1,6 +1,6 @@
 import { CLASSES } from '../data/classes-races';
 import { computedBaseAC } from '../rules/attacks';
-import { fxStat } from '../rules/effects';
+import { fxStat, raceInfo } from '../rules/effects';
 import { inForm } from '../rules/forms';
 import { calc } from '../rules/hud';
 import { slotLevels } from '../rules/slots';
@@ -56,6 +56,14 @@ function classLine() {
   return `${c.name} ${num(S.level) || 1}${sub ? ` · ${sub}` : ''}`;
 }
 
+/** Race line: the header's typed text, else the race (or subrace) picked on Build. */
+export function raceLine() {
+  const typed = (S.race || '').trim();
+  if (typed) return typed;
+  const ri = raceInfo();
+  return ri ? ri.sub?.name || ri.r.name : '';
+}
+
 /** The same AC the HUD shows: computed when auto AC is on, the typed number otherwise. */
 export function partyAc() {
   return S.equip?.acAuto ? computedBaseAC() + fxStat('ac') : num(S.ac);
@@ -66,7 +74,7 @@ export function buildCard(): PartyCard {
     v: 1,
     name: (S.name || '').trim() || 'Unnamed hero',
     cls: classLine(),
-    race: (S.race || '').trim(),
+    race: raceLine(),
     hp: num(S.hpCurrent),
     hpMax: num(S.hpMax) + fxStat('hpmax'),
     hpTemp: num(S.hpTemp),

@@ -1,21 +1,24 @@
 import { observer } from 'mobx-react-lite';
+import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ABILITIES, SKILLS } from '../../data/classes-races';
+import { BACKGROUNDS } from '../../data/backgrounds';
+import { ABILITIES, CLASSES, SKILLS } from '../../data/classes-races';
 import { splitMeta } from '../../data/spells';
 import { buildCard } from '../../party/card';
 import { atkSummary } from '../../rules/attacks';
-import { spellIsConc } from '../../rules/cockpit';
+import { hdCount } from '../../rules/build';
+import { spellDCAtk, spellIsConc } from '../../rules/cockpit';
 import { amod, effSkill, fxSaveProf, score } from '../../rules/effects';
-import { calc } from '../../rules/hud';
-import { ordinalLevel } from '../../rules/spells';
 import { saveTotal, skillTotal } from '../../rules/tempMods';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
 import { fmt, num } from '../../util';
 
 // ---------- Printable character sheet ----------
-// A paper copy of the sheet on screen: mounted only while printing (Settings → Print), shown only by
-// @media print (print.css). Every number comes from the same functions the tabs use, so paper and screen agree.
+// The classic three-page character sheet layout — main page, details, spells — drawn by the binder itself (no
+// third-party art), filled from the same functions the tabs use, so paper and screen agree. Mounted only while
+// printing (Settings → Print); print.css shows it under @media print. The browser prints it, so the app's own fonts
+// (Hebrew included) carry over. Writable boxes the player fills at the table (current HP, slots spent…) stay blank.
 
 /** Opens the print dialog over a freshly mounted sheet; it unmounts once the dialog closes. */
 export function printSheet() {
@@ -32,211 +35,393 @@ export function printSheet() {
   setTimeout(() => window.print(), 250);
 }
 
-const Boxes = ({ n }: { n: number }) =>
-  n > 12 ? (
-    <span className="ps-boxline">{`___ / ${n}`}</span>
-  ) : (
-    <span className="ps-boxes" aria-hidden="true">
-      {Array.from({ length: n }, (_, i) => (
-        <i key={i} />
-      ))}
-    </span>
-  );
-const restLabel = (per?: string) => (per === 'long' ? 'long rest' : per === 'short' ? 'short rest' : '');
+const txt = (v: unknown) => String(v ?? '').trim();
+const AB_SHORT: Record<string, string> = { str: 'Str', dex: 'Dex', con: 'Con', int: 'Int', wis: 'Wis', cha: 'Cha' };
 
-const Stat = ({ label, value }: { label: string; value: string | number }) => (
-  <div className="ps-stat">
-    <b>{value === '' ? '—' : value}</b>
+/** A framed box with its caption underneath, the way the classic sheet labels everything. */
+const Box = ({ label, className = '', children }: { label: string; className?: string; children?: ReactNode }) => (
+  <section className={`ps-box ${className}`.trim()}>
+    <div className="ps-box-in">{children}</div>
+    <h3 className="ps-cap">{label}</h3>
+  </section>
+);
+/** An underlined field with its label below (the header strips). */
+const Line = ({ label, value }: { label: string; value: ReactNode }) => (
+  <div className="ps-line">
+    <span className="ps-line-v">{value}</span>
     <small>{label}</small>
   </div>
 );
+const Dot = ({ on, exp }: { on?: boolean; exp?: boolean }) => (
+  <i className={`ps-dot${exp ? ' exp' : on ? ' on' : ''}`} />
+);
+const Pips = ({ n, cls = '' }: { n: number; cls?: string }) => (
+  <span className={`ps-pips ${cls}`.trim()} aria-hidden="true">
+    {Array.from({ length: Math.min(n, 20) }, (_, i) => (
+      <i key={i} />
+    ))}
+  </span>
+);
+const restLabel = (per?: string) => (per === 'long' ? 'long rest' : per === 'short' ? 'short rest' : '');
 
-const Sheet = observer(() => {
+/** The name banner every page opens with, and the page's own header fields beside it. */
+const Head = ({ nameLabel, name, children }: { nameLabel: string; name: string; children: ReactNode }) => (
+  <div className="ps-head">
+    <div className="ps-name">
+      <span className="ps-name-v">
+        <bdi>{name}</bdi>
+      </span>
+      <small>{nameLabel}</small>
+    </div>
+    <div className="ps-headgrid">{children}</div>
+  </div>
+);
+
+const MainPage = observer(() => {
   const card = buildCard();
-  const casting = S.spellLevels.some((lv, L) => (L === 0 ? lv.spells.length : num(lv.total) || lv.spells.length));
-  const feats = (S.features || []).filter(f => (f.title || '').trim());
-  const items = (S.equipment || []).filter(i => (i.name || '').trim());
-  const coins = (['pp', 'gp', 'ep', 'sp', 'cp'] as const).filter(k => num(S.money?.[k]));
-  const profs = [...(S.languages || []), ...(S.otherProfs || [])].filter(Boolean);
+  const hd = hdCount();
+  const attacks = (S.attacks || []).filter(a => txt(a.name));
+  const feats = (S.features || []).filter(f => txt(f.title));
+  const items = (S.equipment || []).filter(i => txt(i.name));
+  const profs = [...(S.languages || []), ...(S.otherProfs || [])].map(txt).filter(Boolean);
+  const { dc, atk } = spellDCAtk();
+  const inspired = !!S.inspiration;
   return (
-    <div className="print-sheet" id="printSheet">
-      <div className="ps-head">
-        {S.portrait ? <img className="ps-pic" src={S.portrait} alt="" /> : null}
-        <div className="ps-id">
-          <h1>
-            <bdi>{card.name}</bdi>
-          </h1>
-          <p>
-            <bdi>{[card.cls, card.race, S.background, S.alignment].filter(s => (s || '').trim()).join(' · ')}</bdi>
-          </p>
-          {(S.playerName || '').trim() ? (
-            <p className="ps-player">
-              {'Player: '}
-              <bdi>{S.playerName}</bdi>
-            </p>
-          ) : null}
-        </div>
-      </div>
-
-      <section className="ps-stats">
-        <Stat label="Armor Class" value={card.ac} />
-        <Stat label="Initiative" value={card.init} />
-        <Stat label="Speed" value={card.speed} />
-        <div className="ps-stat ps-hp">
-          <b>{`____ / ${card.hpMax}`}</b>
-          <small>Hit Points</small>
-        </div>
-        <Stat label="Temp HP" value="____" />
-        <Stat label="Hit Dice" value={calc('hd')} />
-        <Stat label="Proficiency" value={calc('prof')} />
-        <Stat label="Passive Perception" value={card.pp} />
-        {card.dc ? <Stat label="Spell Save DC" value={card.dc} /> : null}
-        {card.dc ? <Stat label="Spell Attack" value={calc('spellAtk')} /> : null}
-      </section>
+    <div className="ps-page ps-main">
+      <Head nameLabel="Character Name" name={card.name}>
+        <Line label="Class & Level" value={card.cls} />
+        <Line label="Background" value={txt(S.background) || BACKGROUNDS[S.backgroundId]?.name || ''} />
+        <Line label="Player Name" value={<bdi>{txt(S.playerName)}</bdi>} />
+        <Line label="Race" value={card.race} />
+        <Line label="Alignment" value={txt(S.alignment)} />
+        <Line label="Experience Points" value={txt(S.xp)} />
+      </Head>
 
       <div className="ps-cols">
-        <section className="ps-block ps-abilities">
-          <h2>Abilities & Saves</h2>
-          {ABILITIES.map(([k, name]) => (
-            <div key={k} className="ps-ab">
-              <span className="ps-ab-name">{name}</span>
-              <span className="ps-ab-score">{score(k)}</span>
-              <span className="ps-ab-mod">{fmt(amod(k))}</span>
-              <span className="ps-save" title="Saving throw">
-                <i className={S.saveProf?.[k] || fxSaveProf(k) ? 'on' : ''} />
-                {fmt(saveTotal(k))}
-              </span>
+        {/* ---- left column: abilities, saves, skills ---- */}
+        <div className="ps-col ps-left">
+          <div className="ps-left-top">
+            <div className="ps-abilities">
+              {ABILITIES.map(([k, name]) => (
+                <div key={k} className="ps-ab">
+                  <small>{name}</small>
+                  <b>{fmt(amod(k))}</b>
+                  <span className="ps-ab-score">{score(k)}</span>
+                </div>
+              ))}
             </div>
-          ))}
-          <p className="ps-small">{`Passive Insight ${card.pi} · Passive Investigation ${card.pv}`}</p>
-        </section>
-
-        <section className="ps-block ps-skills">
-          <h2>Skills</h2>
-          {SKILLS.map(([k, name, ab]) => {
-            const eff = effSkill(k);
-            return (
-              <div key={k} className="ps-skill">
-                <i className={eff === 2 ? 'exp' : eff ? 'on' : ''} />
-                <span className="ps-sk-val">{fmt(skillTotal(k))}</span>
-                <span>{name}</span>
-                <small>{ab.toUpperCase()}</small>
+            <div className="ps-left-stack">
+              <div className="ps-pill">
+                <span className="ps-pill-v ps-square">{inspired ? '★' : ''}</span>
+                <span className="ps-pill-l">Inspiration</span>
               </div>
-            );
-          })}
-        </section>
+              <div className="ps-pill">
+                <span className="ps-pill-v ps-round">{fmt(num(S.profBonus))}</span>
+                <span className="ps-pill-l">Proficiency Bonus</span>
+              </div>
+              <Box label="Saving Throws" className="ps-list">
+                {ABILITIES.map(([k, name]) => (
+                  <div key={k} className="ps-row">
+                    <Dot on={!!S.saveProf?.[k] || fxSaveProf(k)} />
+                    <span className="ps-num">{fmt(saveTotal(k))}</span>
+                    <span>{name}</span>
+                  </div>
+                ))}
+              </Box>
+              <Box label="Skills" className="ps-list ps-skills">
+                {SKILLS.map(([k, name, ab]) => {
+                  const eff = effSkill(k);
+                  return (
+                    <div key={k} className="ps-row">
+                      <Dot on={eff > 0} exp={eff === 2} />
+                      <span className="ps-num">{fmt(skillTotal(k))}</span>
+                      <span>
+                        {name} <em>{`(${AB_SHORT[ab]})`}</em>
+                      </span>
+                    </div>
+                  );
+                })}
+              </Box>
+            </div>
+          </div>
+          <div className="ps-pill ps-passive">
+            <span className="ps-pill-v ps-round">{card.pp}</span>
+            <span className="ps-pill-l">Passive Wisdom (Perception)</span>
+          </div>
+          <Box label="Other Proficiencies & Languages" className="ps-grow">
+            <p className="ps-text">
+              <bdi>{profs.join(', ') || txt(S.profLang)}</bdi>
+            </p>
+          </Box>
+        </div>
 
-        <section className="ps-block ps-attacks">
-          <h2>Attacks</h2>
-          {(S.attacks || []).filter(a => (a.name || '').trim()).length ? (
-            <table>
-              <tbody>
-                {(S.attacks || [])
-                  .filter(a => (a.name || '').trim())
-                  .map((a, i) => {
-                    const s = atkSummary(a);
-                    return (
-                      <tr key={i}>
-                        <td>
-                          <bdi>{a.name}</bdi>
-                        </td>
-                        <td className="ps-num">{s.bonus}</td>
-                        <td>{s.dmg}</td>
-                      </tr>
-                    );
-                  })}
-              </tbody>
-            </table>
-          ) : (
-            <p className="ps-small">No attacks on the sheet.</p>
-          )}
-          <h2>Death Saves</h2>
-          <p className="ps-death">
-            {'Successes '}
-            <Boxes n={3} />
-            {' Failures '}
-            <Boxes n={3} />
-          </p>
-        </section>
-      </div>
+        {/* ---- middle column: combat ---- */}
+        <div className="ps-col ps-mid">
+          <div className="ps-trio">
+            <div className="ps-shield">
+              <svg viewBox="0 0 60 70" aria-hidden="true">
+                <path d="M30 3 L56 12 L54 40 C52 54 42 62 30 67 C18 62 8 54 6 40 L4 12 Z" />
+              </svg>
+              <b>{card.ac}</b>
+              <small>Armor Class</small>
+            </div>
+            <Box label="Initiative" className="ps-big">
+              {card.init}
+            </Box>
+            <Box label="Speed" className="ps-big">
+              {txt(S.speed)}
+            </Box>
+          </div>
+          <Box label="Current Hit Points" className="ps-hp">
+            <div className="ps-hpmax">
+              <span>Hit Point Maximum</span>
+              <b>{card.hpMax}</b>
+            </div>
+          </Box>
+          <Box label="Temporary Hit Points" className="ps-temp" />
+          <div className="ps-duo">
+            <Box label="Hit Dice" className="ps-hd">
+              <div className="ps-hpmax">
+                <span>Total</span>
+                <b>{hd.n ? `${hd.n}${hd.die}` : txt(S.hdTotal)}</b>
+              </div>
+            </Box>
+            <Box label="Death Saves" className="ps-death">
+              <div className="ps-ds">
+                <span>Successes</span>
+                <Pips n={3} cls="round" />
+              </div>
+              <div className="ps-ds">
+                <span>Failures</span>
+                <Pips n={3} cls="round" />
+              </div>
+            </Box>
+          </div>
+          <Box label="Attacks & Spellcasting" className="ps-attacks">
+            <div className="ps-atk ps-atk-head">
+              <span>Name</span>
+              <span>Atk Bonus</span>
+              <span>Damage/Type</span>
+            </div>
+            {Array.from({ length: Math.max(3, attacks.length) }, (_, i) => {
+              const a = attacks[i];
+              const s = a ? atkSummary(a) : null;
+              return (
+                <div key={i} className="ps-atk">
+                  <span>
+                    <bdi>{a?.name || ''}</bdi>
+                  </span>
+                  <span>{s?.bonus || ''}</span>
+                  <span>{s?.dmg || ''}</span>
+                </div>
+              );
+            })}
+            {dc != null ? (
+              <p className="ps-text ps-small">{`Spell save DC ${dc} · Spell attack ${fmt(atk ?? 0)}`}</p>
+            ) : null}
+          </Box>
+          <Box label="Equipment" className="ps-grow ps-equip">
+            <div className="ps-coins">
+              {(['cp', 'sp', 'ep', 'gp', 'pp'] as const).map(k => (
+                <div key={k} className="ps-coin">
+                  <small>{k.toUpperCase()}</small>
+                  <b>{num(S.money?.[k]) || ''}</b>
+                </div>
+              ))}
+            </div>
+            <ul className="ps-items">
+              {items.map((it, i) => (
+                <li key={i}>
+                  <bdi>{num(it.qty) > 1 ? `${it.name} ×${num(it.qty)}` : it.name}</bdi>
+                </li>
+              ))}
+            </ul>
+          </Box>
+        </div>
 
-      {feats.length ? (
-        <section className="ps-block ps-feats">
-          <h2>Features & Traits</h2>
-          <ul>
+        {/* ---- right column: personality, features ---- */}
+        <div className="ps-col ps-right">
+          <div className="ps-persona">
+            {(
+              [
+                ['Personality Traits', S.personality],
+                ['Ideals', S.ideals],
+                ['Bonds', S.bonds],
+                ['Flaws', S.flaws],
+              ] as const
+            ).map(([label, v]) => (
+              <Box key={label} label={label} className="ps-trait">
+                <p className="ps-text">
+                  <bdi>{txt(v)}</bdi>
+                </p>
+              </Box>
+            ))}
+          </div>
+          <Box label="Features & Traits" className="ps-grow ps-feats">
             {feats.map((f, i) => (
-              <li key={i}>
+              <p key={i} className="ps-feat">
                 <b>
                   <bdi>{f.title}</bdi>
                 </b>
                 {num(f.usesMax) > 0 ? (
                   <>
                     {' '}
-                    <Boxes n={num(f.usesMax)} />
+                    <Pips n={num(f.usesMax)} />
                     {restLabel(f.usesPer) ? <small>{` / ${restLabel(f.usesPer)}`}</small> : null}
                   </>
                 ) : null}
-              </li>
+                {txt(f.desc) ? (
+                  <span className="ps-feat-d">
+                    {' — '}
+                    <bdi>{txt(f.desc)}</bdi>
+                  </span>
+                ) : null}
+              </p>
             ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <div className="ps-cols ps-cols-2">
-        <section className="ps-block ps-gear">
-          <h2>Equipment</h2>
-          <p>
-            <bdi>{items.map(i => (num(i.qty) > 1 ? `${i.name} ×${num(i.qty)}` : i.name)).join(', ') || '—'}</bdi>
-          </p>
-          {coins.length ? <p className="ps-coins">{coins.map(k => `${num(S.money[k])} ${k}`).join(' · ')}</p> : null}
-        </section>
-        <section className="ps-block ps-profs">
-          <h2>Languages & Proficiencies</h2>
-          <p>
-            <bdi>{profs.join(', ') || (S.profLang || '').trim() || '—'}</bdi>
-          </p>
-        </section>
+          </Box>
+        </div>
       </div>
+    </div>
+  );
+});
 
-      {casting ? (
-        <section className="ps-block ps-spells">
-          <h2>Spells</h2>
-          {S.spellLevels.map((lv, L) => {
-            const list = lv.spells.filter(sp => (sp.name || '').trim());
-            if (!list.length && !(L > 0 && num(lv.total))) return null;
-            return (
-              <div key={L} className="ps-splv">
-                <h3>
-                  {L === 0 ? 'Cantrips' : `${ordinalLevel(L)} level`}
-                  {L > 0 && num(lv.total) ? (
-                    <>
-                      {' '}
-                      <Boxes n={num(lv.total)} />
-                    </>
-                  ) : null}
-                </h3>
-                <ul>
-                  {list.map((sp, i) => {
-                    const [t, rg] = splitMeta(sp.meta);
-                    const tags = [sp.conc || spellIsConc(sp) ? '(C)' : '', sp.ritual ? '(R)' : '']
-                      .filter(Boolean)
-                      .join(' ');
-                    return (
-                      <li key={i} className={sp.prep ? 'prep' : ''}>
-                        <bdi>{sp.name}</bdi>
-                        {tags ? <em>{` ${tags}`}</em> : null}
-                        <small>
-                          <bdi>{[t, rg].filter(Boolean).join(' · ')}</bdi>
-                        </small>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            );
-          })}
-        </section>
-      ) : null}
+const DetailsPage = observer(() => {
+  const card = buildCard();
+  return (
+    <div className="ps-page ps-details">
+      <Head nameLabel="Character Name" name={card.name}>
+        <Line label="Age" value={txt(S.age)} />
+        <Line label="Height" value={txt(S.height)} />
+        <Line label="Weight" value={txt(S.weight)} />
+        <Line label="Eyes" value={txt(S.eyes)} />
+        <Line label="Skin" value={txt(S.skin)} />
+        <Line label="Hair" value={txt(S.hair)} />
+      </Head>
+      <div className="ps-dgrid">
+        <Box label="Character Appearance" className="ps-appear">
+          {S.portrait ? <img className="ps-portrait" src={S.portrait} alt="" /> : null}
+        </Box>
+        <Box label="Allies & Organizations" className="ps-allies">
+          {txt(S.factionName) ? (
+            <p className="ps-faction">
+              <bdi>{txt(S.factionName)}</bdi>
+            </p>
+          ) : null}
+          <p className="ps-text ps-pre">
+            <bdi>{txt(S.allies)}</bdi>
+          </p>
+        </Box>
+        <Box label="Character Backstory" className="ps-backstory">
+          <p className="ps-text ps-pre">
+            <bdi>{txt(S.backstory)}</bdi>
+          </p>
+        </Box>
+        <Box label="Additional Features & Traits" className="ps-extra">
+          <p className="ps-text ps-pre">
+            <bdi>{[txt(S.goals), txt(S.secrets)].filter(Boolean).join('\n\n')}</bdi>
+          </p>
+        </Box>
+        <Box label="Treasure" className="ps-treasure">
+          <p className="ps-text ps-pre">
+            <bdi>{txt(S.treasure)}</bdi>
+          </p>
+        </Box>
+      </div>
+    </div>
+  );
+});
+
+/** Lines each spell level gets on the page (as on the classic sheet); a longer list simply runs on. */
+const SPELL_LINES = [8, 12, 13, 13, 13, 9, 9, 9, 7, 7];
+const SPELL_COLS = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8, 9],
+];
+
+const SpellsPage = observer(() => {
+  const { dc, atk } = spellDCAtk();
+  const ab = ABILITIES.find(([k]) => k === S.spellAbility)?.[1] || '';
+  const cls = txt(S.spellClass) || CLASSES[S.classId]?.name || '';
+  return (
+    <div className="ps-page ps-spells">
+      <Head nameLabel="Spellcasting Class" name={cls}>
+        <Box label="Spellcasting Ability" className="ps-big">
+          {ab}
+        </Box>
+        <Box label="Spell Save DC" className="ps-big">
+          {dc ?? ''}
+        </Box>
+        <Box label="Spell Attack Bonus" className="ps-big">
+          {atk != null ? fmt(atk) : ''}
+        </Box>
+      </Head>
+      <div className="ps-scols">
+        {SPELL_COLS.map((col, ci) => (
+          <div key={ci} className="ps-scol">
+            {col.map(L => {
+              const lv = S.spellLevels[L];
+              const list = (lv?.spells || []).filter(sp => txt(sp.name));
+              const lines = Math.max(SPELL_LINES[L], list.length);
+              return (
+                <section key={L} className="ps-sl">
+                  <div className="ps-sl-head">
+                    <span className="ps-sl-lv">{L}</span>
+                    {L === 0 ? (
+                      <span className="ps-sl-cap">Cantrips</span>
+                    ) : (
+                      <>
+                        <span className="ps-sl-slot">
+                          <b>{num(lv?.total) || ''}</b>
+                          <small>Slots Total</small>
+                        </span>
+                        <span className="ps-sl-slot ps-sl-spent">
+                          <small>Slots Expended</small>
+                        </span>
+                      </>
+                    )}
+                  </div>
+                  <ul>
+                    {Array.from({ length: lines }, (_, i) => {
+                      const sp = list[i];
+                      const [t, rg] = sp ? splitMeta(sp.meta) : ['', ''];
+                      const tags = sp
+                        ? [sp.conc || spellIsConc(sp) ? 'C' : '', sp.ritual ? 'R' : ''].filter(Boolean)
+                        : [];
+                      return (
+                        <li key={i}>
+                          {L > 0 ? <Dot on={!!sp?.prep} /> : null}
+                          <span className="ps-sp">
+                            {sp ? (
+                              <>
+                                <bdi>{sp.name}</bdi>
+                                {tags.length ? <em>{` (${tags.join(', ')})`}</em> : null}
+                                {t || rg ? <small>{` ${[t, rg].filter(Boolean).join(' · ')}`}</small> : null}
+                              </>
+                            ) : null}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+});
+
+const Sheet = observer(() => {
+  const casting =
+    !!S.spellAbility || S.spellLevels.some((lv, L) => (L === 0 ? lv.spells.length : num(lv.total) || lv.spells.length));
+  return (
+    <div className="print-sheet" id="printSheet">
+      <MainPage />
+      <DetailsPage />
+      {casting ? <SpellsPage /> : null}
     </div>
   );
 });

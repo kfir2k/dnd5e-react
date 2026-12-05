@@ -1,75 +1,185 @@
 /* ---------- Printable character sheet (features/print/PrintSheet.tsx) ----------
-   Mounted under <body> only while printing from Settings. On screen it never shows; on paper it replaces the
-   app. A plain Ctrl+P without it prints the page as before. Logical properties only, so Hebrew mirrors. */
+   The classic three-page sheet — main, details, spells — as fixed A4 pages. Mounted under <body> only while
+   printing from Settings; on screen it never shows, on paper it replaces the app. A plain Ctrl+P without it prints
+   the page as before. Logical properties only, so the whole sheet mirrors in Hebrew. */
 .print-sheet{display:none}
 
 @media print{
-  @page{size:A4;margin:10mm}
-  body:has(> .print-sheet){background:#fff !important;color:#000}
+  @page{size:A4;margin:8mm}
+  body:has(> .print-sheet){background:#fff !important;color:#111}
   body:has(> .print-sheet) > *:not(.print-sheet){display:none !important}
   .print-sheet{
-    display:block;color:#000;background:#fff;font-family:'Crimson Pro',Georgia,serif;font-size:9.5pt;line-height:1.25;
+    display:block;color:#111;background:#fff;font-family:'Crimson Pro',Georgia,serif;font-size:8.6pt;line-height:1.2;
     -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    --ink:#161310;--rule:#2a241d;--soft:#e9e4da;--faint:#6d655a;
   }
-  .print-sheet h1,.print-sheet h2,.print-sheet h3{font-family:'Cinzel',Georgia,serif;color:#000;margin:0}
-  .print-sheet h1{font-size:17pt;letter-spacing:.5px}
-  .print-sheet h2{
-    font-size:8.5pt;letter-spacing:1px;text-transform:uppercase;border-block-end:1px solid #000;
-    margin-block:6px 4px;padding-block-end:1px;
-  }
-  .print-sheet h3{font-size:8.5pt;margin-block:4px 2px}
-  .print-sheet p{margin:0 0 3px}
+  .print-sheet *{box-sizing:border-box}
+  .ps-page{block-size:280mm;overflow:hidden;display:flex;flex-direction:column;gap:3mm;break-after:page}
+  .ps-page:last-child{break-after:auto}
+  .print-sheet p{margin:0}
   .print-sheet ul{margin:0;padding:0;list-style:none}
-  .print-sheet small{color:#444}
-  .ps-small{font-size:8pt;color:#333}
 
-  .ps-head{display:flex;gap:10px;align-items:center;border-block-end:2px solid #000;padding-block-end:5px}
-  .ps-pic{inline-size:52px;block-size:52px;object-fit:cover;border-radius:50%;border:1px solid #000}
-  .ps-id p{font-size:10pt}
-  .ps-player{font-size:8.5pt !important;color:#333}
-
-  .ps-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:4px;margin-block:6px}
-  .ps-stat{border:1px solid #000;border-radius:5px;text-align:center;padding:3px 2px;break-inside:avoid}
-  .ps-stat b{display:block;font-size:12pt;font-family:'Cinzel',Georgia,serif}
-  .ps-stat small{display:block;font-size:6.5pt;text-transform:uppercase;letter-spacing:.3px}
-  .ps-stat.ps-hp{grid-column:span 2}
-
-  .ps-cols{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px}
-  .ps-cols.ps-cols-2{grid-template-columns:1fr 1fr}
-  .ps-block{break-inside:avoid}
-
-  .ps-ab{display:grid;grid-template-columns:1fr 2.2em 2.4em 3.4em;gap:4px;align-items:center;padding-block:1px}
-  .ps-ab-score{text-align:center;border:1px solid #000;border-radius:4px}
-  .ps-ab-mod{text-align:center;font-weight:600}
-  .ps-save{display:flex;align-items:center;gap:3px;justify-content:flex-end}
-  .ps-save i,.ps-skill i{
-    display:inline-block;inline-size:7px;block-size:7px;border-radius:50%;border:1px solid #000;flex:none;
+  /* captions, the small capitals under every box */
+  .ps-cap,.ps-line small,.ps-name small,.ps-pill-l,.ps-ab small,.ps-shield small,.ps-sl-slot small,.ps-coin small,.ps-hpmax span{
+    font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:5.6pt;letter-spacing:.5px;text-transform:uppercase;
+    color:var(--ink);
   }
-  .ps-save i.on,.ps-skill i.on{background:#000}
-  .ps-skill i.exp{background:#000;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #000}
-  .ps-skill{display:flex;gap:5px;align-items:center;font-size:8.5pt;line-height:1.3}
-  .ps-sk-val{inline-size:2em;text-align:end;font-weight:600}
-  .ps-skill small{margin-inline-start:auto;font-size:6.5pt}
 
-  .ps-attacks table{inline-size:100%;border-collapse:collapse;font-size:8.5pt}
-  .ps-attacks td{border-block-end:1px solid #999;padding:2px 3px;vertical-align:top}
-  .ps-num{text-align:center;font-weight:600;white-space:nowrap}
-  .ps-death{font-size:8.5pt}
+  /* ---- header banner ---- */
+  .ps-head{display:grid;grid-template-columns:72mm 1fr;gap:4mm;align-items:end}
+  .ps-name{
+    border:1.4px solid var(--rule);border-radius:3mm 1mm 1mm 3mm;padding:3mm 4mm 1.5mm;background:var(--soft);
+    display:flex;flex-direction:column;
+  }
+  .ps-name-v{font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:15pt;min-block-size:7mm;border-block-end:1px solid var(--rule);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ps-name small{margin-block-start:1mm}
+  .ps-headgrid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm 4mm;border:1.4px solid var(--rule);border-radius:3mm;
+    padding:2.5mm 4mm;
+  }
+  .ps-line{display:flex;flex-direction:column;min-inline-size:0}
+  .ps-line-v{border-block-end:1px solid var(--rule);min-block-size:5mm;font-size:9.4pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ps-line small{color:var(--faint);margin-block-start:.6mm}
 
-  .ps-boxes{display:inline-flex;gap:2px;vertical-align:middle}
-  .ps-boxes i{display:inline-block;inline-size:8px;block-size:8px;border:1px solid #000}
-  .ps-boxline{font-size:8pt}
+  /* ---- generic box ---- */
+  .ps-box{border:1.4px solid var(--rule);border-radius:2.6mm;display:flex;flex-direction:column;min-block-size:0;overflow:hidden}
+  .ps-box-in{flex:1;min-block-size:0;padding:1.6mm 2mm .6mm;overflow:hidden}
+  .ps-cap{margin:0;padding:.4mm 1mm 1.1mm;text-align:center}
+  .ps-grow{flex:1}
+  .ps-big .ps-box-in{display:flex;align-items:center;justify-content:center;font-size:13pt;font-weight:600;text-align:center}
+  .ps-text{font-size:8.2pt;line-height:1.25}
+  .ps-small{font-size:7.4pt;color:var(--faint);margin-block-start:1mm}
+  .ps-pre{white-space:pre-line}
+  .ps-dot{display:inline-block;flex:none;inline-size:2.5mm;block-size:2.5mm;border-radius:50%;border:1px solid var(--ink)}
+  .ps-dot.on{background:var(--ink)}
+  .ps-dot.exp{background:var(--ink);box-shadow:0 0 0 .5mm #fff,0 0 0 .8mm var(--ink)}
+  .ps-pips{display:inline-flex;gap:.8mm;vertical-align:middle}
+  .ps-pips i{display:inline-block;inline-size:2.6mm;block-size:2.6mm;border:1px solid var(--ink);border-radius:.4mm}
+  .ps-pips.round i{border-radius:50%;inline-size:3.2mm;block-size:3.2mm}
 
-  .ps-feats ul{columns:3;column-gap:12px;font-size:8.5pt}
-  .ps-feats li{break-inside:avoid;padding-block:1px}
-  .ps-gear p,.ps-profs p{font-size:8.5pt}
-  .ps-coins{font-weight:600}
+  /* ---- three columns of the main page ---- */
+  .ps-cols{flex:1;min-block-size:0;display:grid;grid-template-columns:63mm 64mm 1fr;gap:3mm}
+  .ps-col{display:flex;flex-direction:column;gap:2.4mm;min-block-size:0}
 
-  .ps-spells{break-inside:auto}
-  .ps-splv{break-inside:avoid}
-  .ps-splv ul{columns:3;column-gap:12px;font-size:8.5pt}
-  .ps-splv li{break-inside:avoid;padding-block:1px}
-  .ps-splv li.prep::before{content:'● ';font-size:7pt}
-  .ps-splv li em{font-style:normal;font-weight:600;font-size:7pt;font-family:Georgia,serif}
-  .ps-splv li small{display:block;font-size:7pt}
+  /* left: abilities strip + saves/skills */
+  .ps-left-top{display:grid;grid-template-columns:20mm 1fr;gap:2mm;padding:1.6mm;border-radius:3mm;background:var(--soft)}
+  .ps-abilities{display:flex;flex-direction:column;gap:3.4mm}
+  .ps-ab{
+    position:relative;background:#fff;border:1.4px solid var(--rule);border-radius:2.4mm;block-size:22mm;
+    display:flex;flex-direction:column;align-items:center;padding-block-start:1.2mm;
+  }
+  .ps-ab small{font-size:5pt}
+  .ps-ab b{font-size:15pt;font-weight:600;line-height:1.1;margin-block-start:1.4mm}
+  .ps-ab-score{
+    position:absolute;bottom:-2.6mm;left:50%;transform:translateX(-50%);inline-size:11mm;block-size:6mm;
+    border:1.4px solid var(--rule);border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:9pt;font-weight:600;
+  }
+  .ps-left-stack{display:flex;flex-direction:column;gap:2mm;min-inline-size:0}
+  .ps-pill{display:flex;align-items:center;min-block-size:8.5mm}
+  .ps-pill-v{
+    flex:none;inline-size:9mm;block-size:9mm;display:flex;align-items:center;justify-content:center;background:#fff;
+    border:1.4px solid var(--rule);font-size:10.5pt;font-weight:600;position:relative;z-index:1;
+  }
+  .ps-square{border-radius:1.6mm}
+  .ps-round{border-radius:50%}
+  .ps-pill-l{
+    flex:1;border:1.4px solid var(--rule);border-inline-start:none;border-start-end-radius:2mm;border-end-end-radius:2mm;
+    padding-block:1.6mm;padding-inline:2.4mm 2mm;margin-inline-start:-1mm;background:#fff;font-size:5.4pt;
+  }
+  .ps-passive{margin-block-start:.6mm}
+  .ps-passive .ps-pill-v{inline-size:10mm;block-size:10mm}
+  .ps-list{background:#fff}
+  .ps-list .ps-box-in{padding:1.4mm 1.6mm .2mm}
+  .ps-row{display:flex;align-items:center;gap:1.4mm;font-size:7.8pt;line-height:1.36;white-space:nowrap}
+  .ps-row .ps-num{inline-size:5.5mm;text-align:center;border-block-end:1px solid var(--rule);font-weight:600;flex:none}
+  .ps-row em{color:var(--faint);font-style:normal;font-size:6.6pt}
+  .ps-skills .ps-row{line-height:1.42}
+
+  /* middle: AC / initiative / speed, HP, hit dice, death saves, attacks, equipment */
+  .ps-mid{padding:1.6mm;border-radius:3mm;background:var(--soft)}
+  .ps-mid > .ps-box,.ps-mid .ps-duo .ps-box,.ps-mid .ps-trio .ps-box{background:#fff}
+  .ps-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:2mm;align-items:stretch}
+  .ps-trio .ps-big{block-size:19mm}
+  .ps-shield{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;block-size:19mm}
+  .ps-shield svg{position:absolute;inset:0;inline-size:100%;block-size:100%}
+  .ps-shield path{fill:#fff;stroke:var(--rule);stroke-width:2.2}
+  .ps-shield b{position:relative;font-size:15pt;font-weight:600;margin-block-start:-2mm}
+  .ps-shield small{position:relative;font-size:4.8pt;inline-size:10mm;text-align:center;line-height:1.1}
+  .ps-hp{block-size:28mm}
+  .ps-hpmax{display:flex;align-items:baseline;gap:2mm;border-block-end:1px solid #b7ae9f;padding-block-end:.6mm}
+  .ps-hpmax span{color:var(--faint);font-weight:400}
+  .ps-hpmax b{font-size:10pt}
+  .ps-temp{block-size:20mm}
+  .ps-duo{display:grid;grid-template-columns:1fr 1fr;gap:2mm}
+  .ps-duo .ps-box{block-size:20mm}
+  .ps-ds{display:flex;align-items:center;justify-content:space-between;gap:1.4mm;margin-block:.8mm 1.6mm}
+  .ps-ds span{font-family:'Cinzel',Georgia,serif;font-size:5.2pt;font-weight:700;text-transform:uppercase}
+  .ps-attacks{flex:none;background:#fff}
+  .ps-atk{display:grid;grid-template-columns:1.5fr 1fr 1.8fr;gap:1.2mm;margin-block-end:1mm}
+  .ps-atk span{background:var(--soft);border-radius:1mm;padding:.6mm 1.2mm;min-block-size:5mm;font-size:7.8pt;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}
+  .ps-atk-head span{background:none;padding:0 1.2mm;min-block-size:0;font-family:'Cinzel',Georgia,serif;font-size:5pt;
+    font-weight:700;color:var(--faint);text-transform:uppercase;overflow:visible;white-space:normal}
+  .ps-equip .ps-box-in{display:flex;gap:2mm}
+  .ps-coins{display:flex;flex-direction:column;gap:1.4mm;flex:none}
+  .ps-coin{display:flex;align-items:center;gap:1mm}
+  .ps-coin small{inline-size:4mm;font-size:5.2pt}
+  .ps-coin b{inline-size:11mm;block-size:6.5mm;border:1.2px solid var(--rule);border-radius:2.4mm;display:flex;
+    align-items:center;justify-content:center;font-size:8pt}
+  .ps-items{flex:1;min-inline-size:0;columns:2;column-gap:2.4mm;font-size:7.4pt;line-height:1.3}
+  .ps-items li{break-inside:avoid}
+
+  /* right: personality, features */
+  .ps-right{gap:2.4mm}
+  .ps-persona{display:flex;flex-direction:column;gap:1.6mm;padding:1.6mm;border-radius:3mm;background:var(--soft)}
+  .ps-trait{background:#fff;block-size:19mm}
+  .ps-trait:first-child{block-size:22mm}
+  .ps-feats .ps-box-in{padding-block:1.8mm .4mm}
+  .ps-feat{font-size:7.5pt;line-height:1.24;margin-block-end:1.1mm;display:-webkit-box;-webkit-line-clamp:3;
+    -webkit-box-orient:vertical;overflow:hidden}
+  .ps-feat b{font-weight:700}
+  .ps-feat small{color:var(--faint);font-size:6.4pt}
+  .ps-feat-d{color:#3b352d}
+
+  /* ---- details page ---- */
+  .ps-dgrid{
+    flex:1;min-block-size:0;display:grid;gap:3mm;grid-template-columns:63mm 1fr;
+    grid-template-rows:96mm 1fr 58mm;grid-template-areas:"appear allies" "back extra" "back treasure";
+  }
+  .ps-appear{grid-area:appear}
+  .ps-appear .ps-box-in{display:flex;align-items:center;justify-content:center}
+  .ps-portrait{max-inline-size:100%;max-block-size:100%;object-fit:contain;border-radius:2mm}
+  .ps-allies{grid-area:allies}
+  .ps-faction{font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:9pt;margin-block-end:1.6mm}
+  .ps-backstory{grid-area:back}
+  .ps-extra{grid-area:extra}
+  .ps-treasure{grid-area:treasure}
+
+  /* ---- spells page ---- */
+  .ps-spells .ps-headgrid{grid-template-columns:repeat(3,1fr);border:none;padding:0;gap:3mm}
+  .ps-spells .ps-headgrid .ps-box{block-size:17mm}
+  .ps-scols{flex:1;min-block-size:0;display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+  .ps-scol{display:flex;flex-direction:column;gap:2.4mm}
+  .ps-sl{border:1.2px solid #b7ae9f;border-radius:2.4mm;padding:1.4mm 2mm 1.6mm}
+  .ps-sl-head{display:flex;align-items:stretch;gap:1.6mm;margin-block-end:1.2mm}
+  .ps-sl-lv{
+    flex:none;inline-size:7mm;display:flex;align-items:center;justify-content:center;border:1.4px solid var(--rule);
+    border-start-start-radius:1.4mm;border-end-start-radius:1.4mm;border-start-end-radius:3.5mm;border-end-end-radius:3.5mm;
+    font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:11pt;
+  }
+  .ps-sl-cap{flex:1;display:flex;align-items:center;justify-content:center;border:1.4px solid var(--rule);border-radius:3mm;
+    font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:7pt;letter-spacing:.6px;text-transform:uppercase}
+  .ps-sl-slot{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.4px solid var(--rule);
+    border-radius:2mm;min-block-size:8.5mm}
+  .ps-sl-slot b{font-size:10pt;line-height:1}
+  .ps-sl-slot small{font-size:4.6pt;color:var(--faint)}
+  .ps-sl-spent{flex:1.4}
+  .ps-sl li{display:flex;align-items:center;gap:1.4mm;block-size:4.9mm;border-block-end:1px solid #c9c1b3}
+  .ps-sp{flex:1;min-inline-size:0;font-size:7.6pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* a player's own text decides its direction, so an English name in a Hebrew sheet is cut at its own end */
+  :is(.ps-name-v,.ps-line-v,.ps-sp){unicode-bidi:plaintext}
+  .ps-sp em{font-style:normal;font-weight:700;font-size:6.4pt}
+  .ps-sp small{color:var(--faint);font-size:6.2pt}
 }

@@ -266,7 +266,9 @@ test('the encounter clock starts, counts a round and ends', async ({ page }) => 
   await expect(page.locator('#encGo')).toBeVisible();
 });
 
-test('the printable sheet fits a non-caster on one page and goes away after printing', async ({ page }) => {
+test('the printable sheet prints a non-caster as the main page and the details page, then goes away', async ({
+  page,
+}) => {
   await page.goto('/');
   await page.fill('#charNameHeader', 'Paper Hero');
   await page.evaluate(() => {
@@ -278,10 +280,11 @@ test('the printable sheet fits a non-caster on one page and goes away after prin
   await expect(page.locator('#printSheet')).toBeHidden(); // screen: never shown
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('#printSheet')).toBeVisible();
-  await expect(page.locator('#printSheet h1')).toHaveText('Paper Hero');
+  await expect(page.locator('#printSheet .ps-main .ps-name-v')).toHaveText('Paper Hero');
+  await expect(page.locator('#printSheet .ps-page')).toHaveCount(2);
   await expect(page.locator('#root')).toBeHidden();
   const pdf = (await page.pdf({ format: 'A4' })).toString('latin1');
-  expect(pdf.match(/\/Type\s*\/Page[^s]/g)?.length).toBe(1);
+  expect(pdf.match(/\/Type\s*\/Page[^s]/g)?.length).toBe(2);
   await page.emulateMedia({ media: 'screen' });
   await page.evaluate(() => dispatchEvent(new Event('afterprint')));
   await expect(page.locator('#printSheet')).toHaveCount(0);
