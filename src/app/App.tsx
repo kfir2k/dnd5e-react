@@ -22,6 +22,7 @@ import { CharSelect, SafetyBar, Settings } from '../features/roster/Roster';
 import { SkillsPage } from '../features/skills/SkillsPage';
 import { SpellModal, SpellsPage } from '../features/spells/SpellsPage';
 import { Wizard } from '../features/wizard/Wizard';
+import { PartyDrawer } from '../party/PartyDrawer';
 import { PartyPanel } from '../party/PartyPanel';
 import { ROSTER } from '../store/roster';
 import { ui } from '../store/ui';
@@ -103,6 +104,7 @@ export function App() {
         <MapModal />
         <BestiaryModal />
         <PartyPanel />
+        <PartyDrawer />
         <PrintSheet />
         <CharSelect />
         <Wizard />

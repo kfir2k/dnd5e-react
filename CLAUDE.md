@@ -216,6 +216,9 @@ usual rules functions; never notes or inventory) when it changes, and everyone's
 Transport: Firebase Realtime Database (`firebaseConfig.ts`, rules in `database.rules.json`, setup in
 `docs/party-table.md`) or, with `localStorage['dnd5e-binder-party-local']='1'`, a `BroadcastChannel` between tabs
 (e2e tests, development). Invite links are `#table=CODE`. With no Firebase config the Table button is hidden.
+On Combat, `PartyDrawer.tsx` (a portal under `<body>`) shows every player as a token in a bottom bar and rises
+into the full cards (`ui.partyDrawer`); the header's Table panel keeps opening, joining and the invite link/QR.
+The last player to leave deletes the room's `created` stamp (the rules allow it only once no members are left).
 
 **Printable sheet**: `features/print/PrintSheet.tsx` mounts only while printing (Settings → Print); `styles/print.css`
 shows it under `@media print` and hides the app.

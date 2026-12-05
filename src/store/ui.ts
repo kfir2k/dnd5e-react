@@ -39,6 +39,8 @@ export const ui = observable({
   map: false,
   /** The Party Table panel. */
   party: false,
+  /** The party drawer on Combat is raised (lowered, it shows just the token row). */
+  partyDrawer: false,
   /** The printable sheet is mounted (only while the print dialog is open). */
   printSheet: false,
   wizard: false,

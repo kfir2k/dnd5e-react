@@ -22,7 +22,7 @@ const Pips = ({ left, total }: { left: number; total: number }) => (
   </span>
 );
 
-function CardView({ card, pic, me }: { card: PartyCard; pic?: string; me: boolean }) {
+export function CardView({ card, pic, me }: { card: PartyCard; pic?: string; me: boolean }) {
   const hpPct = card.hpMax > 0 ? Math.max(0, Math.min(100, (card.hp / card.hpMax) * 100)) : 0;
   const down = card.hp <= 0 && card.hpMax > 0;
   return (

@@ -191,13 +191,17 @@ export async function leaveTable() {
   });
 }
 
-/** Members in table order: this device first, then by rolled initiative when an encounter runs, then by name. */
-export function partyOrder(): [string, Members[string]][] {
+/**
+ * Members in table order: this device first, then by rolled initiative when an encounter runs, then by name. With
+ * `byInit`, a running encounter puts everyone (this device too) in initiative order — the turn order at the table.
+ */
+export function partyOrder(byInit = false): [string, Members[string]][] {
+  const fight = byInit && Object.values(PARTY.members).some(m => m?.card?.enc);
   return Object.entries(PARTY.members)
     .filter(([, m]) => m?.card)
     .sort(([a, x], [b, y]) => {
-      if (a === PARTY.me) return -1;
-      if (b === PARTY.me) return 1;
+      if (!fight && a === PARTY.me) return -1;
+      if (!fight && b === PARTY.me) return 1;
       const ix = x.card.enc?.init ?? -99;
       const iy = y.card.enc?.init ?? -99;
       return iy - ix || x.card.name.localeCompare(y.card.name);

@@ -6,7 +6,7 @@
       "$code": {
         ".read": "auth != null && $code.matches(/^[A-HJKMNP-Z2-9]{6}$/) && data.child('created').val() > now - 86400000",
         "created": {
-          ".write": "auth != null && !data.exists() && $code.matches(/^[A-HJKMNP-Z2-9]{6}$/)",
+          ".write": "auth != null && $code.matches(/^[A-HJKMNP-Z2-9]{6}$/) && ((!data.exists() && newData.exists()) || (data.exists() && !newData.exists() && !data.parent().child('members').exists()))",
           ".validate": "newData.val() == now"
         },
         "members": {

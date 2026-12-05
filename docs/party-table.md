@@ -93,8 +93,12 @@ small code change in the binder; ask for it if you want it.
 
 ## Housekeeping
 
-Each table leaves behind a timestamp of about 30 bytes. Once in a while you can delete the whole `rooms` entry
-in **Realtime Database → Data**. Open tables simply end.
+The last player to press **Leave table** deletes the table. If everyone just closes the binder instead, the table
+leaves behind a timestamp of about 30 bytes, which stops working after 24 hours. You can delete leftovers any
+time in **Realtime Database → Data**.
+
+**Whenever `database.rules.json` changes in this repository, paste it into Realtime Database → Rules and click
+Publish again.** The console doesn't pick it up from GitHub by itself.
 
 ## How the group uses it
 
@@ -103,7 +107,9 @@ in **Realtime Database → Data**. Open tables simply end.
    - clicking the **invite link** (from **Copy invite link** or **Share**), which is easiest on a PC;
    - typing the **6-character code** into **Join a table**;
    - scanning the **QR code**.
-3. Each player's binder joins with the character that is open. To bring a different character, pick it in
+3. On the **Combat** tab a bar along the bottom shows every player — HP ring, name, HP. Tap it or swipe it up for
+   the full cards (AC, passives, slots, conditions, concentration); swipe down or press Escape to lower it.
+4. Each player's binder joins with the character that is open. To bring a different character, pick it in
    **Characters** first.
-4. On an iPhone or iPad with the binder saved to the home screen, **type the code**. A scanned link opens
+5. On an iPhone or iPad with the binder saved to the home screen, **type the code**. A scanned link opens
    Safari, which doesn't have the characters saved in the home-screen app.

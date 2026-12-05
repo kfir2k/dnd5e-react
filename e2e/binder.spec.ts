@@ -235,9 +235,19 @@ test('two players at one table see each other live, and leaving removes the card
   await page.fill('#charNameHeader', 'Aria the Bold');
   await expect(other.locator('#ptGrid')).toContainText('Aria the Bold');
 
+  // Combat's drawer shows both players without opening anything, and rises into the full cards.
+  await page.click('#tab-combat');
+  await expect(page.locator('#pdrTokens .pdr-token')).toHaveCount(2);
+  await page.click('#partyDrawer .pdr-grip');
+  await expect(page.locator('#partyDrawer')).toHaveClass(/open/);
+  await expect(page.locator('#partyDrawer .pt-card')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#partyDrawer')).not.toHaveClass(/open/);
+
   await other.click('#ptLeave');
+  await expect(page.locator('#pdrTokens .pdr-token')).toHaveCount(1);
   await page.click('#partyBtn');
-  await expect(page.locator('.pt-card')).toHaveCount(1);
+  await expect(page.locator('#partyModal .pt-card')).toHaveCount(1);
   await other.close();
 });
 

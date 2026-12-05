@@ -57,6 +57,9 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
   let card: PartyCard | null = null;
   let pic = '';
   let stopConn: (() => void) | null = null;
+  let me = '';
+  /** Players at the table besides this device, as last seen: the last one out deletes the room. */
+  let others = 0;
 
   async function sendCard() {
     if (!base || !card) return;
@@ -80,6 +83,7 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
         // Reading the table's own timestamp is refused for a code that doesn't exist or has expired.
         else if (!(await get(ref(db, `rooms/${code}/created`))).exists())
           throw Object.assign(new Error('no such table'), { code: 'permission_denied' });
+        me = user.uid;
         base = `rooms/${code}/members/${user.uid}`;
         sent = {};
         await onDisconnect(ref(db, base)).remove();
@@ -113,7 +117,9 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
         ref(db, `rooms/${code}/members`),
         snap => {
           const out: Members = {};
+          others = 0;
           snap.forEach(ch => {
+            if (ch.key !== me) others++;
             const v = ch.val();
             const c = normalizeCard(v?.card);
             if (c && ch.key) out[ch.key] = { card: c, pic: typeof v.pic === 'string' ? v.pic : undefined };
@@ -135,6 +141,9 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
           .cancel()
           .catch(() => {});
         await remove(ref(db, b)).catch(() => {});
+        // The last one out takes the room with them (the rules allow it only once nobody is left). A room whose
+        // players all just closed the binder keeps its 30-byte timestamp and expires after 24 hours.
+        if (!others) await remove(ref(db, `rooms/${code}/created`)).catch(() => {});
       }
       // Free the connection: the free plan counts open ones (100 at a time).
       goOffline(db);
