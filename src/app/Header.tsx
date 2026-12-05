@@ -5,6 +5,7 @@ import { BindInput } from '../components/fields';
 import { CLASS_ICON, CLASSES } from '../data/classes-races';
 import { openLevelUp } from '../features/levelup/LevelUp';
 import { openMap } from '../features/map/MapModal';
+import { PartyButton } from '../party/PartyPanel';
 import { classArtSrc } from '../rules/build';
 import { S } from '../store/state';
 import { ui } from '../store/ui';
@@ -103,6 +104,7 @@ export const Header = observer(() => {
           {'🗺 '}
           <span className="btn-lbl">Map</span>
         </button>
+        <PartyButton />
         <button
           className="icon-btn"
           id="settingsBtn"

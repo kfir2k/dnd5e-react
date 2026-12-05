@@ -551,7 +551,7 @@ function addBlank(source: FeatureSource) {
 const FeatureList = observer(() => (
   <>
     {(S.featuresView === 'level' ? featuresByLevel() : featuresBySource()) || (
-      <div className="fv-empty">No features yet — search above or add one below.</div>
+      <div className="fv-empty">No features yet — add one with + Feature above.</div>
     )}
   </>
 ));
@@ -1351,7 +1351,8 @@ export const FeaturesPage = observer(() => {
             {locked ? '🔒' : '🔓'}
           </button>
         </h2>
-        {/* One toolbar row: the view switch, and (unlocked) "+ Feature" at the far end. */}
+        {/* One toolbar row: the view switch, and (unlocked) "+ Feature" and "+ Custom feature" at the far end.
+            A custom card can be filed as a feat (or anything else) from its own "filed under" picker. */}
         <div className="fv-bar">
           <div className="fv-toggle" id="featuresViewToggle">
             <button
@@ -1375,34 +1376,19 @@ export const FeaturesPage = observer(() => {
           </div>
           <div className="fx-addrow" id="featuresEditBar" style={locked ? { display: 'none' } : undefined}>
             <FeaturePicker />
+            <button
+              type="button"
+              className="add-btn fp-open"
+              id="addFeatureBtn"
+              title="A feature, feat or trait that isn't in the library — homebrew, DM-granted, or your own wording"
+              onClick={() => addBlank({ kind: 'custom' })}
+            >
+              + Custom feature
+            </button>
           </div>
         </div>
         <div id="featureList">
           <FeatureList />
-        </div>
-        <div
-          className="fx-addrow"
-          style={{
-            marginTop: '0',
-          }}
-        >
-          <button
-            className="add-btn"
-            id="addFeatureBtn"
-            style={locked ? { display: 'none' } : undefined}
-            onClick={() => addBlank({ kind: 'custom' })}
-          >
-            + Add feature
-          </button>
-          <button
-            className="add-btn"
-            id="addFeatBtn"
-            style={locked ? { display: 'none' } : undefined}
-            onClick={() => addBlank({ kind: 'feat', custom: true })}
-            title="For a DM-granted feat, or any feat not in the search above"
-          >
-            + Add custom feat
-          </button>
         </div>
       </div>
       <div className="grid g2">

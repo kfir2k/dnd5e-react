@@ -76,6 +76,10 @@ export interface Feature {
   on?: boolean;
   sideOff?: boolean;
   toggleEnds?: string;
+  /** How long it lasts once switched on, in rounds (Rage: 10); the Encounter Clock counts it down. */
+  rounds?: number;
+  /** The round it runs out, set when switched on during an encounter. */
+  endsAt?: number;
   brewed?: boolean;
   /** Max uses from a level table [[fromLevel, uses], …]; -1 = unlimited. */
   usesLv?: number[][];
@@ -379,7 +383,8 @@ export interface Character {
   invEqOpen: boolean;
   customCards: CustomCard[];
   states: Condition[];
-  concentration: { name: string } | null;
+  /** `endsAt`: the round the spell runs out, when cast during an encounter. */
+  concentration: { name: string; endsAt?: number } | null;
   turnPlans: TurnPlan[];
   turnPlanIdx: number;
   cockpit: Cockpit;
@@ -406,6 +411,8 @@ export interface Character {
   forms?: BeastForm[];
   /** The form the character is in. Written only once a form is first taken. */
   shape?: ShapeState;
+  /** Encounter Clock: the round and the rolled initiative. Written only while an encounter runs. */
+  encounter?: { round: number; init: number } | null;
   featureLevelsMigrated?: boolean;
   raceTraitSplitsMigrated?: boolean;
   [k: string]: any;
@@ -469,6 +476,8 @@ export interface LibEntry {
   req?: { level?: number; feature?: string };
   toggle?: boolean;
   ends?: string;
+  /** Duration in rounds once switched on (see Feature.rounds). */
+  rounds?: number;
   usesLv?: number[][];
   cost?: number;
   costFrom?: string;

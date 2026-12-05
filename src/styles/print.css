@@ -1,0 +1,75 @@
+/* ---------- Printable character sheet (features/print/PrintSheet.tsx) ----------
+   Mounted under <body> only while printing from Settings. On screen it never shows; on paper it replaces the
+   app. A plain Ctrl+P without it prints the page as before. Logical properties only, so Hebrew mirrors. */
+.print-sheet{display:none}
+
+@media print{
+  @page{size:A4;margin:10mm}
+  body:has(> .print-sheet){background:#fff !important;color:#000}
+  body:has(> .print-sheet) > *:not(.print-sheet){display:none !important}
+  .print-sheet{
+    display:block;color:#000;background:#fff;font-family:'Crimson Pro',Georgia,serif;font-size:9.5pt;line-height:1.25;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  .print-sheet h1,.print-sheet h2,.print-sheet h3{font-family:'Cinzel',Georgia,serif;color:#000;margin:0}
+  .print-sheet h1{font-size:17pt;letter-spacing:.5px}
+  .print-sheet h2{
+    font-size:8.5pt;letter-spacing:1px;text-transform:uppercase;border-block-end:1px solid #000;
+    margin-block:6px 4px;padding-block-end:1px;
+  }
+  .print-sheet h3{font-size:8.5pt;margin-block:4px 2px}
+  .print-sheet p{margin:0 0 3px}
+  .print-sheet ul{margin:0;padding:0;list-style:none}
+  .print-sheet small{color:#444}
+  .ps-small{font-size:8pt;color:#333}
+
+  .ps-head{display:flex;gap:10px;align-items:center;border-block-end:2px solid #000;padding-block-end:5px}
+  .ps-pic{inline-size:52px;block-size:52px;object-fit:cover;border-radius:50%;border:1px solid #000}
+  .ps-id p{font-size:10pt}
+  .ps-player{font-size:8.5pt !important;color:#333}
+
+  .ps-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:4px;margin-block:6px}
+  .ps-stat{border:1px solid #000;border-radius:5px;text-align:center;padding:3px 2px;break-inside:avoid}
+  .ps-stat b{display:block;font-size:12pt;font-family:'Cinzel',Georgia,serif}
+  .ps-stat small{display:block;font-size:6.5pt;text-transform:uppercase;letter-spacing:.3px}
+  .ps-stat.ps-hp{grid-column:span 2}
+
+  .ps-cols{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px}
+  .ps-cols.ps-cols-2{grid-template-columns:1fr 1fr}
+  .ps-block{break-inside:avoid}
+
+  .ps-ab{display:grid;grid-template-columns:1fr 2.2em 2.4em 3.4em;gap:4px;align-items:center;padding-block:1px}
+  .ps-ab-score{text-align:center;border:1px solid #000;border-radius:4px}
+  .ps-ab-mod{text-align:center;font-weight:600}
+  .ps-save{display:flex;align-items:center;gap:3px;justify-content:flex-end}
+  .ps-save i,.ps-skill i{
+    display:inline-block;inline-size:7px;block-size:7px;border-radius:50%;border:1px solid #000;flex:none;
+  }
+  .ps-save i.on,.ps-skill i.on{background:#000}
+  .ps-skill i.exp{background:#000;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #000}
+  .ps-skill{display:flex;gap:5px;align-items:center;font-size:8.5pt;line-height:1.3}
+  .ps-sk-val{inline-size:2em;text-align:end;font-weight:600}
+  .ps-skill small{margin-inline-start:auto;font-size:6.5pt}
+
+  .ps-attacks table{inline-size:100%;border-collapse:collapse;font-size:8.5pt}
+  .ps-attacks td{border-block-end:1px solid #999;padding:2px 3px;vertical-align:top}
+  .ps-num{text-align:center;font-weight:600;white-space:nowrap}
+  .ps-death{font-size:8.5pt}
+
+  .ps-boxes{display:inline-flex;gap:2px;vertical-align:middle}
+  .ps-boxes i{display:inline-block;inline-size:8px;block-size:8px;border:1px solid #000}
+  .ps-boxline{font-size:8pt}
+
+  .ps-feats ul{columns:3;column-gap:12px;font-size:8.5pt}
+  .ps-feats li{break-inside:avoid;padding-block:1px}
+  .ps-gear p,.ps-profs p{font-size:8.5pt}
+  .ps-coins{font-weight:600}
+
+  .ps-spells{break-inside:auto}
+  .ps-splv{break-inside:avoid}
+  .ps-splv ul{columns:3;column-gap:12px;font-size:8.5pt}
+  .ps-splv li{break-inside:avoid;padding-block:1px}
+  .ps-splv li.prep::before{content:'● ';font-size:7pt}
+  .ps-splv li em{font-style:normal;font-weight:600;font-size:7pt;font-family:Georgia,serif}
+  .ps-splv li small{display:block;font-size:7pt}
+}

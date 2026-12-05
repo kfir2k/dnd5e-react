@@ -11,6 +11,7 @@ import { SlotTracker } from '../spells/SpellsPage';
 import { AttacksPanel, WeaponModal } from './Attacks';
 import { CombatHud } from './CombatHud';
 import { CkPop, DoSomething, PlanDragGhost, startPlanDrag, TurnPlanPanel } from './cards';
+import { EncounterBar } from './EncounterBar';
 import {
   ActiveFeatures,
   ConcentrationChip,
@@ -41,6 +42,7 @@ export const CombatPage = observer(() => {
   const down = Math.max(0, num(S.hpCurrent)) <= 0;
   return (
     <div className="cbt" style={{ display: 'contents' }} onPointerDown={startPlanDrag}>
+      <EncounterBar />
       <CombatHud />
       <ActiveFeatures />
       <div className="ck-cond-row" id="ckCondRow">

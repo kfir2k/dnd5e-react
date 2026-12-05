@@ -1,6 +1,7 @@
 import { configure } from 'mobx';
 import { App, restoreView } from './app/App';
 import { I18N, initI18n } from './i18n/i18n';
+import { initParty } from './party/party';
 import { startDerived } from './store/migrate';
 import {
   flushSave,
@@ -20,6 +21,7 @@ import '@fontsource/crimson-pro/600.css';
 import '@fontsource/crimson-pro/400-italic.css';
 import './styles/styles.css';
 import './styles/immersive.css';
+import './styles/print.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -43,6 +45,7 @@ async function boot() {
   const back = I18N.consumeReload();
   if (back === 'settings') ui.settings = true;
   else if (back === 'chars' || ROSTER.list.length > 1) ui.charSelect = true;
+  initParty();
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />

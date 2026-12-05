@@ -1,0 +1,72 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && $code.matches(/^[A-HJKMNP-Z2-9]{6}$/) && data.child('created').val() > now - 86400000",
+        "created": {
+          ".write": "auth != null && !data.exists() && $code.matches(/^[A-HJKMNP-Z2-9]{6}$/)",
+          ".validate": "newData.val() == now"
+        },
+        "members": {
+          "$uid": {
+            ".write": "auth != null && auth.uid == $uid && root.child('rooms').child($code).child('created').val() > now - 86400000",
+            ".validate": "newData.hasChild('card')",
+            "card": {
+              ".validate": "newData.hasChildren(['v', 'name'])",
+              "v": { ".validate": "newData.val() == 1" },
+              "name": { ".validate": "newData.isString() && newData.val().length <= 80" },
+              "cls": { ".validate": "newData.isString() && newData.val().length <= 120" },
+              "race": { ".validate": "newData.isString() && newData.val().length <= 120" },
+              "init": { ".validate": "newData.isString() && newData.val().length <= 8" },
+              "speed": { ".validate": "newData.isString() && newData.val().length <= 40" },
+              "conc": { ".validate": "newData.isString() && newData.val().length <= 80" },
+              "hp": { ".validate": "newData.isNumber()" },
+              "hpMax": { ".validate": "newData.isNumber()" },
+              "hpTemp": { ".validate": "newData.isNumber()" },
+              "ac": { ".validate": "newData.isNumber()" },
+              "pp": { ".validate": "newData.isNumber()" },
+              "pi": { ".validate": "newData.isNumber()" },
+              "pv": { ".validate": "newData.isNumber()" },
+              "dc": { ".validate": "newData.isNumber()" },
+              "insp": { ".validate": "newData.isBoolean()" },
+              "slots": {
+                "$i": {
+                  ".validate": "$i.matches(/^[0-8]$/)",
+                  "$j": { ".validate": "$j.matches(/^[0-2]$/) && newData.isNumber()" }
+                }
+              },
+              "conds": {
+                "$i": { ".validate": "$i.matches(/^1?[0-9]$/) && newData.isString() && newData.val().length <= 60" }
+              },
+              "active": {
+                "$i": { ".validate": "$i.matches(/^1?[0-9]$/) && newData.isString() && newData.val().length <= 80" }
+              },
+              "death": {
+                "$i": { ".validate": "$i.matches(/^[01]$/) && newData.isNumber()" }
+              },
+              "form": {
+                "n": { ".validate": "newData.isString() && newData.val().length <= 60" },
+                "hp": { ".validate": "newData.isNumber()" },
+                "max": { ".validate": "newData.isNumber()" },
+                "$other": { ".validate": false }
+              },
+              "enc": {
+                "init": { ".validate": "newData.isNumber()" },
+                "round": { ".validate": "newData.isNumber()" },
+                "$other": { ".validate": false }
+              },
+              "$other": { ".validate": false }
+            },
+            "pic": {
+              ".validate": "newData.isString() && newData.val().length <= 12000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+            },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

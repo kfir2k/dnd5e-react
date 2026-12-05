@@ -431,7 +431,7 @@ const FLOWS = {
       type('#profSearch', 'shields'),
       { n: 'pick prof', f: p => p.locator('#profResults .item').first().click() },
       click('#profChips button', 0),
-      click('#addFeatBtn'),
+      click('#addFeatureBtn'),
       click('#featureList .del-btn', 0),
       click('.ui-dlg-ok'),
       click('#featuresLockBtn'),
@@ -561,39 +561,9 @@ const FLOWS = {
       tab('overview'),
     ],
   ],
-  'level up': [
-    make(base, { level: 3 }),
-    [
-      click('#levelUpBtn'),
-      click('.lvlup-pill', 1),
-      type('#lvlupRoll', '7'),
-      click('.lvlup-choice-card', 0),
-      choose('.asi-ab-sel', 'Dexterity', 0),
-      choose('.asi-ab-sel', 'Wisdom', 1),
-      click('.lvlup-choice-card', 1),
-      click('.lvlup-modal .asi-feat-wrap input'),
-      click('.sug-sheet .sel-opt', 4),
-      click('.lvlup-addbtn:not([disabled])', 0),
-      click('#lvlupApply'),
-    ],
-  ],
-  'level up to a pool': [
-    make(base, {
-      classId: 'fighter',
-      subclass: 'Battle Master',
-      subclassClassId: 'fighter',
-      level: 6,
-      raceId: 'elf',
-      subraceId: 'wood',
-    }),
-    [
-      click('#levelUpBtn'),
-      click('.lvlup-pool-chip', 2),
-      click('.lvlup-pool-chip', 3),
-      click('.lvlup-pool-chip', 2),
-      click('#lvlupApply'),
-    ],
-  ],
+  // 'level up' and 'level up to a pool' were retired with the move to the staged Level Up (Ascension):
+  // the original app's one-screen dialog has no equivalent to compare against. Covered instead by
+  // src/test/ascension.test.ts (stages, abandon, seal, undo, spell counts).
   'character and notes': [
     busy,
     [

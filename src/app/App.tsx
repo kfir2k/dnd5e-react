@@ -17,10 +17,12 @@ import { LevelUp } from '../features/levelup/LevelUp';
 import { MapModal } from '../features/map/MapModal';
 import { NotesPage } from '../features/notes/NotesPage';
 import { OverviewPage } from '../features/overview/OverviewPage';
+import { PrintSheet } from '../features/print/PrintSheet';
 import { CharSelect, SafetyBar, Settings } from '../features/roster/Roster';
 import { SkillsPage } from '../features/skills/SkillsPage';
 import { SpellModal, SpellsPage } from '../features/spells/SpellsPage';
 import { Wizard } from '../features/wizard/Wizard';
+import { PartyPanel } from '../party/PartyPanel';
 import { ROSTER } from '../store/roster';
 import { ui } from '../store/ui';
 import { Header } from './Header';
@@ -100,6 +102,8 @@ export function App() {
         <LevelUp />
         <MapModal />
         <BestiaryModal />
+        <PartyPanel />
+        <PrintSheet />
         <CharSelect />
         <Wizard />
         <Settings />

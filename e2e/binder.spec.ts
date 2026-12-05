@@ -173,3 +173,106 @@ test('in Hebrew, names the rules look up stay English in their fields', async ({
   await page.locator('.atk-mini-head').last().click();
   await expect(page.locator('.atk-card .atk-combo').last()).toHaveValue('Whip');
 });
+
+test('Level Up: stages, seal, ledger, and Undo puts the level back', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.click('#tab-build');
+  await page.click('#classRail .bRailItem >> nth=8');
+  await expect(page.locator('#saveStatus')).toHaveText('saved');
+  const level = async () => (await page.locator('#bEyebrow').textContent()) || '';
+  const before = await level();
+  await page.click('#levelUpBtn');
+  await expect(page.locator('#ascShell')).toBeVisible();
+  await page.click('#ascDie');
+  while (await page.locator('#ascNext').count()) await page.click('#ascNext');
+  await page.click('#lvlupApply');
+  await expect(page.locator('#ascLedger')).toBeVisible();
+  await page.click('#ascDone');
+  await expect(page.locator('#ascShell')).toHaveCount(0);
+  await expect(page.locator('#ascUndoBar')).toBeVisible();
+  await page.click('#tab-build');
+  expect(await level()).not.toBe(before);
+  await page.click('#ascUndoBar button >> nth=0');
+  await expect(page.locator('#bEyebrow')).toHaveText(before);
+});
+
+test('Level Up: abandoning puts back what was picked', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.click('#tab-build');
+  await page.click('#classRail .bRailItem >> nth=8');
+  await page.click('#levelUpBtn');
+  await page.click('.lvlup-pill >> nth=1');
+  await page.keyboard.press('Escape');
+  await page.click('.ui-dlg-ok');
+  await expect(page.locator('#ascShell')).toHaveCount(0);
+  await page.click('#levelUpBtn');
+  await expect(page.locator('.lvlup-pill.on')).toHaveText(/Take average/);
+});
+
+// Party Table, carried between two tabs of one browser (the BroadcastChannel transport — no Firebase needed).
+test('two players at one table see each other live, and leaving removes the card', async ({ page }) => {
+  const ctx = page.context();
+  await ctx.addInitScript(() => localStorage.setItem('dnd5e-binder-party-local', '1'));
+  await page.goto('/');
+  await page.fill('#charNameHeader', 'Aria');
+  await page.click('#partyBtn');
+  await page.click('#ptOpen');
+  const code = (await page.locator('.pt-code').textContent())!.replace('-', '');
+  await expect(page.locator('.pt-card')).toHaveCount(1);
+
+  const other = await ctx.newPage();
+  await other.goto(`/#table=${code}`);
+  await other.fill('#charNameHeader', 'Brom');
+  await other.click('.pt-invite .pt-primary');
+  await expect(other.locator('.pt-card')).toHaveCount(2);
+  await expect(page.locator('.pt-card')).toHaveCount(2);
+  await expect(page.locator('.pt-card').nth(1)).toContainText('Brom');
+
+  // A change on one sheet shows up on the other's card.
+  await page.click('#partyModal .close-x');
+  await page.fill('#charNameHeader', 'Aria the Bold');
+  await expect(other.locator('#ptGrid')).toContainText('Aria the Bold');
+
+  await other.click('#ptLeave');
+  await page.click('#partyBtn');
+  await expect(page.locator('.pt-card')).toHaveCount(1);
+  await other.close();
+});
+
+test('the encounter clock starts, counts a round and ends', async ({ page }) => {
+  await page.goto('/');
+  await page.click('#tab-combat');
+  await page.click('#encGo');
+  await page.fill('#encTyped', '15');
+  await page.click('#encStart');
+  await expect(page.locator('#encRound')).toHaveText('Waiting for your first turn');
+  await page.click('#encTurn');
+  await expect(page.locator('#encRound')).toHaveText('Round 1');
+  await page.click('#encTurn');
+  await expect(page.locator('#encRound')).toHaveText('Round 2');
+  await page.click('#encEnd');
+  await expect(page.locator('#encGo')).toBeVisible();
+});
+
+test('the printable sheet fits a non-caster on one page and goes away after printing', async ({ page }) => {
+  await page.goto('/');
+  await page.fill('#charNameHeader', 'Paper Hero');
+  await page.evaluate(() => {
+    window.print = () => {};
+  });
+  await page.click('#settingsBtn');
+  await page.click('#printBtn');
+  await expect(page.locator('#printSheet')).toHaveCount(1);
+  await expect(page.locator('#printSheet')).toBeHidden(); // screen: never shown
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('#printSheet')).toBeVisible();
+  await expect(page.locator('#printSheet h1')).toHaveText('Paper Hero');
+  await expect(page.locator('#root')).toBeHidden();
+  const pdf = (await page.pdf({ format: 'A4' })).toString('latin1');
+  expect(pdf.match(/\/Type\s*\/Page[^s]/g)?.length).toBe(1);
+  await page.emulateMedia({ media: 'screen' });
+  await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+  await expect(page.locator('#printSheet')).toHaveCount(0);
+});

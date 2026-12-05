@@ -237,7 +237,8 @@ describe('older saved cards', () => {
     expect(rage.toggle).toBe(true);
     expect(rage.usesMax).toBe(3);
     expect(rage.fx.some(x => x.t === 'dmg')).toBe(true);
-    expect(rage.mechV).toBe(2);
+    expect(rage.mechV).toBe(3);
+    expect(rage.rounds).toBe(10);
     // Something the player removes afterwards stays removed.
     rage.fx = rage.fx.filter(x => x.t !== 'resist');
     migrateAll();
@@ -261,7 +262,9 @@ describe('older saved cards', () => {
       ],
     });
     expect(S.features[0].fx.some(x => x.t === 'resist')).toBe(false);
-    expect(S.features[0].mechV).toBe(2);
+    expect(S.features[0].mechV).toBe(3);
+    // Version 3 adds only what is new in it: the duration.
+    expect(S.features[0].rounds).toBe(10);
   });
 
   it('older Lay on Hands, Ki and Unarmored Movement cards gain the pool formula and the speed table', () => {

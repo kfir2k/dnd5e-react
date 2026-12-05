@@ -1,24 +1,25 @@
-import { observable } from 'mobx';
 import { observer } from 'mobx-react-lite';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { gi, useEscape } from '../../components/common';
+import { gi, replay, useEscape } from '../../components/common';
+import { dialogOpen, uiConfirm } from '../../components/dialogs';
 import { Field, Pick } from '../../components/fields';
-import { FeatField, suggestOpen } from '../../components/suggest';
-import { asiLevels, CLASS_COLOR, CLASS_ICON, CLASSES, SUBCLASS_TYPE_LABEL } from '../../data/classes-races';
+import { FeatField, openSuggest, suggestOpen } from '../../components/suggest';
+import { ABILITIES, CLASS_COLOR, CLASS_ICON, CLASSES, SUBCLASS_TYPE_LABEL } from '../../data/classes-races';
 import { RACE_LIB } from '../../data/libraries';
-import { spellSlug } from '../../data/spells';
+import { SP_SCHOOL, SPELL_DB } from '../../data/spells';
 import {
+  abbr3,
   applyBuild,
   asiEntry,
+  classArtSrc,
   editAsi,
   levelUpHitDieAvg,
   levelUpNewLevel,
-  levelUpNextAsiNote,
   raceDisplayName,
-  subclassLevel,
 } from '../../rules/build';
 import { subclassNamesForClass } from '../../rules/buildSub';
-import { amod, raceInfo } from '../../rules/effects';
+import { amod, raceInfo, score } from '../../rules/effects';
 import { raceEntryIsMine } from '../../rules/features';
 import {
   GRANT_SEP,
@@ -35,20 +36,42 @@ import {
   quickAddFeature,
   quickRemoveFeature,
 } from '../../rules/grants';
-import { showTab } from '../../store/roster';
+import { ROSTER } from '../../store/roster';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
 import type { ClassDef, LibEntry } from '../../types';
 import { fmt, num } from '../../util';
 import { abilityOptions } from '../build/BuildPage';
+import { wizHexRgb, wizReduced, wizTiltInit } from '../wizard/fx';
+import {
+  ASC,
+  arcanaInfo,
+  ascCancel,
+  ascCanUndo,
+  ascCheckRecovery,
+  ascDiscard,
+  ascDone,
+  ascResume,
+  ascSeal,
+  ascUndo,
+  ascUndoDismiss,
+  canAscend,
+  forgetSpell,
+  hpGain,
+  hpRollValue,
+  learnSpell,
+  openLevelUp,
+  readout,
+  STAGE_META,
+  spellsLearned,
+} from './ascension';
 export function levelUpHpLineView() {
   const c = CLASSES[S.classId];
   if (!c) return null;
   const hd = c.hd,
-    avg = levelUpHitDieAvg(hd),
     conMod = amod('con');
-  const roll = LVLUP.hpMode === 'roll' ? Math.max(1, Math.min(hd, num(LVLUP.hpRoll) || avg)) : avg;
-  const gain = Math.max(1, roll + conMod);
+  const roll = hpRollValue();
+  const gain = hpGain();
   return (
     <>
       {`d${hd} ${roll} ${fmt(conMod)} CON = `}
@@ -290,162 +313,15 @@ export function levelUpGainView(newLevel: number, plan: any[], raceFeats: LibEnt
     </>
   );
 }
-const LevelUpBody = observer(() => {
-  const c = CLASSES[S.classId];
-  if (!c)
-    return (
-      <p
-        className="prep-note"
-        style={{
-          margin: '0',
-        }}
-      >
-        Choose a class on the Build tab first — Level Up needs to know your hit die and features.
-      </p>
-    );
-  if (num(S.level) >= 20)
-    return (
-      <p
-        className="prep-note"
-        style={{
-          margin: '0',
-        }}
-      >
-        Already at level 20 — nowhere further to go.
-      </p>
-    );
-  const newLevel = levelUpNewLevel();
-  const hd = c.hd,
-    avg = levelUpHitDieAvg(hd);
-  const isAsiLevel = asiLevels(S.classId).includes(newLevel);
-  const needSubclass = subclassLevel(S.classId) === newLevel && !S.subclass;
-  // A pool umbrella (Eldritch Invocations, Combat Superiority, ...) only unlocks once (its own
-  // `l`), but its pick cap keeps growing at later levels (e.g. Invocations at 5/7/9/12/15/18) —
-  // resurface its card (picker included) at each of those growth levels too, not just the level
-  // it first appeared, or the extra picks it allows would never get a place to be made.
-  const plan = grantedPlan(newLevel).filter(p => {
-    const capGrowth = p.ent.pickCap && p.ent.pickCap[newLevel] != null;
-    if (p.lib === 'feature') return num(p.ent.l) === newLevel || capGrowth;
-    if (p.lib === 'race') return num(p.ent.l ?? 1) === newLevel || capGrowth;
-    return false;
-  });
-  const ri = raceInfo();
-  const raceFeats = ri ? RACE_LIB.filter(e => raceEntryIsMine(e) && num(e.l || 1) <= num(S.level)) : [];
-  const raceSlug = ri ? spellSlug(ri.r.name) : '';
-  const accent = CLASS_COLOR[S.classId] || '#c9a227';
-  return (
-    <>
-      <div className="lvlup-head">
-        <div className="lvlup-crest">
-          <span className="lvlup-crest-glow" />
-          <span className="lvlup-crest-ring" />
-          {CLASS_ICON[S.classId] ? gi(CLASS_ICON[S.classId], 'lvlup-crest-icon', accent) : null}
-        </div>
-        <div className="lvlup-h1">Level Up</div>
-        <div className="lvlup-title">
-          {`${c.name} `}
-          <span className="lvlup-arrow">{`${num(S.level)} → ${newLevel}`}</span>
-        </div>
-        <div className="lvlup-links">
-          <a
-            className="sd-link"
-            href={`https://dnd5e.wikidot.com/${spellSlug(c.name)}`}
-            target="_blank"
-            rel="noopener"
-          >{`${c.name} ↗`}</a>
-          {ri ? (
-            <a
-              className="sd-link"
-              href={`https://dnd5e.wikidot.com/${raceSlug}`}
-              target="_blank"
-              rel="noopener"
-            >{`${ri.r.name} ↗`}</a>
-          ) : null}
-        </div>
-      </div>
-      <div className="lvlup-sec">
-        <h4>Hit Points</h4>
-        <div className="lvlup-pills">
-          <button
-            type="button"
-            className={`lvlup-pill ${LVLUP.hpMode === 'avg' ? 'on' : ''}`}
-            onClick={() => setHpMode('avg')}
-          >{`Take average (${avg})`}</button>
-          <button
-            type="button"
-            className={`lvlup-pill ${LVLUP.hpMode === 'roll' ? 'on' : ''}`}
-            onClick={() => setHpMode('roll')}
-          >
-            I rolled it
-          </button>
-        </div>
-        {LVLUP.hpMode === 'roll' ? (
-          <label
-            className="fld"
-            style={{
-              marginTop: '8px',
-              maxWidth: '160px',
-            }}
-          >
-            <span>{`d${hd} roll`}</span>
-            <Field
-              type="number"
-              id="lvlupRoll"
-              min="1"
-              max={hd}
-              onText={v => {
-                LVLUP.hpRoll = Math.max(1, Math.min(hd, num(v)));
-              }}
-              value={num(LVLUP.hpRoll) || avg}
-            />
-          </label>
-        ) : null}
-        <p className="lvlup-hpline" id="lvlupHpLine">
-          {levelUpHpLineView()}
-        </p>
-      </div>
-      <div className="lvlup-sec lvlup-sec-asi">
-        {isAsiLevel ? (
-          <>
-            <h4>Choose your reward</h4>
-            <div id="lvlupAsiRow">{levelUpAsiCardsView(newLevel)}</div>
-          </>
-        ) : (
-          <p
-            className="prep-note"
-            style={{
-              margin: '0',
-            }}
-          >{`No Ability Score Improvement or Feat at level ${newLevel} — HP only this time.${levelUpNextAsiNote(newLevel)}`}</p>
-        )}
-      </div>
-      {needSubclass ? <div className="lvlup-sec lvlup-sec-subclass">{levelUpSubclassPickView(c)}</div> : null}
-      <div className="lvlup-sec lvlup-sec-heritage">{levelUpGainView(newLevel, plan, raceFeats)}</div>
-    </>
-  );
-});
-
-// ---------- Level Up ----------
-// A one-screen walkthrough for the moment "gain a level" actually happens. It reuses the Build tab's own ASI
-// machinery, so a feat picked here is the same live-linked Features entry. Only the level number and HP total are
-// held back until "Level Up" is pressed; everything above it just previews.
-const LVLUP = observable({ hpMode: 'avg', hpRoll: null as number | null });
-export function openLevelUp() {
-  LVLUP.hpMode = 'avg';
-  LVLUP.hpRoll = null;
-  ui.levelUp = true;
-}
-const close = () => {
-  ui.levelUp = false;
-};
 function setHpMode(mode: string) {
-  LVLUP.hpMode = mode;
-  if (mode === 'roll' && LVLUP.hpRoll == null) LVLUP.hpRoll = levelUpHitDieAvg(CLASSES[S.classId]?.hd || 8);
+  ASC.hpMode = mode;
+  if (mode === 'roll' && ASC.hpRoll == null) ASC.hpRoll = levelUpHitDieAvg(CLASSES[S.classId]?.hd || 8);
 }
 function pickSubclass(n: string) {
   S.subclass = n;
   S.subclassClassId = S.classId;
   applyBuild();
+  flashVeil();
 }
 function addGranted(key: string) {
   const ent = grantLibEntry(key);
@@ -480,59 +356,631 @@ function togglePoolPick(key: string, on: boolean) {
     RACE_LIB.includes(ent) ? 'race' : undefined,
   );
 }
-function apply() {
-  const c = CLASSES[S.classId];
-  if (!c || num(S.level) >= 20) return;
-  const avg = levelUpHitDieAvg(c.hd);
-  const roll = LVLUP.hpMode === 'roll' ? Math.max(1, Math.min(c.hd, num(LVLUP.hpRoll) || avg)) : avg;
-  const gain = Math.max(1, roll + amod('con'));
-  S.level = levelUpNewLevel();
-  S.hpMax = num(S.hpMax) + gain;
-  S.hpCurrent = num(S.hpCurrent) + gain;
-  close();
-  applyBuild();
-  showTab('overview');
+
+// ---------- Ascension: the staged Level Up ----------
+// Full-screen, in the wizard's visual language (class art, tint, embers, the same scene transitions and
+// bottom rail). Stages: Vitality → Power (ASI levels) → Path (subclass level) → Arcana (casters) → Gifts,
+// then the Seal and a Ledger of what changed. State and the snapshot/undo logic live in ascension.ts.
+let veilEl: HTMLDivElement | null = null;
+function flashVeil() {
+  replay(veilEl, 'flash');
 }
-const LevelUpDialog = observer(() => {
-  useEscape(true, () => {
-    if (!suggestOpen()) close();
-  });
-  const canApply = !!CLASSES[S.classId] && num(S.level) < 20;
+function go(i: number) {
+  if (ASC.animating || i === ASC.stage || i < 0 || i >= ASC.stages.length) return;
+  if (wizReduced()) {
+    ASC.stage = i;
+    return;
+  }
+  const back = i < ASC.stage;
+  ASC.animating = true;
+  ASC.phase = back ? 'out-back' : 'out';
+  setTimeout(() => {
+    ASC.stage = i;
+    ASC.phase = 'pre-in';
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        ASC.phase = '';
+        setTimeout(() => {
+          ASC.animating = false;
+        }, 420);
+      }),
+    );
+  }, 300);
+}
+function seal() {
+  if (ASC.animating) return;
+  ascSeal();
+  flashVeil();
+}
+function rollDie(hd: number) {
+  if (ASC.rolling) return;
+  const final = 1 + Math.floor(Math.random() * hd);
+  const land = () => {
+    ASC.face = null;
+    ASC.hpMode = 'roll';
+    ASC.hpRoll = final;
+    ASC.rolling = false;
+    if (final === hd) flashVeil();
+  };
+  if (wizReduced()) {
+    land();
+    return;
+  }
+  ASC.rolling = true;
+  const t0 = performance.now();
+  const iv = setInterval(() => {
+    if (performance.now() - t0 > 900) {
+      clearInterval(iv);
+      land();
+      return;
+    }
+    ASC.face = 1 + Math.floor(Math.random() * hd);
+  }, 70);
+}
+
+/** Drifting sparks in the class colour, behind the scene. */
+function Embers() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv || wizReduced()) return;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    const [r, g, b] = wizHexRgb(CLASS_COLOR[S.classId] || '#c9a227');
+    let W = 0,
+      H = 0,
+      raf = 0;
+    const resize = () => {
+      W = cv.width = innerWidth;
+      H = cv.height = innerHeight;
+    };
+    resize();
+    addEventListener('resize', resize);
+    let parts: { x: number; y: number; vy: number; vx: number; r: number; a: number; life: number; tw: number }[] = [];
+    const tick = () => {
+      if (Math.random() < 0.5 && parts.length < 80) {
+        const d = 0.3 + Math.random() * 0.7;
+        parts.push({
+          x: Math.random() * W,
+          y: H + 10,
+          vy: (0.25 + Math.random() * 0.5) * (0.4 + d),
+          vx: (Math.random() - 0.5) * 0.3,
+          r: (0.8 + Math.random() * 2) * (0.5 + d),
+          a: (0.15 + Math.random() * 0.35) * (0.4 + d * 0.6),
+          life: 0,
+          tw: Math.random() * 6.28,
+        });
+      }
+      ctx.clearRect(0, 0, W, H);
+      for (const p of parts) {
+        p.y -= p.vy;
+        p.x += p.vx + Math.sin(p.y * 0.01 + p.tw) * 0.2;
+        p.life++;
+        const fade = Math.max(0, 1 - p.life / 600) * Math.min(1, p.life / 40);
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(${Math.round(200 + r * 0.2)},${Math.round(170 + g * 0.3)},${Math.round(110 + b * 0.4)},${(p.a * fade).toFixed(3)})`;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      parts = parts.filter(p => p.y > -20 && p.life < 620);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      removeEventListener('resize', resize);
+    };
+  }, []);
+  return <canvas ref={ref} className="asc-embers" />;
+}
+
+function Head({ eyebrow, title, lede }: { eyebrow: string; title: string; lede?: string }) {
   return (
-    <div className="ui-dlg-bg lvlup-bg open" onClick={e => e.target === e.currentTarget && close()}>
-      <div
-        className="ui-dlg lvlup-modal"
-        role="dialog"
-        aria-modal="true"
-        style={{ '--lvlc': CLASS_COLOR[S.classId] || '#c9a227' }}
+    <div className="wiz-head">
+      <div className="wiz-eyebrow">{eyebrow}</div>
+      <h1>{title}</h1>
+      {lede ? <p className="wiz-lede">{lede}</p> : null}
+    </div>
+  );
+}
+
+const VitalityScene = observer(({ hd }: { hd: number }) => {
+  const avg = levelUpHitDieAvg(hd);
+  const shown = ASC.face ?? (ASC.hpMode === 'roll' ? hpRollValue() : null);
+  const max = !ASC.rolling && ASC.hpMode === 'roll' && shown === hd;
+  return (
+    <>
+      <Head eyebrow="Vitality" title="Your Vitality Grows" lede={`Roll your d${hd} — or take the steady average.`} />
+      <button
+        type="button"
+        id="ascDie"
+        className={`asc-die${ASC.rolling ? ' rolling' : ''}${max ? ' max' : ''}`}
+        onClick={() => rollDie(hd)}
+        disabled={ASC.rolling}
+        aria-label={`Roll d${hd}`}
       >
-        <span className="lvlup-sparkle s1">✦</span>
-        <span className="lvlup-sparkle s2">✧</span>
-        <span className="lvlup-sparkle s3">✦</span>
-        <span className="lvlup-sparkle s4">✧</span>
-        <button type="button" className="tw-close" title="Close" onClick={close}>
-          ✕
+        <span className="asc-die-shape" />
+        <span className="asc-die-face">{shown == null ? `d${hd}` : String(shown)}</span>
+      </button>
+      <div className="asc-die-hint">{ASC.rolling ? '…' : 'Tap the die to roll'}</div>
+      <div className="lvlup-pills asc-pills">
+        <button
+          type="button"
+          className={`lvlup-pill ${ASC.hpMode === 'avg' ? 'on' : ''}`}
+          onClick={() => setHpMode('avg')}
+        >{`Take average (${avg})`}</button>
+        <button
+          type="button"
+          className={`lvlup-pill ${ASC.hpMode === 'roll' ? 'on' : ''}`}
+          onClick={() => setHpMode('roll')}
+        >
+          I rolled it
         </button>
-        <div className="lvlup-body" id="lvlupBody">
-          <LevelUpBody />
-        </div>
-        <p className="prep-note lvlup-note">
-          ASI/Feat picks above save as you make them, same as the Build tab. Level and HP only apply when you press the
-          button below.
-        </p>
-        <div className="ui-dlg-btns">
-          <button
-            type="button"
-            className="ui-dlg-ok"
-            id="lvlupApply"
-            style={canApply ? undefined : { display: 'none' }}
-            onClick={apply}
-          >
-            {canApply ? `Level Up to ${levelUpNewLevel()} →` : 'Level Up →'}
-          </button>
-        </div>
       </div>
+      {ASC.hpMode === 'roll' ? (
+        <label className="fld asc-roll-fld">
+          <span>{`d${hd} roll`}</span>
+          <Field
+            type="number"
+            id="lvlupRoll"
+            min="1"
+            max={hd}
+            onText={v => {
+              ASC.hpRoll = Math.max(1, Math.min(hd, num(v)));
+            }}
+            value={num(ASC.hpRoll) || avg}
+          />
+        </label>
+      ) : null}
+      <p className="lvlup-hpline asc-hpline" id="lvlupHpLine">
+        {levelUpHpLineView()}
+      </p>
+    </>
+  );
+});
+
+const AbilityStrip = observer(() => {
+  const before = ASC.before?.ab || {};
+  return (
+    <div className="asc-abstrip">
+      {ABILITIES.map(([k]) => {
+        const v = score(k),
+          d = v - (before[k] ?? v);
+        return (
+          <div key={k} className={`asc-ab${d ? ' up' : ''}`}>
+            <span className="asc-ab-k">{abbr3(k)}</span>
+            <span className="asc-ab-v">{String(v)}</span>
+            <span className="asc-ab-d">{d ? fmt(d) : fmt(amod(k))}</span>
+          </div>
+        );
+      })}
     </div>
   );
 });
-export const LevelUp = observer(() => (ui.levelUp ? createPortal(<LevelUpDialog />, document.body) : null));
+const PowerScene = observer(() => (
+  <>
+    <Head eyebrow="Power" title="Choose Your Reward" lede="Sharpen what you are, or learn something new." />
+    <div className="asc-panel lvlup-sec-asi">{levelUpAsiCardsView(ASC.newLevel)}</div>
+    <AbilityStrip />
+  </>
+));
+
+const PathScene = observer(({ c }: { c: ClassDef }) => {
+  const names = subclassNamesForClass(S.classId);
+  const typeLabel = SUBCLASS_TYPE_LABEL[S.classId] || 'Subclass';
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (ref.current) wizTiltInit(ref.current);
+  }, []);
+  return (
+    <>
+      <Head
+        eyebrow="Path"
+        title={`Choose Your ${typeLabel}`}
+        lede="The road forks. Its gifts follow you from here on."
+      />
+      {names.length ? (
+        <div className="asc-paths" ref={ref}>
+          {names.map(n => (
+            <button
+              key={n}
+              type="button"
+              className={`asc-path wiz-tilt${S.subclass === n ? ' on' : ''}`}
+              onClick={() => pickSubclass(n)}
+            >
+              <span className="wiz-glare" />
+              <span className="asc-path-n">{n}</span>
+              {S.subclass === n ? <span className="asc-path-chosen">✓ Chosen</span> : null}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="prep-note">{`Nothing in the library for ${c.name} yet — type your ${typeLabel} on the Build tab instead.`}</p>
+      )}
+    </>
+  );
+});
+
+const ORD = ['Cantrips', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'];
+const SPELLS_SORTED = Object.values(SPELL_DB).sort((a, b) => a.lv - b.lv || a.n.localeCompare(b.n));
+const ArcanaScene = observer(() => {
+  const a = arcanaInfo();
+  const learned = spellsLearned();
+  const pick = () =>
+    openSuggest({
+      label: 'Learn a Spell',
+      items: SPELLS_SORTED.filter(s => s.lv <= a.maxLv).map(s => ({
+        n: s.n,
+        d: `${ORD[s.lv]} · ${SP_SCHOOL[s.sc] || ''}`,
+      })),
+      value: '',
+      onCommit: v => learnSpell(v, a.maxLv),
+    });
+  const count = (label: string, x: { have: number; now: number; was?: number }) => (
+    <div className="asc-count">
+      <span className="asc-count-l">{label}</span>
+      <b className={x.have >= x.now ? 'met' : ''}>{`${x.have} of ${x.now}`}</b>
+      {x.was != null && x.now > x.was ? <span className="asc-count-new">{`+${x.now - x.was} new`}</span> : null}
+    </div>
+  );
+  return (
+    <>
+      <Head
+        eyebrow="Arcana"
+        title="The Weave Answers"
+        lede="New power for your spellcasting. Counts are a guide — nothing is enforced."
+      />
+      <div className="asc-panel">
+        <div className="asc-slots">
+          {a.slotsNow.map((n: number, i: number) =>
+            n ? (
+              <div key={i} className="asc-slot-col">
+                <span className="asc-slot-lv">{ORD[i + 1]}</span>
+                <span className="asc-slot-pips">
+                  {Array.from({ length: n }, (_, k) => (
+                    <i key={k} className={k >= (a.slotsWas[i] || 0) ? 'new' : ''} />
+                  ))}
+                </span>
+              </div>
+            ) : null,
+          )}
+        </div>
+        <div className="asc-counts">
+          {a.cantrips ? count('Cantrips known', a.cantrips) : null}
+          {a.known ? count('Spells known', a.known) : null}
+          {a.prep ? count('Spells prepared', a.prep) : null}
+          {a.book ? <div className="asc-count asc-count-note">{`Add ${a.book} spells to your spellbook`}</div> : null}
+        </div>
+        <button type="button" className="lvlup-addbtn asc-learn" id="ascLearn" onClick={pick}>
+          ＋ Learn a spell
+        </button>
+        {learned.length ? (
+          <div className="lvlup-pool-chips asc-learned">
+            {learned.map(([L, i, n]) => (
+              <button
+                key={`${L}-${i}`}
+                type="button"
+                className="lvlup-pool-chip on"
+                onClick={() => forgetSpell(L, i)}
+                title="Remove"
+              >
+                {`${n} ✕`}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </>
+  );
+});
+
+const GiftsScene = observer(() => {
+  const L = ASC.newLevel;
+  // A pool umbrella (Eldritch Invocations, Combat Superiority, ...) only unlocks once (its own
+  // `l`), but its pick cap keeps growing at later levels (e.g. Invocations at 5/7/9/12/15/18) —
+  // resurface its card (picker included) at each of those growth levels too, not just the level
+  // it first appeared, or the extra picks it allows would never get a place to be made.
+  const plan = grantedPlan(L).filter(p => {
+    const capGrowth = p.ent.pickCap && p.ent.pickCap[L] != null;
+    if (p.lib === 'feature') return num(p.ent.l) === L || capGrowth;
+    if (p.lib === 'race') return num(p.ent.l ?? 1) === L || capGrowth;
+    return false;
+  });
+  const ri = raceInfo();
+  const raceFeats = ri ? RACE_LIB.filter(e => raceEntryIsMine(e) && num(e.l || 1) <= num(S.level)) : [];
+  return (
+    <>
+      <Head eyebrow="Gifts" title="What the Level Brings" lede="Tap a gift to add it to your Features." />
+      <div className="asc-panel asc-gifts lvlup-sec-heritage">{levelUpGainView(L, plan, raceFeats)}</div>
+    </>
+  );
+});
+
+const LedgerScene = observer(() => {
+  const b = ASC.before;
+  if (!b) return null;
+  const a = readout();
+  const rows: [string, string, string][] = [];
+  const add = (label: string, x: any, y: any, f: (v: any) => string = String) => {
+    if (x !== y) rows.push([label, x == null ? '—' : f(x), y == null ? '—' : f(y)]);
+  };
+  add('Level', b.level, a.level);
+  add('Proficiency Bonus', b.prof, a.prof, fmt);
+  add('Max HP', b.hpMax, a.hpMax);
+  add('Armor Class', b.ac, a.ac);
+  add('Spell Save DC', b.dc, a.dc);
+  add('Spell Attack', b.atk, a.atk, fmt);
+  for (const [k, n] of ABILITIES) add(n, b.ab[k], a.ab[k]);
+  for (const [k, n] of ABILITIES) add(`${n} save`, b.sv[k], a.sv[k], fmt);
+  a.slots.forEach((n, i) => add(`${ORD[i + 1]}-level slots`, b.slots[i] || 0, n));
+  const had = new Set(b.feats);
+  const newFeats = a.feats.filter(t => !had.has(t));
+  const newSpells = spellsLearned().map(x => x[2]);
+  const c = CLASSES[S.classId];
+  return (
+    <>
+      <div className="lvlup-crest asc-crest">
+        <span className="lvlup-crest-glow" />
+        <span className="lvlup-crest-ring" />
+        {CLASS_ICON[S.classId] ? gi(CLASS_ICON[S.classId], 'lvlup-crest-icon', CLASS_COLOR[S.classId]) : null}
+      </div>
+      <Head eyebrow="Ascended" title={`${c?.name || ''} ${a.level}`.trim()} />
+      <div className="asc-panel asc-ledger" id="ascLedger">
+        <table>
+          <tbody>
+            {rows.map(([l, x, y]) => (
+              <tr key={l}>
+                <th>{l}</th>
+                <td className="was">{x}</td>
+                <td className="arrow">→</td>
+                <td className="now">{y}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {newFeats.length ? (
+          <div className="asc-ledger-list">
+            <h4>New features</h4>
+            <div className="lvlup-pool-chips">
+              {newFeats.map(t => (
+                <span key={t} className="lvlup-pool-chip on">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
+        {newSpells.length ? (
+          <div className="asc-ledger-list">
+            <h4>New spells</h4>
+            <div className="lvlup-pool-chips">
+              {newSpells.map((t, i) => (
+                <span key={`${t}-${i}`} className="lvlup-pool-chip on">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+      <div className="asc-final-btns">
+        <button type="button" className="wiz-rail-nav" id="ascUndo" onClick={ascUndo}>
+          ↶ Undo level-up
+        </button>
+        <button type="button" className="wiz-rail-nav primary" id="ascDone" onClick={ascDone}>
+          Done ›
+        </button>
+      </div>
+    </>
+  );
+});
+
+const Rail = observer(() => {
+  const last = ASC.stages.length - 1;
+  return (
+    <div className="wiz-rail-fixed asc-rail">
+      <button
+        type="button"
+        className="wiz-rail-nav"
+        id="ascBack"
+        disabled={ASC.stage === 0}
+        onClick={() => go(ASC.stage - 1)}
+      >
+        ‹ Back
+      </button>
+      <div className="wiz-rail-track">
+        <div className="wiz-rail-fill" style={{ width: `${last ? (ASC.stage / last) * 100 : 100}%` }} />
+        {ASC.stages.map((k, i) => (
+          <div
+            key={k}
+            className={`wiz-rail-node ${i < ASC.stage ? 'done' : ''} ${i === ASC.stage ? 'current' : ''}`}
+            onClick={() => go(i)}
+          >
+            {i < ASC.stage ? '✓' : STAGE_META[k].icon}
+            <span className="rn-lbl">{STAGE_META[k].label}</span>
+          </div>
+        ))}
+      </div>
+      {ASC.stage === last ? (
+        <button type="button" className="wiz-rail-nav primary" id="lvlupApply" onClick={seal}>
+          {`⚜ Ascend to Level ${ASC.newLevel}`}
+        </button>
+      ) : (
+        <button type="button" className="wiz-rail-nav primary" id="ascNext" onClick={() => go(ASC.stage + 1)}>
+          Continue ›
+        </button>
+      )}
+    </div>
+  );
+});
+
+const Scene = observer(() => {
+  const c = CLASSES[S.classId];
+  if (!c)
+    return (
+      <Head
+        eyebrow="Level Up"
+        title="Not yet"
+        lede="Choose a class on the Build tab first — Level Up needs to know your hit die and features."
+      />
+    );
+  if (ASC.sealed) return <LedgerScene />;
+  if (num(S.level) >= 20)
+    return <Head eyebrow="Level Up" title="Level 20" lede="Already at level 20 — nowhere further to go." />;
+  switch (ASC.stages[ASC.stage]) {
+    case 'vitality':
+      return <VitalityScene hd={c.hd} />;
+    case 'power':
+      return <PowerScene />;
+    case 'path':
+      return <PathScene c={c} />;
+    case 'arcana':
+      return <ArcanaScene />;
+    default:
+      return <GiftsScene />;
+  }
+});
+
+function abandon() {
+  if (ASC.sealed) {
+    ascDone();
+    return;
+  }
+  if (!canAscend()) {
+    ascCancel();
+    return;
+  }
+  uiConfirm('Everything you picked since opening Level Up goes back as it was.', {
+    title: 'Abandon this level-up?',
+    ok: 'Abandon',
+    cancel: 'Keep going',
+    danger: true,
+  }).then(ok => {
+    if (ok) ascCancel();
+  });
+}
+
+const AscensionShell = observer(() => {
+  useEscape(true, () => {
+    // A picker or dialog on top takes its own Escape; it is still in the DOM while this runs.
+    if (!suggestOpen() && !dialogOpen() && !document.querySelector('.ui-dlg-bg')) abandon();
+  });
+  const c = CLASSES[S.classId];
+  const accent = CLASS_COLOR[S.classId] || '#c9a227';
+  const meta = ASC.stages[ASC.stage];
+  const tag = ASC.sealed ? 'Ascended' : meta ? STAGE_META[meta].label : 'Level Up';
+  const scRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (scRef.current) wizTiltInit(scRef.current);
+  }, []);
+  return (
+    <div
+      className={`asc-shell open${ASC.sealed ? ' sealed' : ''}`}
+      id="ascShell"
+      role="dialog"
+      aria-modal="true"
+      style={{ '--lvlc': accent, '--wiz-tint': accent }}
+    >
+      <div className="wiz-backdrop">
+        {c ? <div className="wiz-bd-layer on" style={{ backgroundImage: `url('${classArtSrc(S.classId)}')` }} /> : null}
+      </div>
+      <Embers />
+      <div className="wiz-tint-layer" />
+      <div className="wiz-vignette" />
+      <div
+        className="wiz-veil"
+        ref={el => {
+          veilEl = el;
+        }}
+      />
+      <div className="wiz-topbar">
+        <div className="wiz-tag">
+          <span>{c ? `${c.name} ${num(ASC.before?.level ?? S.level)} → ${ASC.newLevel}` : 'Level Up'}</span>
+          {' · '}
+          <b>{tag}</b>
+        </div>
+        {ASC.sealed ? null : (
+          <button type="button" className="wiz-exit" id="ascExit" onClick={abandon}>
+            ✕ Abandon
+          </button>
+        )}
+      </div>
+      <div className="wiz-scenewrap" ref={scRef}>
+        <div key={ASC.sealed ? 'ledger' : ASC.stage} className={`wiz-scene asc-scene ${ASC.phase}`}>
+          <Scene />
+        </div>
+      </div>
+      {!ASC.sealed && canAscend() ? <Rail /> : null}
+    </div>
+  );
+});
+
+/** After "Done": a few seconds to take it all back. */
+const UndoBar = observer(() => {
+  const [, tick] = useState(0);
+  const live = ASC.undoUntil > Date.now() && ASC.undoId === ROSTER.active && ascCanUndo();
+  useEffect(() => {
+    if (!ASC.undoUntil) return;
+    const h = setTimeout(
+      () => {
+        ascUndoDismiss();
+        tick(n => n + 1);
+      },
+      Math.max(0, ASC.undoUntil - Date.now()),
+    );
+    return () => clearTimeout(h);
+  }, [ASC.undoUntil]);
+  if (!live) return null;
+  return createPortal(
+    <div className="asc-undo-bar" id="ascUndoBar">
+      <span>{`Level ${num(S.level)} sealed.`}</span>
+      <button type="button" onClick={ascUndo}>
+        Undo
+      </button>
+      <button type="button" className="asc-undo-x" title="Close" onClick={ascUndoDismiss}>
+        ✕
+      </button>
+    </div>,
+    document.body,
+  );
+});
+
+/** Offered once after a reload that interrupted a level-up. */
+const Recover = observer(() =>
+  ASC.recover && !ui.levelUp
+    ? createPortal(
+        <div className="ui-dlg-bg open">
+          <div className="ui-dlg" role="dialog" aria-modal="true">
+            <h3>Unfinished level-up</h3>
+            <p>
+              Level Up was still open when the page closed. Carry on where you left off, or put the sheet back as it
+              was?
+            </p>
+            <div className="ui-dlg-btns">
+              <button type="button" className="ui-dlg-cancel" onClick={ascDiscard}>
+                Put it back
+              </button>
+              <button type="button" className="ui-dlg-ok" onClick={ascResume}>
+                Resume
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )
+    : null,
+);
+
+export const LevelUp = observer(() => {
+  useEffect(() => {
+    ascCheckRecovery();
+  }, []);
+  return (
+    <>
+      {ui.levelUp ? createPortal(<AscensionShell />, document.body) : null}
+      <UndoBar />
+      <Recover />
+    </>
+  );
+});
+export { openLevelUp };

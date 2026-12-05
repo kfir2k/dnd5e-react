@@ -277,3 +277,18 @@ describe('saves', () => {
     expect(Number.isFinite(fxStat('ac'))).toBe(true);
   });
 });
+
+describe('encounter clock on the sheet', () => {
+  it('is not written until a fight starts, and survives a save and load while one runs', () => {
+    use();
+    expect('encounter' in S).toBe(false);
+    use({
+      encounter: { round: 3, init: 12 },
+      features: [{ title: 'Rage', toggle: true, on: true, rounds: 10, endsAt: 11 }],
+    });
+    const again = JSON.parse(JSON.stringify(S));
+    use(again);
+    expect(S.encounter).toEqual({ round: 3, init: 12 });
+    expect(S.features[0]).toMatchObject({ rounds: 10, endsAt: 11 });
+  });
+});

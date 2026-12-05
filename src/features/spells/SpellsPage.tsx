@@ -497,7 +497,7 @@ function refillSpell(sp: Spell) {
   if (!SPELL_DB[(sp.name || '').trim().toLowerCase()]) return;
   Object.assign(sp, spellFromIndex(sp.name));
 }
-function spellFromIndex(name: string) {
+export function spellFromIndex(name: string) {
   const desc = spellDescDefault(name);
   const d = spellRulesCallout(desc).damage;
   return {

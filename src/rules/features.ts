@@ -401,6 +401,7 @@ export function libMechanics(ent: LibEntry): Partial<Feature> {
   if (ent.slotDice) out.slotDice = { ...ent.slotDice };
   if (ent.slotConvert) out.slotConvert = ent.slotConvert.slice();
   if (ent.slotRecover) out.slotRecover = { ...ent.slotRecover };
+  if (ent.rounds) out.rounds = ent.rounds;
   if (Object.keys(out).length || (ent.fx || []).some(x => x.t in NEW_FX)) out.mechV = MECH_V;
   return out;
 }
@@ -412,7 +413,8 @@ export function libMechanics(ent: LibEntry): Partial<Feature> {
 // the player then removes stays removed.
 // Version 2 (Monk, Sorcerer, Paladin, Cleric, Bard, Battle Master): formula and level-table uses, the
 // recharge rest by level, the die on the card, chosen costs, slot spending/conversion/recovery.
-const MECH_V = 2;
+// Version 3 (Encounter Clock): how many rounds a switch lasts (Rage, Reckless Attack, Starry Form…).
+const MECH_V = 3;
 /** Effect kinds, and the mechanics version that introduced them (only newer ones are added to a card). */
 const NEW_FX: Record<string, number> = { dmg: 1, atknote: 1, resist: 1, attack: 1, acbase: 1 };
 /** Card fields, and the version that introduced them. */
@@ -430,6 +432,7 @@ const MECH_KEYS = [
   ['slotDice', 2],
   ['slotConvert', 2],
   ['slotRecover', 2],
+  ['rounds', 3],
 ] as const;
 export function upgradeLibMechanics() {
   (S.features || []).forEach(f => {

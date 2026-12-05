@@ -305,17 +305,17 @@ export function raceDarkValue() {
 // A class with no casting progression grants an empty table, not "no opinion" — otherwise
 // switching from Cleric to Fighter would leave the cleric's 4/3 slots sitting on a Fighter sheet
 // forever. Slots you set yourself are protected the normal way, by being an override.
-export function rulesSlots() {
+export function rulesSlots(level: number = S.level) {
   const c = CLASSES[S.classId];
   if (!c || !c.cast) return Array(9).fill(0);
   const s =
     c.cast === 'pact'
-      ? pactSlots(S.level)
+      ? pactSlots(level)
       : c.cast === 'half'
-        ? S.level < 2 && !c.halfUp
+        ? level < 2 && !c.halfUp
           ? []
-          : FULL_SLOTS[Math.ceil(S.level / 2)] // halfUp: Artificer has slots at 1st
-        : FULL_SLOTS[S.level];
+          : FULL_SLOTS[Math.ceil(level / 2)] // halfUp: Artificer has slots at 1st
+        : FULL_SLOTS[level];
   return Array.from(
     {
       length: 9,
@@ -402,7 +402,7 @@ export const BUILD_FIELDS: BuildField[] = [
     hint: 'Slots per spell level 1–9.',
     avail: () => true,
     noRules: () => !(CLASSES[S.classId] && CLASSES[S.classId].cast),
-    rules: rulesSlots,
+    rules: () => rulesSlots(),
     get: () =>
       Array.from(
         {

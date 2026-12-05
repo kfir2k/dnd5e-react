@@ -24,8 +24,9 @@ import { num, srch } from '../../util';
 // A small "+ Feature" button opens one search over everything a sheet can take from the books — class and
 // subclass features, feats, race traits, background traits. Results are ranked (a name that starts with what
 // you typed first, then names that contain it, then entries that only mention it in their text), each row
-// says where it comes from, whether it's already on the sheet or unlocks later, and a tap anywhere on a row
-// adds it. "Details" opens its full text and exactly what it does without adding it.
+// says where it comes from and whether it's already on the sheet or unlocks later. A tap on a row only opens
+// its full text and exactly what it does; adding takes the row's own "+ Add" button, and the footer offers
+// Undo for the last one added — so a stray tap while scrolling never puts anything on the sheet.
 
 type Kind = 'class' | 'subclass' | 'feat' | 'race' | 'background';
 interface PickEntry {
@@ -87,6 +88,7 @@ export function addFromLibrary(p: { e: LibEntry; kind: Kind }) {
     S.features.push(backgroundEntryToFeature(ent, { kind: 'background', backgroundName: ent.g }));
     return;
   }
+  // (Every branch pushes exactly one card at the end of S.features — the picker's Undo relies on that.)
   // Library entries already know if they're combat-relevant and how many uses per rest, so a feature like
   // Action Surge shows up on Combat at once. "Cleric — Life Domain" groups are subclass features.
   const isSub = p.kind === 'subclass';
@@ -129,7 +131,8 @@ const FeaturePickerModal = observer(({ onClose }: { onClose: () => void }) => {
   const [kind, setKind] = useState<Kind | 'all'>('all');
   const [sel, setSel] = useState(-1);
   const [peek, setPeek] = useState(-1);
-  const [added, setAdded] = useState('');
+  /** The last card added: its name and where it landed in S.features, for Undo. */
+  const [added, setAdded] = useState<{ name: string; at: number } | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const qq = q.trim().toLowerCase();
@@ -155,8 +158,8 @@ const FeaturePickerModal = observer(({ onClose }: { onClose: () => void }) => {
     }
     return i === 0 || shown[i - 1].e.g !== p.e.g ? p.e.g : null;
   };
-  // A tap anywhere on a row adds it. One already on the sheet asks first, so a stray double tap doesn't
-  // leave two copies (some feats can be taken twice, so it isn't refused outright).
+  // Only the row's "+ Add" button (or Enter in the search box) adds. One already on the sheet asks first,
+  // so a double tap doesn't leave two copies (some feats can be taken twice, so it isn't refused outright).
   const add = async (p: PickEntry | undefined) => {
     if (!p) return;
     if (
@@ -165,8 +168,14 @@ const FeaturePickerModal = observer(({ onClose }: { onClose: () => void }) => {
     )
       return;
     addFromLibrary(p);
-    setAdded(p.e.n);
+    setAdded({ name: p.e.n, at: S.features.length - 1 });
   };
+  // Take back the last one added — only if that card is still where it was put and still has its name.
+  const undo = () => {
+    if (added && S.features[added.at]?.title === added.name) S.features.splice(added.at, 1);
+    setAdded(null);
+  };
+  const toggle = (p: PickEntry) => setPeek(peek === p.order ? -1 : p.order);
   const close = () => {
     if (!dialogOpen()) onClose();
   };
@@ -237,45 +246,46 @@ const FeaturePickerModal = observer(({ onClose }: { onClose: () => void }) => {
               <Fragment key={p.order}>
                 {h ? <div className="grp">{h}</div> : null}
                 <div
-                  className={`item fp-row${sel === i ? ' sel' : ''}${locked ? ' locked' : ''}${have ? ' have' : ''}`}
+                  className={`item fp-row${sel === i ? ' sel' : ''}${locked ? ' locked' : ''}${have ? ' have' : ''}${open ? ' open' : ''}`}
                   role="button"
                   tabIndex={0}
-                  title={`Add "${p.e.n}"`}
-                  onClick={() => add(p)}
+                  aria-expanded={open}
+                  onClick={() => toggle(p)}
                   onKeyDown={e => {
                     if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
                       e.preventDefault();
-                      add(p);
+                      toggle(p);
                     }
                   }}
                 >
                   <div className="fp-row-top">
-                    <span className="fp-plus" aria-hidden="true">
-                      +
+                    <span className="fp-chev" aria-hidden="true">
+                      ▸
                     </span>
-                    <span className="fp-name">{p.e.n}</span>
-                    <span className="fp-src">{p.e.g}</span>
-                    {num(p.e.l) > 0 && p.kind !== 'feat' ? <span className="fp-src">{`Level ${p.e.l}`}</span> : null}
+                    <div className="fp-main">
+                      <div className="fp-line">
+                        <span className="fp-name">{p.e.n}</span>
+                        {have ? <span className="fp-badge have">✓ On your sheet</span> : null}
+                        {locked ? <span className="fp-badge locked">{`🔒 Unlocks at level ${locked}`}</span> : null}
+                      </div>
+                      <div className="fp-line">
+                        <span className="fp-src">{p.e.g}</span>
+                        {num(p.e.l) > 0 && p.kind !== 'feat' ? (
+                          <span className="fp-src">{`Level ${p.e.l}`}</span>
+                        ) : null}
+                      </div>
+                    </div>
                     <button
                       type="button"
-                      className={`fp-more${open ? ' on' : ''}`}
-                      aria-expanded={open}
+                      className="fp-add"
+                      title={`Add "${p.e.n}"`}
                       onClick={e => {
                         e.stopPropagation();
-                        setPeek(open ? -1 : p.order);
+                        add(p);
                       }}
                     >
-                      {open ? 'Less ▴' : 'Details ▾'}
+                      + Add
                     </button>
-                  </div>
-                  <div className="fp-badges">
-                    {have ? <span className="fp-badge have">✓ On your sheet</span> : null}
-                    {locked ? <span className="fp-badge locked">{`🔒 Unlocks at level ${locked}`}</span> : null}
-                    {badges(p.e).map(b => (
-                      <span key={b} className="fp-badge">
-                        {b}
-                      </span>
-                    ))}
                   </div>
                   {open ? <FeaturePreview e={p.e} /> : <small className="fp-desc">{p.e.d || ''}</small>}
                 </div>
@@ -295,8 +305,13 @@ const FeaturePickerModal = observer(({ onClose }: { onClose: () => void }) => {
       </div>
       <div className="fp-foot" aria-live="polite">
         <span className={`fp-added${added ? ' ok' : ''}`}>
-          {added ? `Added "${added}"` : 'Tap a feature to add it to your sheet.'}
+          {added ? `Added "${added.name}"` : 'Tap a feature to read it — "+ Add" puts it on your sheet.'}
         </span>
+        {added ? (
+          <button type="button" className="fp-undo" id="fpUndo" onClick={undo}>
+            Undo
+          </button>
+        ) : null}
         <button type="button" className="add-btn" onClick={close}>
           Done
         </button>
@@ -307,8 +322,18 @@ const FeaturePickerModal = observer(({ onClose }: { onClose: () => void }) => {
 /** The full text, and what it does in plain sentences (the same ones Combat's Active list uses). */
 const FeaturePreview = ({ e }: { e: LibEntry }) => {
   const lines = fxDescribe({ title: e.n, desc: e.d, fx: e.fx || [], state: e.state } as Feature);
+  const tags = badges(e);
   return (
     <div className="fp-preview">
+      {tags.length ? (
+        <div className="fp-badges">
+          {tags.map(b => (
+            <span key={b} className="fp-badge">
+              {b}
+            </span>
+          ))}
+        </div>
+      ) : null}
       <p className="fp-text">{e.d || ''}</p>
       {lines.length ? (
         <ul className="fp-fx">

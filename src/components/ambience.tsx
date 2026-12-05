@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CLASS_COLOR, CLASSES } from '../data/classes-races';
 import { maxHp } from '../features/combat/CombatHud';
+import { endEncounter } from '../features/combat/encounter';
 import { classArtSrc, hdCount, STRESS_MAX } from '../rules/build';
 import { fxStat } from '../rules/effects';
 import { restEndsToggles } from '../rules/features';
@@ -152,6 +153,7 @@ export const RestVeil = observer(() => {
 export function shortRest() {
   if (CLASSES[S.classId]?.cast === 'pact') for (const lv of S.spellLevels) lv.used = 0;
   for (const f of S.features) if (f.combat && num(f.usesMax) > 0 && f.usesPer !== 'long') f.usesUsed = 0;
+  endEncounter();
   restEndsToggles('short');
   shapeAfterRest();
   tmRest('short');
@@ -165,6 +167,7 @@ export function longRest() {
   S.deathS = [false, false, false];
   S.deathF = [false, false, false];
   for (const f of S.features) if (f.combat && num(f.usesMax) > 0) f.usesUsed = 0; // long rest recharges everything
+  endEncounter();
   restEndsToggles('long');
   shapeAfterRest();
   tmRest('long');

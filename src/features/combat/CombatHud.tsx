@@ -8,6 +8,7 @@ import { formHeal, formTakeDamage, inForm } from '../../rules/forms';
 import { calc, hudBase, hudLive, hudReminders } from '../../rules/hud';
 import { S } from '../../store/state';
 import { fmt, num } from '../../util';
+import { afterDamage } from './encounter';
 import { TopStates } from './extras';
 // ---------- Page templates ----------
 // The combat HUD strip — HP/AC/Init up top, Speed/Prof/Passive/Vision underneath, concentration
@@ -200,6 +201,8 @@ export function applyHpDelta(d: number) {
     // In a beast form, the form's hit points take it next; what's left at 0 carries over (Wild Shape).
     if (inForm()) dmg = formTakeDamage(dmg);
     S.hpCurrent = Math.max(0, num(S.hpCurrent) - dmg);
+    // Concentration is tested against the whole hit, temp HP or not.
+    afterDamage(-d);
   } else if (inForm()) formHeal(d);
   else S.hpCurrent = Math.min(num(S.hpMax) + fxStat('hpmax'), num(S.hpCurrent) + d);
   const after = num(S.hpCurrent) + num(S.hpTemp) + formHp();

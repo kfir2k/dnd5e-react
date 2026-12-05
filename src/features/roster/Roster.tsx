@@ -32,6 +32,7 @@ import {
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
 import { num } from '../../util';
+import { printSheet } from '../print/PrintSheet';
 import { openWizard } from '../wizard/Wizard';
 // ---------- Character select screen ----------
 // A full-screen "party roster" rather than a dropdown: each character is a class-flavored card
@@ -387,6 +388,13 @@ export const Settings = observer(() => {
           <span className="settings-txt">
             <b>Back up all characters</b>
             <small>Every hero on this device in one file</small>
+          </span>
+        </button>
+        <button className="icon-btn settings-row" id="printBtn" onClick={printSheet}>
+          <span className="settings-ico">🖶</span>
+          <span className="settings-txt">
+            <b>Print character sheet</b>
+            <small>One page for the table or the DM’s binder — or save it as a PDF</small>
           </span>
         </button>
         <button className="icon-btn settings-row" id="importBtn" onClick={() => fileRef.current?.click()}>

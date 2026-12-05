@@ -1,0 +1,109 @@
+# Party Table: setting up Firebase
+
+The Party Table lets everyone at the game see each other's live stats: HP, AC, conditions, concentration,
+spell slots and the like. The binder itself stays on GitHub Pages. A free Firebase **Realtime Database** passes
+the small party cards between devices.
+
+You do this once, in about 15 minutes. Until it's done the **⚔ Table** button stays hidden and nothing else
+changes.
+
+## What is shared, and what isn't
+
+- **Shared:** only a small card for each player at the table: name, class, race, HP, AC, initiative, speed,
+  passive scores, spell save DC, slots left, conditions, concentration, inspiration, death saves, and a 64 px
+  portrait thumbnail.
+- **Never shared:** notes, backstory, inventory, or anything else on the sheet.
+- **How long it's kept:** a card is deleted when its player leaves the table or closes the binder.
+- **Tables expire:** after 24 hours a table can no longer be read or joined.
+
+## 1. Create the project (free plan)
+
+1. Go to <https://console.firebase.google.com> and click **Create a project**. Any name works, for example
+   `dnd-binder-table`.
+2. Google Analytics is not needed, so you can turn it off.
+3. The project starts on the free **Spark** plan. **Leave it there.** See "Never billed" below.
+
+## 2. Turn on anonymous sign-in
+
+Players don't need accounts. Each device signs in anonymously, which lets the database tell devices apart.
+
+1. **Build → Authentication → Get started**.
+2. In **Sign-in method**, choose **Anonymous**, switch it on, and click **Save**.
+3. In **Settings → Authorized domains**, click **Add domain** and add your GitHub Pages domain, for example
+   `yourname.github.io`. Keep `localhost` for testing.
+
+## 3. Create the database and paste the rules
+
+1. **Build → Realtime Database → Create Database**.
+2. Choose a location (Belgium, `europe-west1`, is closest to Israel).
+3. Start in **locked mode**.
+4. Open the **Rules** tab and replace everything there with the contents of
+   [`database.rules.json`](../database.rules.json) from this repository. Click **Publish**.
+
+The rules make sure that:
+- only a signed-in binder can read or write;
+- each player can change **only their own card**;
+- nobody can list or browse tables, so a table is found only by its code;
+- only a card of the expected shape and size is accepted;
+- a table more than 24 hours old can't be read or joined.
+
+## 4. Connect the binder to the project
+
+1. Go to **Project settings** (the gear icon) → **General → Your apps**, then click the web icon **`</>`**.
+2. Give the app a nickname. **Don't** tick Firebase Hosting, because GitHub Pages hosts the binder.
+3. Firebase shows a `firebaseConfig` block. Copy these five values into
+   [`src/party/firebaseConfig.ts`](../src/party/firebaseConfig.ts):
+   `apiKey`, `authDomain`, `databaseURL`, `projectId`, `appId`.
+4. Commit and push. The next GitHub Pages deploy shows the **⚔ Table** button.
+
+These values are **not passwords**. Every Firebase website sends them to the browser. Your data is protected by
+the rules from step 3 and the key restriction in step 5.
+
+## 5. Lock the key to your site
+
+1. Open <https://console.cloud.google.com/apis/credentials> with the same project selected.
+2. Open **Browser key (auto created by Firebase)**.
+3. Under **Application restrictions**, choose **Websites** and add:
+   - `https://yourname.github.io/*`
+   - `http://localhost:*/*` (for testing)
+4. Under **API restrictions**, choose **Restrict key** and tick **Identity Toolkit API** and **Token Service
+   API**. Click **Save**.
+
+A copy of the binder on any other website can no longer use your key.
+
+## Never billed
+
+- **No card, no charge.** The Spark plan has no billing account, so Google cannot charge you. When a free limit
+  is exceeded, Firebase stops serving instead of billing:
+  - **Too much data in a month:** the database switches off until the next month.
+  - **More than 100 devices connected at once:** new devices are refused, while those already connected keep
+    working.
+- **The one rule: never click "Upgrade" / "Blaze".** That is the only step that turns billing on. Nothing in
+  the binder needs it.
+- **How much a session uses:** a card is about 1–2 KB. A six-player, four-hour session uses roughly 20–30 MB,
+  against a free allowance of about 10 GB a month.
+- **Checking usage:** you can see it any time under **Realtime Database → Usage**.
+- **If the table ever stops:** the Table panel says *"The table is unavailable right now"*. The character sheet
+  keeps working exactly as before.
+
+## Optional, later: App Check
+
+**Build → App Check** with reCAPTCHA v3 makes Firebase accept requests only from your real site. It needs a
+small code change in the binder; ask for it if you want it.
+
+## Housekeeping
+
+Each table leaves behind a timestamp of about 30 bytes. Once in a while you can delete the whole `rooms` entry
+in **Realtime Database → Data**. Open tables simply end.
+
+## How the group uses it
+
+1. One person taps **⚔ Table → Open a table**.
+2. Everyone else joins by:
+   - clicking the **invite link** (from **Copy invite link** or **Share**), which is easiest on a PC;
+   - typing the **6-character code** into **Join a table**;
+   - scanning the **QR code**.
+3. Each player's binder joins with the character that is open. To bring a different character, pick it in
+   **Characters** first.
+4. On an iPhone or iPad with the binder saved to the home screen, **type the code**. A scanned link opens
+   Safari, which doesn't have the characters saved in the home-screen app.

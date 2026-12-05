@@ -16,6 +16,7 @@ import { S } from '../../store/state';
 import { type CkUndo, ui } from '../../store/ui';
 import type { BeastForm } from '../../types';
 import { num } from '../../util';
+import { featureStarted } from '../combat/encounter';
 // ---------- Switching a feature on and off ----------
 // One path for every switch — the Features tab, a Combat card and the ◉ chip all land here — so a
 // feature behaves the same wherever it is flipped:
@@ -54,6 +55,7 @@ export function activateFeature(i: number, opts: { mode?: string; form?: BeastFo
   if (!f) return;
   if (opts.mode) f.mode = opts.mode;
   f.on = true;
+  featureStarted(f);
   // Switching a mutagen on straight from its card means it was crafted and drunk: count the vial.
   if (isMutagen(f)) f.brewed = true;
   if (opts.form) enterForm(opts.form, f.title);

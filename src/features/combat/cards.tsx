@@ -38,6 +38,7 @@ import { featSwitchView } from '../features/FeaturesPage';
 import { undoFeatureSpend, useFeature } from '../features/switches';
 import { spellTagsView } from '../spells/SpellsPage';
 import { atkCondBonusView } from './Attacks';
+import { concStarted } from './encounter';
 import { openTurnWizard } from './TurnWizard';
 export function ckSlotPips(L: number, spellKey?: string) {
   const lv = S.spellLevels[L];
@@ -848,6 +849,7 @@ function tapSlot(L: number, k: number, spellKey?: string) {
   if (!sp || !spellIsConc(sp)) return;
   const prevConc = S.concentration;
   S.concentration = { name: sp.name };
+  concStarted();
   castNote(sp, L, { slot: L, prevUsed, prevConc });
 }
 function castWithSlot(card: CockpitCard, k: number) {
@@ -856,7 +858,10 @@ function castWithSlot(card: CockpitCard, k: number) {
   const lv = S.spellLevels[k];
   lv.used = Math.min(lv.total, lv.used + 1);
   const prevConc = S.concentration;
-  if (spellIsConc(sp)) S.concentration = { name: sp.name };
+  if (spellIsConc(sp)) {
+    S.concentration = { name: sp.name };
+    concStarted();
+  }
   castNote(sp, k, { slot: k, prevConc });
 }
 function tapUse(o: { usesUsed?: number }, k: number) {

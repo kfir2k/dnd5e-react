@@ -37,7 +37,8 @@ Node 22+ is required.
 | `src/store/ui.ts` | View state (open panels, filters, drafts). Never saved. |
 | `src/store/media.ts` | Map/bestiary pictures (IndexedDB). |
 | `src/components/` | Shared UI: fields, modal, dialogs, select sheet, suggest sheet, glyphs, ambience. |
-| `src/features/<tab>/` | One folder per tab, plus `levelup`, `map`, `roster`, `wizard`. |
+| `src/features/<tab>/` | One folder per tab, plus `levelup`, `map`, `print`, `roster`, `wizard`. |
+| `src/party/` | Party Table: the shared card (`card.ts`), the session (`party.ts`), transports, the panel. |
 | `src/app/` | Shell: header, tab strip, `App`. |
 | `src/i18n/` | Language switch, the Hebrew overlay engine, `he/` dictionaries. |
 | `src/styles/` | `styles.css` + `immersive.css` (theme; loads second and only overrides). |
@@ -201,10 +202,31 @@ Caps (`MUT_BREW`, Mutagencraft's `pickCap`) are shown, never enforced.
 turn plans (`S.turnPlans`) and zone filters are a view over attacks/spells/features/items plus custom cards. Conditions,
 reminders, edge panels: `combat/extras.tsx`. Roll helper: `combat/TurnWizard.tsx` (never writes to the sheet).
 
+**Encounter Clock**: `combat/encounter.ts` + `EncounterBar.tsx`. `S.encounter = {round, init}` (optional, written
+only while a fight runs; a rest or End clears it). "My turn" advances the round and ends what ran out: a switched-on
+feature's `endsAt` (from its library `rounds`, set by `activateFeature` → `featureStarted`), `S.concentration.endsAt`
+(from the spell's `SP_DUR` code), a condition's `dur`. Expiry goes through `deactivateFeature()`. Damage taken in
+`applyHpDelta()` asks for the concentration save (`afterDamage()`); 0 HP ends it.
+
+**Party Table**: `src/party/`. While joined, a reaction republishes `buildCard()` (a few numbers computed from the
+usual rules functions; never notes or inventory) when it changes, and everyone's cards land in `PARTY.members`.
+Transport: Firebase Realtime Database (`firebaseConfig.ts`, rules in `database.rules.json`, setup in
+`docs/party-table.md`) or, with `localStorage['dnd5e-binder-party-local']='1'`, a `BroadcastChannel` between tabs
+(e2e tests, development). Invite links are `#table=CODE`. With no Firebase config the Table button is hidden.
+
+**Printable sheet**: `features/print/PrintSheet.tsx` mounts only while printing (Settings → Print); `styles/print.css`
+shows it under `@media print` and hides the app.
+
 **Derived numbers**: `rules/hud.ts` (`calc()` readouts and the breakdown line under each), `rules/tempMods.ts`
 (`skillTotal`/`saveTotal`/`passiveOf` — the only places those totals are computed).
 
 **Wizard**: `features/wizard/` keeps its own draft (`WIZ`) and only touches storage via `createChar()` at the end.
+
+**Level Up (Ascension)**: `features/levelup/` is a full-screen staged flow (Vitality → Power → Path → Arcana →
+Gifts, then Seal and a Ledger) on the wizard's stage classes. Picks write to `S` live through the usual machinery;
+opening takes a `toJS(S)` snapshot that Abandon and Undo restore (always via `restore()` — one action, as `load()`
+does). The stage list is fixed on opening (`ascStages()`). Spells known/prepared come from `SPELLCASTING` in
+`data/classes-races.ts`, shown and never enforced.
 
 **Migrations**: `load()` always runs `migrateAll()`. When changing the shape of persisted state, add a migration and a
 case to `src/test/sheet.test.ts`.
@@ -226,6 +248,9 @@ Everything is `localStorage`, no backend:
   **Neither the maps nor the bestiary are part of `S`, a character export, or "Back up all".**
 - `dnd5e-binder-wide-v1` — UI-only wide-layout preference, independent of character/roster
 - `dnd5e-binder-tab-v1` — UI-only last-open tab (restored at boot by `restoreView()`), independent of character/roster
+- `dnd5e-binder-table-v1` — UI-only `{code, t}`: the Party Table this device last joined, quietly rejoined on reload
+  for 12 hours. Never in `S` or any export. (`dnd5e-binder-party-local` = `'1'` switches the table to the
+  same-browser transport.)
 - `dnd5e-binder-lang-v1` — UI-only language, `'en'` (default) or `'he'`; read by `src/i18n/i18n.ts` before
   React renders, written only by the language controls (Settings → Language, and the corner of the character-select
   screen). Never in `S` or any export. (`dnd5e-binder-lang-reload` in `sessionStorage` is a one-shot flag
@@ -234,6 +259,8 @@ Everything is `localStorage`, no backend:
   snooze, iOS tip dismissed); drives the backup nudge bar. Never written into `S` or any export.
 - `dnd5e-binder-rescue-<id>-<ts>` — raw text of a save that failed to parse, parked by `load()`
   before a blank sheet replaces it
+- `dnd5e-binder-ascension` (`sessionStorage`) — `{id, snap}`: the sheet as it was when Level Up opened, kept
+  while the ritual is open so a reload can offer "Resume / Put it back". Cleared on Seal or Abandon.
 
 Characters can be exported/imported as standalone `.json` files (Settings, or the character-select
 screen) — see the `Characters/` folder for example exports. Import always creates a *new* roster

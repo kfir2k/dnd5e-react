@@ -149,7 +149,7 @@ export function load() {
 }
 
 /** Open cards, selections and drafts point into the previous sheet by index. */
-function resetView() {
+export function resetView() {
   ui.ckUndo = null;
   ui.ckOpenKey = null;
   ui.ckPlanRename = false;

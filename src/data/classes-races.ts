@@ -271,3 +271,26 @@ export function asiLevels(classId: string){
 // hidden (see renderOverviewIdentity).
 export const XP_THRESHOLDS=[0,0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,
   100000,120000,140000,165000,195000,225000,265000,305000,355000];
+
+// How many spells a caster knows or prepares, for the Level Up "Arcana" stage (shown, never enforced).
+// cantrips/known: index = level − 1, copied from each class's level table on dnd5e.wikidot.com
+// (wikidot-cache/classes/<class>.md). prep: spells prepared = ability modifier + class level ('full')
+// or + half the class level, rounded down ('half'), minimum one — the class's own Spellcasting text.
+// book: spells a wizard adds to the spellbook each level.
+export interface SpellcastingDef {
+  cantrips?: number[];
+  known?: number[];
+  prep?: 'full' | 'half';
+  book?: number;
+}
+export const SPELLCASTING: Record<string, SpellcastingDef> = {
+  artificer: { cantrips: [2,2,2,2,2,2,2,2,2,3,3,3,3,4,4,4,4,4,4,4], prep: 'half' },
+  bard: { cantrips: [2,2,2,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4], known: [4,5,6,7,8,9,10,11,12,14,15,15,16,18,19,19,20,22,22,22] },
+  cleric: { cantrips: [3,3,3,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5], prep: 'full' },
+  druid: { cantrips: [2,2,2,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4], prep: 'full' },
+  paladin: { prep: 'half' },
+  ranger: { known: [0,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11] },
+  sorcerer: { cantrips: [4,4,4,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6], known: [2,3,4,5,6,7,8,9,10,11,12,12,13,13,14,14,15,15,15,15] },
+  warlock: { cantrips: [2,2,2,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4], known: [2,3,4,5,6,7,8,9,10,10,11,11,12,12,13,13,14,14,15,15] },
+  wizard: { cantrips: [3,3,3,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5], prep: 'full', book: 2 },
+};

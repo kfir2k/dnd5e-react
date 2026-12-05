@@ -9,7 +9,7 @@ export interface CkUndo {
   msg: string;
   slot?: number;
   prevUsed?: number;
-  prevConc?: { name: string } | null;
+  prevConc?: { name: string; endsAt?: number } | null;
   itemIdx?: number | null;
   noop?: boolean;
   /** A feature switched on / used that spent uses: whose uses (index), how many, which one to switch back off. */
@@ -37,6 +37,10 @@ export const ui = observable({
   charSelect: false,
   settings: false,
   map: false,
+  /** The Party Table panel. */
+  party: false,
+  /** The printable sheet is mounted (only while the print dialog is open). */
+  printSheet: false,
   wizard: false,
   levelUp: false,
   /** Bumped when backup bookkeeping or the roster changes, so views of localStorage re-read it. */
