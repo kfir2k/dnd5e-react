@@ -42,9 +42,12 @@ export function partyMode(): 'firebase' | 'local' | '' {
 export const partyAvailable = () => partyMode() !== '';
 
 async function makeTransport(): Promise<PartyTransport> {
-  if (partyMode() === 'local') return localTransport();
-  // The Firebase connection is added once the firebase package is installed (see docs/party-table.md).
-  throw new PartyError('The Party Table is not set up on this site yet.');
+  const mode = partyMode();
+  if (mode === 'local') return localTransport();
+  if (!mode) throw new PartyError('The Party Table is not set up on this site yet.');
+  // The Firebase SDK is its own chunk, fetched only when a table is opened or joined.
+  const { firebaseTransport } = await import('./firebase');
+  return firebaseTransport(FIREBASE_CONFIG);
 }
 
 let tp: PartyTransport | null = null;
@@ -109,14 +112,18 @@ async function connect(code: string, create: boolean, quiet = false) {
   });
   try {
     const t = await makeTransport();
-    const me = await t.join(code, create);
+    // Set before joining, so a join that fails halfway still disconnects in the catch below.
     tp = t;
+    const me = await t.join(code, create);
     const fail = (e: unknown) => runInAction(() => (PARTY.error = failMsg(e)));
     stops.push(
-      t.subscribe(m =>
-        runInAction(() => {
-          PARTY.members = m;
-        }),
+      t.subscribe(
+        m =>
+          runInAction(() => {
+            PARTY.members = m;
+            PARTY.error = '';
+          }),
+        fail,
       ),
     );
     stops.push(

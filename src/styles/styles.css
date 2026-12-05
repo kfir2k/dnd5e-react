@@ -5280,6 +5280,8 @@ html[lang="he"] .title-block{min-width:360px}
 .party-modal p.pt-error{color:var(--red);margin:12px 0 0}
 .pt-invite{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .pt-invite p{flex-basis:100%;margin:0}
+.pt-qrbox{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:12px}
+.pt-qr{inline-size:min(180px,50vw);block-size:auto;border-radius:6px}
 .pt-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 .pt-code{
   font-family:'Cinzel',serif;font-size:1.6rem;letter-spacing:4px;color:var(--gold-lt);

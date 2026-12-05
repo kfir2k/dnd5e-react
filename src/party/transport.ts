@@ -18,7 +18,7 @@ export interface PartyTransport {
   publish(card: PartyCard): Promise<void>;
   publishPic(pic: string): Promise<void>;
   /** Every member's card (this device's own included), each time any of them changes. */
-  subscribe(cb: (members: Members) => void): () => void;
+  subscribe(cb: (members: Members) => void, onError?: (e: Error) => void): () => void;
   /** Removes this device's card and disconnects. */
   leave(): Promise<void>;
 }

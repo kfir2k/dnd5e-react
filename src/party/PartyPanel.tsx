@@ -1,5 +1,6 @@
 import { observer } from 'mobx-react-lite';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { encode } from 'uqr';
 import { CloseX, Modal, useFocusOnOpen } from '../components/common';
 import { dialogOpen } from '../components/dialogs';
 import { S } from '../store/state';
@@ -184,10 +185,39 @@ const NotAtTable = observer(() => {
   );
 });
 
+/** The invite link as a QR code: one SVG path, black on white (phones read it best that way, even on a dark page). */
+function QrCode({ text }: { text: string }) {
+  const qr = useMemo(() => encode(text, { ecc: 'M', border: 2 }), [text]);
+  const d = useMemo(() => {
+    let s = '';
+    qr.data.forEach((row, y) => {
+      row.forEach((dark, x) => {
+        if (dark) s += `M${x} ${y}h1v1h-1z`;
+      });
+    });
+    return s;
+  }, [qr]);
+  return (
+    <svg
+      className="pt-qr"
+      viewBox={`0 0 ${qr.size} ${qr.size}`}
+      shapeRendering="crispEdges"
+      role="img"
+      aria-label="QR code for the invite link"
+    >
+      <rect width={qr.size} height={qr.size} fill="#fff" />
+      <path d={d} fill="#000" />
+    </svg>
+  );
+}
+
 const AtTable = observer(() => {
   const [copied, setCopied] = useState(false);
+  // The QR shows while you wait for the others, and folds away once they're in (a tap brings it back).
+  const [qrOpen, setQrOpen] = useState<boolean | null>(null);
   const link = inviteLink(PARTY.code);
   const list = partyOrder();
+  const showQr = qrOpen ?? list.length <= 1;
   const copy = () => {
     navigator.clipboard?.writeText(link).then(
       () => {
@@ -199,10 +229,19 @@ const AtTable = observer(() => {
   };
   return (
     <>
+      {showQr ? (
+        <div className="pt-qrbox">
+          <QrCode text={link} />
+          <p className="pt-hint">Scan with a phone or tablet camera to join.</p>
+        </div>
+      ) : null}
       <div className="pt-bar">
         <span className="pt-code" translate="no" title="Table code">
           {showCode(PARTY.code)}
         </span>
+        <button type="button" className="icon-btn sm" id="ptQr" onClick={() => setQrOpen(!showQr)}>
+          {showQr ? 'Hide QR code' : '▦ QR code'}
+        </button>
         <button type="button" className="icon-btn sm" id="ptCopy" onClick={copy}>
           {copied ? '✓ Copied' : '🔗 Copy invite link'}
         </button>
