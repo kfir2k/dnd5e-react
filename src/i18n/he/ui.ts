@@ -40,8 +40,8 @@ export function heAdd(pairs: [string, string][]){
 
 // ---- Header, Settings, roster, map ----
 Object.assign(I18N_HE,{
-  'D&D 5e Character Binder':'D&D 5e — קלסר דמויות',
-  'Character Binder':'קלסר דמויות',
+  "Hero's Codex — D&D 5e":'קודקס הגיבור — D&D 5e',
+  "Hero's Codex":'קודקס הגיבור',
   'Level Up':'עלייה ברמה',
   'Level up':'עלייה ברמה',
   'Short Rest':'מנוחה קצרה',
@@ -872,8 +872,8 @@ export const heRaceNames=()=>new Set(Object.values(RACES).map(r=>r.name));
 export const heClassNames=()=>new Set(Object.values(CLASSES).map(c=>c.name));
 export const heSubLabels=()=>new Set(['Subclass',...(Object.values(SUBCLASS_TYPE_LABEL)),...(Object.values(WIZ_SUBCLASS_LABEL))]);
 I18N_HE_RX.push(
-  // document title: "<character name> — Character Binder"
-  [/^(.*) — Character Binder$/,m=>`${m[1]} — קלסר דמויות`],
+  // document title: "<character name> — Hero's Codex"
+  [/^(.*) — Hero's Codex$/,m=>`${m[1]} — קודקס הגיבור`],
 
   // Combat / spells
   [/^Use 1 \(×(\d+) left\)$/,m=>`השתמש באחד (נותרו ${m[1]})`],

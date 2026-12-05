@@ -39,7 +39,7 @@ export const ClassAmbience = observer(() => {
     // At 0 HP the whole binder dims under a slow red vignette, on every tab.
     document.body.classList.toggle('hp-zero', dying);
   }, [dying]);
-  const title = `${S.name ? `${S.name} — ` : ''}Character Binder`;
+  const title = `${S.name ? `${S.name} — ` : ''}Hero's Codex`;
   useEffect(() => {
     document.title = title;
   }, [title]);

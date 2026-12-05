@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Hero's Codex app icon: a gold heater shield over a sword, on deep crimson.
+       The artwork lives in #art; render.mjs draws it on a rounded tile (any) or a full square,
+       shrunk into the safe circle (maskable / Apple touch). -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#6e1b26"/>
+      <stop offset="0.55" stop-color="#3a0d12"/>
+      <stop offset="1" stop-color="#1f0609"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3d888"/>
+      <stop offset="0.5" stop-color="#c9a227"/>
+      <stop offset="1" stop-color="#8a6516"/>
+    </linearGradient>
+    <linearGradient id="goldSide" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f3d888"/>
+      <stop offset="0.5" stop-color="#d9b445"/>
+      <stop offset="0.51" stop-color="#a8821f"/>
+      <stop offset="1" stop-color="#8a6516"/>
+    </linearGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a141d"/>
+      <stop offset="1" stop-color="#2a080c"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <g id="art">
+      <!-- soft warm halo behind everything -->
+      <ellipse cx="256" cy="270" rx="150" ry="170" fill="#ff8a3d" opacity="0.16" filter="url(#glow)"/>
+      <!-- sword: blade behind the shield, hilt above it -->
+      <path d="M238 128 H274 V432 L256 466 L238 432 Z" fill="url(#goldSide)" stroke="#5c430e" stroke-width="3"/>
+      <rect x="244" y="74" width="24" height="50" rx="6" fill="url(#gold)" stroke="#5c430e" stroke-width="3"/>
+      <path d="M248 84 L264 92 M248 98 L264 106 M248 112 L264 120" stroke="#5c430e" stroke-width="3" opacity="0.7"/>
+      <circle cx="256" cy="64" r="16" fill="url(#gold)" stroke="#5c430e" stroke-width="3"/>
+      <path d="M172 122 Q256 110 340 122 L346 134 Q256 124 166 134 Z" fill="url(#gold)" stroke="#5c430e" stroke-width="3" stroke-linejoin="round"/>
+      <!-- shield -->
+      <path d="M152 150 H360 V252 C360 334 314 386 256 420 C198 386 152 334 152 252 Z"
+            fill="url(#field)" stroke="url(#gold)" stroke-width="13" stroke-linejoin="round"/>
+      <path d="M172 168 H340 V252 C340 322 302 366 256 396 C210 366 172 322 172 252 Z"
+            fill="none" stroke="#c9a227" stroke-width="3" opacity="0.55"/>
+      <!-- emblem: a four-pointed star -->
+      <path d="M256 214 L270 262 L318 276 L270 290 L256 338 L242 290 L194 276 L242 262 Z" fill="url(#gold)"/>
+    </g>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="6" y="6" width="500" height="500" rx="106" fill="none" stroke="#c9a227" stroke-opacity="0.35" stroke-width="4"/>
+  <use href="#art"/>
+</svg>
