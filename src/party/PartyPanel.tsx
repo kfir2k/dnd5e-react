@@ -1,7 +1,7 @@
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { encode } from 'uqr';
-import { CloseX, Modal, useFocusOnOpen } from '../components/common';
+import { CloseX, LineIcon, Modal, useFocusOnOpen } from '../components/common';
 import { dialogOpen } from '../components/dialogs';
 import { S } from '../store/state';
 import { ui } from '../store/ui';
@@ -308,13 +308,16 @@ export const PartyPanel = observer(() => {
 });
 
 /** The header's Table button: hidden on a build without a table service. */
+// Three players around a table.
+const TABLE_ICON =
+  'M6 10.2a2 2 0 100-4 2 2 0 000 4zM12 8.4a2.3 2.3 0 100-4.6 2.3 2.3 0 000 4.6zM18 10.2a2 2 0 100-4 2 2 0 000 4zM2.8 14.5h18.4M6 14.5V20M18 14.5V20';
 export const PartyButton = observer(() => {
   if (!partyAvailable()) return null;
   const on = PARTY.status === 'on';
   const n = Object.keys(PARTY.members).length;
   return (
     <button
-      className={`icon-btn${on ? ' pt-live' : ''}`}
+      className={`icon-btn hdr-ic${on ? ' pt-live' : ''}`}
       id="partyBtn"
       onClick={() => {
         ui.party = true;
@@ -322,8 +325,7 @@ export const PartyButton = observer(() => {
       aria-label="Party table"
       title={on ? `At table ${showCode(PARTY.code)}` : 'Open or join a party table'}
     >
-      {'⚔ '}
-      <span className="btn-lbl">Table</span>
+      <LineIcon d={TABLE_ICON} />
       {on ? <span className="pt-count">{n}</span> : null}
     </button>
   );

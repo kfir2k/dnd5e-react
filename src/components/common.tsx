@@ -2,6 +2,26 @@ import { type CSSProperties, Fragment, type ReactNode, useEffect, useRef } from 
 import { createPortal } from 'react-dom';
 import { asset } from '../util';
 
+/** A small line-drawn icon (24×24, stroke only, current text colour): a path `d`, or shapes as children. */
+export function LineIcon({ d, size = 20, children }: { d?: string; size?: number; children?: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {d ? <path d={d} /> : null}
+      {children}
+    </svg>
+  );
+}
+
 /**
  * A CSS-masked glyph icon (see .gi in the stylesheet): paints in the current text color, or in `color`.
  * `file` is a name under public/icons/glyphs (monochrome game-icons.net silhouettes, CC BY 3.0).

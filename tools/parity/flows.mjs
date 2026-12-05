@@ -125,6 +125,14 @@ const mutant = make(base, {
 });
 
 const tab = id => ({ n: `tab ${id}`, f: p => p.click(`#tab-${id}`) });
+// Short/Long Rest: the React header keeps them behind its Rest button; legacy shows them directly.
+const rest = kind => ({
+  n: `${kind} rest`,
+  f: async p => {
+    if (await p.locator('#restBtn').count()) await p.locator('#restBtn').click({ timeout: 4000 });
+    await p.locator(`#${kind}RestBtn`).click({ timeout: 4000 });
+  },
+});
 const click = (sel, i = 0) => ({ n: `click ${sel} [${i}]`, f: p => p.locator(sel).nth(i).click({ timeout: 4000 }) });
 const type = (sel, v, i = 0) => ({
   n: `type ${sel} [${i}] "${v}"`,
@@ -214,7 +222,7 @@ const FLOWS = {
       click('.feat-switch.side', 0),
       tab('overview'),
       tab('features'),
-      click('#shortRestBtn'),
+      rest('short'),
     ],
   ],
   'hp and header': [
@@ -248,7 +256,7 @@ const FLOWS = {
       click('.ov-skhide'),
       choose('.ov-skills-panel select', 'hidden'),
       choose('.ov-skills-panel select', 'Religion'),
-      click('#longRestBtn'),
+      rest('long'),
     ],
   ],
   'skills and temporary effects': [
@@ -277,7 +285,7 @@ const FLOWS = {
       click('.wiz-skillchip.sel', 0),
       click('.wiz-skillchip:not(.sel)', 0),
       click('.prof-modal .close-x'),
-      click('#shortRestBtn'),
+      rest('short'),
     ],
   ],
   attacks: [

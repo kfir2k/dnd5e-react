@@ -48,6 +48,8 @@ Object.assign(I18N_HE,{
   'Short rest':'מנוחה קצרה',
   'Long Rest':'מנוחה ארוכה',
   'Long rest':'מנוחה ארוכה',
+  'Rest':'מנוחה',
+  'Take a short or long rest':'מנוחה קצרה או ארוכה',
   'saved':'נשמר',
   'saving…':'שומר…',
   'Characters':'דמויות',
