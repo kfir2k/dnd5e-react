@@ -107,8 +107,9 @@ Publish again.** The console doesn't pick it up from GitHub by itself.
    - clicking the **invite link** (from **Copy invite link** or **Share**), which is easiest on a PC;
    - typing the **6-character code** into **Join a table**;
    - scanning the **QR code**.
-3. On the **Combat** tab a bar along the bottom shows every player — HP ring, name, HP. Tap it or swipe it up for
-   the full cards (AC, passives, slots, conditions, concentration); swipe down or press Escape to lower it.
+3. On the **Combat** tab a small pill at the bottom shows every player — portrait in an HP ring, and their HP. Tap
+   it or swipe it up for the full cards (AC, passives, slots, conditions, concentration); swipe down, tap outside
+   or press Escape to lower it.
 4. Each player's binder joins with the character that is open. To bring a different character, pick it in
    **Characters** first.
 5. On an iPhone or iPad with the binder saved to the home screen, **type the code**. A scanned link opens
