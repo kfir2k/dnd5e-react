@@ -6,6 +6,7 @@ import { FEATURE_LIB } from '../../data/libraries';
 import { subclassNamesForClass } from '../../rules/buildSub';
 import { backgroundEntryToFeature, libEntryToFeature, raceEntryToFeature } from '../../rules/features';
 import { grantedPlan } from '../../rules/grants';
+import { grantLibSpells } from '../../rules/innate';
 import { defaultState, S } from '../../store/state';
 import type { Character, Item } from '../../types';
 import { num } from '../../util';
@@ -322,6 +323,7 @@ export function wizGrantLibraryFeatures() {
           : libEntryToFeature(p.ent, p.source);
     f.source!.grantKey = p.key;
     out.push(f);
+    grantLibSpells(p.ent);
   });
   if (WIZ.classId === 'fighter' && WIZ.fightingStyle) {
     const st = FEATURE_LIB.find(e => e.pool === 'fs-fighter' && e.n === WIZ.fightingStyle);

@@ -4,8 +4,10 @@ import { FEATURE_LIB, RACE_LIB } from '../data/libraries';
 import { S } from '../store/state';
 import type { Feature, FeatureSource, LibEntry } from '../types';
 import { num } from '../util';
+import { charClasses, classesAfterLevel, classIdByName, featureLevel, subclassOf } from './classes';
 import { raceInfo } from './effects';
 import { backgroundEntryToFeature, libEntryToFeature, raceEntryToFeature } from './features';
+import { dropLibSpells, grantLibSpells } from './innate';
 // ---------- Granted features (class / subclass / heritage) ----------
 // Choosing a class, subclass or heritage used to grant exactly nothing — you had to know to go to
 // the Features tab and search each entry out by hand, and the subclass in particular had no CRUD
@@ -52,38 +54,42 @@ export interface Grant {
 // `pool` set with no `pickCap`) are never "automatically" granted; they're a choice the player
 // makes via the pool picker (see poolOptions/poolCapAt below), so they're excluded here the same
 // way an ASI's ability choice isn't auto-granted either.
-export function grantedPlan(atLevel?: number) {
+// Multiclass: every class is walked at its OWN level, with its own subclass. A preview (atLevel above
+// the current level) is one more level in `cls` — the class Level Up is advancing (default: the first).
+export function grantedPlan(atLevel?: number, cls: string = S.classId, sub = '') {
   const out: Grant[] = [],
-    L = atLevel != null ? num(atLevel) : num(S.level),
-    c = CLASSES[S.classId];
+    L = atLevel != null ? num(atLevel) : num(S.level);
+  const classes = atLevel != null && L > num(S.level) ? classesAfterLevel(cls, sub) : charClasses();
   const notPoolOnly = (e: any) => !(e.pool && !e.pickCap);
-  if (c) {
+  for (const cc of classes) {
+    const c = CLASSES[cc.classId];
+    if (!c) continue;
     FEATURE_LIB.forEach(e => {
-      if (e.g === c.name && num(e.l) <= L && notPoolOnly(e))
+      if (e.g === c.name && num(e.l) <= cc.level && notPoolOnly(e))
         out.push({
-          key: ['class', S.classId, e.n].join(GRANT_SEP),
+          key: ['class', cc.classId, e.n].join(GRANT_SEP),
           ent: e,
           lib: 'feature',
           source: {
             kind: 'class',
-            classId: S.classId,
+            classId: cc.classId,
             className: c.name,
           },
         });
     });
-    if (S.subclass) {
-      const g = c.name + ' — ' + S.subclass;
+    if (cc.subclass) {
+      const g = c.name + ' — ' + cc.subclass;
       FEATURE_LIB.forEach(e => {
-        if (e.g === g && num(e.l) <= L && notPoolOnly(e))
+        if (e.g === g && num(e.l) <= cc.level && notPoolOnly(e))
           out.push({
-            key: ['sub', S.classId, S.subclass, e.n].join(GRANT_SEP),
+            key: ['sub', cc.classId, cc.subclass, e.n].join(GRANT_SEP),
             ent: e,
             lib: 'feature',
             source: {
               kind: 'subclass',
-              classId: S.classId,
+              classId: cc.classId,
               className: g,
-              subclassName: S.subclass,
+              subclassName: cc.subclass,
             },
           });
       });
@@ -142,7 +148,10 @@ export function syncGrantedFeatures() {
   S.features = S.features.filter(f => {
     const k = f.source && f.source.grantKey;
     if (!k || want.has(k)) return true;
-    if (featureIsPristine(f)) return false;
+    if (featureIsPristine(f)) {
+      dropLibSpells(grantLibEntry(k));
+      return false;
+    }
     delete f.source!.grantKey; // edited — keep the card, just stop managing it
     return true;
   });
@@ -173,6 +182,7 @@ export function syncGrantedFeatures() {
           : libEntryToFeature(p.ent, p.source);
     f.source!.grantKey = p.key;
     S.features.push(f);
+    grantLibSpells(p.ent);
     added++;
   });
   // defaultState() seeds one blank feature row; once real cards land it's just an empty box at
@@ -211,6 +221,7 @@ export function quickAddFeature(ent: LibEntry, source: FeatureSource, key: strin
         : libEntryToFeature(ent, source);
   f.source!.grantKey = key;
   S.features.push(f);
+  grantLibSpells(ent);
   // Same blank-seed-row sweep as syncGrantedFeatures — a real card just landed, so the empty row
   // defaultState() seeds every new sheet with is no longer "the only thing here", just clutter.
   S.features = S.features.filter(x => (x.title || '').trim() || (x.desc || '').trim() || (x.fx || []).length);
@@ -219,8 +230,10 @@ export function quickAddFeature(ent: LibEntry, source: FeatureSource, key: strin
 export function quickRemoveFeature(key: string) {
   const idx = S.features.findIndex(f => (f.source || {}).grantKey === key);
   if (idx < 0) return;
-  if (featureIsPristine(S.features[idx])) S.features.splice(idx, 1);
-  else delete S.features[idx].source!.grantKey; // edited — keep the card, just stop managing it
+  if (featureIsPristine(S.features[idx])) {
+    S.features.splice(idx, 1);
+    dropLibSpells(grantLibEntry(key));
+  } else delete S.features[idx].source!.grantKey; // edited — keep the card, just stop managing it
 }
 // ----- "Choose N from a pool" features (Battle Master maneuvers, Fighting Style, Invocations,
 // Totem Warrior's per-tier animal picks, Aasimar's Celestial Revelation, ... — same tags — `pool`
@@ -256,11 +269,16 @@ export function poolUmbrella(poolId: string) {
 // same branches grantedPlan() already uses for ordinary features, so a pool option's grant
 // key/source is tagged correctly instead of always assuming subclass.
 export function poolSourceFor(ent: LibEntry): FeatureSource {
-  const c = CLASSES[S.classId] || {};
+  // The class whose list it is: the base class by its name, or the class of a "Class — Sub" group
+  // (multiclass: a Warlock invocation on a Paladin 6 / Warlock 3 is the Warlock's, not the Paladin's).
+  // (A class joined in this very Level Up isn't on the sheet yet, but its list is still its own.)
+  const id = classIdByName(ent.g || '');
+  const own = id || S.classId;
+  const c = CLASSES[own] || {};
   if (ent.g === c.name)
     return {
       kind: 'class',
-      classId: S.classId,
+      classId: own,
       className: c.name,
     };
   const ri = raceInfo();
@@ -271,9 +289,9 @@ export function poolSourceFor(ent: LibEntry): FeatureSource {
     };
   return {
     kind: 'subclass',
-    classId: S.classId,
+    classId: own,
     className: ent.g,
-    subclassName: S.subclass,
+    subclassName: subclassOf(own) || S.subclass,
   };
 }
 // Same grant-key shape grantedPlan() uses per source kind, so a pool pick and an ordinary granted
@@ -289,13 +307,13 @@ export function poolKeyFor(src: any, name: string) {
 export function poolOptionEligible(o: LibEntry) {
   const req = o.req;
   if (!req) return true;
-  if (req.level != null && num(S.level) < num(req.level)) return false;
+  if (req.level != null && featureLevel(o) < num(req.level)) return false;
   if (req.feature && !S.features.some(f => (f.title || '').trim() === req.feature)) return false;
   return true;
 }
 export function poolOptionLockReason(o: LibEntry) {
   const req = o.req || {};
-  if (req.level != null && num(S.level) < num(req.level)) return `usually taken at level ${req.level}+`;
+  if (req.level != null && featureLevel(o) < num(req.level)) return `usually taken at level ${req.level}+`;
   if (req.feature) return `usually requires ${req.feature}`;
   return 'an unusual pick for your build';
 }

@@ -2,7 +2,7 @@ import { ARMORS } from '../data/equipment';
 import { S } from '../store/state';
 import { fmt, num } from '../util';
 import { computedBaseAC } from './attacks';
-import { hdCount } from './build';
+import { hdReadout } from './build';
 import { spellDCAtk } from './cockpit';
 import { activeSpeedNotes } from './conditions';
 import { allFx, amod, effSkill, fxAcBase, fxAmount, fxStat, fxStatRems, fxVal } from './effects';
@@ -27,10 +27,9 @@ export function calc(key: string): string | number {
       return passiveOf('insight');
     case 'prof':
       return fmt(num(S.profBonus));
-    case 'hd': {
-      const h = hdCount();
-      return h.n ? `${Math.max(0, h.n - num(S.hdUsed))}/${h.n}${h.die}` : '—';
-    }
+    case 'hd':
+      // Per die size on a multiclass sheet: "3/5d10 · 2/3d6".
+      return hdReadout() || '—';
     case 'spellDC':
       return spellDCAtk().dc ?? '—';
     case 'spellAtk': {

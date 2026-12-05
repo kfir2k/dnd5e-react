@@ -9,6 +9,7 @@ import { openLevelUp } from '../features/levelup/LevelUp';
 import { openMap } from '../features/map/MapModal';
 import { PartyButton } from '../party/PartyPanel';
 import { classArtSrc } from '../rules/build';
+import { isMulticlass } from '../rules/classes';
 import { S } from '../store/state';
 import { ui } from '../store/ui';
 import { asset } from '../util';
@@ -118,7 +119,12 @@ export const Header = observer(() => {
         <div className="title-text">
           <BindInput path="name" id="charNameHeader" placeholder="Character Name" autoComplete="off" />
           <div className="subtitle">
-            <BindInput path="classLevel" placeholder={'Class & Level'} size={14} />
+            {/* A multiclass line ("Paladin 6 / Warlock 3") gets the room it needs. */}
+            <BindInput
+              path="classLevel"
+              placeholder={'Class & Level'}
+              size={isMulticlass() ? Math.min(28, Math.max(14, (S.classLevel || '').length + 1)) : 14}
+            />
             <BindInput path="race" placeholder="Race" size={10} />
             <BindInput path="background" placeholder="Background" size={10} />
           </div>

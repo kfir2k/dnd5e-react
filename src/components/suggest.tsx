@@ -6,6 +6,7 @@ import { I18N } from '../i18n/i18n';
 import type { AsiRef } from '../rules/build';
 import { applyBuild, asiEntry, asiLinkedFeat, editAsi, syncAsiFeat } from '../rules/build';
 import { subclassNamesForClass } from '../rules/buildSub';
+import { extraEntry } from '../rules/classes';
 import { FEAT_SUGGESTIONS } from '../rules/features';
 import { S } from '../store/state';
 import { srch } from '../util';
@@ -115,23 +116,34 @@ export function SuggestField({
     />
   );
 }
-export const SubclassField = observer((p: { id: string; className?: string; placeholder: string; size?: number }) => (
-  <SuggestField
-    {...p}
-    value={S.subclass}
-    options={() => ({
-      label: 'Choose a Subclass',
-      items: subclassNamesForClass(S.classId).map(n => ({ n })),
-      value: S.subclass || '',
-      clearNote: ' — its granted features go with it',
-      onCommit: v => {
-        S.subclass = v.trim();
-        S.subclassClassId = S.subclass ? S.classId : '';
-        applyBuild();
-      },
-    })}
-  />
-));
+// classId = another class's row (multiclass); absent = the first class.
+export const SubclassField = observer(
+  ({ classId, ...p }: { id: string; className?: string; placeholder: string; size?: number; classId?: string }) => {
+    const row = classId && classId !== S.classId ? extraEntry(classId) : undefined;
+    const cls = row ? row.classId : S.classId;
+    const value = row ? row.subclass || '' : S.subclass;
+    return (
+      <SuggestField
+        {...p}
+        value={value}
+        options={() => ({
+          label: 'Choose a Subclass',
+          items: subclassNamesForClass(cls).map(n => ({ n })),
+          value: value || '',
+          clearNote: ' — its granted features go with it',
+          onCommit: v => {
+            if (row) row.subclass = v.trim();
+            else {
+              S.subclass = v.trim();
+              S.subclassClassId = S.subclass ? S.classId : '';
+            }
+            applyBuild();
+          },
+        })}
+      />
+    );
+  },
+);
 export const FeatField = observer(({ at }: { at: AsiRef }) => {
   const linked = asiLinkedFeat(at);
   const name = linked ? linked.title || '' : asiEntry(at).feat || '';

@@ -2435,6 +2435,44 @@ input[type=text].feature-srcname:focus{color:var(--gold-lt);border-bottom-color:
 .asi-add-card b{font-family:'Cinzel',serif;font-size:.84rem;letter-spacing:1px}
 .asi-add-card small{font-size:.78rem;color:var(--faint);font-style:italic}
 .asi-add-card:hover{border-color:var(--gold-dim);color:var(--gold-lt)}
+.asi-add-card:disabled{opacity:.55;cursor:default}
+/* Build ▸ Multiclass: one row per class beyond the first */
+.mc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.mc-row{
+  display:flex;flex-direction:column;gap:8px;min-width:0;
+  background:var(--panel2);border:1px solid var(--border);border-inline-start:3px solid var(--gold-dim);
+  border-radius:10px;padding:10px 12px 12px;
+}
+.mc-row-head{display:flex;align-items:center;gap:8px}
+.mc-name{font-family:'Cinzel',serif;font-size:1rem;letter-spacing:1px;color:var(--gold-lt);flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-row-head .bStepper{
+  display:flex;align-items:stretch;border:1px solid var(--border-lt);border-radius:8px;overflow:hidden;background:var(--panel2);
+}
+.mc-row-head .bStepper input{
+  width:44px;text-align:center;border:none;border-inline-start:1px solid var(--border);border-inline-end:1px solid var(--border);
+  border-radius:0;background:transparent;-moz-appearance:textfield;appearance:textfield;
+}
+.mc-row-head .bStepper input::-webkit-inner-spin-button,.mc-row-head .bStepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.mc-row-head .bStep:disabled{opacity:.4;cursor:default}
+.mc-brings{font-size:.8rem;color:var(--faint);font-style:italic;line-height:1.35}
+.mc-add{min-height:90px}
+.mc-warn{margin:10px 2px 0;color:var(--ember-lt)}
+.mc-cbtn{background:transparent;border:1px solid var(--border-lt);border-radius:8px;color:var(--muted);
+  min-width:34px;min-height:34px;cursor:pointer}
+.mc-cbtn.on{border-color:var(--gold);color:var(--gold-lt)}
+.mc-cbtn.set{color:var(--ember-lt);border-color:var(--ember-lt)}
+.mc-custom{display:flex;flex-direction:column;gap:8px;padding:8px 0 4px;border-top:1px dashed var(--border)}
+.mc-cfld{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.mc-cfld>span{font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);min-width:78px}
+.mc-cfld input{flex:1 1 120px;min-width:0}
+.mc-cfld .bPillRow{flex-wrap:wrap}
+.mc-reset{background:transparent;border:none;color:var(--gold);cursor:pointer;font-size:1rem;padding:2px 4px}
+/* Level Up ▸ Vitality: which class gains the level */
+.asc-clspick{margin:0 auto 14px;max-width:560px;text-align:center}
+.asc-clspick-lbl{font-family:'Cinzel',serif;font-size:.74rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold-dim);margin-bottom:6px}
+.asc-clspick .asc-pills{flex-wrap:wrap;justify-content:center}
+.asc-clspick-warn{color:var(--ember-lt);margin:6px 0 0}
+.asc-clspick-note{margin:4px 0 0}
 .feature-card.locked{padding:8px 12px}
 .feature-card.locked .cf-row{padding:0 2px 5px;border-bottom:none}
 .feature-card.locked .feature-cap{font-size:1.5rem}
@@ -3984,11 +4022,11 @@ label.fld-paper input:focus{border-bottom-style:solid;border-bottom-color:var(--
   .lvlup-h1{font-size:1.4rem;letter-spacing:1.4px}
 }
 .lvlup-pills{display:flex;gap:8px;flex-wrap:wrap}
-.lvlup-pill{
+.lvlup-pill,.asc-cls-pill{
   background:transparent;border:1px solid var(--border-lt);color:var(--muted);
   border-radius:8px;padding:8px 14px;cursor:pointer;font-size:.85rem;min-height:40px;
 }
-.lvlup-pill.on{border-color:var(--gold);background:var(--gold-dim);color:var(--gold-lt)}
+.lvlup-pill.on,.asc-cls-pill.on{border-color:var(--gold);background:var(--gold-dim);color:var(--gold-lt)}
 .lvlup-hpline{margin:10px 2px 0;font-size:.9rem;color:var(--text)}
 .lvlup-hpline b{color:var(--gold-lt)}
 /* The main event: two big tappable cards instead of a cramped <select>. */
@@ -5864,3 +5902,76 @@ button.ck-state.tg .tg-sum{display:block;font-size:.66rem;opacity:.85;line-heigh
 .form-fld span{font-size:.75rem;color:var(--muted)}
 .form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
 .ckv-live{display:block;color:var(--ember-lt);font-size:.75rem}
+
+/* ---------- Multiclass spellcasting & slot-free casting ---------- */
+.stat-row[hidden]{display:none}
+/* One line per casting class (Spells tab, two or more casters) */
+.caster-rows{display:flex;flex-direction:column}
+.caster-row{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:9px 16px;border-bottom:1px solid var(--border);
+}
+.caster-row:last-child{border-bottom:none}
+.caster-name{font-family:'Cinzel',serif;font-weight:700;color:var(--gold-lt);min-width:110px}
+.caster-ab{display:inline-flex;align-items:center;gap:8px;font-family:'Cinzel',serif;color:var(--gold-lt)}
+.caster-ab .sc-input{width:auto}
+.caster-stat{display:inline-flex;align-items:baseline;gap:5px;font-family:'Cinzel',serif;font-weight:700;font-size:1.05rem;color:var(--gold-lt)}
+.caster-stat b{font-size:.66rem;letter-spacing:1.2px;color:var(--muted);font-weight:600}
+.caster-counts{font-size:.84rem;color:var(--muted);font-style:italic;margin-inline-start:auto}
+/* Unlocked: the search box and whose spell it adds, side by side */
+.add-spell-box{display:flex;align-items:center;min-width:0}
+.add-spell-box>div:first-child{flex:1 1 auto;min-width:0}
+.add-as{display:inline-flex;align-items:center;gap:6px;padding:0 12px;white-space:nowrap;color:var(--muted);font-size:.85rem}
+.add-as select{background:var(--panel2);border:1px solid var(--border-lt);border-radius:8px;color:var(--gold-lt);padding:6px 8px;max-width:220px}
+/* Unlocked caster lines: the ability is a real picker, plus ± DC / ± attack */
+.caster-ab-pick{background:var(--panel2);border:1px solid var(--gold-dim);border-radius:8px;color:var(--gold-lt);
+  font-family:'Cinzel',serif;font-weight:600;padding:5px 8px;cursor:pointer}
+.caster-ab b{font-weight:600}
+.caster-mods{display:inline-flex;align-items:center;gap:10px}
+.caster-mods label{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;color:var(--muted);white-space:nowrap}
+.caster-mods input{width:52px;text-align:center}
+.caster-modnote{font-size:.78rem;color:var(--gold-dim);font-style:italic}
+/* Whose spell / how often without a slot */
+.sp-own{
+  font-size:.62rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;
+  border:1px solid var(--border-lt);border-radius:999px;padding:1px 7px;color:var(--muted);flex-shrink:0;
+}
+.sp-own.sp-free{border-color:#7fbf9a;color:#9fd9b6}
+.spell-modal-own{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:2px 0 6px}
+.spell-own-edit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:6px 0 2px}
+.spell-own-fld{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted)}
+.spell-own-fld>span{white-space:nowrap}
+.spell-own-fld input{width:52px}
+.spell-own-check{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted)}
+.spell-free-edit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;width:100%;padding-inline-start:4px;
+  border-inline-start:2px solid #7fbf9a}
+.tagbtn.pill-free{color:#9fd9b6;border-color:#7fbf9a}
+/* Pact Magic slots: their own pips, a touch of violet */
+.pip.pact{border-color:#a58ce0}
+.pip.pact.used{background:var(--faint);border-color:var(--faint)}
+.spell-pact .spell-level-head h3{color:#c8b6f0}
+.cslot-pact .cslot-lvl{color:#c8b6f0}
+.ck-cast.ck-pact{border-color:#a58ce0;color:#d6c9f5}
+.ck-cast.ck-free{border-color:#7fbf9a;color:#bfe8cf}
+.ck-cast:disabled{opacity:.45;cursor:default}
+/* Why each casting number is what it is — always on show (the tool's whole point) */
+.caster-why{flex-basis:100%;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.78rem;color:var(--muted);font-style:italic;margin-top:-2px}
+.caster-slots-why{padding:7px 16px;border-top:1px solid var(--border)}
+/* Unlocked: the add button row, cards that open the edit window */
+.add-spells-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid var(--border)}
+.add-spells-row .add-btn{margin-top:0}
+.add-spells-row .prep-note{margin:0}
+.spell-level-head .spell-level-add{margin:0;margin-inline-start:auto;padding:4px 12px;font-size:.78rem}
+.spell-card.editable{cursor:pointer;border-style:dashed}
+.spell-card.editable::after{content:"✎";position:absolute;inset-inline-end:8px;bottom:6px;color:var(--gold-dim);font-size:.85rem}
+.spell-card{position:relative}
+/* The edit window */
+.modal.spell-edit-modal{max-width:760px;max-height:calc(100dvh - 40px);overflow-y:auto}
+.spell-edit-modal .spell-entry{border:none;padding:0;background:transparent}
+/* Add spells picker */
+.sp-picker-top{display:flex;align-items:center;gap:8px}
+.sp-picker-top .fp-search{flex:1 1 auto;margin:2px 0 8px}
+.sp-picker-top .add-as{padding:0}
+.fp-chip.beyond{opacity:.55}
+.sp-school{margin-inline-start:auto;background:var(--panel2);border:1px solid var(--border-lt);border-radius:999px;color:var(--muted);padding:4px 10px}
+.sp-row .sp-badge{flex:0 0 auto;width:1.5em;text-align:center}
+.sp-row.beyond .fp-name{opacity:.7}

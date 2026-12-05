@@ -6,6 +6,7 @@ import { Field } from '../../components/fields';
 import { BACKGROUND_LIB } from '../../data/backgrounds';
 import { CLASSES } from '../../data/classes-races';
 import { FEATURE_LIB, RACE_LIB } from '../../data/libraries';
+import { charClasses } from '../../rules/classes';
 import { fxDescribe } from '../../rules/effects';
 import {
   backgroundEntryIsMine,
@@ -15,6 +16,7 @@ import {
   raceEntryIsMine,
   raceEntryToFeature,
 } from '../../rules/features';
+import { dropLibSpells, featureLibSpellsEnt, grantLibSpells } from '../../rules/innate';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
 import type { Feature, FeatureSource, LibEntry } from '../../types';
@@ -54,8 +56,14 @@ const LIMIT = 120;
 
 /** Your own class/subclass group (whatever the level), so later features can show as "unlocks at …". */
 function ownGroup(e: LibEntry) {
-  const c = CLASSES[S.classId];
-  return !!c && (e.g === c.name || (!!S.subclass && e.g === `${c.name} — ${S.subclass}`));
+  return !!ownClassOf(e);
+}
+/** Which of the character's classes (multiclass: any of them) this library row belongs to. */
+function ownClassOf(e: LibEntry) {
+  return charClasses().find(cc => {
+    const c = CLASSES[cc.classId];
+    return e.g === c.name || (!!cc.subclass && e.g === `${c.name} — ${cc.subclass}`);
+  });
 }
 function isMine(p: PickEntry) {
   if (p.kind === 'feat') return true;
@@ -64,7 +72,8 @@ function isMine(p: PickEntry) {
   return ownGroup(p.e);
 }
 function lockedAt(p: PickEntry) {
-  return (p.kind === 'class' || p.kind === 'subclass') && ownGroup(p.e) && num(p.e.l) > num(S.level) ? num(p.e.l) : 0;
+  const cc = p.kind === 'class' || p.kind === 'subclass' ? ownClassOf(p.e) : undefined;
+  return cc && num(p.e.l) > cc.level ? num(p.e.l) : 0;
 }
 function onSheet(e: LibEntry) {
   return (S.features || []).some(f => f.title === e.n);
@@ -82,6 +91,7 @@ export function addFromLibrary(p: { e: LibEntry; kind: Kind }) {
   const ent = p.e;
   if (p.kind === 'race') {
     S.features.push(raceEntryToFeature(ent, { kind: 'race', raceName: ent.g }));
+    grantLibSpells(ent);
     return;
   }
   if (p.kind === 'background') {
@@ -102,6 +112,7 @@ export function addFromLibrary(p: { e: LibEntry; kind: Kind }) {
           ...(isSub ? { subclassName: ent.g.split(' — ')[1] } : {}),
         };
   S.features.push(libEntryToFeature(ent, source));
+  grantLibSpells(ent);
 }
 /** The small tags on a row: what kind of thing it is. */
 function badges(e: LibEntry): string[] {
@@ -172,7 +183,10 @@ const FeaturePickerModal = observer(({ onClose }: { onClose: () => void }) => {
   };
   // Take back the last one added — only if that card is still where it was put and still has its name.
   const undo = () => {
-    if (added && S.features[added.at]?.title === added.name) S.features.splice(added.at, 1);
+    if (added && S.features[added.at]?.title === added.name) {
+      dropLibSpells(featureLibSpellsEnt(S.features[added.at]));
+      S.features.splice(added.at, 1);
+    }
     setAdded(null);
   };
   const toggle = (p: PickEntry) => setPeek(peek === p.order ? -1 : p.order);

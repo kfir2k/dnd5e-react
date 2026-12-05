@@ -194,6 +194,41 @@ describe('inventory helpers', () => {
 });
 
 describe('saves', () => {
+  it('moves an old Warlock sheet’s pact slots out of the ordinary slot rows', () => {
+    const rows = (over: Record<number, { total: number; used: number }>) =>
+      defaultState().spellLevels.map((l, i) => (over[i] ? { ...l, ...over[i] } : l));
+    // Warlock 5: two 3rd-level pact slots, one spent, stored in the 3rd-level row as before.
+    use({
+      classId: 'warlock',
+      level: 5,
+      raceId: 'human',
+      buildMigrated: true,
+      spellLevels: rows({ 3: { total: 2, used: 1 } }),
+    });
+    expect(S.pact).toEqual({ total: 2, used: 1, lv: 3 });
+    expect(S.spellLevels.every(l => !l.total && !l.used)).toBe(true);
+    use({ ...clone(toJS(S)) }); // a second load changes nothing
+    expect(S.pact).toEqual({ total: 2, used: 1, lv: 3 });
+    // A slot table the player set by hand stays as typed; the pact pool is set to none for it.
+    use({
+      classId: 'warlock',
+      level: 5,
+      raceId: 'human',
+      buildMigrated: true,
+      buildOverride: { slots: [0, 0, 2, 0, 0, 0, 0, 0, 0] },
+      spellLevels: rows({ 3: { total: 2, used: 0 } }),
+    });
+    expect(S.spellLevels[3].total).toBe(2);
+    expect(S.pact).toBeUndefined();
+    applyBuild();
+    expect(S.pact).toBeUndefined();
+    expect(S.spellLevels[3].total).toBe(2);
+    // A sheet older than build overrides: the pact slots aren't mistaken for a hand-made table.
+    use({ classId: 'warlock', level: 3, raceId: 'human', spellLevels: rows({ 2: { total: 2, used: 0 } }) });
+    expect(S.pact).toEqual({ total: 2, used: 0, lv: 2 });
+    expect('slots' in S.buildOverride).toBe(false);
+  });
+
   it('upgrades every old shape', () => {
     use({
       attacks: [

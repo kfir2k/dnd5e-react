@@ -3,6 +3,7 @@ import { BEAST_FORMS } from '../data/beasts';
 import { S } from '../store/state';
 import type { BeastForm, Feature, ShapeState } from '../types';
 import { num } from '../util';
+import { classLevel, subclassOf } from './classes';
 // ---------- Wild Shape: taking a beast's form ----------
 // S.shape holds the form the character is in right now — a copy of the stat block plus the form's own
 // hit points. While it's set, Combat shows the form card, the beast's attacks join Do Something, and
@@ -18,15 +19,12 @@ export function inForm() {
 }
 /** Circle of the Moon's Circle Forms: CR 1 from 2nd level, druid level ÷ 3 (rounded down) from 6th. */
 export function hasCircleForms() {
-  return (
-    (S.features || []).some(f => f.title === 'Circle Forms') ||
-    (S.classId === 'druid' && /moon/i.test(S.subclass || ''))
-  );
+  return (S.features || []).some(f => f.title === 'Circle Forms') || /moon/i.test(subclassOf('druid'));
 }
 // The Beast Shapes table: 2nd — CR 1/4, no flying or swimming speed; 4th — CR 1/2, no flying speed;
 // 8th — CR 1. Circle Forms replaces only the CR column; the movement limits still apply.
 export function wildShapeLimits() {
-  const L = num(S.level) || 1;
+  const L = classLevel('druid') || num(S.level) || 1;
   const lim =
     L >= 8
       ? { cr: 1, noSwim: false, noFly: false }

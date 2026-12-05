@@ -1,4 +1,5 @@
 import { DMG_COLOR, DMG_TYPES } from '../data/equipment';
+import { spellDescDefault, spellMetaDefault, spellRulesCallout, spellTagsDefault } from '../data/spells';
 // Spell damage/healing icon set — same tintable glyph system as AB_ICON/CLASS_ICON above, standing
 // in for what used to be a single 🔥/✨ emoji pair on the heal-toggle. Reuses the same 13 damage
 // types and colors the Attacks tab's damage-buff pills already use (DMG_TYPES/DMG_COLOR, defined
@@ -36,4 +37,17 @@ export function toRoman(n: number) {
 // move-to-level select.
 export function ordinalLevel(L: number) {
   return L === 0 ? 'Cantrip' : L + (L === 1 ? 'st' : L === 2 ? 'nd' : L === 3 ? 'rd' : 'th');
+}
+
+/** A spell row's editable fields, filled from the spell index (by name). */
+export function spellFromIndex(name: string) {
+  const desc = spellDescDefault(name);
+  const d = spellRulesCallout(desc).damage;
+  return {
+    meta: spellMetaDefault(name),
+    desc,
+    ...spellTagsDefault(name),
+    dmg: d ? d.label : '',
+    dmgType: d ? (d.heal ? 'heal' : spellDmgTypeFromLabel(d.label)) : '',
+  };
 }

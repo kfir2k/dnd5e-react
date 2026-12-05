@@ -40,6 +40,8 @@ export interface Effect {
 export interface LiveEffect extends Effect {
   src: string;
   on: boolean;
+  /** The level its feature's numbers read: its class's level (multiclass), else the character level. */
+  lvl?: number;
 }
 
 export interface FeatureSource {
@@ -234,6 +236,24 @@ export interface Spell {
   cond?: string;
   actionType?: string;
   actionTypes?: string[];
+  /** Whose spell it is: a classId (its spellcasting ability sets the DC), or 'race' | 'feat' | 'item'. Absent = the main caster. */
+  cls?: string;
+  /** Spellcasting ability for this spell only (a racial spell cast with CHA). Wins over the class's. */
+  ab?: string;
+  /** Can be cast without a spell slot (racial, feat or item magic; Mystic Arcanum). */
+  free?: FreeCast;
+  /** grantKey of the feature that added it; the spell goes when that feature does, if untouched. */
+  grant?: string;
+}
+/** Casting a spell without a slot: n times per rest, or at will. */
+export interface FreeCast {
+  n: number;
+  per: 'long' | 'short' | 'will';
+  used: number;
+  /** The level it is cast at (Tiefling Hellish Rebuke: 2nd). Absent = the spell's own level. */
+  lv?: number;
+  /** Only this way — the spell isn't known through a class, so no slot can be spent on it. */
+  noSlot?: boolean;
 }
 export interface SpellLevel {
   total: number;
@@ -315,6 +335,33 @@ export interface Cockpit {
   quickRef: Record<string, boolean>;
 }
 
+/** A class beyond the first (multiclassing). The first class stays in classId/subclass. */
+export interface ClassEntry {
+  classId: string;
+  level: number;
+  subclass: string;
+  /** The skill a Bard, Ranger or Rogue taken as a later class lets you pick (Skills tab). */
+  skills?: string[];
+  /** The player's own values over the class's defaults (Build ▸ Multiclass ▸ Customize). A custom class
+   *  (classId 'custom-…', a DM's story class or homebrew) is defined entirely by these. */
+  ov?: ClassOverrides;
+}
+/** A class row's values taken over from the class defaults. Absent = the class's own. */
+export interface ClassOverrides {
+  name?: string;
+  hd?: number;
+  /** Spellcasting progression: 'none' = doesn't cast. */
+  cast?: 'none' | 'full' | 'half' | 'third' | 'pact';
+  ab?: string;
+  /** Saving throw proficiencies this class adds (a multiclass normally adds none). */
+  saves?: string[];
+}
+/** Warlock Pact Magic slots: all of one level, back on a short rest. */
+export interface PactPool {
+  total: number;
+  used: number;
+  lv: number;
+}
 /** The whole sheet. Exactly what is stored in localStorage and in an exported file. */
 export interface Character {
   name: string;
@@ -413,6 +460,15 @@ export interface Character {
   shape?: ShapeState;
   /** Encounter Clock: the round and the rolled initiative. Written only while an encounter runs. */
   encounter?: { round: number; init: number } | null;
+  /** Classes beyond the first. Written only once a second class is added. level stays the TOTAL character level. */
+  multiclass?: ClassEntry[];
+  /** Pact Magic slots, kept apart from spellLevels. Written only for a sheet with Warlock levels. */
+  pact?: PactPool;
+  /** Flat bonuses to a casting class's spell save DC and attack (a Rod of the Pact Keeper, a DM's boon), by
+   *  classId; 'other' = racial / feat / item magic. Written only once set. */
+  spellMods?: Record<string, { dc?: number; atk?: number }>;
+  /** Spent hit dice of other sizes than the first class's (whose spent count stays in hdUsed), by die ('d6'). */
+  hdSpent?: Record<string, number>;
   featureLevelsMigrated?: boolean;
   raceTraitSplitsMigrated?: boolean;
   [k: string]: any;
@@ -458,11 +514,27 @@ export interface BackgroundDef {
   skillNote?: string;
 }
 /** A FEATURE_LIB / RACE_LIB / BACKGROUND_LIB row. */
+/** A spell a library feature gives (racial magic, a feat's spell): added to the Spells tab with it. */
+export interface LibSpell {
+  /** Spell name, exactly as in the spell index. */
+  s: string;
+  /** Cast as a spell of this level (Tiefling Hellish Rebuke: 2nd). */
+  lv?: number;
+  /** Uses before a rest (default 1); per: 'long' (default) | 'short' | 'will' (at will — and every cantrip). */
+  n?: number;
+  per?: 'long' | 'short' | 'will';
+  /** Spellcasting ability for it. */
+  ab?: string;
+  /** Only this way: no slot can be spent on it. */
+  noSlot?: boolean;
+}
 export interface LibEntry {
   n: string;
   g: string;
   d: string;
   l?: number;
+  /** Spells the feature gives, cast as its text says (see LibSpell). */
+  spells?: LibSpell[];
   fx?: Effect[];
   combat?: boolean;
   actionType?: string;

@@ -6,8 +6,7 @@ import {
   CLASS_SCENES,
   CLASS_SKILL_CHOICES,
   CLASSES,
-  FULL_SLOTS,
-  pactSlots,
+  MC_PROFS,
   RACE_IMG,
   RACE_LOOKS,
   RACES,
@@ -17,13 +16,37 @@ import { I18N } from '../i18n/i18n';
 import { S } from '../store/state';
 import type { AsiEntry, BackgroundDef } from '../types';
 import { fmt, num } from '../util';
+import { mainCaster, pactFor, slotsFor } from './casting';
+import {
+  asiKey,
+  baseCasterKind,
+  type CasterKind,
+  type CharClass,
+  charClasses,
+  classCastAbility,
+  classDef,
+  classLevel,
+  classLine,
+  earnedAsiKeys,
+  extraClasses,
+  extraEntry,
+  extraLevels,
+  hasClass,
+  isCustomClass,
+} from './classes';
 import { flexCount, raceInfo, racialBonus, racialBonusRules } from './effects';
 import { AB_NAMES, libEntryToFeature } from './features';
 import { syncGrantedFeatures } from './grants';
 export interface AsiRef {
   L?: number;
   id?: string;
+  /** Multiclass: the class whose level L is (absent or the first class = the first class's ASI). */
+  cls?: string;
 }
+/** The other class an ASI ref belongs to ('' = the first class). */
+export const asiRefCls = (ref: AsiRef) => (ref.cls && ref.cls !== S.classId ? ref.cls : '');
+/** Where a level slot is stored in S.asi: '4' for the first class, 'wizard:4' for another. */
+const asiStoreKey = (ref: AsiRef) => asiKey(asiRefCls(ref) || S.classId, ref.L!);
 export interface BuildField {
   key: string;
   label: string;
@@ -58,8 +81,8 @@ export const bovBlank = (v: any) => v === '' || v == null || (Array.isArray(v) &
 // ---------- Overview wealth + attunement ----------
 // The 3-item limit, raised by the Artificer's Magic Item Adept/Savant/Master (4 at 10th, 5 at 14th, 6 at 18th).
 export function attuneLimit() {
-  if (S.classId !== 'artificer') return 3;
-  const l = num(S.level);
+  const l = classLevel('artificer');
+  if (!l) return 3;
   return l >= 18 ? 6 : l >= 14 ? 5 : l >= 10 ? 4 : 3;
 }
 // Stress is tracked, not wired into every ability/save/skill/attack number the way a feature
@@ -168,12 +191,15 @@ export function backgroundSummaryText(bg: BackgroundDef) {
 //    identified by ref {id: a stable id on the entry} so a link survives other bonus rows being
 //    added or removed around it (an array index would not).
 export function asiRefKey(ref: any) {
-  return ref.L != null ? 'L:' + ref.L : 'X:' + ref.id;
+  if (ref.L == null) return 'X:' + ref.id;
+  const cls = asiRefCls(ref);
+  return 'L:' + ref.L + (cls ? ':' + cls : '');
 }
 export function parseAsiRef(key: string) {
   return key[0] === 'L'
     ? {
-        L: +key.slice(2),
+        L: +key.split(':')[1],
+        ...(key.split(':')[2] ? { cls: key.split(':')[2] } : {}),
       }
     : {
         id: key.slice(2),
@@ -182,14 +208,15 @@ export function parseAsiRef(key: string) {
 const BLANK_ASI: AsiEntry = Object.freeze({ choice: '', a: '', b: '', feat: '' });
 /** Reading never creates anything; see editAsi for writes. */
 export function asiEntry(ref: AsiRef): AsiEntry {
-  if (ref.L != null) return S.asi[ref.L] || BLANK_ASI;
+  if (ref.L != null) return S.asi[asiStoreKey(ref)] || BLANK_ASI;
   return S.asiExtra.find(x => x.id === ref.id) || BLANK_ASI;
 }
 /** The stored entry for a choice, created on first edit. */
 export function editAsi(ref: AsiRef): AsiEntry {
   if (ref.L != null) {
-    if (!S.asi[ref.L]) S.asi[ref.L] = { ...BLANK_ASI };
-    return S.asi[ref.L];
+    const k = asiStoreKey(ref);
+    if (!S.asi[k]) S.asi[k] = { ...BLANK_ASI };
+    return S.asi[k];
   }
   return S.asiExtra.find(x => x.id === ref.id)!;
 }
@@ -198,7 +225,9 @@ export function asiLinkedFeat(ref: any) {
     f =>
       f.source &&
       f.source.kind === 'feat' &&
-      (ref.L != null ? f.source.asiLevel === ref.L : f.source.asiExtraId === ref.id),
+      (ref.L != null
+        ? f.source.asiLevel === ref.L && (f.source.asiClass || '') === asiRefCls(ref)
+        : f.source.asiExtraId === ref.id),
   );
 }
 export function featLibEntry(name: string) {
@@ -212,6 +241,7 @@ export function buildFeatFeature(name: string, ref: any) {
       ? {
           kind: 'feat',
           asiLevel: ref.L,
+          ...(asiRefCls(ref) ? { asiClass: asiRefCls(ref) } : {}),
         }
       : {
           kind: 'feat',
@@ -269,8 +299,9 @@ export function levelUpNewLevel() {
 export function levelUpHitDieAvg(hd: number) {
   return Math.floor(hd / 2) + 1;
 }
-export function levelUpNextAsiNote(newLevel: number) {
-  const next = asiLevels(S.classId).find(L => L >= newLevel);
+/** newLevel = the class's new level; cls = the class levelling (default: the first). */
+export function levelUpNextAsiNote(newLevel: number, cls: string = S.classId) {
+  const next = asiLevels(cls).find(L => L >= newLevel);
   return next ? ` Next one's at level ${next}.` : '';
 }
 // ---------- Build overrides ----------
@@ -305,24 +336,29 @@ export function raceDarkValue() {
 // A class with no casting progression grants an empty table, not "no opinion" — otherwise
 // switching from Cleric to Fighter would leave the cleric's 4/3 slots sitting on a Fighter sheet
 // forever. Slots you set yourself are protected the normal way, by being an override.
-export function rulesSlots(level: number = S.level) {
-  const c = CLASSES[S.classId];
-  if (!c || !c.cast) return Array(9).fill(0);
-  const s =
-    c.cast === 'pact'
-      ? pactSlots(level)
-      : c.cast === 'half'
-        ? level < 2 && !c.halfUp
-          ? []
-          : FULL_SLOTS[Math.ceil(level / 2)] // halfUp: Artificer has slots at 1st
-        : FULL_SLOTS[level];
-  return Array.from(
-    {
-      length: 9,
-    },
-    (_, i) => s[i] || 0,
-  );
+// Pact Magic is not in here any more: it has its own pool (S.pact, the 'pact' field below), so a Warlock
+// multiclass can keep the two apart — pact slots come back on a short rest, the others don't.
+// `cl` = the class levels to read (Level Up previews the next level's).
+export function rulesSlots(cl: CharClass[] = charClasses()) {
+  return slotsFor(cl);
 }
+/** Hit dice by class, e.g. "5d10 + 3d6" (same-size dice pooled, as the multiclass rules say). */
+export function rulesHitDice() {
+  return hdPools()
+    .map(p => `${p.n}${p.die}`)
+    .join(' + ');
+}
+/** Caster types as the Customize editors name them. */
+export const CAST_LABEL: Record<string, string> = {
+  none: 'Doesn’t cast',
+  full: 'Full caster',
+  half: 'Half caster',
+  third: 'Third caster',
+  pact: 'Pact Magic',
+};
+export const castWord = (k: CasterKind) => (k === 'halfUp' ? 'half' : k || 'none');
+/** Whether any class on the sheet casts (Spellcasting or Pact Magic). */
+const anyCaster = () => !!mainCaster();
 export const abbr3 = (k: string) => AB_NAMES[k].slice(0, 3).toUpperCase();
 // type drives the Customize panel's editor: 'text'/'num' a plain input, 'abset' a row of six
 // toggle pills, 'ability' a row of six pick-one pills, 'slots' nine little number boxes.
@@ -331,9 +367,9 @@ export const BUILD_FIELDS: BuildField[] = [
     key: 'classLevel',
     label: 'Class & Level',
     type: 'text',
-    hint: 'Free text — write "Cleric 3 / Rogue 2" for a multiclass.',
+    hint: 'Free text — add a second class below to multiclass.',
     avail: () => !!CLASSES[S.classId],
-    rules: () => CLASSES[S.classId].name + ' ' + S.level,
+    rules: () => classLine(),
     get: () => S.classLevel || '',
     set: v => (S.classLevel = String(v ?? '').trim()),
     show: v => v || '—',
@@ -355,7 +391,7 @@ export const BUILD_FIELDS: BuildField[] = [
     type: 'text',
     hint: 'Total pool, e.g. "5d10" — or "3d8 + 2d6" if you multiclass.',
     avail: () => !!CLASSES[S.classId],
-    rules: () => S.level + 'd' + CLASSES[S.classId].hd,
+    rules: () => rulesHitDice(),
     get: () => S.hdTotal || '',
     set: v => (S.hdTotal = String(v ?? '').trim()),
     show: v => v || '—',
@@ -366,7 +402,8 @@ export const BUILD_FIELDS: BuildField[] = [
     type: 'abset',
     hint: 'Tap to add or drop one — your class defaults stop applying once you do.',
     avail: () => !!CLASSES[S.classId],
-    rules: () => CLASSES[S.classId].saves.slice(),
+    // The first class's, plus any a later class was given in its own Customize (a DM's special case).
+    rules: () => [...new Set([...CLASSES[S.classId].saves, ...extraClasses().flatMap(e => e.ov?.saves || [])])],
     get: () => ABILITIES.filter(([k]) => S.saveProf[k]).map(([k]) => k),
     set: v => {
       const on = v || [];
@@ -386,11 +423,10 @@ export const BUILD_FIELDS: BuildField[] = [
     type: 'ability',
     hint: 'Drives spell save DC and attack bonus.',
     avail: () => true,
-    noRules: () => !(CLASSES[S.classId] && CLASSES[S.classId].cast),
-    rules: () => {
-      const c = CLASSES[S.classId];
-      return c && c.cast ? c.ab : '';
-    },
+    noRules: () => !anyCaster(),
+    // The main caster's (the first class that casts). Another class's spells use that class's own
+    // ability — see spellAbilityOf().
+    rules: () => classCastAbility(mainCaster()),
     get: () => S.spellAbility || '',
     set: v => (S.spellAbility = v || ''),
     show: v => (v ? AB_NAMES[v] : '—'),
@@ -401,7 +437,7 @@ export const BUILD_FIELDS: BuildField[] = [
     type: 'slots',
     hint: 'Slots per spell level 1–9.',
     avail: () => true,
-    noRules: () => !(CLASSES[S.classId] && CLASSES[S.classId].cast),
+    noRules: () => !slotsFor().some(Boolean),
     rules: () => rulesSlots(),
     get: () =>
       Array.from(
@@ -421,6 +457,50 @@ export const BUILD_FIELDS: BuildField[] = [
       const on = (v || []).map((n: number, i: number) => (n ? `${n}×L${i + 1}` : '')).filter(Boolean);
       return on.length ? on.join(' ') : I18N.t('none');
     },
+  },
+  // How the first class casts: its own progression unless taken over (a Fighter the DM made a caster).
+  // Nothing is stored but the override; casterKind() reads it. Other classes have the same choice in
+  // their own Customize (Build ▸ Multiclass).
+  {
+    key: 'castType',
+    label: 'Spellcasting',
+    type: 'cast',
+    hint: 'How your class casts — it sets your spell slots. Other classes have their own, under Multiclass.',
+    avail: () => !!CLASSES[S.classId],
+    rules: () => castWord(baseCasterKind(S.classId, S.subclass)),
+    get: () => (bovHas('castType') ? S.buildOverride.castType : castWord(baseCasterKind(S.classId, S.subclass))),
+    set: () => {},
+    show: v => I18N.t(CAST_LABEL[v] || 'none'),
+  },
+  // Warlock Pact Magic: [how many slots, their level]. Its own pool, apart from the slots above — they
+  // all come back on a short rest. S.pact exists only on a sheet with Warlock levels (or one set by hand).
+  {
+    key: 'pact',
+    label: 'Pact Magic Slots',
+    type: 'pact',
+    hint: 'How many pact slots, and their level. They come back on a short rest.',
+    avail: () => !!pactFor() || !!S.pact,
+    noRules: () => !pactFor(),
+    rules: () => {
+      const p = pactFor();
+      return p ? [p.total, p.lv] : [0, 0];
+    },
+    get: () => [num(S.pact?.total), num(S.pact?.lv)],
+    set: v => {
+      const total = Math.max(0, num((v || [])[0])),
+        lv = Math.max(1, Math.min(9, num((v || [])[1]) || 1));
+      if (!total) {
+        if (S.pact) delete S.pact;
+        return;
+      }
+      if (!S.pact) S.pact = { total, used: 0, lv };
+      else {
+        S.pact.total = total;
+        S.pact.lv = lv;
+        S.pact.used = Math.min(num(S.pact.used), total);
+      }
+    },
+    show: v => (v && num(v[0]) ? `${num(v[0])}×L${num(v[1])}` : I18N.t('none')),
   },
   {
     key: 'race',
@@ -511,7 +591,7 @@ export function bovReset(key: string) {
 // Apply class/level/race choices to the sheet.
 // Only writes the fields these choices control, and only those you haven't taken over above.
 export function applyBuild() {
-  S.level = Math.max(1, Math.min(20, num(S.level) || 1));
+  settleClasses();
   const c = CLASSES[S.classId];
   // Settle subrace and flexible bonuses first — speed, darkvision and the ability spread all read them.
   settleHeritage();
@@ -522,17 +602,101 @@ export function applyBuild() {
   dropUnearnedAsi();
   dropForeignSkillPicks();
 }
+// ---------- Multiclass: adding, levelling and removing classes ----------
+// The first class keeps its old fields; every other class is a row in S.multiclass. S.level is the
+// total, so each change here moves it by the same amount. Prerequisites are shown, never enforced.
+/** One more level in `cls` (Level Up's Seal). A class not yet taken joins at 1st level. */
+export function gainClassLevel(cls: string) {
+  if (!CLASSES[cls] || num(S.level) >= 20) return;
+  if (cls !== S.classId) {
+    const e = extraEntry(cls);
+    if (e) e.level = num(e.level) + 1;
+    else joinClass(cls);
+  }
+  S.level = num(S.level) + 1;
+}
+// A new class brings only its multiclass proficiencies (MC_PROFS), added as chips; its single skill pick
+// (Bard, Ranger, Rogue) is a budget on the Skills tab, like the first class's.
+function joinClass(cls: string) {
+  if (!S.multiclass) S.multiclass = [];
+  S.multiclass.push({ classId: cls, level: 1, subclass: '' });
+  for (const p of MC_PROFS[cls]?.profs || [])
+    if (!S.otherProfs.some(x => x.toLowerCase() === p.toLowerCase())) S.otherProfs.push(p);
+}
+/** Build tab: take a new class at 1st level. */
+export function addClass(cls: string) {
+  if (!CLASSES[cls] || hasClass(cls) || num(S.level) >= 20) return;
+  gainClassLevel(cls);
+  applyBuild();
+}
+/** Build tab: a class that isn't in the list — a DM's story class or homebrew — at 1st level. Its row's
+ *  Customize sets the rest (hit die, caster type, ability, saves); its features are added by hand. */
+export function addCustomClass(name: string) {
+  if (num(S.level) >= 20) return '';
+  const id = `custom-${Date.now().toString(36)}`;
+  if (!S.multiclass) S.multiclass = [];
+  S.multiclass.push({ classId: id, level: 1, subclass: '', ov: { name: name.trim() || 'Custom class', hd: 8 } });
+  S.level = num(S.level) + 1;
+  applyBuild();
+  return id;
+}
+/** Build tab: set another class's level (the total moves with it, 20 at most). */
+export function setExtraLevel(cls: string, n: number) {
+  const e = extraEntry(cls);
+  if (!e) return;
+  const was = num(e.level);
+  const to = Math.max(1, Math.min(num(n) || 1, 20 - (num(S.level) - was)));
+  e.level = to;
+  S.level = num(S.level) + to - was;
+  applyBuild();
+}
+/** Build tab: drop a class and its levels (its granted, untouched cards and its ASIs go with it). */
+export function removeClass(cls: string) {
+  const e = extraEntry(cls);
+  if (!e || !S.multiclass) return;
+  S.level = Math.max(1, num(S.level) - num(e.level));
+  S.multiclass = S.multiclass.filter(x => x.classId !== cls);
+  applyBuild();
+}
 /** Skill picks left over from a class chosen earlier would eat into the new class's budget unseen. */
 export function dropForeignSkillPicks() {
   const spec = CLASS_SKILL_CHOICES[S.classId];
   if (spec?.options && S.classSkillPicks.some(k => !spec.options.includes(k)))
     S.classSkillPicks = S.classSkillPicks.filter(k => spec.options.includes(k));
 }
-/** Drop picks from levels no longer earned (e.g. level lowered). */
+/** Drop picks from levels no longer earned (e.g. level lowered, or a class removed). */
 export function dropUnearnedAsi() {
   if (!S.classId && !S.asiExtra.length) return;
-  const earned = asiLevels(S.classId).filter(L => L <= num(S.level));
-  for (const L of Object.keys(S.asi)) if (!earned.includes(+L)) delete S.asi[L];
+  const earned = new Set(
+    CLASSES[S.classId]
+      ? earnedAsiKeys()
+      : asiLevels(S.classId)
+          .filter(L => L <= num(S.level))
+          .map(String),
+  );
+  for (const k of Object.keys(S.asi)) if (!earned.has(k)) delete S.asi[k];
+}
+// Keep the class rows sane: no unknown class, no second row for a class already taken (a row for the
+// class just picked as the first one folds into it — the total level stays), each 1–19, and 20 levels
+// at most in all. S.level (the total) is never less than the other classes' levels plus one.
+export function settleClasses() {
+  if (S.multiclass) {
+    const seen = new Set([S.classId]);
+    const keep = S.multiclass.filter(e => {
+      const ok = !!e && (!!CLASSES[e.classId] || isCustomClass(e.classId)) && !seen.has(e.classId);
+      if (ok) seen.add(e.classId);
+      return ok;
+    });
+    if (keep.length !== S.multiclass.length) S.multiclass = keep;
+    for (const e of S.multiclass) e.level = Math.max(1, Math.min(19, num(e.level) || 1));
+    while (S.multiclass.length && extraLevels() + 1 > 20) {
+      const last = S.multiclass[S.multiclass.length - 1];
+      if (last.level > 1) last.level--;
+      else S.multiclass.pop();
+    }
+    if (!S.multiclass.length) delete S.multiclass;
+  }
+  S.level = Math.max(1 + extraLevels(), Math.min(20, num(S.level) || 1));
 }
 function settleHeritage() {
   const r = RACES[S.raceId];
@@ -579,7 +743,74 @@ export function syncSubclass() {
   if (!S.subclassClassId) S.subclassClassId = S.classId;
 }
 // ---------- Hit dice & rests ----------
-// Total hit dice: class+level when set, otherwise parsed from the old "5d8" text field
+// Hit dice in pools by die size (the multiclass rules: same-size dice pool together, others are kept
+// apart). The first pool is the first class's die; its spent count is S.hdUsed, as it always was, and
+// any other size's is S.hdSpent[die] (written only once spent). With no class, the old "5d8" text.
+export interface HdPool {
+  die: string;
+  n: number;
+  used: number;
+}
+// A hit-dice line typed in Build ▸ Customize ("5d10 + 3d12") is the pool as typed.
+export function hdPools(): HdPool[] {
+  const cl = charClasses();
+  const typed = bovHas('hdTotal') ? [...String(S.hdTotal || '').matchAll(/(\d+)\s*d\s*(\d+)/gi)] : [];
+  if (!cl.length && !typed.length) {
+    const h = hdCount();
+    return h.n ? [{ die: h.die, n: h.n, used: Math.min(h.n, Math.max(0, num(S.hdUsed))) }] : [];
+  }
+  const pools: HdPool[] = [];
+  const add = (die: string, n: number) => {
+    const p = pools.find(x => x.die === die);
+    if (p) p.n += n;
+    else pools.push({ die, n, used: 0 });
+  };
+  if (typed.length) for (const m of typed) add('d' + m[2], Math.max(1, +m[1]));
+  else for (const c of cl) add('d' + (classDef(c.classId)?.hd || 8), Math.max(1, c.level));
+  pools.forEach((p, i) => {
+    const spent = i === 0 ? num(S.hdUsed) : num(S.hdSpent?.[p.die]);
+    p.used = Math.min(p.n, Math.max(0, spent));
+  });
+  return pools;
+}
+function hdSetUsed(die: string, used: number) {
+  const first = hdPools()[0];
+  if (!first || first.die === die) {
+    S.hdUsed = used;
+    return;
+  }
+  if (!S.hdSpent) S.hdSpent = {};
+  S.hdSpent[die] = used;
+}
+/** Spend (+1) or get back (−1) one hit die of this size. */
+export function hdSpend(die: string, delta: number) {
+  const p = hdPools().find(x => x.die === die);
+  if (p) hdSetUsed(die, Math.max(0, Math.min(p.n, p.used + delta)));
+}
+/** A long rest gives back spent hit dice up to half the total (at least one) — the biggest dice first. */
+export function hdLongRestBack() {
+  return Math.max(1, Math.floor(hdCount().n / 2));
+}
+export function hdLongRest() {
+  const pools = hdPools().sort((a, b) => num(b.die.slice(1)) - num(a.die.slice(1)));
+  if (!pools.length) {
+    S.hdUsed = Math.max(0, num(S.hdUsed) - hdLongRestBack());
+    return;
+  }
+  let back = hdLongRestBack();
+  for (const p of pools) {
+    const r = Math.min(back, p.used);
+    hdSetUsed(p.die, p.used - r);
+    back -= r;
+  }
+}
+/** "3/5d10 · 2/3d6" — dice left / total, per pool. */
+export function hdReadout() {
+  return hdPools()
+    .map(p => `${p.n - p.used}/${p.n}${p.die}`)
+    .join(' · ');
+}
+// Total hit dice (every pool) and the first class's die; with no class, parsed from the old "5d8" text field
 export function hdCount() {
   const c = CLASSES[S.classId];
   if (c)

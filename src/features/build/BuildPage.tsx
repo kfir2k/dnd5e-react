@@ -2,8 +2,9 @@ import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { intersperse, replay } from '../../components/common';
+import { uiConfirm } from '../../components/dialogs';
 import { Field, Pick } from '../../components/fields';
-import { FeatField, SubclassField } from '../../components/suggest';
+import { FeatField, openSuggest, SubclassField } from '../../components/suggest';
 import {
   ABILITIES,
   asiLevels,
@@ -12,6 +13,7 @@ import {
   CLASS_SCENES,
   CLASSES,
   classPowerBars,
+  MC_PROFS,
   RACE_IMG,
   RACE_LOOKS,
   RACES,
@@ -20,6 +22,8 @@ import { I18N } from '../../i18n/i18n';
 import type { AsiRef, BuildField } from '../../rules/build';
 import {
   abbr3,
+  addClass,
+  addCustomClass,
   applyBuild,
   asiDone,
   asiEntry,
@@ -31,7 +35,9 @@ import {
   bovReset,
   bovSet,
   buildField,
+  CAST_LABEL,
   CLASS_ORDER,
+  castWord,
   classArtSrc,
   editAsi,
   LOOK_OPTS,
@@ -39,14 +45,36 @@ import {
   RACE_ORDER_BUILD,
   raceArtSrc,
   raceDisplayName,
+  removeClass,
+  setExtraLevel,
   stepClass,
   stepRace,
   subclassLevel,
 } from '../../rules/build';
 import { subclassNamesForClass } from '../../rules/buildSub';
-import { flexCount, raceInfo, racialBonus } from '../../rules/effects';
+import { mainCaster, pactFor, slotsFor } from '../../rules/casting';
+import {
+  asiKey,
+  baseCasterKind,
+  charClasses,
+  classCastAbility,
+  classIdByName,
+  classLine,
+  className,
+  extraClasses,
+  extraLevels,
+  isCustomClass,
+  isMulticlass,
+  multiclassUnmet,
+  prereqText,
+  prereqUnmet,
+  primaryLevel,
+} from '../../rules/classes';
+import { flexCount, raceInfo, racialBonus, score } from '../../rules/effects';
+import { AB_NAMES } from '../../rules/features';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
+import type { ClassEntry, ClassOverrides } from '../../types';
 import { genId, num, srch } from '../../util';
 
 /** Two stacked images: a new picture goes on the hidden one, then they swap. */
@@ -102,8 +130,10 @@ const LookPicker = observer(({ kind }: { kind: 'cls' | 'race' }) => {
     </div>
   );
 });
+// The stepper is the first class's level; the total (S.level) moves with it. 20 levels at most in all.
 function setLevel(v: number) {
-  S.level = Math.max(1, Math.min(20, v));
+  const others = extraLevels();
+  S.level = others + Math.max(1, Math.min(20 - others, v));
   applyBuild();
 }
 function openPicker(id: 'classPicker' | 'racePicker', open: boolean) {
@@ -270,13 +300,13 @@ const BuildNote = observer(() => {
       `${val('saves')}${mark('saves')}`,
     ];
     // Mentioned for a non-casting class too once you've set slots or an ability yourself.
-    if (c.cast || bovHas('slots') || bovHas('spellAbility'))
+    if (mainCaster() || bovHas('slots') || bovHas('spellAbility'))
       bits.push(
-        `${T(c.name === 'Warlock' ? 'pact magic slots set' : 'spell slots set')} (${T(val('spellAbility'))}${mark('spellAbility')})${mark('slots')}`,
+        `${T(!slotsFor().some(Boolean) && pactFor() ? 'pact magic slots set' : 'spell slots set')} (${T(val('spellAbility'))}${mark('spellAbility')})${mark('slots')}${mark('pact')}`,
       );
     notes.push(
       <>
-        {B((val('classLevel') || c.name + ' ' + S.level) + mark('classLevel'))}
+        {B((val('classLevel') || classLine()) + mark('classLevel'))}
         {': '}
         {intersperse(bits.map(B), ', ')}
       </>,
@@ -405,6 +435,37 @@ function bcEditor(f: BuildField) {
             </label>
           ),
         )}
+      </div>
+    );
+  }
+  if (f.type === 'cast') {
+    return (
+      <div className="bPillRow">
+        {CAST_KINDS.map(k => (
+          <button
+            key={k}
+            type="button"
+            className={`bPill ${v === k ? 'active' : ''}`}
+            onClick={() => setOverride(f.key, k)}
+          >
+            {CAST_LABEL[k]}
+          </button>
+        ))}
+      </div>
+    );
+  }
+  if (f.type === 'pact') {
+    const on = Array.isArray(v) ? v : [];
+    return (
+      <div className="bcSlots">
+        <label className="bcSlot">
+          <span>Slots</span>
+          <Field type="number" min="0" max="9" onCommit={v => setSlotOverride(k, 0, v)} value={num(on[0])} />
+        </label>
+        <label className="bcSlot">
+          <span>Level</span>
+          <Field type="number" min="1" max="9" onCommit={v => setSlotOverride(k, 1, v)} value={num(on[1]) || 1} />
+        </label>
       </div>
     );
   }
@@ -564,13 +625,298 @@ function removeBonusPick(id: string) {
   if (linked) delete linked.source!.asiExtraId;
   S.asiExtra = S.asiExtra.filter(x => x.id !== id);
 }
+// Multiclass: each class's ASIs at its own levels ("Wizard 4"), after the first class's ("Level 4").
+// ---------- Multiclass ----------
+// The first class is the hero card above; every other class is a row here with its own level, subclass
+// and a way out. Prerequisites (for the new class and every class already taken) are shown, never
+// enforced — the same "annotate, don't block" rule as the subclass level.
+// Any name that isn't a class in the list becomes a custom class (a DM's story class, homebrew), opened
+// straight into its Customize so its hit die, casting and saves can be set.
+const CUSTOM_CLASS = 'Custom class';
+function openAddClass() {
+  const have = new Set(charClasses().map(c => c.classId));
+  openSuggest({
+    label: 'Add a class — or type any name for your own',
+    items: [
+      ...Object.keys(CLASSES)
+        .filter(id => !have.has(id))
+        .map(id => ({
+          n: CLASSES[id].name,
+          d: [multiclassUnmet(id, score).length ? '⚠' : '', prereqText(id)].filter(Boolean).join(' '),
+        })),
+      { n: CUSTOM_CLASS, d: 'A DM’s story class or homebrew — you set its hit die, casting and saves' },
+    ],
+    value: '',
+    onCommit: v => {
+      const name = v.trim();
+      if (!name) return;
+      const id = classIdByName(name);
+      if (id && !have.has(id)) addClass(id);
+      else if (!id) {
+        const made = addCustomClass(name);
+        if (made) ui.mcOpen = made;
+      }
+    },
+  });
+}
+// ---------- A class row's own defaults, taken over (Build ▸ Multiclass ▸ Customize) ----------
+// Same idea as Build ▸ Customize for the first class: each value shows what the class would give and
+// can be taken over; ↺ hands it back. A custom class has no defaults beyond a d8 and no casting.
+const CAST_KINDS = ['none', 'full', 'half', 'third', 'pact'];
+const HIT_DICE = [6, 8, 10, 12];
+function setOv<K extends keyof ClassOverrides>(e: ClassEntry, k: K, v: ClassOverrides[K] | undefined) {
+  if (!e.ov) e.ov = {};
+  if (v === undefined) delete e.ov[k];
+  else e.ov[k] = v;
+  applyBuild();
+}
+const McCustomize = observer(({ e }: { e: ClassEntry }) => {
+  const ov = e.ov || {};
+  const base = CLASSES[e.classId];
+  const baseCast = castWord(baseCasterKind(e.classId, e.subclass));
+  const cast = ov.cast || baseCast;
+  const reset = (k: keyof ClassOverrides) =>
+    ov[k] !== undefined && base ? (
+      <button
+        type="button"
+        className="mc-reset"
+        title="Back to the class default"
+        onClick={() => setOv(e, k, undefined)}
+      >
+        ↺
+      </button>
+    ) : null;
+  const saves = ov.saves || [];
+  return (
+    <div className="mc-custom">
+      <label className="mc-cfld">
+        <span>Name</span>
+        <Field
+          type="text"
+          value={ov.name || base?.name || ''}
+          placeholder={CUSTOM_CLASS}
+          onCommit={v =>
+            setOv(e, 'name', String(v).trim() && String(v).trim() !== base?.name ? String(v).trim() : undefined)
+          }
+        />
+        {reset('name')}
+      </label>
+      <div className="mc-cfld">
+        <span>Hit die</span>
+        <div className="bPillRow">
+          {HIT_DICE.map(d => (
+            <button
+              key={d}
+              type="button"
+              className={`bPill ${(num(ov.hd) || base?.hd || 8) === d ? 'active' : ''}`}
+              onClick={() => setOv(e, 'hd', d === base?.hd ? undefined : d)}
+            >{`d${d}`}</button>
+          ))}
+        </div>
+        {reset('hd')}
+      </div>
+      <div className="mc-cfld">
+        <span>Spellcasting</span>
+        <div className="bPillRow">
+          {CAST_KINDS.map(k => (
+            <button
+              key={k}
+              type="button"
+              className={`bPill ${cast === k ? 'active' : ''}`}
+              onClick={() => setOv(e, 'cast', k === baseCast && base ? undefined : (k as ClassOverrides['cast']))}
+            >
+              {CAST_LABEL[k]}
+            </button>
+          ))}
+        </div>
+        {reset('cast')}
+      </div>
+      {cast !== 'none' ? (
+        <div className="mc-cfld">
+          <span>Ability</span>
+          <div className="bPillRow">
+            {['int', 'wis', 'cha'].map(k => (
+              <button
+                key={k}
+                type="button"
+                className={`bPill ${classCastAbility(e.classId, e.subclass) === k ? 'active' : ''}`}
+                onClick={() => setOv(e, 'ab', k)}
+                title={AB_NAMES[k]}
+              >
+                {abbr3(k)}
+              </button>
+            ))}
+          </div>
+          {reset('ab')}
+        </div>
+      ) : null}
+      <div className="mc-cfld">
+        <span>Adds saves</span>
+        <div className="bPillRow">
+          {ABILITIES.map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              className={`bPill ${saves.includes(k) ? 'active' : ''}`}
+              title={label}
+              onClick={() => {
+                const next = saves.includes(k) ? saves.filter(x => x !== k) : [...saves, k];
+                setOv(e, 'saves', next.length ? next : undefined);
+              }}
+            >
+              {abbr3(k)}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+});
+function askRemoveClass(e: ClassEntry) {
+  const name = className(e.classId) || e.classId;
+  uiConfirm(`Its ${e.level} level${e.level === 1 ? '' : 's'}, its untouched features and its ASIs go with it.`, {
+    title: `Remove ${name}?`,
+    ok: 'Remove',
+    cancel: 'Keep',
+    danger: true,
+  }).then(ok => {
+    if (ok) removeClass(e.classId);
+  });
+}
+const McRow = observer(({ e }: { e: ClassEntry }) => {
+  const c = { name: className(e.classId) };
+  const open = ui.mcOpen === e.classId;
+  const custom = isCustomClass(e.classId);
+  const need = subclassLevel(e.classId);
+  const mp = MC_PROFS[e.classId];
+  const names = subclassNamesForClass(e.classId);
+  return (
+    <div className="mc-row">
+      <div className="mc-row-head">
+        <b className="mc-name" title={c.name}>
+          {c.name}
+        </b>
+        <span className="bStepper">
+          <button
+            type="button"
+            className="bStep"
+            onClick={() => setExtraLevel(e.classId, num(e.level) - 1)}
+            aria-label="Level down"
+          >
+            −
+          </button>
+          <Field
+            type="number"
+            min="1"
+            max="19"
+            value={num(e.level)}
+            onCommit={v => setExtraLevel(e.classId, num(v) || 1)}
+            aria-label={`${c.name} level`}
+          />
+          <button
+            type="button"
+            className="bStep"
+            onClick={() => setExtraLevel(e.classId, num(e.level) + 1)}
+            aria-label="Level up"
+            disabled={num(S.level) >= 20}
+          >
+            +
+          </button>
+        </span>
+        <button
+          type="button"
+          className={`mc-cbtn${open ? ' on' : ''}${e.ov && Object.keys(e.ov).length && !custom ? ' set' : ''}`}
+          onClick={() => {
+            ui.mcOpen = open ? '' : e.classId;
+          }}
+          title="Customize this class's defaults"
+        >
+          ✎
+        </button>
+        <button type="button" className="del-btn" onClick={() => askRemoveClass(e)} title={`Remove ${c.name}`}>
+          ✕
+        </button>
+      </div>
+      {open ? <McCustomize e={e} /> : null}
+      <label className="fld bFld sug-wrap">
+        <span>{e.subclass && !custom && num(e.level) < need ? `Subclass (normally level ${need})` : 'Subclass'}</span>
+        <SubclassField
+          id={`subclassIn-${e.classId}`}
+          classId={e.classId}
+          placeholder={
+            names.length && !custom ? `Tap to choose — ${c.name} picks at level ${need}` : 'Tap to type your own'
+          }
+        />
+      </label>
+      {mp ? (
+        <div className="mc-brings">
+          {mp.profs.length || mp.skill || mp.choice
+            ? `Brought: ${[mp.profs.join(', '), mp.skill ? `${mp.skill} skill (Skills tab)` : '', mp.choice || ''].filter(Boolean).join(' · ')}`
+            : 'Brought no new proficiencies'}
+        </div>
+      ) : null}
+    </div>
+  );
+});
+const MulticlassPanel = observer(() => {
+  if (!CLASSES[S.classId]) return null;
+  const extras = extraClasses();
+  const unmet = extras.length
+    ? charClasses().flatMap(cc => prereqUnmet(cc.classId, score).map(u => `${className(cc.classId)}: ${u}`))
+    : [];
+  return (
+    <div className="panel" id="mcPanel">
+      <h2>
+        <span>
+          {'Multiclass '}
+          {extras.length ? <small className="asi-h-sub">{classLine()}</small> : null}
+        </span>
+      </h2>
+      {extras.length ? null : (
+        <p className="asi-intro">
+          Take levels in another class. Each class keeps its own level, subclass, features and hit dice; your total
+          level is still 20 at most.
+        </p>
+      )}
+      <div className="mc-list">
+        {extras.map(e => (
+          <McRow key={e.classId} e={e} />
+        ))}
+        <button
+          type="button"
+          className="asi-add-card mc-add"
+          id="mcAddBtn"
+          onClick={openAddClass}
+          disabled={num(S.level) >= 20}
+        >
+          <b>+ Add a class</b>
+          <small>{num(S.level) >= 20 ? 'Already level 20' : 'Prerequisites are shown, never enforced'}</small>
+        </button>
+      </div>
+      {unmet.length ? (
+        <p className="prep-note mc-warn">{`⚠ Multiclassing usually needs ${unmet.join(' · ')}`}</p>
+      ) : null}
+    </div>
+  );
+});
 const AsiPanel = observer(() => {
   const all = asiLevels(S.classId);
-  const lvls = all.filter(L => L <= num(S.level));
+  const own = primaryLevel();
+  const lvls = all.filter(L => L <= own);
   if (!S.classId && !S.asiExtra.length) return null;
-  const refs: AsiRef[] = [...lvls.map(L => ({ L })), ...S.asiExtra.map(e => ({ id: e.id }))];
+  const multi = isMulticlass();
+  const others = extraClasses().flatMap(e =>
+    asiLevels(e.classId)
+      .filter(L => L <= num(e.level))
+      .map(L => ({ L, cls: e.classId })),
+  );
+  const refs: AsiRef[] = [...lvls.map(L => ({ L })), ...others, ...S.asiExtra.map(e => ({ id: e.id }))];
   const open = refs.filter(r => !asiDone(r)).length;
-  const next = all.filter(L => L > num(S.level));
+  const next = all.filter(L => L > own);
+  const nextOthers = extraClasses()
+    .map(e => [className(e.classId), asiLevels(e.classId).find(L => L > num(e.level))] as const)
+    .filter(([, L]) => L)
+    .map(([n, L]) => `${n} ${L}`);
   return (
     <div className="panel" id="asiPanel">
       <h2>
@@ -587,16 +933,32 @@ const AsiPanel = observer(() => {
           'At each of these levels, raise your ability scores by 2 in total (+2 to one, or +1 to two) or take a feat instead. The bonuses are added to your scores automatically. '
         }
         <span className="asi-next" id="asiNext">
-          {S.classId
+          {S.classId && !multi
             ? (next.length ? `Next at level ${next.join(' · ')}` : 'No more ASI levels ahead') +
               (lvls.length ? '' : ' — none earned yet.')
+            : ''}
+          {multi
+            ? [next.length ? `${CLASSES[S.classId].name} ${next[0]}` : '', ...nextOthers].filter(Boolean).length
+              ? `Next: ${[next.length ? `${CLASSES[S.classId].name} ${next[0]}` : '', ...nextOthers].filter(Boolean).join(' · ')}`
+              : 'No more ASI levels ahead'
             : ''}
         </span>
       </p>
       <div id="asiList">
         <div className="asi-grid">
           {lvls.map(L => (
-            <AsiCard key={L} at={{ L }} head={<span className="asi-lv-badge">{`Level ${L}`}</span>} />
+            <AsiCard
+              key={L}
+              at={{ L }}
+              head={<span className="asi-lv-badge">{multi ? `${CLASSES[S.classId].name} ${L}` : `Level ${L}`}</span>}
+            />
+          ))}
+          {others.map(r => (
+            <AsiCard
+              key={asiKey(r.cls, r.L)}
+              at={r}
+              head={<span className="asi-lv-badge">{`${className(r.cls)} ${r.L}`}</span>}
+            />
           ))}
           {S.asiExtra.map(e => (
             <AsiCard
@@ -708,12 +1070,12 @@ export const BuildPage = observer(() => {
               </p>
               <div className="bFields">
                 <label className="fld bFld bFldLvl" htmlFor="levelIn">
-                  <span>Level</span>{' '}
+                  <span>{isMulticlass() && c ? `${c.name} level` : 'Level'}</span>{' '}
                   <span className="bStepper">
                     <button
                       type="button"
                       className="bStep"
-                      onClick={() => setLevel(num(S.level) - 1)}
+                      onClick={() => setLevel(primaryLevel() - 1)}
                       aria-label="Level down"
                     >
                       −
@@ -723,13 +1085,13 @@ export const BuildPage = observer(() => {
                       id="levelIn"
                       min="1"
                       max="20"
-                      value={S.level || 1}
+                      value={primaryLevel()}
                       onCommit={v => setLevel(num(v) || 1)}
                     />
                     <button
                       type="button"
                       className="bStep"
-                      onClick={() => setLevel(num(S.level) + 1)}
+                      onClick={() => setLevel(primaryLevel() + 1)}
                       aria-label="Level up"
                     >
                       +
@@ -738,7 +1100,7 @@ export const BuildPage = observer(() => {
                 </label>
                 <label className="fld bFld sug-wrap">
                   <span>
-                    {c && S.subclass && num(S.level) < need ? `Subclass (normally level ${need})` : 'Subclass'}
+                    {c && S.subclass && primaryLevel() < need ? `Subclass (normally level ${need})` : 'Subclass'}
                   </span>
                   <SubclassField id="subclassIn" placeholder={subPlaceholder} />
                 </label>
@@ -877,6 +1239,7 @@ export const BuildPage = observer(() => {
           </div>
         </div>
       </div>
+      <MulticlassPanel />
       <AsiPanel />
     </>
   );

@@ -1,6 +1,7 @@
 // @ts-nocheck — a table of [pattern, callback] pairs; the callbacks take untyped regex matches.
 import { WIZ_SUBCLASS_LABEL } from '../../features/wizard/data';
 import { CLASSES, RACES, SUBCLASS_TYPE_LABEL } from '../../data/classes-races';
+import { S } from '../../store/state';
 export type RxFn = (m: any, tr: any, has: any) => string | null;
 // Hebrew UI dictionary — English text as it appears in the interface → Hebrew. Keys are matched
 // exactly (whitespace collapsed); values are what gets shown. Game data (spells, features, items,
@@ -1859,3 +1860,153 @@ I18N_HE_RX.push(
   [/^◎ (.+)$/,(m,tr,has)=>has(m[1])?`◎ ${tr(m[1])}`:null],
   [/^Make a Constitution save, DC (\d+) \(your save ([+-]\d+)\), to keep concentrating on (.+)\.$/,(m,tr)=>`הטלת הצלה של חוסן, DC ${m[1]} (ההצלה שלך ${m[2]}), כדי לשמור על הריכוז ב${tr(m[3])}.`],
 );
+
+// ---------- Multiclassing, Pact Magic, slot-free casting ----------
+Object.assign(I18N_HE,{
+  'Free text — add a second class below to multiclass.':'טקסט חופשי — כדי להיות רב-מקצועי, הוסף מקצוע שני למטה.',
+  'Pact Magic Slots':'משבצות קסם הברית',
+  'How many pact slots, and their level. They come back on a short rest.':'כמה משבצות ברית יש, ובאיזו רמה. הן חוזרות במנוחה קצרה.',
+  'Multiclass':'רב-מקצועי',
+  'Take levels in another class. Each class keeps its own level, subclass, features and hit dice; your total level is still 20 at most.':'קח רמות במקצוע נוסף. לכל מקצוע נשמרות הרמה, תת-המקצוע, היכולות וקוביות החיים שלו; הרמה הכוללת שלך היא עדיין 20 לכל היותר.',
+  '+ Add a class':'+ הוסף מקצוע',
+  'Add a class':'הוסף מקצוע',
+  'Prerequisites are shown, never enforced':'דרישות הסף מוצגות, אך לא נאכפות',
+  'Already level 20':'כבר ברמה 20',
+  'Keep':'השאר',
+  'Brought no new proficiencies':'לא הביא מיומנויות חדשות',
+  'Brings no new proficiencies':'לא מביא מיומנויות חדשות',
+  'Gaining a level in':'עולה רמה במקצוע',
+  '＋ New class…':'＋ מקצוע חדש…',
+  'Multiclass into…':'מקצוע נוסף…',
+  'Add as':'הוסף בתור',
+  '✦ Innate (no slot)':'✦ מולד (בלי משבצת)',
+  'Innate':'מולד',
+  'Spell of':'כישוף של',
+  'Main caster':'המטיל הראשי',
+  'Race, feat or item':'גזע, כישרון או חפץ',
+  '✦ Cast without a slot':'✦ הטלה בלי משבצת',
+  'Back on':'חוזר אחרי',
+  'a long rest':'מנוחה ארוכה',
+  'a short rest':'מנוחה קצרה',
+  '— at will':'— כרצון',
+  'Cast at':'מוטל ברמה',
+  'Only this way — no slot can be spent on it':'רק כך — אי אפשר להוציא עליו משבצת',
+  'At will':'כרצון',
+  'Back on a short rest. Cast any spell you know of this level or lower with one — Warlock or not.':'חוזרות במנוחה קצרה. אפשר להטיל בהן כל כישוף שאתה מכיר ברמה הזו או נמוכה ממנה — של Warlock או לא.',
+  'Atk':'התק׳',
+  'Slots Total (✦ pact)':'סך המשבצות (✦ ברית)',
+  'one musical instrument of your choice':'כלי נגינה אחד לבחירתך',
+  'Pact Magic — back on a short rest':'קסם הברית — חוזר במנוחה קצרה',
+  'Spell':'כישוף',
+  // Custom classes and class overrides (Build ▸ Multiclass ▸ Customize)
+  'Add a class — or type any name for your own':'הוסף מקצוע — או הקלד כל שם למקצוע משלך',
+  'Custom class':'מקצוע מותאם',
+  'Tap to type your own':'הקש כדי להקליד משלך',
+  'A DM’s story class or homebrew — you set its hit die, casting and saves':'מקצוע עלילתי של השה״מ או מקצוע ביתי — אתה קובע את קוביית החיים, הטלת הכישופים וההצלות שלו',
+  'Hit die':'קוביית חיים',
+  'Spellcasting':'הטלת כישופים',
+  'Adds saves':'מוסיף הצלות',
+  'Doesn’t cast':'לא מטיל כישופים',
+  'Full caster':'מטיל מלא',
+  'Half caster':'חצי מטיל',
+  'Third caster':'שליש מטיל',
+  'Pact Magic':'קסם הברית',
+  "Customize this class's defaults":'התאם את ברירות המחדל של המקצוע הזה',
+  'Back to the class default':'חזרה לברירת המחדל של המקצוע',
+  "Back to the class's own ability":'חזרה לתכונה של המקצוע עצמו',
+  'How your class casts — it sets your spell slots. Other classes have their own, under Multiclass.':'איך המקצוע שלך מטיל כישופים — זה קובע את משבצות הכישוף. למקצועות האחרים יש הגדרה משלהם, תחת רב-מקצועי.',
+  // Spells tab header
+  'as':'בתור',
+  '✦ Innate — no slot (race, feat, item)':'✦ מולד — בלי משבצת (גזע, כישרון, חפץ)',
+  'The ability this class casts with':'התכונה שבה המקצוע הזה מטיל כישופים',
+  'DC ±':'DC ±',
+  'Atk ±':'התק׳ ±',
+  "A flat bonus to this class's spell save DC (an item, a DM's boon)":'בונוס קבוע ל-DC ההצלה מהכישופים של המקצוע הזה (חפץ, מתנה מהשה״מ)',
+  "A flat bonus to this class's spell attacks":'בונוס קבוע להתקפות הכישוף של המקצוע הזה',
+  // Add spells picker, edit window, explanations
+  'Add spells':'הוספת כישופים',
+  '+ Add spells':'+ הוסף כישופים',
+  'Search by name or school…':'חיפוש לפי שם או אסכולה…',
+  'Above your highest spell slot':'מעל משבצת הכישוף הגבוהה ביותר שלך',
+  'Any school':'כל אסכולה',
+  'Tap a spell to read it — "+ Add" puts it in your spellbook.':'הקש על כישוף כדי לקרוא אותו — "+ הוסף" מכניס אותו לספר הכישופים.',
+  '+ Custom spell':'+ כישוף משלך',
+  "A spell that isn't in the library":'כישוף שאינו בספרייה',
+  'Search the library by name, level or school — or add your own.':'חפש בספרייה לפי שם, רמה או אסכולה — או הוסף כישוף משלך.',
+  'Tap a spell to edit it · ◆ = slots remaining · 🔒 when you are done':'הקש על כישוף כדי לערוך אותו · ◆ = משבצות שנותרו · 🔒 כשסיימת',
+  'Tap to edit':'הקש לעריכה',
+  'New spell':'כישוף חדש',
+  'Changes are saved as you type.':'השינויים נשמרים תוך כדי הקלדה.',
+  'Remove this spell':'הסר את הכישוף הזה',
+  'No spellcasting ability — pick one to work out the save DC and attack.':'אין תכונת הטלת כישופים — בחר אחת כדי לחשב את DC ההצלה וההתקפה.',
+  'Tap a spell to read its full text · ◆ = slots remaining · 🔓 to add spells or change abilities and bonuses':'הקש על כישוף כדי לקרוא את הטקסט המלא · ◆ = משבצות שנותרו · 🔓 כדי להוסיף כישופים או לשנות תכונות ובונוסים',
+});
+{
+  const AB_WORDS=['Strength','Dexterity','Constitution','Intelligence','Wisdom','Charisma'];
+  // A custom class (a DM's story class) keeps the name the player gave it.
+  const customNames=()=>new Set((S.multiclass||[]).filter(e=>/^custom-/.test(e.classId)).map(e=>(e.ov?.name||'').trim()).filter(Boolean));
+  const known=(x: string)=>heClassNames().has(x)||customNames().has(x);
+  const cls=(x: string,tr: (s: string)=>string)=>heClassNames().has(x)?tr(x):customNames().has(x)?x:null;
+  // "Strength 13 or Dexterity 13 and Wisdom 13" — ability names and the joining words.
+  const prereq=(s: string,tr: (s: string)=>string)=>s.replace(/\b(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)\b/g,x=>tr(x)).replace(/ or /g,' או ').replace(/ and /g,' וגם ');
+  const prereqOk=(s: string)=>s.split(/ (?:or|and) /).every(p=>{const m=/^(\w+) (\d+)$/.exec(p);return !!m&&AB_WORDS.includes(m[1]);});
+  const restWord=(r: string)=>r==='SR'?'מנוחה קצרה':'מנוחה ארוכה';
+  I18N_HE_RX.push(
+    [/^Remove (.+)\?$/,(m,tr)=>{const c=cls(m[1],tr);return c?`להסיר את ${c}?`:null;}],
+    [/^Remove (.+)$/,(m,tr)=>{const c=cls(m[1],tr);return c?`הסר את ${c}`:null;}],
+    // "Paladin 6 / Warlock 3": the multiclass line, class by class.
+    [/^(.+ \d+)(?: \/ .+ \d+)+$/,(m,tr)=>{
+      const parts=m[0].split(' / ').map(p=>/^(.+) (\d+)$/.exec(p));
+      return parts.every(x=>x&&known(x[1]))?parts.map(x=>`${tr(x![1])} ${x![2]}`).join(' / '):null;
+    }],
+    [/^Its (\d+) levels?, its untouched features and its ASIs go with it\.$/,m=>`${heN(m[1],'הרמה שלו',m[1]+' הרמות שלו')}, היכולות שלא נערכו ושיפורי התכונות שלו יוסרו יחד איתו.`],
+    [/^(.+) level$/,(m,tr)=>{const c=cls(m[1],tr);return c?`רמת ${c}`:null;}],
+    [/^(.+) (\d+)$/,(m,tr)=>{const c=cls(m[1],tr);return c&&c!==m[1]?`${c} ${m[2]}`:null;}],
+    [/^(.+) 1 · new class$/,(m,tr)=>{const c=cls(m[1],tr);return c?`${c} 1 · מקצוע חדש`:null;}],
+    [/^What You Gain as (.+) (\d+)$/,(m,tr)=>{const c=cls(m[1],tr);return c?`מה מקבלים בתור ${c} ${m[2]}`:null;}],
+    [/^Next: (.+)$/,(m,tr)=>m[1].split(' · ').every(p=>{const x=/^(.+) (\d+)$/.exec(p);return !!x&&known(x[1]);})?`הבא: ${m[1].split(' · ').map(p=>{const x=/^(.+) (\d+)$/.exec(p)!;return `${cls(x[1],tr)} ${x[2]}`;}).join(' · ')}`:null],
+    [/^⚠ Multiclassing usually needs (.+)$/,(m,tr)=>`⚠ רב-מקצועיות דורשת בדרך כלל ${m[1].split(' · ').map(p=>{const i=p.indexOf(': ');return i<0?prereq(p,tr):`${cls(p.slice(0,i),tr)||p.slice(0,i)}: ${prereq(p.slice(i+2),tr)}`;}).join(' · ')}`],
+    [/^(⚠ )?(\w+ \d+(?: (?:or|and) \w+ \d+)*)$/,(m,tr)=>prereqOk(m[2])?`${m[1]||''}${prereq(m[2],tr)}`:null],
+    [/^Brought: (.+)$/,(m,tr,has)=>`הביא: ${m[1].split(' · ').map(p=>{const s=/^(\d+) skill \(Skills tab\)$/.exec(p);return s?`${heN(s[1],'כישור אחד',s[1]+' כישורים')} (לשונית הכישורים)`:has(p)?tr(p):p;}).join(' · ')}`],
+    [/^(Brings: .+|Brings no new proficiencies)(?: \+ (one musical instrument of your choice))?(?: \+ (\d+) skill \(pick it on the Skills tab\))?$/,(m,tr)=>[
+      m[1].startsWith('Brings: ')?`מביא: ${m[1].slice(8)}`:tr(m[1]),
+      m[2]?`+ ${tr(m[2])}`:'',
+      m[3]?`+ ${heN(m[3],'כישור אחד',m[3]+' כישורים')} (בחר בלשונית הכישורים)`:'',
+    ].filter(Boolean).join(' ')],
+    [/^Hit Dice Left \((d\d+)\)$/,m=>`קוביות חיים שנותרו (${m[1]})`],
+    [/^(.+) spell$/,(m,tr)=>{const c=cls(m[1],tr);return c?`כישוף ${c}`:null;}],
+    // The explanations under each casting line.
+    [/^Save DC (\d+) = 8 \+ (\d+) proficiency ([+−]) (\d+) (\w+)(?: ([+−]) (\d+) bonus)?$/,(m,tr)=>`DC הצלה ${m[1]} = 8 + ${m[2]} מיומנות ${m[3]} ${m[4]} ${tr(m[5])}${m[6]?` ${m[6]} ${m[7]} בונוס`:''}`],
+    [/^Attack ([+-]?\d+) = (\d+) proficiency ([+−]) (\d+) (\w+)(?: ([+−]) (\d+) bonus)?$/,(m,tr)=>`התקפה ${m[1]} = ${m[2]} מיומנות ${m[3]} ${m[4]} ${tr(m[5])}${m[6]?` ${m[6]} ${m[7]} בונוס`:''}`],
+    [/^Prepared (\d+) = (-?\d+) (\w+) \+ (\d+) (?:\(half of (.+) (\d+)\)|(.+) levels?)( \(at least 1\))?$/,(m,tr)=>{
+      const c=m[5]??m[7];const name=cls(c,tr);if(!name) return null;
+      return `מוכנים ${m[1]} = ${m[2]} ${tr(m[3])} + ${m[4]} ${m[5]?`(חצי מ${name} ${m[6]})`:`רמות ${name}`}${m[8]?' (לפחות 1)':''}`;
+    }],
+    [/^Spell slots: (.+) (\d+)'s own table(?: · (.+))?$/,(m,tr)=>{const c=cls(m[1],tr);return c?`משבצות כישוף: הטבלה של ${c} ${m[2]}${m[3]?` · ${tr(m[3])}`:''}`:null;}],
+    [/^Spell slots: multiclass caster level (\d+) = (.+?)(?: · (Pact slots: .+))?$/,(m,tr)=>`משבצות כישוף: רמת מטיל רב-מקצועית ${m[1]} = ${m[2].split(' + ').map(p=>{
+      const x=/^(?:(half|a third) of )?(.+) (\d+)(, rounded up)?$/.exec(p);if(!x) return p;
+      const c=cls(x[2],tr)||x[2];
+      return `${x[1]==='half'?'חצי מ':x[1]?'שליש מ':''}${c} ${x[3]}${x[4]?', מעוגל למעלה':''}`;
+    }).join(' + ')}${m[3]?` · ${tr(m[3])}`:''}`],
+    [/^Pact slots: (\d+) of (\d)(?:st|nd|rd|th) level, from Warlock (\d+)$/,(m,tr)=>`משבצות ברית: ${m[1]} ברמה ${m[2]}, מ${tr('Warlock')} ${m[3]}`],
+    [/^(\d+) more — pick a level or keep typing to narrow the list\.$/,m=>`עוד ${m[1]} — בחר רמה או המשך להקליד כדי לצמצם את הרשימה.`],
+    [/^Add (cantrips|(\d)(?:st|nd|rd|th)-level spells) from the library$/,m=>m[2]?`הוסף כישופים ברמה ${m[2]} מהספרייה`:'הוסף קנטריפים מהספרייה'],
+    [/^(DC [+-]\d+)?(?: · )?(Atk [+-]\d+)?$/,m=>m[0]&&(m[1]||m[2])?[m[1]||'',m[2]?m[2].replace('Atk','התק׳'):''].filter(Boolean).join(' · '):null],
+    // Overview outlook on a multiclass sheet: "Next ASI/Feat at Fighter 8 · Proficiency +4 at level 9".
+    [/^Next ASI\/Feat at (.+) (\d+)(?: · Proficiency \+(\d+) at level (\d+))?$/,(m,tr)=>{
+      const c=cls(m[1],tr);
+      return c?`שיפור התכונות/הכישרון הבא ב${c} ${m[2]}${m[3]?` · מיומנות +${m[3]} ברמה ${m[4]}`:''}`:null;
+    }],
+    [/^Pact (\d)(?:st|nd|rd|th)$/,m=>`ברית ${m[1]}`],
+    [/^Pact slot · (.+)$/,(m,tr)=>`משבצת ברית · ${tr(m[1])}`],
+    [/^Pact Slots · (\d)(?:st|nd|rd|th) level$/,m=>`משבצות ברית · רמה ${m[1]}`],
+    [/^Spend one pact slot \((\d)(?:st|nd|rd|th) level\)$/,m=>`הוצא משבצת ברית (רמה ${m[1]})`],
+    [/^Cast (.+) — spent a pact slot\.$/,m=>`הוטל ${m[1]} — הוצאה משבצת ברית.`],
+    [/^Cast (.+) without a slot(?: — (\d+) left)?\.$/,m=>`הוטל ${m[1]} בלי משבצת${m[2]!=null?` — נותרו ${m[2]}`:''}.`],
+    [/^Cast without a slot(?: \(as (\d)(?:st|nd|rd|th) level\))?$/,m=>`הטלה בלי משבצת${m[1]?` (כמו ברמה ${m[1]})`:''}`],
+    [/^(\d+)\/(LR|SR)$/,m=>`${m[1]}/${restWord(m[2])}`],
+    [/^(\d+)\/(LR|SR) · (\d+) left$/,m=>`${m[1]}/${restWord(m[2])} · נותרו ${m[3]}`],
+    [/^Class's \((\w+|—)\)$/,m=>`של המקצוע (${m[1]})`],
+    [/^((?:Cantrips|Known|Prepared) \d+\/\d+)(?: · ((?:Cantrips|Known|Prepared) \d+\/\d+))*$/,m=>m[0].replace(/Cantrips/g,'קנטריפים').replace(/Known/g,'ידועים').replace(/Prepared/g,'מוכנים')],
+  );
+}

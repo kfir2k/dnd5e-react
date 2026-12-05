@@ -1,34 +1,52 @@
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
-import { Children, Fragment, useRef, useState } from 'react';
-import { gi, Modal, useClickAway } from '../../components/common';
-import { Area, BindInput, BindSelect, Field, Pick } from '../../components/fields';
+import { Children, useRef, useState } from 'react';
+import { CloseX, gi, Modal } from '../../components/common';
+import { Area, Field, Pick } from '../../components/fields';
 import { dmgIconView, resolveIconView } from '../../components/glyphs';
 import { spellDetailView } from '../../components/spellDetail';
+import { ABILITIES } from '../../data/classes-races';
+import { SPELL_DB, spellRulesCallout, splitMeta } from '../../data/spells';
+import { applyBuild, bovClaim, bovHas, bovReset } from '../../rules/build';
 import {
-  SP_ICON,
-  SP_SCHOOL,
-  SPELL_DB,
-  spellDescDefault,
-  spellMetaDefault,
-  spellRulesCallout,
-  spellTagsDefault,
-  splitMeta,
-} from '../../data/spells';
-import { bovClaim } from '../../rules/build';
-import { calc } from '../../rules/hud';
-import {
-  ordinalLevel,
-  SPELL_DMG_ICON,
-  SPELL_DMG_TYPES,
-  spellDmgTypeFromLabel,
-  spellTier,
-  toRoman,
-} from '../../rules/spells';
+  castingClasses,
+  castingHave,
+  castingInfo,
+  freeLabel,
+  mainCaster,
+  preparedWhy,
+  slotsWhy,
+  spellAbilityOf,
+  spellClassOf,
+  spellMathWhy,
+  spellMod,
+} from '../../rules/casting';
+import { classCastAbility, classDef, className, extraEntry } from '../../rules/classes';
+import { spellDCAtk } from '../../rules/cockpit';
+import { amod } from '../../rules/effects';
+import { ordinalLevel, SPELL_DMG_ICON, SPELL_DMG_TYPES, spellFromIndex, spellTier, toRoman } from '../../rules/spells';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
-import type { Spell, SpellDef, SpellLevel } from '../../types';
-import { num, setPath, srch } from '../../util';
+import type { FreeCast, Spell } from '../../types';
+import { fmt, num, setPath } from '../../util';
+import { openSpellPicker } from './SpellPicker';
+
+// ---------- Whose spell, and how it is cast ----------
+// On a sheet with more than one casting class each spell belongs to one of them (Spell.cls, untagged =
+// the main caster) and is cast with that class's ability. Racial, feat and item magic ("innate") may be
+// cast without a slot, n times a rest (Spell.free) — with the ability its trait names (Spell.ab).
+const multiCaster = () => castingClasses().length > 1;
+const AB_SHORT: Record<string, string> = { str: 'STR', dex: 'DEX', con: 'CON', int: 'INT', wis: 'WIS', cha: 'CHA' };
+/** The little "Wizard" / "Innate" / "1/LR" badges on a spell, where they say something. */
+function spellBadgesView(sp: Spell) {
+  const out: ReactNode[] = [];
+  const id = spellClassOf(sp);
+  if (sp.cls && !classDef(sp.cls)) out.push(<span className="sp-own">Innate</span>);
+  else if (multiCaster() && id) out.push(<span className="sp-own">{className(id)}</span>);
+  if (sp.free) out.push(<span className="sp-own sp-free">{freeLabel(sp.free)}</span>);
+  return out.length ? Children.toArray(out) : null;
+}
+
 // Read-only pills built from the spell's own castTag/conc/ritual — owned, editable state (see
 // the tag-picker in spellRowEdit below), not a live DB lookup, so a homebrew spell with no DB
 // entry can carry pills too.
@@ -73,17 +91,18 @@ function spellCardView(sp: Spell, L: number, i: number) {
   return (
     <div
       key={i}
-      className="spell-card"
+      className={`spell-card${S.spellsLocked ? '' : ' editable'}`}
       onClick={() => {
-        ui.spellModal = {
-          L,
-          i,
-        };
+        // Locked: read it. Unlocked: edit it — in a window, so the grid stays as short as when reading.
+        if (S.spellsLocked) ui.spellModal = { L, i };
+        else ui.spellEdit = { L, i };
       }}
+      title={S.spellsLocked ? undefined : 'Tap to edit'}
     >
       <div className="sc-head">
         {dot}
         <span className="sc-name">{sp.name || 'Unnamed spell'}</span>
+        {spellBadgesView(sp)}
       </div>
       {actPill || meta ? (
         <div className="sc-meta">
@@ -121,6 +140,7 @@ export function spellModalView(sp: Spell, L: number) {
         <div className="spell-modal-name">{sp.name || 'Unnamed spell'}</div>
       </div>
       <div className="spell-modal-level">{L === 0 ? 'Cantrip' : ordinalLevel(L) + ' Level'}</div>
+      {spellBadgesView(sp) ? <div className="spell-modal-own">{spellBadgesView(sp)}</div> : null}
       <div className="spell-modal-body">
         <div className="spell-stats">
           <div className="ss-cell">
@@ -220,8 +240,10 @@ const SpellRow = observer(({ sp, L, i }: { sp: Spell; L: number; i: number }) =>
         {lvlSelect}
         <button
           className="del-btn"
+          title="Remove this spell"
           onClick={() => {
             S.spellLevels[L].spells.splice(i, 1);
+            ui.spellEdit = null;
           }}
         >
           ✕
@@ -273,6 +295,7 @@ const SpellRow = observer(({ sp, L, i }: { sp: Spell; L: number; i: number }) =>
           </button>
         ))}
       </div>
+      <SpellOwnEdit sp={sp} L={L} />
       <div className="dmg-edit">
         <Field
           type="text"
@@ -292,6 +315,126 @@ const SpellRow = observer(({ sp, L, i }: { sp: Spell; L: number; i: number }) =>
         value={sp.desc}
       />{' '}
       {detail ? <div className="spell-detail">{detail}</div> : null}
+    </div>
+  );
+});
+// Edit mode: whose spell it is (shown once more than one class casts, or it already belongs to someone
+// else) and "Cast without a slot" — uses per rest, the level it is cast at, its ability, and whether a
+// slot can be spent on it too (Fey Touched: yes; a Tiefling's Hellish Rebuke: no).
+const SpellOwnEdit = observer(({ sp, L }: { sp: Spell; L: number }) => {
+  const classes = castingClasses();
+  const showOwner = classes.length > 1 || (!!sp.cls && sp.cls !== mainCaster());
+  const free = sp.free;
+  if (!showOwner && L === 0 && !free) return null;
+  const setFree = (on: boolean) => {
+    if (on) sp.free = { n: 1, per: 'long', used: 0, noSlot: !classDef(sp.cls || '') && !!sp.cls };
+    else delete sp.free;
+  };
+  return (
+    <div className="spell-own-edit">
+      {showOwner ? (
+        <label className="spell-own-fld">
+          <span>Spell of</span>
+          <Pick
+            value={sp.cls && !classDef(sp.cls) ? 'other' : sp.cls || ''}
+            onPick={v => {
+              if (!v) delete sp.cls;
+              else sp.cls = v;
+            }}
+          >
+            <option value="">{className(mainCaster()) || 'Main caster'}</option>
+            {classes
+              .filter(c => c.classId !== mainCaster())
+              .map(c => (
+                <option key={c.classId} value={c.classId}>
+                  {className(c.classId)}
+                </option>
+              ))}
+            <option value="other">Race, feat or item</option>
+          </Pick>
+        </label>
+      ) : null}
+      {L > 0 || free ? (
+        <button type="button" className={`tagbtn pill-free${free ? ' on' : ''}`} onClick={() => setFree(!free)}>
+          ✦ Cast without a slot
+        </button>
+      ) : null}
+      {free ? (
+        <div className="spell-free-edit">
+          <label className="spell-own-fld">
+            <span>Uses</span>
+            <Field
+              type="number"
+              min="1"
+              max="9"
+              value={num(free.n) || 1}
+              onCommit={v => {
+                free.n = Math.max(1, Math.min(9, num(v) || 1));
+                free.used = Math.min(num(free.used), free.n);
+              }}
+              disabled={free.per === 'will'}
+            />
+          </label>
+          <label className="spell-own-fld">
+            <span>Back on</span>
+            <Pick
+              value={free.per}
+              onPick={v => {
+                free.per = v as FreeCast['per'];
+              }}
+            >
+              <option value="long">a long rest</option>
+              <option value="short">a short rest</option>
+              <option value="will">— at will</option>
+            </Pick>
+          </label>
+          {L > 0 ? (
+            <label className="spell-own-fld">
+              <span>Cast at</span>
+              <Pick
+                value={String(free.lv || L)}
+                onPick={v => {
+                  if (+v === L) delete free.lv;
+                  else free.lv = +v;
+                }}
+              >
+                {Array.from({ length: 10 - L }, (_, k) => L + k).map(k => (
+                  <option key={k} value={String(k)}>{`${ordinalLevel(k)} level`}</option>
+                ))}
+              </Pick>
+            </label>
+          ) : null}
+          <label className="spell-own-fld">
+            <span>Ability</span>
+            <Pick
+              value={sp.ab || ''}
+              onPick={v => {
+                if (v) sp.ab = v;
+                else delete sp.ab;
+              }}
+            >
+              <option value="">{`Class's (${AB_SHORT[spellAbilityOf({ ...sp, ab: undefined })] || '—'})`}</option>
+              {ABILITIES.filter(([k]) => ['int', 'wis', 'cha'].includes(k)).map(([k, n]) => (
+                <option key={k} value={k}>
+                  {n}
+                </option>
+              ))}
+            </Pick>
+          </label>
+          {L > 0 ? (
+            <label className="spell-own-check">
+              <input
+                type="checkbox"
+                checked={!!free.noSlot}
+                onChange={e => {
+                  free.noSlot = e.target.checked;
+                }}
+              />
+              <span>Only this way — no slot can be spent on it</span>
+            </label>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 });
@@ -333,7 +476,14 @@ const MetaCells = observer(({ sp }: { sp: Spell }) => {
 });
 const SpellLevels = observer(() => {
   const locked = S.spellsLocked;
-  const anyContent = S.spellLevels.some(lv => lv.total > 0 || lv.spells.length > 0);
+  const anyContent = S.spellLevels.some(lv => lv.total > 0 || lv.spells.length > 0) || num(S.pact?.total) > 0;
+  // While editing, levels up to the highest one with slots stay visible even when empty (to add to them);
+  // higher, empty ones are left out — their slots can still be set in Build ▸ Customize.
+  let hi = 1;
+  S.spellLevels.forEach((lv, L) => {
+    if (lv.total > 0) hi = Math.max(hi, L);
+  });
+  if (S.pact && num(S.pact.total)) hi = Math.max(hi, num(S.pact.lv));
   return (
     <>
       {locked && !anyContent ? (
@@ -346,66 +496,55 @@ const SpellLevels = observer(() => {
           Your spellbook is empty — unlock to add spells and set slot totals.
         </p>
       ) : (
-        S.spellLevels.map((lv, L) => {
-          // Reading mode skips a level entirely once it has neither slots nor spells — a 1st-level
-          // wizard doesn't need to scroll past eight empty "Level 9" chapters to read their own spells.
-          // Editing mode still shows every level, since that's where slots get set up ahead of time.
-          if (locked && lv.total === 0 && lv.spells.length === 0) return null;
-          const pips =
-            L === 0 ? null : (
-              <>
-                <span className="slot-total">
-                  {'Slots '}
-                  {locked ? (
-                    <b>{lv.total}</b>
-                  ) : (
-                    <Field type="number" min="0" max="9" onCommit={v => setSlotTotal(L, v)} value={lv.total} />
-                  )}
-                </span>
-                <div className="pips">
-                  {Array.from(
-                    {
-                      length: lv.total,
-                    },
-                    (_, i) => (
-                      <button key={i} className={`pip ${i < lv.used ? 'used' : ''}`} onClick={() => tapPip(lv, i)} />
-                    ),
+        [
+          <PactLevel key="pact" />,
+          ...S.spellLevels.map((lv, L) => {
+            const empty = lv.total === 0 && lv.spells.length === 0;
+            if (empty && (locked || L > hi)) return null;
+            const pips =
+              L === 0 ? null : (
+                <>
+                  <span className="slot-total">
+                    {'Slots '}
+                    {locked ? (
+                      <b>{lv.total}</b>
+                    ) : (
+                      <Field type="number" min="0" max="9" onCommit={v => setSlotTotal(L, v)} value={lv.total} />
+                    )}
+                  </span>
+                  <div className="pips">
+                    {Array.from(
+                      {
+                        length: lv.total,
+                      },
+                      (_, i) => (
+                        <button key={i} className={`pip ${i < lv.used ? 'used' : ''}`} onClick={() => tapPip(lv, i)} />
+                      ),
+                    )}
+                  </div>
+                </>
+              );
+            const cards = lv.spells.map((sp, i) => spellCardView(sp, L, i));
+            return (
+              <div key={L} className={`spell-level tier${spellTier(L)}`} id={`spell-ch-${L}`}>
+                <span className="spell-numeral">{L === 0 ? '✦' : toRoman(L)}</span>
+                <div className="spell-level-head">
+                  <h3>{L === 0 ? 'Cantrips' : 'Level ' + L}</h3>
+                  {pips}
+                  {locked ? null : (
+                    <button
+                      type="button"
+                      className="add-btn spell-level-add"
+                      onClick={() => openSpellPicker(L)}
+                      title={`Add ${L === 0 ? 'cantrips' : `${ordinalLevel(L)}-level spells`} from the library`}
+                    >{`+ Add ${L === 0 ? 'cantrip' : 'spell'}`}</button>
                   )}
                 </div>
-              </>
-            );
-          const rowsView = lv.spells.map((sp, i) => {
-            return locked ? spellCardView(sp, L, i) : <SpellRow key={i} sp={sp} L={L} i={i} />;
-          });
-          // Locked mode packs its cards into the responsive grid; edit mode keeps its own full-width
-          // stacked rows (there's no room to spare a text-input-heavy row in a narrow grid column).
-          const rows = locked ? (
-            rowsView.length ? (
-              <div className="tome-grid">{rowsView}</div>
-            ) : null
-          ) : rowsView.length ? (
-            rowsView
-          ) : null;
-          return (
-            <div key={L} className={`spell-level tier${spellTier(L)}`} id={`spell-ch-${L}`}>
-              <span className="spell-numeral">{L === 0 ? '✦' : toRoman(L)}</span>
-              <div className="spell-level-head">
-                <h3>{L === 0 ? 'Cantrips' : 'Level ' + L}</h3>
-                {pips}
+                {cards.length ? <div className="tome-grid">{cards}</div> : null}
               </div>
-              {rows ||
-                (locked ? null : (
-                  <p className="spell-empty">{`No ${L === 0 ? 'cantrips' : 'level ' + L + ' spells'} yet.`}</p>
-                ))}
-              {locked ? null : (
-                <button
-                  className="add-btn"
-                  onClick={() => addSpell(L)}
-                >{`+ Add ${L === 0 ? 'cantrip' : 'spell'}`}</button>
-              )}
-            </div>
-          );
-        })
+            );
+          }),
+        ]
       )}
     </>
   );
@@ -422,9 +561,25 @@ export const SlotTracker = observer(() => {
       L,
     }))
     .filter(x => x.L > 0 && x.lv.total > 0);
+  const pact = S.pact && num(S.pact.total) > 0 ? S.pact : null;
   return (
     <>
-      {levels.length ? (
+      {pact ? (
+        <div className={`cslot-row cslot-pact tier${spellTier(pact.lv)}`}>
+          <span className="cslot-lvl" title="Pact Magic — back on a short rest">{`✦${toRoman(pact.lv)}`}</span>
+          <div className="pips cslot-pips">
+            {Array.from({ length: pact.total }, (_, i) => (
+              <button
+                key={i}
+                className={`pip pact ${i < pact.used ? 'used' : ''}`}
+                onClick={() => tapPip(pact, i)}
+                title={`Pact slot (${ordinalLevel(pact.lv)} level)`}
+              />
+            ))}
+          </div>
+        </div>
+      ) : null}
+      {levels.length || pact ? (
         levels.map(({ lv, L }, ix) => (
           <div key={ix} className={`cslot-row tier${spellTier(L)}`}>
             <span className="cslot-lvl">{toRoman(L)}</span>
@@ -459,7 +614,29 @@ export const SlotTracker = observer(() => {
   );
 });
 
-function tapPip(lv: SpellLevel, i: number) {
+// The Warlock's Pact Magic slots: their own row above the spell levels, all of one level, back on a
+// short rest. Their number and level come from the Warlock level (Build ▸ Customize can take them over).
+const PactLevel = observer(() => {
+  const p = S.pact;
+  if (!p || !num(p.total)) return null;
+  return (
+    <div className={`spell-level spell-pact tier${spellTier(p.lv)}`} id="spell-ch-pact">
+      <span className="spell-numeral">✦</span>
+      <div className="spell-level-head">
+        <h3>{`Pact Slots · ${ordinalLevel(p.lv)} level`}</h3>
+        <div className="pips">
+          {Array.from({ length: num(p.total) }, (_, i) => (
+            <button key={i} className={`pip pact ${i < p.used ? 'used' : ''}`} onClick={() => tapPip(p, i)} />
+          ))}
+        </div>
+      </div>
+      <p className="spell-empty">
+        Back on a short rest. Cast any spell you know of this level or lower with one — Warlock or not.
+      </p>
+    </div>
+  );
+});
+function tapPip(lv: { total: number; used: number }, i: number) {
   lv.used = i < lv.used ? i : i + 1;
 }
 function setSlotTotal(L: number, v: string) {
@@ -474,40 +651,18 @@ function moveSpell(L: number, i: number, to: number) {
   if (to === L) return;
   const [sp] = S.spellLevels[L].spells.splice(i, 1);
   S.spellLevels[to].spells.push(sp);
-}
-function addSpell(L: number) {
-  S.spellLevels[L].spells.push({
-    name: '',
-    prep: false,
-    meta: '',
-    desc: '',
-    castTag: '',
-    conc: false,
-    ritual: false,
-    dmg: '',
-    dmgType: '',
-  });
-  requestAnimationFrame(() => {
-    const rows = document.querySelectorAll<HTMLInputElement>(`#spell-ch-${L} .spell-row input`);
-    rows[rows.length - 1]?.focus();
-  });
+  // The edit window follows the spell to its new level.
+  if (ui.spellEdit && ui.spellEdit.L === L && ui.spellEdit.i === i)
+    ui.spellEdit = { L: to, i: S.spellLevels[to].spells.length - 1 };
 }
 /** A recognised name re-syncs the row with that spell's defaults. */
 function refillSpell(sp: Spell) {
   if (!SPELL_DB[(sp.name || '').trim().toLowerCase()]) return;
   Object.assign(sp, spellFromIndex(sp.name));
 }
-export function spellFromIndex(name: string) {
-  const desc = spellDescDefault(name);
-  const d = spellRulesCallout(desc).damage;
-  return {
-    meta: spellMetaDefault(name),
-    desc,
-    ...spellTagsDefault(name),
-    dmg: d ? d.label : '',
-    dmgType: d ? (d.heal ? 'heal' : spellDmgTypeFromLabel(d.label)) : '',
-  };
-}
+
+export { spellFromIndex };
+
 function togglePrep(e: React.MouseEvent, sp: Spell) {
   e.stopPropagation();
   sp.prep = !sp.prep;
@@ -515,6 +670,38 @@ function togglePrep(e: React.MouseEvent, sp: Spell) {
 const closeSpellModal = () => {
   ui.spellModal = null;
 };
+/** Unlocked Spells tab: one spell's full editor, in a window. */
+export const SpellEditModal = observer(() => {
+  const at = ui.spellEdit;
+  const sp = at ? S.spellLevels[at.L]?.spells[at.i] : null;
+  const close = () => {
+    ui.spellEdit = null;
+  };
+  return (
+    <Modal
+      open={!!sp}
+      onClose={close}
+      className={`modal spell-edit-modal tier${at ? spellTier(at.L) : 0}`}
+      bgId="spellEditModal"
+    >
+      {at && sp ? (
+        <>
+          <div className="fp-head">
+            <h2>{(sp.name || '').trim() || 'New spell'}</h2>
+            <CloseX onClick={close} />
+          </div>
+          <SpellRow sp={sp} L={at.L} i={at.i} />
+          <div className="fp-foot">
+            <span className="fp-added">Changes are saved as you type.</span>
+            <button type="button" className="add-btn" onClick={close}>
+              Done
+            </button>
+          </div>
+        </>
+      ) : null}
+    </Modal>
+  );
+});
 export const SpellModal = observer(() => {
   const at = ui.spellModal;
   const sp = at ? S.spellLevels[at.L]?.spells[at.i] : null;
@@ -553,101 +740,150 @@ const JumpChips = observer(() => (
     })}
   </>
 ));
-const SPELLS_BY_LEVEL = Object.values(SPELL_DB).sort((a, b) => a.lv - b.lv || a.n.localeCompare(b.n));
-/** Searchable spell index: a pick lands in its correct level bucket. */
-const SpellSearch = observer(() => {
-  const [open, setOpen] = useState(false);
-  const [q, setQ] = useState('');
-  const box = useRef<HTMLDivElement>(null);
-  useClickAway(box, open, () => setOpen(false));
-  const ql = q.trim().toLowerCase();
-  const items = open
-    ? SPELLS_BY_LEVEL.filter(e => !ql || srch(e.n).includes(ql) || srch(SP_SCHOOL[e.sc]).includes(ql))
-    : [];
-  const pick = (e: SpellDef) => {
-    S.spellLevels[e.lv].spells.push({ name: e.n, prep: false, ...spellFromIndex(e.n) });
-    setQ('');
-    setOpen(false);
-  };
+function setSpellMod(key: string, k: 'dc' | 'atk', v: string) {
+  const n = Math.max(-10, Math.min(10, num(v)));
+  if (!S.spellMods) S.spellMods = {};
+  const cur = S.spellMods[key] || {};
+  if (!S.spellMods[key]) S.spellMods[key] = {};
+  if (n) S.spellMods[key][k] = n;
+  else delete S.spellMods[key][k];
+  if (!cur.dc && !cur.atk && !Object.keys(S.spellMods[key]).length) delete S.spellMods[key];
+}
+// The main caster's ability is the sheet's own spellcasting ability (a Build ▸ Customize field: picking
+// one here takes it over, ↺ gives it back); another class's lives in its row's overrides.
+function setCasterAbility(classId: string, main: boolean, v: string) {
+  if (main) {
+    S.spellAbility = v;
+    bovClaim('spellAbility');
+    return;
+  }
+  const row = extraEntry(classId);
+  if (!row) return;
+  if (!row.ov) row.ov = {};
+  row.ov.ab = v;
+}
+function resetCasterAbility(classId: string, main: boolean) {
+  if (main) {
+    bovReset('spellAbility');
+    applyBuild();
+    return;
+  }
+  const row = extraEntry(classId);
+  if (row?.ov) delete row.ov.ab;
+}
+// One line per casting class — ability, save DC, attack, and what the class knows or prepares at its level
+// (shown, never enforced). Unlocked, each line's ability and its DC / attack bonuses can be changed.
+const CasterRows = observer(() => {
+  const edit = !S.spellsLocked;
+  const classes = castingClasses();
+  const rows = classes.length
+    ? classes.map(c => ({ ...c, main: c.classId === mainCaster(), key: c.classId }))
+    : [{ classId: '', level: 0, subclass: '', primary: true, main: true, key: 'other' }];
   return (
-    <div style={{ position: 'relative' }} ref={box}>
-      <Field
-        type="text"
-        id="spellSearch"
-        placeholder="Search your spellbook…"
-        autoComplete="off"
-        value={q}
-        onFocus={() => setOpen(true)}
-        onText={v => {
-          setQ(v);
-          setOpen(true);
-        }}
-      />
-      <div id="spellResults" className={`lib-results${open ? ' open' : ''}`}>
-        {!open ? null : items.length ? (
-          items.map((e, i) => (
-            <Fragment key={e.n}>
-              {i === 0 || items[i - 1].lv !== e.lv ? (
-                <div className="grp">{e.lv === 0 ? 'Cantrips' : `${ordinalLevel(e.lv)} Level`}</div>
-              ) : null}
-              <div className={`item tier${spellTier(e.lv)}`} onClick={() => pick(e)}>
-                <span className="sp-badge">{SP_ICON[e.sc] || ''}</span>
-                {` ${e.n}`}
-                <small>{`${SP_SCHOOL[e.sc]}${e.t.endsWith('r') ? ' · ritual' : ''}`}</small>
-              </div>
-            </Fragment>
-          ))
-        ) : (
-          <div className="empty">No matches</div>
-        )}
-      </div>
+    <div className="caster-rows">
+      {rows.map(c => {
+        const info = c.classId ? castingInfo(c.classId, c.level, c.subclass) : null;
+        const have = c.classId ? castingHave(c.classId) : null;
+        const ab = c.main ? S.spellAbility : classCastAbility(c.classId, c.subclass);
+        const { dc, atk } = spellDCAtk(ab || null, c.key);
+        const mod = spellMod(c.key);
+        const taken = c.main ? bovHas('spellAbility') : !!extraEntry(c.classId)?.ov?.ab;
+        const counts =
+          info && have
+            ? [
+                info.cantrips ? `Cantrips ${have.cantrips}/${info.cantrips}` : '',
+                info.known ? `Known ${have.leveled}/${info.known}` : '',
+                info.prep ? `Prepared ${have.prepared}/${info.prep}` : '',
+              ].filter(Boolean)
+            : [];
+        return (
+          <div key={c.key} className={`caster-row${edit ? ' edit' : ''}`}>
+            <span className="caster-name">{c.classId ? `${className(c.classId)} ${c.level}` : 'Spellcasting'}</span>
+            <span className="caster-ab">
+              {edit ? (
+                <>
+                  <Pick
+                    className="caster-ab-pick"
+                    value={ab || ''}
+                    onPick={v => setCasterAbility(c.classId, c.main, v)}
+                    title="The ability this class casts with"
+                  >
+                    <option value="">— none —</option>
+                    {ABILITIES.map(([k, n]) => (
+                      <option key={k} value={k}>
+                        {n}
+                      </option>
+                    ))}
+                  </Pick>
+                  {taken ? (
+                    <button
+                      type="button"
+                      className="mc-reset"
+                      title="Back to the class's own ability"
+                      onClick={() => resetCasterAbility(c.classId, c.main)}
+                    >
+                      ↺
+                    </button>
+                  ) : null}
+                </>
+              ) : (
+                <b>{ABILITIES.find(([k]) => k === ab)?.[1] || '—'}</b>
+              )}
+              {ab ? <span className="sc-abilitymod">{fmt(amod(ab))}</span> : null}
+            </span>
+            <span className="caster-stat">
+              <b>DC</b>
+              {dc ?? '—'}
+            </span>
+            <span className="caster-stat">
+              <b>Atk</b>
+              {atk != null ? fmt(atk) : '—'}
+            </span>
+            {edit ? (
+              <span className="caster-mods">
+                <label title="A flat bonus to this class's spell save DC (an item, a DM's boon)">
+                  <span>DC ±</span>
+                  <Field type="number" min="-10" max="10" value={mod.dc} onCommit={v => setSpellMod(c.key, 'dc', v)} />
+                </label>
+                <label title="A flat bonus to this class's spell attacks">
+                  <span>Atk ±</span>
+                  <Field
+                    type="number"
+                    min="-10"
+                    max="10"
+                    value={mod.atk}
+                    onCommit={v => setSpellMod(c.key, 'atk', v)}
+                  />
+                </label>
+              </span>
+            ) : mod.dc || mod.atk ? (
+              <span className="caster-modnote">
+                {[mod.dc ? `DC ${fmt(mod.dc)}` : '', mod.atk ? `Atk ${fmt(mod.atk)}` : ''].filter(Boolean).join(' · ')}
+              </span>
+            ) : null}
+            {counts.length ? <span className="caster-counts">{counts.join(' · ')}</span> : null}
+            <div className="caster-why">
+              {[
+                ...spellMathWhy(ab, c.key, num(S.profBonus)),
+                c.classId ? preparedWhy(c.classId, c.level, c.subclass) : '',
+              ]
+                .filter(Boolean)
+                .map(w => (
+                  <span key={w}>{w}</span>
+                ))}
+            </div>
+          </div>
+        );
+      })}
+      {slotsWhy() ? <div className="caster-why caster-slots-why">{slotsWhy()}</div> : null}
     </div>
   );
 });
-
 export const SpellsPage = observer(() => (
   <>
     <div className="grimoire">
       <div className="ledger-head">
-        <div className="stat-row">
-          <div className="stat-cell">
-            <div className="sc-label">Spellcasting Class</div>
-            <BindInput path="spellClass" type="text" className="sc-input" placeholder="—" />
-          </div>
-          <div className="stat-cell">
-            <div className="sc-label">Ability Modifier</div>
-            <div className="sc-ability-row">
-              <BindSelect path="spellAbility" className="sc-input">
-                <option value="">— none —</option>
-                <option value="int">Intelligence</option>
-                <option value="wis">Wisdom</option>
-                <option value="cha">Charisma</option>
-              </BindSelect>
-              <span className="sc-abilitymod">{calc('spellAbilityMod')}</span>
-            </div>
-            <div className="sc-hint">Added to the Save DC and Attack to the right.</div>
-          </div>
-          <div className="stat-cell">
-            <div className="sc-label">Save DC</div>
-            <div className="sc-computed">{calc('spellDC')}</div>
-            <div className="sc-hint">
-              <b>8 + Prof + Ability mod.</b>
-              {' Target rolls this or higher to resist your spell.'}
-            </div>
-          </div>
-          <div className="stat-cell">
-            <div className="sc-label">Attack</div>
-            <div className="sc-computed">{calc('spellAtk')}</div>
-            <div className="sc-hint">
-              <b>Prof + Ability mod.</b>
-              {' Your bonus to hit with a spell attack roll.'}
-            </div>
-          </div>
-        </div>
-        <div className="search-row">
-          <div className="search-label">+ Add a spell</div>
-          <SpellSearch />
-        </div>
+        <CasterRows />
         <div className="toolbar-row">
           <button
             className={`lock-toggle${S.spellsLocked ? ' locked' : ''}`}
@@ -665,6 +901,14 @@ export const SpellsPage = observer(() => (
             <JumpChips />
           </div>
         </div>
+        {S.spellsLocked ? null : (
+          <div className="add-spells-row">
+            <button type="button" className="add-btn" id="spellAddBtn" onClick={() => openSpellPicker()}>
+              + Add spells
+            </button>
+            <span className="prep-note">Search the library by name, level or school — or add your own.</span>
+          </div>
+        )}
       </div>
       <p
         className="prep-note"
@@ -672,7 +916,9 @@ export const SpellsPage = observer(() => (
           margin: '8px 4px 0',
         }}
       >
-        Tap a search result to add it at the right level · tap a spell to read its full text · ◆ = slots remaining
+        {S.spellsLocked
+          ? 'Tap a spell to read its full text · ◆ = slots remaining · 🔓 to add spells or change abilities and bonuses'
+          : 'Tap a spell to edit it · ◆ = slots remaining · 🔒 when you are done'}
       </p>
       <div id="spellLevels">
         <SpellLevels />

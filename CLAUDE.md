@@ -235,7 +235,34 @@ scales the sheet down (`zoom`), larger paper prints it at A4 size, centred — s
 Gifts, then Seal and a Ledger) on the wizard's stage classes. Picks write to `S` live through the usual machinery;
 opening takes a `toJS(S)` snapshot that Abandon and Undo restore (always via `restore()` — one action, as `load()`
 does). The stage list is fixed on opening (`ascStages()`). Spells known/prepared come from `SPELLCASTING` in
-`data/classes-races.ts`, shown and never enforced.
+`data/classes-races.ts`, shown and never enforced. The Vitality stage picks which class gains the level (`ASC.cls`,
+`setAscClass()` recomputes the later stages; read it through `ascCls()`); a class joined there that picks its subclass at
+1st level holds it in `ASC.sub` until the Seal.
+
+**Multiclassing** (`rules/classes.ts`): the first class stays in `classId`/`subclass`; every other class is a row in
+`S.multiclass` (`{classId, level, subclass, skills?}`, optional — written only once a second class is added). **`S.level`
+is the total character level**; the first class's own level is what the others leave (`primaryLevel()`). Read class
+levels through `charClasses()`/`classLevel(id)`, never `S.level`, for anything a class level drives: a feature's level
+tables, `usesScale:'level'` and the `LVL` token read its own class's level (`featureLevel(f)` — `allFx()` stamps it on
+each effect as `lvl`, `withLevel()` scopes it for formulas); the proficiency bonus, XP and race traits stay on `S.level`.
+ASIs of another class are keyed `'<classId>:<L>'` in `S.asi` (`asiKey()`). Hit dice pool by die size (`hdPools()`; the
+first class's die keeps `S.hdUsed`, others `S.hdSpent[die]`). Add/level/remove classes only via `addClass`,
+`setExtraLevel`, `removeClass`, `gainClassLevel`, `addCustomClass` (`rules/build.ts`); prerequisites (`MC_PREREQ`) and
+multiclass proficiencies (`MC_PROFS`) are in `data/classes-races.ts`, shown and never enforced. A row's `ov`
+(`ClassOverrides`: name, hit die, caster type, ability, saves it adds) takes over its defaults; a **custom class**
+(`classId` `'custom-…'`, a DM's story class) is defined only by its `ov` — read any class through `classDef(id)` /
+`className(id)`, not `CLASSES`. The first class's caster type is the `castType` build field; a hit-dice line typed
+in Build ▸ Customize is the pool as typed.
+
+**Spellcasting across classes** (`rules/casting.ts`): slots are the class's own table with one Spellcasting class, else
+the Multiclass Spellcaster table at the combined caster level (full + ⌊half/2⌋ + ⌈artificer/2⌉ + ⌊third/3⌋; Eldritch
+Knight / Arcane Trickster are `third`, from the subclass). **Pact Magic is its own pool, `S.pact` `{total, used, lv}`**
+(the `pact` build field; back on a short rest). A slot is named by a ref: 1–9 or `PACT_SLOT` (`rules/slots.ts`
+`slotPool()`). Each spell belongs to a class (`Spell.cls`; untagged = `mainCaster()`) and is cast with its ability
+(`spellAbilityOf()`, `spellDCAtk(sp)`), plus that class's flat bonuses in `S.spellMods[classId]` (`{dc, atk}`). **Slot-free casting**: `Spell.free` `{n, per:'long'|'short'|'will', used, lv?,
+noSlot?}` (racial, feat or item magic, Mystic Arcanum), with `Spell.ab` for its ability; rests reset it. A library row's
+`spells` (`LibSpell`) are added as such spells when its card is added from the library (`rules/innate.ts`
+`grantLibSpells`, linked by `Spell.grant`, removed with the card) — existing sheets are never changed on load.
 
 **Migrations**: `load()` always runs `migrateAll()`. When changing the shape of persisted state, add a migration and a
 case to `src/test/sheet.test.ts`.

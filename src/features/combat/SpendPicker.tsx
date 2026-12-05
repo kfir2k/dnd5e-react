@@ -5,6 +5,7 @@ import { costSource } from '../../rules/features';
 import {
   canBurnSlot,
   canCreateSlot,
+  castingSlotLevels,
   pointsLeft,
   recoverFits,
   recoverLimit,
@@ -79,15 +80,15 @@ const SlotOpts = observer(({ f, i, close }: Props) => {
       <div className="mode-opts">
         {levels.map(x => (
           <button
-            key={x.L}
+            key={x.ref}
             type="button"
             className={`sel-opt${x.left > 0 ? '' : ' over'}`}
             onClick={() => {
               close();
-              useWithSlot(i, x.L);
+              useWithSlot(i, x.ref);
             }}
           >
-            <span>{`${ordinalLevel(x.L)} level · ${slotDiceAt(sd, x.L)}${sd.type ? ` ${sd.type}` : ''}`}</span>
+            <span>{`${x.pact ? 'Pact slot · ' : ''}${ordinalLevel(x.L)} level · ${slotDiceAt(sd, x.L)}${sd.type ? ` ${sd.type}` : ''}`}</span>
             <small>
               {sd.vs ? `${slotDiceAt(sd, x.L, true)} vs ${sd.vs} · ` : ''}
               {`${x.left} of ${x.total} left`}
@@ -103,7 +104,7 @@ const RecoverOpts = observer(({ f, i, close }: Props) => {
   const [pick, setPick] = useState<Record<number, number>>({});
   const max = recoverMaxLv(f);
   const lim = recoverLimit(f);
-  const levels = slotLevels().filter(x => x.L <= max && x.used > 0);
+  const levels = castingSlotLevels().filter(x => x.L <= max && x.used > 0);
   const total = Object.entries(pick).reduce((a, [L, n]) => a + ('slots' in lim ? n : +L * n), 0);
   const cap = 'slots' in lim ? lim.slots : lim.levels;
   const step = (L: number, d: number) => {
@@ -155,7 +156,7 @@ const RecoverOpts = observer(({ f, i, close }: Props) => {
 
 const ConvertOpts = observer(({ f, i }: Omit<Props, 'close'>) => {
   const costs = f.slotConvert || [];
-  const levels = slotLevels();
+  const levels = castingSlotLevels();
   return (
     <>
       <p className="prep-note">{`${pointsLeft(f)} of ${num(f.usesMax)} ${f.title} left.`}</p>

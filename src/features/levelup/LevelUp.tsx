@@ -5,7 +5,7 @@ import { gi, replay, useEscape } from '../../components/common';
 import { dialogOpen, uiConfirm } from '../../components/dialogs';
 import { Field, Pick } from '../../components/fields';
 import { FeatField, openSuggest, suggestOpen } from '../../components/suggest';
-import { ABILITIES, CLASS_COLOR, CLASS_ICON, CLASSES, SUBCLASS_TYPE_LABEL } from '../../data/classes-races';
+import { ABILITIES, CLASS_COLOR, CLASS_ICON, CLASSES, MC_PROFS, SUBCLASS_TYPE_LABEL } from '../../data/classes-races';
 import { RACE_LIB } from '../../data/libraries';
 import { SP_SCHOOL, SPELL_DB } from '../../data/spells';
 import {
@@ -19,6 +19,17 @@ import {
   raceDisplayName,
 } from '../../rules/build';
 import { subclassNamesForClass } from '../../rules/buildSub';
+import {
+  charClasses,
+  classDef,
+  classIdByName,
+  classLine,
+  className,
+  extraEntry,
+  isMulticlass,
+  multiclassUnmet,
+  prereqText,
+} from '../../rules/classes';
 import { amod, raceInfo, score } from '../../rules/effects';
 import { raceEntryIsMine } from '../../rules/features';
 import {
@@ -49,10 +60,14 @@ import {
   ascCancel,
   ascCanUndo,
   ascCheckRecovery,
+  ascClassLevel,
+  ascCls,
   ascDiscard,
   ascDone,
+  ascHeadLine,
   ascResume,
   ascSeal,
+  ascSub,
   ascUndo,
   ascUndoDismiss,
   canAscend,
@@ -63,10 +78,11 @@ import {
   openLevelUp,
   readout,
   STAGE_META,
+  setAscClass,
   spellsLearned,
 } from './ascension';
 export function levelUpHpLineView() {
-  const c = CLASSES[S.classId];
+  const c = classDef(ascCls());
   if (!c) return null;
   const hd = c.hd,
     conMod = amod('con');
@@ -85,9 +101,11 @@ export function levelUpHpLineView() {
 // real estate. Still reads/writes straight through asiEntry/asiLinkedFeat/syncAsiFeat, exactly
 // like the Build tab's own renderAsiCard — a Feat picked here is the same live-linked Features-tab
 // entry, just wrapped in different markup.
-export function levelUpAsiCardsView(newLevel: number) {
+// newLevel = the class level the ASI comes with; cls = whose (multiclass: '4' and 'wizard:4' are different picks).
+export function levelUpAsiCardsView(newLevel: number, cls: string = S.classId) {
   const at = {
       L: newLevel,
+      cls,
     },
     e = asiEntry(at);
   return (
@@ -268,8 +286,16 @@ export function levelUpPoolPickerView(ent: LibEntry, newLevel: number) {
 // tappable as a class feature instead of being read-only reminder text. Heritage traits aren't
 // "new" at this level (most were already active), so they get their own section rather than being
 // folded into "What You Gain" — but they're no longer hidden behind a collapsed toggle either.
-export function levelUpGainView(newLevel: number, plan: any[], raceFeats: LibEntry[]) {
-  const cards = plan.map(p => levelUpFeatCardView(p, newLevel));
+// classLevel / heading: the levelling class's new level (pool caps follow it) and "at Level N" or, on a
+// multiclass sheet, "as a Wizard 3".
+export function levelUpGainView(
+  newLevel: number,
+  plan: any[],
+  raceFeats: LibEntry[],
+  classLevel: number = newLevel,
+  heading = `What You Gain at Level ${newLevel}`,
+) {
+  const cards = plan.map(p => levelUpFeatCardView(p, classLevel));
   const ri = raceInfo();
   const raceCards = ri
     ? raceFeats.map(e =>
@@ -284,7 +310,7 @@ export function levelUpGainView(newLevel: number, plan: any[], raceFeats: LibEnt
     : null;
   return (
     <>
-      <h4>{`What You Gain at Level ${newLevel}`}</h4>
+      <h4>{heading}</h4>
       {plan.length ? (
         <div className="lvlup-featgrp">{cards}</div>
       ) : (
@@ -315,24 +341,31 @@ export function levelUpGainView(newLevel: number, plan: any[], raceFeats: LibEnt
 }
 function setHpMode(mode: string) {
   ASC.hpMode = mode;
-  if (mode === 'roll' && ASC.hpRoll == null) ASC.hpRoll = levelUpHitDieAvg(CLASSES[S.classId]?.hd || 8);
+  if (mode === 'roll' && ASC.hpRoll == null) ASC.hpRoll = levelUpHitDieAvg(classDef(ascCls())?.hd || 8);
 }
+// The subclass of the class gaining the level: the first class's own fields, another class's row, or —
+// for a class joined in this Level Up, which has no row until the Seal — held in ASC.sub till then.
 function pickSubclass(n: string) {
-  S.subclass = n;
-  S.subclassClassId = S.classId;
-  applyBuild();
+  const cls = ascCls();
+  if (cls === S.classId) {
+    S.subclass = n;
+    S.subclassClassId = S.classId;
+    applyBuild();
+  } else {
+    const row = extraEntry(cls);
+    if (row) {
+      row.subclass = n;
+      applyBuild();
+    } else ASC.sub = n;
+  }
   flashVeil();
 }
 function addGranted(key: string) {
   const ent = grantLibEntry(key);
   if (!ent) return;
-  const plan = grantedPlan(levelUpNewLevel()).find(p => p.key === key);
-  quickAddFeature(
-    ent,
-    plan ? plan.source : { kind: 'class', classId: S.classId, className: CLASSES[S.classId]?.name },
-    key,
-    plan?.lib,
-  );
+  const cls = ascCls();
+  const plan = grantedPlan(levelUpNewLevel(), cls, ASC.sub).find(p => p.key === key);
+  quickAddFeature(ent, plan ? plan.source : { kind: 'class', classId: cls, className: className(cls) }, key, plan?.lib);
 }
 function togglePoolPick(key: string, on: boolean) {
   if (on) {
@@ -484,6 +517,66 @@ function Head({ eyebrow, title, lede }: { eyebrow: string; title: string; lede?:
   );
 }
 
+// Which class gains this level: any class the character has, or a new one (multiclassing). The class's
+// prerequisites — and those of every class already taken — are shown, never enforced.
+const ClassPick = observer(() => {
+  const cur = ascCls();
+  const have = charClasses();
+  const joining = !have.some(c => c.classId === cur);
+  const unmet = joining ? multiclassUnmet(cur, score) : [];
+  const brings = joining ? MC_PROFS[cur] : null;
+  const pickNew = () =>
+    openSuggest({
+      label: 'Multiclass into…',
+      items: Object.keys(CLASSES)
+        .filter(id => !have.some(c => c.classId === id))
+        .map(id => ({
+          n: CLASSES[id].name,
+          d: [multiclassUnmet(id, score).length ? '⚠' : '', prereqText(id)].filter(Boolean).join(' '),
+        })),
+      value: '',
+      onCommit: v => {
+        const id = classIdByName(v);
+        if (id) setAscClass(id);
+      },
+    });
+  return (
+    <div className="asc-clspick">
+      <div className="asc-clspick-lbl">Gaining a level in</div>
+      <div className="lvlup-pills asc-pills">
+        {have.map(c => (
+          <button
+            key={c.classId}
+            type="button"
+            className={`asc-cls-pill ${cur === c.classId ? 'on' : ''}`}
+            onClick={() => setAscClass(c.classId)}
+          >{`${className(c.classId)} ${c.level} → ${c.level + 1}`}</button>
+        ))}
+        {joining ? (
+          <button type="button" className="asc-cls-pill on" onClick={pickNew}>{`${className(cur)} 1`}</button>
+        ) : null}
+        <button type="button" className="asc-cls-pill" onClick={pickNew}>
+          ＋ New class…
+        </button>
+      </div>
+      {unmet.length ? (
+        <p className="prep-note asc-clspick-warn">{`⚠ Multiclassing usually needs ${unmet.join(' · ')}`}</p>
+      ) : null}
+      {brings ? (
+        <p className="prep-note asc-clspick-note">
+          {[
+            brings.profs.length ? `Brings: ${brings.profs.join(', ')}` : 'Brings no new proficiencies',
+            brings.choice ? `+ ${brings.choice}` : '',
+            brings.skill ? `+ ${brings.skill} skill (pick it on the Skills tab)` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        </p>
+      ) : null}
+    </div>
+  );
+});
+
 const VitalityScene = observer(({ hd }: { hd: number }) => {
   const avg = levelUpHitDieAvg(hd);
   const shown = ASC.face ?? (ASC.hpMode === 'roll' ? hpRollValue() : null);
@@ -491,6 +584,7 @@ const VitalityScene = observer(({ hd }: { hd: number }) => {
   return (
     <>
       <Head eyebrow="Vitality" title="Your Vitality Grows" lede={`Roll your d${hd} — or take the steady average.`} />
+      <ClassPick />
       <button
         type="button"
         id="ascDie"
@@ -560,14 +654,16 @@ const AbilityStrip = observer(() => {
 const PowerScene = observer(() => (
   <>
     <Head eyebrow="Power" title="Choose Your Reward" lede="Sharpen what you are, or learn something new." />
-    <div className="asc-panel lvlup-sec-asi">{levelUpAsiCardsView(ASC.newLevel)}</div>
+    <div className="asc-panel lvlup-sec-asi">{levelUpAsiCardsView(ascClassLevel(), ascCls())}</div>
     <AbilityStrip />
   </>
 ));
 
 const PathScene = observer(({ c }: { c: ClassDef }) => {
-  const names = subclassNamesForClass(S.classId);
-  const typeLabel = SUBCLASS_TYPE_LABEL[S.classId] || 'Subclass';
+  const cls = ascCls();
+  const names = subclassNamesForClass(cls);
+  const typeLabel = SUBCLASS_TYPE_LABEL[cls] || 'Subclass';
+  const chosen = ascSub();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (ref.current) wizTiltInit(ref.current);
@@ -585,12 +681,12 @@ const PathScene = observer(({ c }: { c: ClassDef }) => {
             <button
               key={n}
               type="button"
-              className={`asc-path wiz-tilt${S.subclass === n ? ' on' : ''}`}
+              className={`asc-path wiz-tilt${chosen === n ? ' on' : ''}`}
               onClick={() => pickSubclass(n)}
             >
               <span className="wiz-glare" />
               <span className="asc-path-n">{n}</span>
-              {S.subclass === n ? <span className="asc-path-chosen">✓ Chosen</span> : null}
+              {chosen === n ? <span className="asc-path-chosen">✓ Chosen</span> : null}
             </button>
           ))}
         </div>
@@ -680,18 +776,24 @@ const GiftsScene = observer(() => {
   // `l`), but its pick cap keeps growing at later levels (e.g. Invocations at 5/7/9/12/15/18) —
   // resurface its card (picker included) at each of those growth levels too, not just the level
   // it first appeared, or the extra picks it allows would never get a place to be made.
-  const plan = grantedPlan(L).filter(p => {
-    const capGrowth = p.ent.pickCap && p.ent.pickCap[L] != null;
-    if (p.lib === 'feature') return num(p.ent.l) === L || capGrowth;
-    if (p.lib === 'race') return num(p.ent.l ?? 1) === L || capGrowth;
+  // Class features are new at the levelling class's own level (multiclass); race traits at the character's.
+  const cls = ascCls(),
+    CL = ascClassLevel(cls);
+  const plan = grantedPlan(L, cls, ASC.sub).filter(p => {
+    if (p.lib === 'feature') {
+      if (p.source.classId !== cls) return false;
+      return num(p.ent.l) === CL || (p.ent.pickCap && p.ent.pickCap[CL] != null);
+    }
+    if (p.lib === 'race') return num(p.ent.l ?? 1) === L || (p.ent.pickCap && p.ent.pickCap[L] != null);
     return false;
   });
   const ri = raceInfo();
   const raceFeats = ri ? RACE_LIB.filter(e => raceEntryIsMine(e) && num(e.l || 1) <= num(S.level)) : [];
+  const heading = isMulticlass() || cls !== S.classId ? `What You Gain as ${className(cls)} ${CL}` : undefined;
   return (
     <>
       <Head eyebrow="Gifts" title="What the Level Brings" lede="Tap a gift to add it to your Features." />
-      <div className="asc-panel asc-gifts lvlup-sec-heritage">{levelUpGainView(L, plan, raceFeats)}</div>
+      <div className="asc-panel asc-gifts lvlup-sec-heritage">{levelUpGainView(L, plan, raceFeats, CL, heading)}</div>
     </>
   );
 });
@@ -724,7 +826,7 @@ const LedgerScene = observer(() => {
         <span className="lvlup-crest-ring" />
         {CLASS_ICON[S.classId] ? gi(CLASS_ICON[S.classId], 'lvlup-crest-icon', CLASS_COLOR[S.classId]) : null}
       </div>
-      <Head eyebrow="Ascended" title={`${c?.name || ''} ${a.level}`.trim()} />
+      <Head eyebrow="Ascended" title={isMulticlass() ? classLine() : `${c?.name || ''} ${a.level}`.trim()} />
       <div className="asc-panel asc-ledger" id="ascLedger">
         <table>
           <tbody>
@@ -829,11 +931,11 @@ const Scene = observer(() => {
     return <Head eyebrow="Level Up" title="Level 20" lede="Already at level 20 — nowhere further to go." />;
   switch (ASC.stages[ASC.stage]) {
     case 'vitality':
-      return <VitalityScene hd={c.hd} />;
+      return <VitalityScene hd={(classDef(ASC.cls) || c).hd} />;
     case 'power':
       return <PowerScene />;
     case 'path':
-      return <PathScene c={c} />;
+      return <PathScene c={classDef(ASC.cls) || c} />;
     case 'arcana':
       return <ArcanaScene />;
     default:
@@ -895,7 +997,7 @@ const AscensionShell = observer(() => {
       />
       <div className="wiz-topbar">
         <div className="wiz-tag">
-          <span>{c ? `${c.name} ${num(ASC.before?.level ?? S.level)} → ${ASC.newLevel}` : 'Level Up'}</span>
+          <span>{c ? ascHeadLine() : 'Level Up'}</span>
           {' · '}
           <b>{tag}</b>
         </div>

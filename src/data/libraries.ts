@@ -1175,9 +1175,9 @@ export const RACE_LIB: LibEntry[] =[
  {n:'Mask of the Wild (Wood Elf)',g:'Elf',d:'Hide even when only lightly obscured by natural foliage, rain, snow, mist, or other natural phenomena.'},
  {n:'Superior Darkvision (Drow)',g:'Elf',d:'Darkvision out to 120 ft.'},
  {n:'Sunlight Sensitivity (Drow)',g:'Elf',d:'Disadvantage on attack rolls and Perception checks that rely on sight in direct sunlight.'},
- {n:'Drow Magic (Drow)',g:'Elf',l:1,d:'Know the Dancing Lights cantrip (CHA).'},
- {n:'Drow Magic — Faerie Fire (Drow)',g:'Elf',l:3,d:'Cast Faerie Fire once per long rest (CHA), no spell slot required.'},
- {n:'Drow Magic — Darkness (Drow)',g:'Elf',l:5,d:'Cast Darkness once per long rest (CHA), no spell slot required.'},
+ {n:'Drow Magic (Drow)',g:'Elf',l:1,d:'Know the Dancing Lights cantrip (CHA).',spells:[{s:'Dancing Lights',ab:'cha'}]},
+ {n:'Drow Magic — Faerie Fire (Drow)',g:'Elf',l:3,d:'Cast Faerie Fire once per long rest (CHA), no spell slot required.',spells:[{s:'Faerie Fire',ab:'cha',noSlot:true}]},
+ {n:'Drow Magic — Darkness (Drow)',g:'Elf',l:5,d:'Cast Darkness once per long rest (CHA), no spell slot required.',spells:[{s:'Darkness',ab:'cha',noSlot:true}]},
  // Halfling
  {n:'Lucky',g:'Halfling',d:'Reroll a 1 on an attack roll, ability check, or saving throw — must use the new roll.'},
  {n:'Brave',g:'Halfling',d:'Advantage on saving throws against being frightened.'},
@@ -1208,9 +1208,9 @@ export const RACE_LIB: LibEntry[] =[
  // Tiefling
  {n:'Darkvision',g:'Tiefling',d:'See in dim light within 60 ft. as if bright, and in darkness as if dim (no color).'},
  {n:'Hellish Resistance',g:'Tiefling',d:'Resistance to fire damage.'},
- {n:'Infernal Legacy',g:'Tiefling',l:1,d:'Know the Thaumaturgy cantrip (CHA).'},
- {n:'Infernal Legacy — Hellish Rebuke',g:'Tiefling',l:3,d:'Cast Hellish Rebuke (as a 2nd-level spell) once per long rest (CHA), no spell slot required.'},
- {n:'Infernal Legacy — Darkness',g:'Tiefling',l:5,d:'Cast Darkness once per long rest (CHA), no spell slot required.'},
+ {n:'Infernal Legacy',g:'Tiefling',l:1,d:'Know the Thaumaturgy cantrip (CHA).',spells:[{s:'Thaumaturgy',ab:'cha'}]},
+ {n:'Infernal Legacy — Hellish Rebuke',g:'Tiefling',l:3,d:'Cast Hellish Rebuke (as a 2nd-level spell) once per long rest (CHA), no spell slot required.',spells:[{s:'Hellish Rebuke',lv:2,ab:'cha',noSlot:true}]},
+ {n:'Infernal Legacy — Darkness',g:'Tiefling',l:5,d:'Cast Darkness once per long rest (CHA), no spell slot required.',spells:[{s:'Darkness',ab:'cha',noSlot:true}]},
  // Aarakocra
  {n:'Flight',g:'Aarakocra',d:'Fly speed equal to your walking speed (light or no armor).'},
  {n:'Talons',g:'Aarakocra',d:'Unarmed strikes with your talons deal 1d6 slashing damage.'},

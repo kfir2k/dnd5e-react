@@ -1,5 +1,6 @@
 import { CLASSES } from '../data/classes-races';
 import { computedBaseAC } from '../rules/attacks';
+import { isMulticlass, classLine as multiClassLine } from '../rules/classes';
 import { fxStat, raceInfo } from '../rules/effects';
 import { inForm } from '../rules/forms';
 import { calc } from '../rules/hud';
@@ -48,10 +49,24 @@ export interface PartyCard {
   enc?: { init: number; round: number };
 }
 
+/** Slot rows by spell level, pact slots folded into theirs: [level, left, total]. */
+function mergedSlots(): [number, number, number][] {
+  const by = new Map<number, [number, number, number]>();
+  for (const s of slotLevels()) {
+    const r = by.get(s.L) || [s.L, 0, 0];
+    r[1] += Math.max(0, s.left);
+    r[2] += s.total;
+    by.set(s.L, r);
+  }
+  return [...by.values()].sort((a, b) => a[0] - b[0]);
+}
+
 /** Class line: structured when the build knows the class, the header's free text otherwise. */
 function classLine() {
   const c = CLASSES[S.classId];
   if (!c) return (S.classLevel || '').trim();
+  // Multiclass: "Fighter 5 / Wizard 3" (subclasses would make it too long for the card).
+  if (isMulticlass()) return multiClassLine();
   const sub = (S.subclass || '').trim();
   return `${c.name} ${num(S.level) || 1}${sub ? ` · ${sub}` : ''}`;
 }
@@ -85,7 +100,8 @@ export function buildCard(): PartyCard {
     pi: num(calc('passiveIns')),
     pv: num(calc('passiveInv')),
     dc: num(calc('spellDC')),
-    slots: slotLevels().map(s => [s.L, Math.max(0, s.left), s.total]),
+    // Pact slots are counted in at their level: the card format (v1) has one row per spell level.
+    slots: mergedSlots(),
     conds: (S.states || []).map(s => (s.key === 'exhaustion' ? `${s.name} ${num(s.lvl) || 1}` : s.name)),
     active: (S.features || []).filter(f => f.toggle && f.on && (f.title || '').trim()).map(f => f.title.trim()),
     conc: S.concentration?.name || '',

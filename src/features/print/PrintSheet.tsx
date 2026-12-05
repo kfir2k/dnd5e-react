@@ -6,7 +6,9 @@ import { ABILITIES, CLASSES, SKILLS } from '../../data/classes-races';
 import { splitMeta } from '../../data/spells';
 import { buildCard } from '../../party/card';
 import { atkSummary } from '../../rules/attacks';
-import { hdCount } from '../../rules/build';
+import { abbr3, hdCount, rulesHitDice } from '../../rules/build';
+import { castingClasses, freeLabel, mainCaster } from '../../rules/casting';
+import { classCastAbility, className } from '../../rules/classes';
 import { spellDCAtk, spellIsConc } from '../../rules/cockpit';
 import { amod, effSkill, fxSaveProf, score } from '../../rules/effects';
 import { saveTotal, skillTotal } from '../../rules/tempMods';
@@ -223,7 +225,7 @@ const MainPage = observer(({ feats }: { feats: Feature[] }) => {
             <Box label="Hit Dice" className="ps-hd">
               <div className="ps-hpmax">
                 <span>Total</span>
-                <b>{hd.n ? `${hd.n}${hd.die}` : txt(S.hdTotal)}</b>
+                <b>{hd.n ? rulesHitDice() : txt(S.hdTotal)}</b>
               </div>
             </Box>
             <Box label="Death Saves" className="ps-death">
@@ -354,17 +356,25 @@ const SpellsPage = observer(() => {
   const { dc, atk } = spellDCAtk();
   const ab = ABILITIES.find(([k]) => k === S.spellAbility)?.[1] || '';
   const cls = txt(S.spellClass) || CLASSES[S.classId]?.name || '';
+  // Two or more casting classes: each box holds every class's value, in the same order as the names.
+  const casters = castingClasses();
+  const multi = casters.length > 1;
+  const per = casters.map(c => {
+    const a = c.classId === mainCaster() ? S.spellAbility : classCastAbility(c.classId, c.subclass);
+    return { a, ...spellDCAtk(a || null) };
+  });
+  const pact = S.pact && num(S.pact.total) > 0 ? S.pact : null;
   return (
     <div className="ps-page ps-spells">
-      <Head nameLabel="Spellcasting Class" name={cls}>
+      <Head nameLabel="Spellcasting Class" name={multi ? casters.map(c => className(c.classId)).join(' / ') : cls}>
         <Box label="Spellcasting Ability" className="ps-big">
-          {ab}
+          {multi ? per.map(p => abbr3(p.a || 'int')).join(' · ') : ab}
         </Box>
         <Box label="Spell Save DC" className="ps-big">
-          {dc ?? ''}
+          {multi ? per.map(p => p.dc ?? '—').join(' · ') : (dc ?? '')}
         </Box>
         <Box label="Spell Attack Bonus" className="ps-big">
-          {atk != null ? fmt(atk) : ''}
+          {multi ? per.map(p => (p.atk != null ? fmt(p.atk) : '—')).join(' · ') : atk != null ? fmt(atk) : ''}
         </Box>
       </Head>
       <div className="ps-scols">
@@ -383,8 +393,12 @@ const SpellsPage = observer(() => {
                     ) : (
                       <>
                         <span className="ps-sl-slot">
-                          <b>{num(lv?.total) || ''}</b>
-                          <small>Slots Total</small>
+                          <b>
+                            {pact && pact.lv === L
+                              ? `${num(lv?.total) ? `${num(lv?.total)} + ` : ''}${pact.total}✦`
+                              : num(lv?.total) || ''}
+                          </b>
+                          <small>{pact && pact.lv === L ? 'Slots Total (✦ pact)' : 'Slots Total'}</small>
                         </span>
                         <span className="ps-sl-slot ps-sl-spent">
                           <small>Slots Expended</small>
@@ -397,7 +411,11 @@ const SpellsPage = observer(() => {
                       const sp = list[i];
                       const [t, rg] = sp ? splitMeta(sp.meta) : ['', ''];
                       const tags = sp
-                        ? [sp.conc || spellIsConc(sp) ? 'C' : '', sp.ritual ? 'R' : ''].filter(Boolean)
+                        ? [
+                            sp.conc || spellIsConc(sp) ? 'C' : '',
+                            sp.ritual ? 'R' : '',
+                            sp.free ? freeLabel(sp.free) : '',
+                          ].filter(Boolean)
                         : [];
                       return (
                         <li key={i}>

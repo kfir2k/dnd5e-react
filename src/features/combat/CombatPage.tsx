@@ -1,6 +1,6 @@
 import { observer } from 'mobx-react-lite';
 import { intersperse } from '../../components/common';
-import { hdCount } from '../../rules/build';
+import { hdCount, hdPools, hdSpend } from '../../rules/build';
 import { ck } from '../../rules/cockpit';
 import { calc } from '../../rules/hud';
 import { S } from '../../store/state';
@@ -108,30 +108,48 @@ export const CombatPage = observer(() => {
           </div>
           <div className="panel">
             <h2>Hit Dice</h2>
-            <div className="hd-row">
-              <span className="stat-label">Hit Dice Left</span>
-              <span className="big">{calc('hd')}</span>
-              <div className="hp-btns">
-                <button
-                  className="hp-btn dmg"
-                  id="hdSpend"
-                  onClick={() => {
-                    S.hdUsed = Math.min(hdCount().n, num(S.hdUsed) + 1);
-                  }}
-                >
-                  −
-                </button>
-                <button
-                  className="hp-btn heal"
-                  id="hdRegain"
-                  onClick={() => {
-                    S.hdUsed = Math.max(0, num(S.hdUsed) - 1);
-                  }}
-                >
-                  +
-                </button>
+            {hdPools().length > 1 ? (
+              // Multiclass with different hit dice: one row per die size, spent separately.
+              hdPools().map(p => (
+                <div key={p.die} className="hd-row">
+                  <span className="stat-label">{`Hit Dice Left (${p.die})`}</span>
+                  <span className="big">{`${p.n - p.used}/${p.n}${p.die}`}</span>
+                  <div className="hp-btns">
+                    <button className="hp-btn dmg" onClick={() => hdSpend(p.die, 1)}>
+                      −
+                    </button>
+                    <button className="hp-btn heal" onClick={() => hdSpend(p.die, -1)}>
+                      +
+                    </button>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="hd-row">
+                <span className="stat-label">Hit Dice Left</span>
+                <span className="big">{calc('hd')}</span>
+                <div className="hp-btns">
+                  <button
+                    className="hp-btn dmg"
+                    id="hdSpend"
+                    onClick={() => {
+                      S.hdUsed = Math.min(hdCount().n, num(S.hdUsed) + 1);
+                    }}
+                  >
+                    −
+                  </button>
+                  <button
+                    className="hp-btn heal"
+                    id="hdRegain"
+                    onClick={() => {
+                      S.hdUsed = Math.max(0, num(S.hdUsed) - 1);
+                    }}
+                  >
+                    +
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
             <p
               className="prep-note"
               style={{

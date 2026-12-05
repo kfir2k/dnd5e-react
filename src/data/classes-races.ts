@@ -123,6 +123,56 @@ export const FULL_SLOTS: number[][] =[[],
   [2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,2],
   [4,3,3,3,2,1],[4,3,3,3,2,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1,1],
   [4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1,1],[4,3,3,3,3,1,1,1,1],[4,3,3,3,3,2,1,1,1],[4,3,3,3,3,2,2,1,1]];
+// ---------- Multiclassing (wikidot-cache/rules/multiclassing.md) ----------
+// The SRD's Multiclassing Prerequisites table: every group must be met, a group is met by ANY of its
+// [ability, minimum] pairs — Fighter is "Strength 13 or Dexterity 13", Monk "Dexterity 13 and Wisdom 13".
+// Artificer from its own class page; Blood Hunter states none, so it has no entry.
+export const MC_PREREQ: Record<string, [string, number][][]> = {
+  artificer:[[['int',13]]],
+  barbarian:[[['str',13]]],
+  bard:[[['cha',13]]],
+  cleric:[[['wis',13]]],
+  druid:[[['wis',13]]],
+  fighter:[[['str',13],['dex',13]]],
+  monk:[[['dex',13]],[['wis',13]]],
+  paladin:[[['str',13]],[['cha',13]]],
+  ranger:[[['dex',13]],[['wis',13]]],
+  rogue:[[['dex',13]]],
+  sorcerer:[[['cha',13]]],
+  warlock:[[['cha',13]]],
+  wizard:[[['int',13]]],
+};
+// The SRD's Multiclassing Proficiencies table: what a class grants when it is NOT your first class.
+// profs = PROFICIENCIES names (added as chips); skill = how many skill picks it adds, from the class's
+// own list (Bard: any skill); choice = a pick the player makes themselves (the Bard's instrument).
+// Artificer's row is from secondary sources (see the cache file's notes).
+export interface McProfs { profs: string[]; skill?: number; choice?: string }
+const MC_ARMOR = ['Light Armor','Medium Armor','Shields'];
+const MC_WEAPONS = ['Simple Weapons','Martial Weapons'];
+export const MC_PROFS: Record<string, McProfs> = {
+  artificer:{profs:[...MC_ARMOR,"Thieves' Tools","Tinker's Tools"]},
+  barbarian:{profs:['Shields',...MC_WEAPONS]},
+  bard:{profs:['Light Armor'],skill:1,choice:'one musical instrument of your choice'},
+  cleric:{profs:MC_ARMOR},
+  druid:{profs:MC_ARMOR},
+  fighter:{profs:[...MC_ARMOR,...MC_WEAPONS]},
+  monk:{profs:['Simple Weapons','Shortsword']},
+  paladin:{profs:[...MC_ARMOR,...MC_WEAPONS]},
+  ranger:{profs:[...MC_ARMOR,...MC_WEAPONS],skill:1},
+  rogue:{profs:['Light Armor',"Thieves' Tools"],skill:1},
+  sorcerer:{profs:[]},
+  warlock:{profs:['Light Armor','Simple Weapons']},
+  wizard:{profs:[]},
+};
+// One-third casters: the subclass, not the class, has Spellcasting (wikidot-cache/classes/subclasses/
+// eldritch-knight.md, rogue-arcane-trickster.md). Slots are the full-caster table at ceil(level/3) from
+// 3rd level; a multiclass adds a third of the class level, rounded down. cantrips/known: index = level − 1.
+export interface ThirdCasterDef { sub: string; ab: string; cantrips: number[]; known: number[] }
+const THIRD_KNOWN = [0,0,3,4,4,4,5,6,6,7,8,8,9,10,10,11,11,11,12,13];
+export const THIRD_CASTERS: Record<string, ThirdCasterDef> = {
+  fighter:{sub:'Eldritch Knight',ab:'int',cantrips:[0,0,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3],known:THIRD_KNOWN},
+  rogue:{sub:'Arcane Trickster',ab:'int',cantrips:[0,0,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4],known:THIRD_KNOWN},
+};
 // Warlock Pact Magic: a few slots, all at one spell level
 export function pactSlots(l: number){
   const n = l<2?1 : l<11?2 : l<17?3 : 4;          // number of slots

@@ -1,8 +1,9 @@
-import { ABILITIES, asiLevels, RACES, SKILLS } from '../data/classes-races';
+import { ABILITIES, RACES, SKILLS } from '../data/classes-races';
 import { S } from '../store/state';
 import type { Effect, Feature, LiveEffect } from '../types';
 import { fmt, mod, num } from '../util';
 import { bovHas } from './build';
+import { earnedAsiKeys, featureLevel } from './classes';
 import { condActive } from './conditions';
 // ----- Racial bonus helpers -----
 // Ability total = base score you typed + racial bonus. Bonuses are never
@@ -52,10 +53,8 @@ export function racialBonus(k: string) {
 // (S.asiExtra — outside the normal level progression, so they always count regardless of level).
 export function asiBonus(k: string) {
   let b = 0;
-  const lvls = asiLevels(S.classId);
-  for (const L of lvls) {
-    if (L > num(S.level)) continue;
-    const e = S.asi[L];
+  for (const key of earnedAsiKeys()) {
+    const e = S.asi[key];
     if (e && e.choice === 'asi') {
       if (e.a === k) b += 1;
       if (e.b === k) b += 1;
@@ -86,21 +85,40 @@ export function amod(k: string): number {
 // Anything else is read as a formula in the effect mini-language (Lay on Hands: '5*LVL').
 export function usesScaleBase(scale: string | undefined) {
   if (scale === 'prof') return num(S.profBonus);
-  if (scale === 'level') return num(S.level);
+  if (scale === 'level') return ctxLevel();
   if (ABILITIES.some(([k]) => k === scale)) return amod(scale!);
   return fxFormula(scale);
 }
 export function usesScaleIsFormula(scale: string | undefined) {
   return !!scale && scale !== 'prof' && scale !== 'level' && !ABILITIES.some(([k]) => k === scale);
 }
-export function usesScaleValue(scale: string | undefined, bonus?: number | undefined) {
-  const base = usesScaleBase(scale);
+// `f` = the feature (or library row) the uses belong to, so "level" and LVL read its class's level.
+export function usesScaleValue(scale: string | undefined, bonus?: number | undefined, f?: any) {
+  const base = withLevel(f ? featureLevel(f) : null, () => usesScaleBase(scale));
   return base == null ? null : Math.max(1, base + num(bonus));
+}
+// ----- Level context -----
+// LVL, usesScale:'level' and level tables read the level of the class the feature belongs to — on a
+// Barbarian 3 / Fighter 5, Rage's uses follow barbarian level 3, not character level 8. withLevel()
+// sets that level while one feature's numbers are worked out; outside it they read the character
+// level, as they always did (on a single-class sheet the two are the same number).
+let lvCtx: number | null = null;
+export function withLevel<T>(L: number | null | undefined, fn: () => T): T {
+  const was = lvCtx;
+  lvCtx = L ?? lvCtx;
+  try {
+    return fn();
+  } finally {
+    lvCtx = was;
+  }
+}
+function ctxLevel() {
+  return lvCtx ?? num(S.level);
 }
 // A level table [[fromLevel, value], …] read at the current level (or `at`): the last row reached.
 export function lvAt<T>(tbl: T[][] | undefined, at?: number): T | undefined {
   if (!Array.isArray(tbl)) return undefined;
-  const L = at ?? (num(S.level) || 1);
+  const L = at ?? (ctxLevel() || 1);
   let v: T | undefined;
   for (const row of tbl) if (L >= Number(row[0])) v = row[1];
   return v;
@@ -110,7 +128,7 @@ export function lvAt<T>(tbl: T[][] | undefined, at?: number): T | undefined {
 export const USES_UNLIMITED = -1;
 export function usesLvValue(f: { usesLv?: number[][] }): number | null {
   if (!Array.isArray(f.usesLv) || !f.usesLv.length) return null;
-  const v = lvAt(f.usesLv);
+  const v = lvAt(f.usesLv, featureLevel(f));
   return v == null ? 0 : v;
 }
 export function usesUnlimited(f: { usesLv?: number[][] }) {
@@ -175,6 +193,7 @@ export function allFx() {
         ...x,
         src: f.title || 'Feature',
         on: !!f.toggle,
+        lvl: featureLevel(f),
       });
     });
   });
@@ -205,9 +224,9 @@ export function fxAtkNotes(ctx: AtkCtx) {
 }
 export const isDice = (v: string) => /^\s*\d*d\d+/i.test(v);
 // Dice an effect adds ('1d6'): its dice field, or a level table of dice ([[1,'1d4'],[11,'1d6']]).
-export function fxDice(x: Effect): string {
+export function fxDice(x: Effect & { lvl?: number }): string {
   if (Array.isArray(x.lv)) {
-    const v = lvAt(x.lv);
+    const v = lvAt(x.lv, x.lvl);
     return typeof v === 'string' && isDice(v) ? v : x.dice || '';
   }
   return x.dice || '';
@@ -247,25 +266,28 @@ export function resistLabel(types: string[]) {
 // One entry per effect, each its own text node on screen (so each can be translated on its own).
 export function fxSummary(f: Feature): string[] {
   const bits: string[] = [];
-  featFx(f).forEach(x => {
-    if (x.side && f.sideOff) return;
-    if (x.t === 'dmg') {
-      const flat = x.n != null || (Array.isArray(x.lv) && typeof lvAt(x.lv) === 'number') ? fxVal(x) : 0;
-      const dice = fxDice(x);
-      const amt = [flat ? fmt(flat) : '', dice ? `+${dice}` : ''].filter(Boolean).join(' ');
-      if (amt) bits.push(`${amt}${x.melee ? ' melee' : ''} dmg`);
-    } else if (x.t === 'resist' && (x.types || []).length) bits.push(`Resist ${resistLabel(x.types!)}`);
-    else if (x.t === 'stat' && x.stat && !x.side) {
-      const v = fxVal(x);
-      if (v)
-        bits.push(
-          `${fmt(v)} ${x.stat === 'ac' ? 'AC' : x.stat === 'speed' ? 'speed' : x.stat.startsWith('ab-') ? AB_SHORT[x.stat.slice(3)] : x.stat}`,
-        );
-    } else if (x.t === 'savenote' && x.ab)
-      bits.push(`${x.kind === 'dis' ? 'Dis' : 'Adv'} ${AB_SHORT[x.ab] || x.ab} saves`);
-    else if (x.t === 'atknote' && x.kind === 'adv') bits.push(`Adv on${x.melee ? ' melee' : ''} attacks`);
-    else if (x.t === 'attack' && x.name) bits.push(x.name);
-  });
+  const lvl = featureLevel(f);
+  featFx(f)
+    .map(x => ({ ...x, lvl }))
+    .forEach(x => {
+      if (x.side && f.sideOff) return;
+      if (x.t === 'dmg') {
+        const flat = x.n != null || (Array.isArray(x.lv) && typeof lvAt(x.lv, x.lvl) === 'number') ? fxVal(x) : 0;
+        const dice = fxDice(x);
+        const amt = [flat ? fmt(flat) : '', dice ? `+${dice}` : ''].filter(Boolean).join(' ');
+        if (amt) bits.push(`${amt}${x.melee ? ' melee' : ''} dmg`);
+      } else if (x.t === 'resist' && (x.types || []).length) bits.push(`Resist ${resistLabel(x.types!)}`);
+      else if (x.t === 'stat' && x.stat && !x.side) {
+        const v = fxVal(x);
+        if (v)
+          bits.push(
+            `${fmt(v)} ${x.stat === 'ac' ? 'AC' : x.stat === 'speed' ? 'speed' : x.stat.startsWith('ab-') ? AB_SHORT[x.stat.slice(3)] : x.stat}`,
+          );
+      } else if (x.t === 'savenote' && x.ab)
+        bits.push(`${x.kind === 'dis' ? 'Dis' : 'Adv'} ${AB_SHORT[x.ab] || x.ab} saves`);
+      else if (x.t === 'atknote' && x.kind === 'adv') bits.push(`Adv on${x.melee ? ' melee' : ''} attacks`);
+      else if (x.t === 'attack' && x.name) bits.push(x.name);
+    });
   return bits;
 }
 // ----- What a switched-on feature does, in full sentences -----
@@ -300,52 +322,55 @@ function atkScope(x: Effect) {
 export function fxDescribe(f: Feature): { text: string; side: boolean }[] {
   const out: { text: string; side: boolean }[] = [];
   const push = (text: string, x: Effect) => text && out.push({ text, side: !!x.side });
-  featFx(f).forEach(x => {
-    if (x.side && f.sideOff) return;
-    // "(while raging)" goes without saying on Rage itself: a condition naming the feature's own state is left out.
-    const c = (x.cond || '').trim();
-    const own = !!f.state && c.toLowerCase().includes(f.state.toLowerCase());
-    const when = c && !own ? ` (${c})` : '';
-    if (x.t === 'dmg') {
-      const flat = x.n != null || (Array.isArray(x.lv) && typeof lvAt(x.lv) === 'number') ? fxVal(x) : 0;
-      const dice = fxDice(x);
-      const amt = [flat ? fmt(flat) : '', dice ? `+${dice}` : ''].filter(Boolean).join(' ');
-      if (amt)
-        push(
-          `${amt}${x.type ? ` ${x.type}` : ''} damage on ${atkScope(x)}${x.once ? ', once per turn' : ''}${when}`,
-          x,
-        );
-    } else if (x.t === 'resist' && (x.types || []).length) {
-      const all = x.types!.find(t => t.startsWith('all-but:'));
-      push(all ? `Resistance to all damage except ${all.slice(8)}` : `Resistance to ${andList(x.types!)} damage`, x);
-    } else if (x.t === 'stat' && x.stat) {
-      const v = fxVal(x);
-      if (!v) return;
-      if (x.stat.startsWith('ab-')) push(`${fmt(v)} to your ${AB_LONG[x.stat.slice(3)]} score`, x);
-      else if (x.stat === 'speed' || x.stat === 'vision') push(`${fmt(v)} ft. ${STAT_LONG[x.stat]}`, x);
-      else push(`${fmt(v)} ${STAT_LONG[x.stat] || x.stat}`, x);
-    } else if (x.t === 'savenote' && x.ab)
-      push(`${x.kind === 'dis' ? 'Disadvantage' : 'Advantage'} on ${AB_LONG[x.ab]} saving throws${when}`, x);
-    else if (x.t === 'note') {
-      const sk = andList(xSkills(x).map(k => SKILL_LONG[k] || k));
-      if (!sk) return;
-      if (x.kind === 'adv' || x.kind === 'dis')
-        push(`${x.kind === 'dis' ? 'Disadvantage' : 'Advantage'} on ${sk} checks${when}`, x);
-      else if (x.kind === 'flat') push(`${fmtAmount(x.n)} to ${sk} checks${when}`, x);
-      else push(`Proficiency boost on ${sk} checks${when}`, x);
-    } else if (x.t === 'atknote') {
-      if (x.kind === 'crit') {
-        const n = fxVal(x);
-        if (n) push(`On a critical hit, roll ${n} extra weapon damage ${n === 1 ? 'die' : 'dice'}`, x);
-      } else push(`${x.kind === 'dis' ? 'Disadvantage' : 'Advantage'} on ${atkScope(x)}${when}`, x);
-    } else if (x.t === 'statnote' && x.stat) {
-      const amt = String(x.n ?? '').trim() ? `${fmtAmount(x.n)} ` : '';
-      if (c) push(`${amt}${STAT_LONG[x.stat] || x.stat}: ${c}`, x);
-    } else if (x.t === 'attack' && x.name) {
-      const dice = fxDice(x);
-      push(`Grants an attack: ${x.name}${dice ? ` (${dice}${x.type ? ` ${x.type}` : ''})` : ''}`, x);
-    } else if (x.t === 'acbase' && x.n != null) push(`Unarmored AC = ${String(x.n).toUpperCase()}`, x);
-  });
+  const lvl = featureLevel(f);
+  featFx(f)
+    .map(x => ({ ...x, lvl }))
+    .forEach(x => {
+      if (x.side && f.sideOff) return;
+      // "(while raging)" goes without saying on Rage itself: a condition naming the feature's own state is left out.
+      const c = (x.cond || '').trim();
+      const own = !!f.state && c.toLowerCase().includes(f.state.toLowerCase());
+      const when = c && !own ? ` (${c})` : '';
+      if (x.t === 'dmg') {
+        const flat = x.n != null || (Array.isArray(x.lv) && typeof lvAt(x.lv, x.lvl) === 'number') ? fxVal(x) : 0;
+        const dice = fxDice(x);
+        const amt = [flat ? fmt(flat) : '', dice ? `+${dice}` : ''].filter(Boolean).join(' ');
+        if (amt)
+          push(
+            `${amt}${x.type ? ` ${x.type}` : ''} damage on ${atkScope(x)}${x.once ? ', once per turn' : ''}${when}`,
+            x,
+          );
+      } else if (x.t === 'resist' && (x.types || []).length) {
+        const all = x.types!.find(t => t.startsWith('all-but:'));
+        push(all ? `Resistance to all damage except ${all.slice(8)}` : `Resistance to ${andList(x.types!)} damage`, x);
+      } else if (x.t === 'stat' && x.stat) {
+        const v = fxVal(x);
+        if (!v) return;
+        if (x.stat.startsWith('ab-')) push(`${fmt(v)} to your ${AB_LONG[x.stat.slice(3)]} score`, x);
+        else if (x.stat === 'speed' || x.stat === 'vision') push(`${fmt(v)} ft. ${STAT_LONG[x.stat]}`, x);
+        else push(`${fmt(v)} ${STAT_LONG[x.stat] || x.stat}`, x);
+      } else if (x.t === 'savenote' && x.ab)
+        push(`${x.kind === 'dis' ? 'Disadvantage' : 'Advantage'} on ${AB_LONG[x.ab]} saving throws${when}`, x);
+      else if (x.t === 'note') {
+        const sk = andList(xSkills(x).map(k => SKILL_LONG[k] || k));
+        if (!sk) return;
+        if (x.kind === 'adv' || x.kind === 'dis')
+          push(`${x.kind === 'dis' ? 'Disadvantage' : 'Advantage'} on ${sk} checks${when}`, x);
+        else if (x.kind === 'flat') push(`${fmtAmount(x.n)} to ${sk} checks${when}`, x);
+        else push(`Proficiency boost on ${sk} checks${when}`, x);
+      } else if (x.t === 'atknote') {
+        if (x.kind === 'crit') {
+          const n = fxVal(x);
+          if (n) push(`On a critical hit, roll ${n} extra weapon damage ${n === 1 ? 'die' : 'dice'}`, x);
+        } else push(`${x.kind === 'dis' ? 'Disadvantage' : 'Advantage'} on ${atkScope(x)}${when}`, x);
+      } else if (x.t === 'statnote' && x.stat) {
+        const amt = String(x.n ?? '').trim() ? `${fmtAmount(x.n)} ` : '';
+        if (c) push(`${amt}${STAT_LONG[x.stat] || x.stat}: ${c}`, x);
+      } else if (x.t === 'attack' && x.name) {
+        const dice = fxDice(x);
+        push(`Grants an attack: ${x.name}${dice ? ` (${dice}${x.type ? ` ${x.type}` : ''})` : ''}`, x);
+      } else if (x.t === 'acbase' && x.n != null) push(`Unarmored AC = ${String(x.n).toUpperCase()}`, x);
+    });
   return out;
 }
 // A reminder is "live" when its feature is switched on, or its condition matches an active state.
@@ -354,14 +379,16 @@ export function fxLive(x: Effect & { on?: boolean }) {
 }
 // An effect's amount: n (number or formula), or lv — a level table [[fromLevel,amount],…] for
 // bonuses that step up at set levels (a mutagen's +3, +4 at 11th, +5 at 18th).
-export function fxVal(x: Effect): number {
-  if (Array.isArray(x.lv)) {
-    const v = lvAt(x.lv);
-    if (v == null) return 0;
-    // A table of dice ([[1,'1d4'],…]) has no flat amount; a table of formulas resolves each one.
-    return typeof v === 'number' ? v : isDice(v) ? 0 : fxAmount(v);
-  }
-  return fxAmount(x.n);
+export function fxVal(x: Effect & { lvl?: number }): number {
+  return withLevel(x.lvl, () => {
+    if (Array.isArray(x.lv)) {
+      const v = lvAt(x.lv);
+      if (v == null) return 0;
+      // A table of dice ([[1,'1d4'],…]) has no flat amount; a table of formulas resolves each one.
+      return typeof v === 'number' ? v : isDice(v) ? 0 : fxAmount(v);
+    }
+    return fxAmount(x.n);
+  });
 }
 export function fxValLabel(x: Effect) {
   return Array.isArray(x.lv) ? fmt(fxVal(x)) : fmtAmount(x.n);
@@ -382,7 +409,7 @@ export function fxFormula(n: any): number | null {
   const expr = s
     .toLowerCase()
     .replace(/prof/g, `(${num(S.profBonus)})`)
-    .replace(/lvl|level/g, `(${num(S.level)})`)
+    .replace(/lvl|level/g, `(${ctxLevel()})`)
     .replace(/str|dex|con|int|wis|cha/g, m => `(${amod(m)})`);
   if (!/^[\d+\-*/() ]+$/.test(expr)) return null; // unknown tokens — refuse rather than guess
   try {

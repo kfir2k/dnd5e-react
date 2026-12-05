@@ -4,6 +4,7 @@ import { FEATS, FEATURE_LIB } from '../data/libraries';
 import { S } from '../store/state';
 import type { Attack, Effect, Feature, FeatureSource, LibEntry, Note } from '../types';
 import { num } from '../util';
+import { charClasses, classLevel, subclassOf } from './classes';
 import {
   fmtAmount,
   fxDescribe,
@@ -292,7 +293,7 @@ export function isMutagen(f: Feature) {
   return !!f && mutLib().some(e => e.n === f.title);
 }
 export function mutByLevel(tbl: Record<number, number>) {
-  const L = num(S.level) || 1;
+  const L = classLevel('bloodhunter') || num(S.level) || 1;
   let v = 0;
   Object.keys(tbl)
     .map(Number)
@@ -312,7 +313,7 @@ export function mutFormulaCap() {
 export function hasMutagencraft() {
   return (
     (S.features || []).some(f => f.title === 'Mutagencraft' || isMutagen(f)) ||
-    (S.classId === 'bloodhunter' && /mutant/i.test(S.subclass || ''))
+    /mutant/i.test(subclassOf('bloodhunter'))
   );
 }
 // ----- Custom Stats panel -----
@@ -345,7 +346,7 @@ export function libEntryToFeature(ent: LibEntry, source: FeatureSource): Feature
       },
     ];
   const usesScale = ent.usesScale || '';
-  let usesMax: number = usesScale ? (usesScaleValue(usesScale, ent.usesScaleBonus) ?? 0) : ent.usesMax || 0;
+  let usesMax: number = usesScale ? (usesScaleValue(usesScale, ent.usesScaleBonus, ent) ?? 0) : ent.usesMax || 0;
   // Level-table uses (Rages, Wild Shape, Superiority dice) — kept in step by startDerived() after this.
   const lvUses = usesLvValue(ent);
   if (lvUses != null) usesMax = Math.max(0, lvUses);
@@ -519,7 +520,7 @@ export function raceEntryToFeature(ent: LibEntry, source: FeatureSource): Featur
   // Traits like Orc's Adrenaline Rush (proficiency) or a CHA/WIS/etc-scaled one carry usesScale
   // so their max uses stay synced to that stat automatically as you level up.
   const usesScale = ent.usesScale || '';
-  const usesMax: number = usesScale ? (usesScaleValue(usesScale, ent.usesScaleBonus) ?? 0) : ent.usesMax || 0;
+  const usesMax: number = usesScale ? (usesScaleValue(usesScale, ent.usesScaleBonus, ent) ?? 0) : ent.usesMax || 0;
   // Most race traits are granted at creation (no `l` field, so this defaults to 1); a handful
   // (e.g. Tiefling/Drow's later-tier spell-like traits) carry a real `l` and unlock at that level,
   // same convention as libEntryToFeature's class-feature levelAt.
@@ -544,7 +545,7 @@ export function backgroundEntryToFeature(ent: LibEntry, source: FeatureSource): 
     ...x,
   }));
   const usesScale = ent.usesScale || '';
-  const usesMax: number = usesScale ? (usesScaleValue(usesScale, ent.usesScaleBonus) ?? 0) : ent.usesMax || 0;
+  const usesMax: number = usesScale ? (usesScaleValue(usesScale, ent.usesScaleBonus, ent) ?? 0) : ent.usesMax || 0;
   // Same as race traits: backgrounds are picked at creation, not gained at a later level.
   return {
     title: ent.n,
@@ -561,11 +562,13 @@ export function backgroundEntryToFeature(ent: LibEntry, source: FeatureSource): 
   };
 }
 export function libEntryIsMine(e: LibEntry): boolean {
-  const c = CLASSES[S.classId];
   if (e.g === 'Feats') return true;
-  if (!c) return false;
-  const own = e.g === c.name || (!!S.subclass && e.g === c.name + ' — ' + S.subclass);
-  return own && num(e.l) <= num(S.level);
+  // Any of the character's classes, each at its own level (multiclass).
+  return charClasses().some(cc => {
+    const c = CLASSES[cc.classId];
+    const own = e.g === c.name || (!!cc.subclass && e.g === c.name + ' — ' + cc.subclass);
+    return own && num(e.l) <= cc.level;
+  });
 }
 export function raceEntryIsMine(e: LibEntry) {
   const ri = raceInfo();

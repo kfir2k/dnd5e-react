@@ -5,7 +5,8 @@ import { createPortal } from 'react-dom';
 import { CLASS_COLOR, CLASSES } from '../data/classes-races';
 import { maxHp } from '../features/combat/CombatHud';
 import { endEncounter } from '../features/combat/encounter';
-import { classArtSrc, hdCount, STRESS_MAX } from '../rules/build';
+import { classArtSrc, hdLongRest, hdLongRestBack, STRESS_MAX } from '../rules/build';
+import { pactFor } from '../rules/casting';
 import { fxStat } from '../rules/effects';
 import { restEndsToggles } from '../rules/features';
 import { shapeAfterRest } from '../rules/forms';
@@ -110,8 +111,8 @@ function ceremony(kind: 'short' | 'long', eased = false) {
   veil.set({
     id,
     kind,
-    back: Math.max(1, Math.floor(hdCount().n / 2)),
-    pact: CLASSES[S.classId]?.cast === 'pact',
+    back: hdLongRestBack(),
+    pact: !!pactFor() || num(S.pact?.total) > 0,
     eased,
   });
   setTimeout(() => {
@@ -150,8 +151,17 @@ export const RestVeil = observer(() => {
     document.body,
   );
 });
+// Spells cast without a slot (racial, feat or item magic) that come back on this rest.
+function freeCastsBack(kind: 'short' | 'long') {
+  for (const lv of S.spellLevels)
+    for (const sp of lv.spells) if (sp.free && (kind === 'long' || sp.free.per === 'short')) sp.free.used = 0;
+}
 export function shortRest() {
-  if (CLASSES[S.classId]?.cast === 'pact') for (const lv of S.spellLevels) lv.used = 0;
+  // Pact Magic comes back on a short rest — the pact pool only, never the Spellcasting slots beside it.
+  // (A Warlock sheet whose slots are a hand-set table, with no pact pool, refills that table as before.)
+  if (S.pact) S.pact.used = 0;
+  else if (pactFor()) for (const lv of S.spellLevels) lv.used = 0;
+  freeCastsBack('short');
   for (const f of S.features) if (f.combat && num(f.usesMax) > 0 && f.usesPer !== 'long') f.usesUsed = 0;
   endEncounter();
   restEndsToggles('short');
@@ -163,7 +173,9 @@ export function longRest() {
   S.hpCurrent = num(S.hpMax) + fxStat('hpmax');
   S.hpTemp = 0;
   for (const lv of S.spellLevels) lv.used = 0;
-  S.hdUsed = Math.max(0, num(S.hdUsed) - Math.max(1, Math.floor(hdCount().n / 2)));
+  if (S.pact) S.pact.used = 0;
+  freeCastsBack('long');
+  hdLongRest();
   S.deathS = [false, false, false];
   S.deathF = [false, false, false];
   for (const f of S.features) if (f.combat && num(f.usesMax) > 0) f.usesUsed = 0; // long rest recharges everything

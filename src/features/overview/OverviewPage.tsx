@@ -4,8 +4,17 @@ import { gi } from '../../components/common';
 import { BindInput, Field, Pick } from '../../components/fields';
 import { AB_ICON } from '../../components/glyphs';
 import { SubclassField } from '../../components/suggest';
-import { ABILITIES, asiLevels, CLASS_COLOR, CLASS_ICON, SKILLS, XP_THRESHOLDS } from '../../data/classes-races';
+import {
+  ABILITIES,
+  asiLevels,
+  CLASS_COLOR,
+  CLASS_ICON,
+  CLASSES,
+  SKILLS,
+  XP_THRESHOLDS,
+} from '../../data/classes-races';
 import { attuneLimit, STRESS_MAX } from '../../rules/build';
+import { isMulticlass, primaryLevel } from '../../rules/classes';
 import { amod, asiBonus, effSkill, fxAbility, racialBonus, score, tempAbilityDelta } from '../../rules/effects';
 import { calc } from '../../rules/hud';
 import { skillTotal } from '../../rules/tempMods';
@@ -30,10 +39,15 @@ const Identity = observer(() => {
   const accent = CLASS_COLOR[S.classId] || '#c9a227';
   const icon = CLASS_ICON[S.classId];
   const lvl = Math.max(1, Math.min(20, num(S.level) || 1));
-  const nextAsi = asiLevels(S.classId).find(L => L > lvl);
+  // ASIs follow class level: on a multiclass sheet, the first class's ("Next ASI/Feat at Fighter 8").
+  const multi = isMulticlass();
+  const nextAsi = asiLevels(S.classId).find(L => L > (multi ? primaryLevel() : lvl));
   const nextBump = [5, 9, 13, 17].find(L => L > lvl);
   const outlook: string[] = [];
-  if (nextAsi) outlook.push(`Next ASI/Feat at level ${nextAsi}`);
+  if (nextAsi)
+    outlook.push(
+      multi ? `Next ASI/Feat at ${CLASSES[S.classId]?.name} ${nextAsi}` : `Next ASI/Feat at level ${nextAsi}`,
+    );
   if (nextBump) outlook.push(`Proficiency +${2 + Math.floor((nextBump - 1) / 4)} at level ${nextBump}`);
 
   return (

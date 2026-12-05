@@ -1,8 +1,19 @@
 import { observable, runInAction, toJS } from 'mobx';
-import { ABILITIES, asiLevels, CLASSES, SPELLCASTING } from '../../data/classes-races';
+import { ABILITIES, asiLevels, CLASSES } from '../../data/classes-races';
 import { SPELL_DB } from '../../data/spells';
 import { computedBaseAC } from '../../rules/attacks';
-import { applyBuild, levelUpHitDieAvg, levelUpNewLevel, rulesSlots, subclassLevel } from '../../rules/build';
+import { applyBuild, gainClassLevel, levelUpHitDieAvg, levelUpNewLevel, subclassLevel } from '../../rules/build';
+import { castingHave, castingInfo, mainCaster, pactFor, slotsFor } from '../../rules/casting';
+import {
+  casterKind,
+  charClasses,
+  classDef,
+  classesAfterLevel,
+  classLevel,
+  className,
+  hasClass,
+  subclassOf,
+} from '../../rules/classes';
 import { spellDCAtk } from '../../rules/cockpit';
 import { amod, fxStat, score } from '../../rules/effects';
 import { saveTotal } from '../../rules/tempMods';
@@ -53,7 +64,10 @@ export function readout(): Readout {
     atk: atk ?? null,
     ab: Object.fromEntries(ABILITIES.map(([k]) => [k, score(k)])),
     sv: Object.fromEntries(ABILITIES.map(([k]) => [k, saveTotal(k)])),
-    slots: S.spellLevels.slice(1).map(l => num(l.total)),
+    // Pact slots counted in at their level, so the Ledger shows a Warlock's slots growing as it always did.
+    slots: S.spellLevels
+      .slice(1)
+      .map((l, i) => num(l.total) + (S.pact && num(S.pact.lv) === i + 1 ? num(S.pact.total) : 0)),
     feats: S.features.map(f => (f.title || '').trim()).filter(Boolean),
     spells: spellKeys(),
   };
@@ -68,6 +82,12 @@ export const ASC = observable({
   phase: '',
   animating: false,
   newLevel: 0,
+  /** The class gaining this level (multiclass: chosen on the Vitality stage). */
+  cls: '',
+  /** Its level before this one (0 = joining it), for the header. */
+  clsFrom: 0,
+  /** A subclass picked for a class joined in this Level Up — written to its row at the Seal. */
+  sub: '',
   hpMode: 'avg',
   hpRoll: null as number | null,
   /** The die face on show while it tumbles. */
@@ -115,27 +135,62 @@ function readGuard(): { id: string; snap: Character } | null {
   }
 }
 
-/** Which stages this level has — fixed when the ritual opens, so picking a subclass doesn't remove its own stage. */
-export function ascStages(): StageKey[] {
-  const c = CLASSES[S.classId];
-  const L = levelUpNewLevel();
+/** The class gaining the level while Level Up is open; otherwise the first class. */
+export function ascCls() {
+  return (ui.levelUp && classDef(ASC.cls) && ASC.cls) || S.classId;
+}
+/** The level `cls` reaches with this level (1 = joining it). */
+export function ascClassLevel(cls: string = ascCls()) {
+  return classLevel(cls) + 1;
+}
+/** Which stages this level has — fixed when the ritual opens (or the class is changed on the first stage),
+ *  so picking a subclass doesn't remove its own stage. Everything reads the class gaining the level. */
+export function ascStages(cls: string = ascCls()): StageKey[] {
+  const L = ascClassLevel(cls);
+  const after = classesAfterLevel(cls, ASC.sub);
   const st: StageKey[] = ['vitality'];
-  if (asiLevels(S.classId).includes(L)) st.push('power');
-  if (subclassLevel(S.classId) === L && !S.subclass) st.push('path');
-  if (c?.cast && rulesSlots(L).some(Boolean)) st.push('arcana');
+  if (asiLevels(cls).includes(L)) st.push('power');
+  if (CLASSES[cls] && subclassLevel(cls) === L && !subclassOf(cls)) st.push('path');
+  const kind = casterKind(cls, subclassOf(cls));
+  if (kind && (kind === 'pact' ? !!pactFor(after) : slotsFor(after).some(Boolean))) st.push('arcana');
   st.push('gifts');
   return st;
+}
+/** The levelling class's subclass: its own, or one picked in this Level Up for a class it is joining. */
+export function ascSub() {
+  return subclassOf(ascCls()) || ASC.sub;
+}
+/** The top bar: "Fighter 5 → 6", or for another class its own levels ("Wizard 2 → 3", "Wizard 1 · new class"). */
+export function ascHeadLine() {
+  const cls = ascCls();
+  const n = className(cls);
+  if (cls === S.classId && !(S.multiclass || []).length)
+    return `${n} ${num(ASC.before?.level ?? S.level)} → ${ASC.newLevel}`;
+  return ASC.clsFrom ? `${n} ${ASC.clsFrom} → ${ASC.clsFrom + 1}` : `${n} 1 · new class`;
+}
+/** First stage only: level a different class (or join a new one). The stages after it follow the choice. */
+export function setAscClass(cls: string) {
+  if (!classDef(cls) || ASC.sealed || ASC.stage !== 0) return;
+  ASC.cls = cls;
+  ASC.clsFrom = classLevel(cls);
+  ASC.sub = '';
+  ASC.stages = ascStages(cls);
+  ASC.hpRoll = null;
+  ASC.face = null;
 }
 export function canAscend() {
   return !!CLASSES[S.classId] && num(S.level) < 20;
 }
 function reset() {
   Object.assign(ASC, {
-    stages: ascStages(),
+    stages: ascStages(S.classId),
     stage: 0,
     phase: '',
     animating: false,
     newLevel: levelUpNewLevel(),
+    cls: S.classId,
+    clsFrom: classLevel(S.classId),
+    sub: '',
     hpMode: 'avg',
     hpRoll: null,
     face: null,
@@ -155,14 +210,14 @@ export function openLevelUp() {
 
 /** HP the Seal will add: the die (or its average) + CON, never less than 1. */
 export function hpGain() {
-  const c = CLASSES[S.classId];
+  const c = classDef(ascCls());
   if (!c) return 0;
   const avg = levelUpHitDieAvg(c.hd);
   const roll = ASC.hpMode === 'roll' ? Math.max(1, Math.min(c.hd, num(ASC.hpRoll) || avg)) : avg;
   return Math.max(1, roll + amod('con'));
 }
 export function hpRollValue() {
-  const c = CLASSES[S.classId];
+  const c = classDef(ascCls());
   if (!c) return 0;
   const avg = levelUpHitDieAvg(c.hd);
   return ASC.hpMode === 'roll' ? Math.max(1, Math.min(c.hd, num(ASC.hpRoll) || avg)) : avg;
@@ -178,7 +233,11 @@ export function ascCancel() {
 export function ascSeal() {
   if (!canAscend() || ASC.sealed) return;
   const gain = hpGain();
-  S.level = ASC.newLevel;
+  const cls = ascCls();
+  gainClassLevel(cls);
+  // A subclass chosen for a class joined just now (Cleric, Sorcerer, Warlock pick at 1st level).
+  const row = (S.multiclass || []).find(e => e.classId === cls);
+  if (ASC.sub && row && !row.subclass) row.subclass = ASC.sub;
   S.hpMax = num(S.hpMax) + gain;
   S.hpCurrent = num(S.hpCurrent) + gain;
   applyBuild();
@@ -234,31 +293,38 @@ export function ascDiscard() {
 }
 
 // ----- Arcana: spells known / prepared at the new level (shown, never enforced) -----
-const named = (L: number) => (S.spellLevels[L]?.spells || []).filter(sp => (sp.name || '').trim()).length;
+// Multiclass: the counts are the levelling class's own (as if single-classed); the slots are the whole
+// sheet's, before and after (the Multiclass Spellcaster table when two classes cast), plus pact slots.
 export function arcanaInfo() {
-  const c = CLASSES[S.classId];
-  const sc = SPELLCASTING[S.classId] || {};
-  const was = num(S.level),
-    L = ASC.newLevel;
-  const slotsWas = rulesSlots(was),
-    slotsNow = rulesSlots(L);
+  const cls = ascCls();
+  const sub = ascSub();
+  const was = classLevel(cls),
+    L = ascClassLevel(cls);
+  const before = charClasses(),
+    after = classesAfterLevel(cls, ASC.sub);
+  const fold = (s: number[], pact: { total: number; lv: number } | null) =>
+    s.map((n, i) => n + (pact && pact.lv === i + 1 ? pact.total : 0));
+  const slotsWas = fold(slotsFor(before), pactFor(before)),
+    slotsNow = fold(slotsFor(after), pactFor(after));
   let maxLv = 0;
   slotsNow.forEach((n: number, i: number) => {
     if (n) maxLv = i + 1;
   });
-  let leveled = 0;
-  for (let i = 1; i <= 9; i++) leveled += named(i);
-  const prepNow = sc.prep ? Math.max(1, (c?.ab ? amod(c.ab) : 0) + (sc.prep === 'full' ? L : Math.floor(L / 2))) : 0;
+  const now = castingInfo(cls, L, sub),
+    prev = was ? castingInfo(cls, was, sub) : null;
+  const have = castingHave(cls);
   return {
+    cls,
     slotsWas,
     slotsNow,
     maxLv,
-    cantrips: sc.cantrips ? { have: named(0), was: sc.cantrips[was - 1] || 0, now: sc.cantrips[L - 1] || 0 } : null,
-    known: sc.known ? { have: leveled, was: sc.known[was - 1] || 0, now: sc.known[L - 1] || 0 } : null,
-    prep: sc.prep
-      ? { have: S.spellLevels.reduce((n, l) => n + l.spells.filter(sp => sp.prep).length, 0), now: prepNow }
-      : null,
-    book: sc.book || 0,
+    cantrips:
+      now?.cantrips || prev?.cantrips
+        ? { have: have.cantrips, was: prev?.cantrips || 0, now: now?.cantrips || 0 }
+        : null,
+    known: now?.known ? { have: have.leveled, was: prev?.known || 0, now: now.known } : null,
+    prep: now?.prep ? { have: have.prepared, now: now.prep } : null,
+    book: now?.book || 0,
   };
 }
 /** Spells on the sheet that weren't there when the ritual opened: [level, index, name]. */
@@ -280,9 +346,13 @@ export function spellsLearned(): [number, number, string][] {
 export function learnSpell(name: string, maxLv: number) {
   const n = name.trim();
   if (!n) return;
+  // Learned as the levelling class's spell. Untagged when that is the main caster (as every spell was
+  // before multiclassing); tagged otherwise, so it is cast with that class's ability.
+  const cls = ascCls();
+  const tag = hasClass(cls) && cls === mainCaster() ? {} : { cls };
   const def = SPELL_DB[n.toLowerCase()];
   if (def) {
-    S.spellLevels[def.lv].spells.push({ name: def.n, prep: false, ...spellFromIndex(def.n) });
+    S.spellLevels[def.lv].spells.push({ name: def.n, prep: false, ...spellFromIndex(def.n), ...tag });
     return;
   }
   S.spellLevels[Math.min(1, maxLv)].spells.push({
@@ -295,6 +365,7 @@ export function learnSpell(name: string, maxLv: number) {
     ritual: false,
     dmg: '',
     dmgType: '',
+    ...tag,
   });
 }
 export function forgetSpell(L: number, i: number) {

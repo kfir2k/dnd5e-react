@@ -3,6 +3,7 @@ import { ITEM_TYPES } from '../data/items';
 import { spellDescDefault, spellMetaDefault, spellRulesCallout, spellTagsDefault } from '../data/spells';
 import { computedBaseAC } from '../rules/attacks';
 import { dropForeignSkillPicks, dropUnearnedAsi } from '../rules/build';
+import { featureLevel } from '../rules/classes';
 import { normalizeCockpit } from '../rules/cockpit';
 import { fxStat, lvAt, usesLvValue, usesScaleValue } from '../rules/effects';
 import { upgradeLibMechanics } from '../rules/features';
@@ -14,6 +15,7 @@ import {
   migrateClassSkillPicks,
   migrateFeatureLevels,
   migrateNotes,
+  migratePactPool,
   migrateRaceSkillPicks,
   migrateRaceTraitSplits,
   migrateStates,
@@ -24,6 +26,7 @@ import { S } from './state';
 export function migrateAll() {
   migrateAttacks();
   migrateNotes();
+  migratePactPool();
   migrateBuild();
   migrateClassSkillPicks();
   migrateRaceSkillPicks();
@@ -85,7 +88,7 @@ export function startDerived() {
     for (const f of S.features) {
       // A level table (Rages 2…6, unlimited at 20 — kept as 0 with the ∞ shown instead) wins over a stat scale.
       const lv = usesLvValue(f);
-      const sv = lv != null ? Math.max(0, lv) : usesScaleValue(f.usesScale, f.usesScaleBonus);
+      const sv = lv != null ? Math.max(0, lv) : usesScaleValue(f.usesScale, f.usesScaleBonus, f);
       if (sv == null) continue;
       if (num(f.usesMax) !== sv) f.usesMax = sv;
       if (num(f.usesUsed) > sv) f.usesUsed = sv;
@@ -94,7 +97,7 @@ export function startDerived() {
   // …and the rest that recharges them, where that changes with level (Font of Inspiration at 5th).
   autorun(() => {
     for (const f of S.features) {
-      const per = lvAt(f.usesPerLv);
+      const per = lvAt(f.usesPerLv, featureLevel(f));
       if ((per === 'short' || per === 'long') && f.usesPer !== per) f.usesPer = per;
     }
   });

@@ -1,7 +1,8 @@
 import { CLASS_SKILL_CHOICES, SKILLS } from '../data/classes-races';
 import { WEAPONS } from '../data/equipment';
 import { FEATURE_LIB, RACE_LIB, RACE_SKILL_CHOICES } from '../data/libraries';
-import { BUILD_FIELDS, bovBlank } from '../rules/build';
+import { BUILD_FIELDS, bovBlank, bovHas } from '../rules/build';
+import { pactFor } from '../rules/casting';
 import { STATE_PRESETS } from '../rules/conditions';
 import { fxSkillGrant, raceInfo } from '../rules/effects';
 import { GRANT_SEP, grantLibEntry, raceTraitApplies } from '../rules/grants';
@@ -27,6 +28,30 @@ export function migrateStates() {
       dur: null,
     };
   });
+}
+// Pact Magic used to sit in the ordinary slot rows: a Warlock 5's two 3rd-level slots were
+// spellLevels[3].total = 2, so a short rest refilled every slot on the sheet. It is its own pool now
+// (S.pact). A Warlock whose slots were never taken over by hand moves them across, spent ones included,
+// and the ordinary rows go back to what Spellcasting grants (nothing, for a Warlock alone). A table set
+// by hand stays exactly as typed — the pact pool is set to none for it (an override, so it shows ↺ and
+// nothing is counted twice). Runs before migrateBuild, which would otherwise read the old pact slots as
+// a hand-made change. Done once: afterwards S.pact or the override exists.
+export function migratePactPool() {
+  const p = pactFor();
+  if (!p || S.pact || bovHas('pact')) return;
+  if (!S.buildOverride || typeof S.buildOverride !== 'object') S.buildOverride = {};
+  if (bovHas('slots')) {
+    S.buildOverride.pact = [0, p.lv];
+    return;
+  }
+  const row = S.spellLevels[p.lv];
+  S.pact = { total: p.total, used: Math.min(num(row?.total) ? num(row.used) : 0, p.total), lv: p.lv };
+  for (let L = 1; L <= 9; L++) {
+    const lv = S.spellLevels[L];
+    if (!lv) continue;
+    lv.total = 0;
+    lv.used = 0;
+  }
 }
 export function migrateBuild() {
   if (!S.buildOverride || typeof S.buildOverride !== 'object') S.buildOverride = {};

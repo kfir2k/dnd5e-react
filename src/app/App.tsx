@@ -20,7 +20,8 @@ import { OverviewPage } from '../features/overview/OverviewPage';
 import { PrintSheet } from '../features/print/PrintSheet';
 import { CharSelect, SafetyBar, Settings } from '../features/roster/Roster';
 import { SkillsPage } from '../features/skills/SkillsPage';
-import { SpellModal, SpellsPage } from '../features/spells/SpellsPage';
+import { SpellPicker } from '../features/spells/SpellPicker';
+import { SpellEditModal, SpellModal, SpellsPage } from '../features/spells/SpellsPage';
 import { Wizard } from '../features/wizard/Wizard';
 import { PartyDrawer } from '../party/PartyDrawer';
 import { PartyPanel } from '../party/PartyPanel';
@@ -100,6 +101,8 @@ export function App() {
         <CombatOverlays />
         <InventoryOverlays />
         <SpellModal />
+        <SpellEditModal />
+        <SpellPicker />
         <LevelUp />
         <MapModal />
         <BestiaryModal />

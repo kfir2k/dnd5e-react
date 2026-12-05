@@ -2,6 +2,7 @@ import { SP_DUR, SPELL_DB } from '../data/spells';
 import { S } from '../store/state';
 import type { Cockpit, CockpitCard, Spell } from '../types';
 import { fmt, num } from '../util';
+import { mainCaster, spellAbilityOf, spellMod, spellModKey, spellNeedsPrep } from './casting';
 import { amod, bestAb, fxAtkDmg, fxAttacks, fxDice, fxVal } from './effects';
 // ⚔ Combat tab panel — pulls in every feature flagged "Show in Combat". Kept deliberately compact:
 // one slim row per feature (name + pips), no card, no always-visible description — tap a row to
@@ -183,17 +184,23 @@ export function spellIsConc(sp: Spell) {
 }
 // Spell Save DC / Spell Attack bonus — one formula, shared by recalc() (which paints it onto every
 // data-calc="spellDC"/"spellAtk" element) and the cockpit spell cards (which need the raw numbers).
-export function spellDCAtk() {
-  if (!S.spellAbility)
+// With a spell (or an ability), its own numbers: a multiclass Cleric/Wizard casts each spell with its
+// class's ability, and racial magic with the ability its trait names (spellAbilityOf). Without, the main
+// caster's — the sheet's spellcasting ability.
+// `key` (with an ability) = whose flat bonuses to add (S.spellMods, a classId); a spell brings its own.
+export function spellDCAtk(of?: Spell | string | null, key?: string) {
+  const ab = typeof of === 'string' ? of : of ? spellAbilityOf(of) : S.spellAbility;
+  if (!ab)
     return {
       dc: null,
       atk: null,
     };
-  const m = amod(S.spellAbility),
+  const bonus = spellMod(of && typeof of === 'object' ? spellModKey(of) : (key ?? (mainCaster() || 'other')));
+  const m = amod(ab),
     P = num(S.profBonus);
   return {
-    dc: 8 + P + m,
-    atk: P + m,
+    dc: 8 + P + m + bonus.dc,
+    atk: P + m + bonus.atk,
   };
 }
 // Assemble every card the grid can show, from all four sources.
@@ -230,7 +237,7 @@ export function cockpitCards() {
   S.spellLevels.forEach((lv, L) =>
     lv.spells.forEach((sp, i) => {
       if (!(sp.name || '').trim()) return;
-      if (L > 0 && anyPrep && !c.showAllSpells && !sp.prep) return;
+      if (L > 0 && anyPrep && !c.showAllSpells && !sp.prep && spellNeedsPrep(sp)) return;
       const types = Array.isArray(sp.actionTypes) && sp.actionTypes.length ? sp.actionTypes : [spellActionType(sp)];
       add({
         key: `sp:${L}.${i}`,

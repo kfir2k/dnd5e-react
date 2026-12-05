@@ -287,3 +287,33 @@ test('the printable sheet prints all three pages, the spell page too, then goes 
   await page.evaluate(() => dispatchEvent(new Event('afterprint')));
   await expect(page.locator('#printSheet')).toHaveCount(0);
 });
+
+// Multiclassing: a second class from Build, then a level in it from Level Up.
+test('multiclass: add a class on Build, level it up, and the sheet follows', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.click('#tab-build');
+  await page.click('#classRail .bRailItem >> nth=6'); // Fighter
+  await page.fill('#levelIn', '5');
+  await page.press('#levelIn', 'Tab');
+  await page.click('#mcAddBtn');
+  await page.fill('.sug-sheet-search', 'Wizard');
+  await page.click('.sug-sheet-opts .sel-opt:has-text("Wizard")');
+  await expect(page.locator('#mcPanel .mc-row')).toHaveCount(1);
+  await expect(page.locator('#mcPanel .asi-h-sub')).toHaveText('Fighter 5 / Wizard 1');
+  await expect(page.locator('#bEyebrow')).toHaveText('Level 6');
+  // Two kinds of hit dice, and the Wizard's slots.
+  await page.click('#tab-combat');
+  await expect(page.locator('.hd-row')).toHaveCount(2);
+  await page.click('#tab-spells');
+  await expect(page.locator('#spellLevels .spell-level >> nth=1')).toContainText('Level 1');
+  // Level Up into the second class.
+  await page.click('#levelUpBtn');
+  await page.click('.asc-cls-pill:has-text("Wizard")');
+  await expect(page.locator('#ascShell .wiz-tag')).toContainText('Wizard 1 → 2');
+  while ((await page.locator('#lvlupApply').count()) === 0) await page.click('#ascNext');
+  await page.click('#lvlupApply');
+  await page.click('#ascDone');
+  await page.click('#tab-build');
+  await expect(page.locator('#mcPanel .asi-h-sub')).toHaveText('Fighter 5 / Wizard 2');
+});

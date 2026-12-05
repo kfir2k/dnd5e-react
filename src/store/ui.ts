@@ -17,6 +17,8 @@ export interface CkUndo {
   featN?: number;
   featOn?: number;
   prevTemp?: number;
+  /** A spell cast without a slot: its card key, to give the use back. */
+  freeKey?: string;
   /** Put back: every slot level's used count, and features' used counts [index, used]. */
   restore?: { slots?: number[]; feats?: [number, number][] };
 }
@@ -78,6 +80,14 @@ export const ui = observable({
   tmKind: 'pen',
   // spells
   spellModal: null as { L: number; i: number } | null,
+  /** Spells tab: whose spell a newly added one is — a classId, '' (the main caster) or 'innate' (no slot). */
+  spellLearnAs: '',
+  /** The Add spells picker, open on a level ('all' = every level). */
+  spellPicker: null as { level: number | 'all' } | null,
+  /** The spell open in the edit window (unlocked Spells tab). */
+  spellEdit: null as { L: number; i: number } | null,
+  /** Build ▸ Multiclass: the class row whose Customize is open. */
+  mcOpen: '',
   // inventory
   eqDrawer: null as { idx: number | null } | null,
   eqSearch: '',

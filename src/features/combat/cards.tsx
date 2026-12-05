@@ -10,6 +10,7 @@ import { dmgIconView, dmgTypeIconView, resolveIconView } from '../../components/
 import { spellDetailView } from '../../components/spellDetail';
 import { SPELL_DB, spellRulesCallout, splitMeta } from '../../data/spells';
 import { atkSummary } from '../../rules/attacks';
+import { freeLabel } from '../../rules/casting';
 import {
   CK_PILL,
   CK_TYPE_ORDER,
@@ -26,7 +27,7 @@ import {
 } from '../../rules/cockpit';
 import { featMode, fxSummary, usesUnlimited } from '../../rules/effects';
 import { costLabel, costSource, stepValue } from '../../rules/features';
-import { dieNow } from '../../rules/slots';
+import { dieNow, PACT_SLOT, slotLevelOf, slotPool } from '../../rules/slots';
 import { ordinalLevel, spellTier } from '../../rules/spells';
 import { dmgTextColor } from '../../rules/weapons';
 import { S } from '../../store/state';
@@ -40,8 +41,9 @@ import { spellTagsView } from '../spells/SpellsPage';
 import { atkCondBonusView } from './Attacks';
 import { concStarted } from './encounter';
 import { openTurnWizard } from './TurnWizard';
-export function ckSlotPips(L: number, spellKey?: string) {
-  const lv = S.spellLevels[L];
+// ref = a spell level 1–9, or PACT_SLOT for the pact slots.
+export function ckSlotPips(ref: number, spellKey?: string) {
+  const lv = slotPool(ref);
   if (!lv || !lv.total) return null;
   return (
     <span className="pips ck-pips">
@@ -50,39 +52,72 @@ export function ckSlotPips(L: number, spellKey?: string) {
           length: lv.total,
         },
         (_, k) => (
-          <button key={k} className={`pip ${k < lv.used ? 'used' : ''}`} onClick={() => tapSlot(L, k, spellKey)} />
+          <button
+            key={k}
+            className={`pip ${k < lv.used ? 'used' : ''}${ref === PACT_SLOT ? ' pact' : ''}`}
+            onClick={() => tapSlot(ref, k, spellKey)}
+          />
         ),
       )}
     </span>
   );
 }
-// The "cast with a free slot" row — used by the popover's full card body (ckCardOpenView).
+// The "cast with a free slot" row — used by the popover's full card body (ckCardOpenView). Ordinary
+// slots of the spell's level or higher, then the pact slots when they are high enough (Pact Magic and
+// Spellcasting slots cast each other's spells), then a slot-free cast for racial / feat / item magic.
 export function ckSpellCastRowView(card: CockpitCard) {
   const L = card.L,
     castable: number[] = [];
-  if (L > 0)
+  const sp: Spell | undefined = ckRef(card.key);
+  const free = sp?.free;
+  const slotsOk = L > 0 && !free?.noSlot;
+  if (slotsOk)
     S.spellLevels.forEach((lv, k) => {
       if (k >= L && lv.total > lv.used) castable.push(k);
     });
+  if (slotsOk && S.pact && num(S.pact.lv) >= L && num(S.pact.total) > num(S.pact.used)) castable.push(PACT_SLOT);
+  const freeBtn = free ? (
+    free.per === 'will' ? (
+      <span className="cf-tag">at will</span>
+    ) : (
+      <button
+        className="ck-cast ck-free"
+        disabled={num(free.used) >= num(free.n)}
+        onClick={() => castFree(card)}
+        title={`Cast without a slot${free.lv ? ` (as ${ordinalLevel(free.lv)} level)` : ''}`}
+      >
+        {freeLabel(free)}
+        <small>{`${Math.max(0, num(free.n) - num(free.used))} left`}</small>
+      </button>
+    )
+  ) : null;
+  if (L > 0 && free && !castable.length) return freeBtn;
   return L === 0 ? (
     <span className="cf-tag">at will</span>
   ) : castable.length ? (
     <>
       <span className="ck-castlbl">Cast with slot:</span>
       {castable.map((k, ix) => {
-        const left = S.spellLevels[k].total - S.spellLevels[k].used;
+        const pool = slotPool(k)!;
+        const left = pool.total - pool.used;
+        const lv = slotLevelOf(k);
         return (
           <button
             key={ix}
-            className="ck-cast"
+            className={`ck-cast${k === PACT_SLOT ? ' ck-pact' : ''}`}
             onClick={() => castWithSlot(card, k)}
-            title={`Spend one ${ordinalLevel(k)}-level slot`}
+            title={
+              k === PACT_SLOT
+                ? `Spend one pact slot (${ordinalLevel(lv)} level)`
+                : `Spend one ${ordinalLevel(k)}-level slot`
+            }
           >
-            {ordinalLevel(k)}
+            {k === PACT_SLOT ? `Pact ${ordinalLevel(lv)}` : ordinalLevel(k)}
             <small>{`${left} left`}</small>
           </button>
         );
       })}
+      {freeBtn}
     </>
   ) : (
     <span
@@ -105,7 +140,7 @@ export function ckSpellMetaParts(card: CockpitCard) {
   const sp: Spell = ckRef(card.key);
   const [t, rg] = splitMeta(sp.meta);
   const resolve = spellRulesCallout(sp.desc).resolve;
-  const sca = spellDCAtk();
+  const sca = spellDCAtk(sp);
   let resolveTxt = '';
   let resolveIcon: ReactNode = null;
   if (resolve) {
@@ -468,7 +503,7 @@ export function ckSubView(card: CockpitCard, withRoll?: boolean) {
       ) : null;
     const capBits = [p.timeFlag, p.range].filter(Boolean);
     const capPart = capBits.length ? <span className="ck-spell-cap">{capBits.join(' · ')}</span> : null;
-    const pips = card.L > 0 ? ckSlotPips(card.L, card.key) : null;
+    const pips = card.L > 0 ? spellFacePips(card) : null;
     return resolvePart || capPart || pips ? (
       <>
         {resolvePart}
@@ -834,14 +869,54 @@ function tapStep(e: React.MouseEvent, i: number) {
   if (onControl(e)) return;
   if (!ui.ckPlanOpen.delete(i)) ui.ckPlanOpen.add(i);
 }
-function castNote(sp: Spell, level: number, undo: Omit<CkUndo, 'msg'>) {
-  ui.ckUndo = { msg: `Cast ${sp.name} — spent a ${ordinalLevel(level)}-level slot.`, ...undo };
+function castNote(sp: Spell, level: number, undo: Omit<CkUndo, 'msg'>, pact = false) {
+  ui.ckUndo = {
+    msg: `Cast ${sp.name} — spent a ${pact ? 'pact slot' : `${ordinalLevel(level)}-level slot`}.`,
+    ...undo,
+  };
+}
+/** Cast a racial / feat / item spell without a slot: one of its uses, concentration as usual, with Undo. */
+function castFree(card: CockpitCard) {
+  const sp: Spell = ckRef(card.key);
+  if (!sp?.free) return;
+  const free = sp.free;
+  if (free.per !== 'will') {
+    if (num(free.used) >= num(free.n)) return;
+    free.used = num(free.used) + 1;
+  }
+  const prevConc = S.concentration;
+  if (spellIsConc(sp)) {
+    S.concentration = { name: sp.name };
+    concStarted();
+  }
+  const left = Math.max(0, num(free.n) - num(free.used));
+  ui.ckUndo = {
+    msg: `Cast ${sp.name} without a slot${free.per === 'will' ? '' : ` — ${left} left`}.`,
+    freeKey: card.key,
+    prevConc,
+  };
 }
 // A circle tapped on a spell's own card is a cast of THAT spell — same as its "Cast with slot" button: a
 // concentration spell becomes what you're concentrating on, with the same Undo. Un-marking a circle never
 // touches concentration; plain slot trackers carry no spell key.
-function tapSlot(L: number, k: number, spellKey?: string) {
-  const lv = S.spellLevels[L];
+// What a spell card's face counts: its own level's slots; else the pact slots, when they reach its level;
+// a slot-free spell (racial magic) its own uses instead.
+function spellFacePips(card: CockpitCard) {
+  const sp: Spell | undefined = ckRef(card.key);
+  const free = sp?.free;
+  const freeTag = free ? (
+    <span className="cf-tag">
+      {free.per === 'will' ? freeLabel(free) : `${freeLabel(free)} · ${Math.max(0, num(free.n) - num(free.used))} left`}
+    </span>
+  ) : null;
+  if (free?.noSlot) return freeTag;
+  if (num(S.spellLevels[card.L]?.total)) return ckSlotPips(card.L, card.key);
+  if (S.pact && num(S.pact.total) && num(S.pact.lv) >= card.L) return ckSlotPips(PACT_SLOT, card.key);
+  return freeTag;
+}
+function tapSlot(ref: number, k: number, spellKey?: string) {
+  const lv = slotPool(ref);
+  if (!lv) return;
   const prevUsed = lv.used;
   const spending = k >= lv.used;
   lv.used = spending ? k + 1 : k;
@@ -850,19 +925,20 @@ function tapSlot(L: number, k: number, spellKey?: string) {
   const prevConc = S.concentration;
   S.concentration = { name: sp.name };
   concStarted();
-  castNote(sp, L, { slot: L, prevUsed, prevConc });
+  castNote(sp, slotLevelOf(ref), { slot: ref, prevUsed, prevConc }, ref === PACT_SLOT);
 }
 function castWithSlot(card: CockpitCard, k: number) {
   const sp: Spell = ckRef(card.key);
   if (!sp) return;
-  const lv = S.spellLevels[k];
+  const lv = slotPool(k);
+  if (!lv) return;
   lv.used = Math.min(lv.total, lv.used + 1);
   const prevConc = S.concentration;
   if (spellIsConc(sp)) {
     S.concentration = { name: sp.name };
     concStarted();
   }
-  castNote(sp, k, { slot: k, prevConc });
+  castNote(sp, slotLevelOf(k), { slot: k, prevConc }, k === PACT_SLOT);
 }
 function tapUse(o: { usesUsed?: number }, k: number) {
   o.usesUsed = k < num(o.usesUsed) ? k : k + 1;
@@ -1013,13 +1089,19 @@ function undoLast() {
   const u = ui.ckUndo;
   ui.ckUndo = null;
   if (!u || u.noop) return;
+  if (u.freeKey != null) {
+    const sp: Spell | undefined = ckRef(u.freeKey);
+    if (sp?.free && sp.free.per !== 'will') sp.free.used = Math.max(0, num(sp.free.used) - 1);
+    S.concentration = u.prevConc || null;
+    return;
+  }
   if (u.featSrc != null || u.featOn != null || u.restore) undoFeatureSpend(u);
   else if (u.itemIdx != null) {
     const e = S.equipment[u.itemIdx];
     if (e) e.qty = String(num(e.qty) + 1);
   } else if (u.slot != null) {
-    const lv = S.spellLevels[u.slot];
-    lv.used = u.prevUsed != null ? u.prevUsed : Math.max(0, lv.used - 1);
+    const lv = slotPool(u.slot);
+    if (lv) lv.used = u.prevUsed != null ? u.prevUsed : Math.max(0, lv.used - 1);
     S.concentration = u.prevConc || null;
   }
 }

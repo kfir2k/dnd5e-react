@@ -5,10 +5,19 @@ import { Children, Fragment, useRef, useState } from 'react';
 import { CloseX, gi, intersperse, Modal } from '../../components/common';
 import { Field, Pick } from '../../components/fields';
 import { AB_COLOR, AB_ICON } from '../../components/glyphs';
-import { ABILITIES, CLASS_COLOR, CLASS_ICON, CLASS_SKILL_CHOICES, CLASSES, SKILLS } from '../../data/classes-races';
+import {
+  ABILITIES,
+  CLASS_COLOR,
+  CLASS_ICON,
+  CLASS_SKILL_CHOICES,
+  CLASSES,
+  MC_PROFS,
+  SKILLS,
+} from '../../data/classes-races';
 import { ARMORS } from '../../data/equipment';
 import { RACE_LIB, RACE_SKILL_CHOICES } from '../../data/libraries';
 import { bovClaim } from '../../rules/build';
+import { className, extraClasses, extraEntry } from '../../rules/classes';
 import { STATE_CHECK_FX, STATE_PRESETS, statePresetFor } from '../../rules/conditions';
 import {
   allFx,
@@ -302,6 +311,18 @@ function skillBudgets(): Budget[] {
       spec,
       picks: S.classSkillPicks,
     });
+  // A later class that brings a skill (Bard: any; Ranger, Rogue: from their list) — its own small budget.
+  for (const e of extraClasses()) {
+    const n = MC_PROFS[e.classId]?.skill;
+    if (!n) continue;
+    const options = e.classId === 'bard' ? SKILLS.map(s => s[0]) : CLASS_SKILL_CHOICES[e.classId]?.options || [];
+    out.push({
+      src: `mc:${e.classId}`,
+      label: className(e.classId),
+      spec: { count: n, options },
+      picks: (e.skills || []).filter(k => options.includes(k)),
+    });
+  }
   const ri = raceInfo();
   if (ri)
     for (const e of RACE_LIB) {
@@ -329,7 +350,10 @@ function toggleSkillPick(src: string, count: number, k: string) {
     if (S.skills[k] < 1) S.skills[k] = 1;
   }
   if (src === 'class') S.classSkillPicks = picks;
-  else S.raceSkillPicks[src.slice(5)] = picks;
+  else if (src.startsWith('mc:')) {
+    const row = extraEntry(src.slice(3));
+    if (row) row.skills = picks;
+  } else S.raceSkillPicks[src.slice(5)] = picks;
 }
 const closeProficiencyModal = () => {
   ui.profModal = false;

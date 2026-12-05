@@ -8,6 +8,7 @@ import { Area, BindArea, Field, Pick } from '../../components/fields';
 import { AB_COLOR } from '../../components/glyphs';
 import { ABILITIES, SKILLS } from '../../data/classes-races';
 import { LANGUAGES, PROFICIENCIES } from '../../data/libraries';
+import { classLevel } from '../../rules/classes';
 import {
   featHasSide,
   fxAmount,
@@ -33,6 +34,7 @@ import {
   mutLib,
   srcKindMeta,
 } from '../../rules/features';
+import { dropLibSpells, featureLibSpellsEnt } from '../../rules/innate';
 import { S } from '../../store/state';
 import type { FxDraft } from '../../store/ui';
 import { ui } from '../../store/ui';
@@ -209,7 +211,7 @@ export const MutagenStation = observer(() => {
     );
   });
   const knownNames = new Set(known.map(x => x.f.title)),
-    L = num(S.level) || 1;
+    L = classLevel('bloodhunter') || num(S.level) || 1;
   const book = mutLib().map((e, ix) => {
     const on = knownNames.has(e.n),
       need = (e.req && e.req.level) || 0,
@@ -343,7 +345,7 @@ function setUsesMax(f: Feature, v: string) {
 function setUsesScale(f: Feature, scale: string, bonus: number) {
   f.usesScale = scale;
   f.usesScaleBonus = bonus;
-  const sv = usesScaleValue(scale, bonus);
+  const sv = usesScaleValue(scale, bonus, f);
   if (sv == null) return;
   f.usesMax = sv;
   f.usesUsed = Math.min(num(f.usesUsed), sv);
@@ -352,6 +354,7 @@ function deleteFeature(i: number) {
   const name = S.features[i]?.title.trim() || 'this feature';
   uiConfirm(`Delete "${name}"? This can't be undone.`, { title: 'Delete?', ok: 'Delete', danger: true }).then(ok => {
     if (!ok) return;
+    dropLibSpells(featureLibSpellsEnt(S.features[i]));
     S.features.splice(i, 1);
     ui.fxDraft = {}; // drafts are keyed by position
   });

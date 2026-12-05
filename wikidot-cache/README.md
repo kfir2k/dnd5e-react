@@ -21,6 +21,9 @@ One subfolder per category, mirroring the site sections used in `CLAUDE.md`:
 - `feats/` — `https://dnd5e.wikidot.com/feat:<name>` pages
 - `beasts/` — not from wikidot (it has no monster pages): SRD 5.1 beast stat blocks for Wild Shape, the complete
   Open5e record of each (`https://api.open5e.com/v1/monsters/<slug>/`, document `wotc-srd`), source of `src/data/beasts.ts`
+- `rules/` — general rules sections wikidot has no page for, from the SRD 5.1 via Open5e
+  (`https://api.open5e.com/v1/sections/<slug>/`, document `wotc-srd`), e.g. `multiclassing.md` (the source of
+  `MC_PREREQ`/`MC_PROFS` and the multiclass slot math), with notes on the non-SRD rules for other classes
 
 ## File format
 

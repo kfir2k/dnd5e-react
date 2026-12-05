@@ -1,4 +1,5 @@
-import { fxAmount } from '../../rules/effects';
+import { featureLevel } from '../../rules/classes';
+import { fxAmount, withLevel } from '../../rules/effects';
 import { costSource, isMutagen, refundFor, spendFor, stepUse } from '../../rules/features';
 import { enterForm, inForm, revertForm } from '../../rules/forms';
 import {
@@ -8,6 +9,7 @@ import {
   recoverSlots,
   restoreSlots,
   slotDiceAt,
+  slotLevelOf,
   slotsSnapshot,
   spendSlot,
 } from '../../rules/slots';
@@ -60,7 +62,14 @@ export function activateFeature(i: number, opts: { mode?: string; form?: BeastFo
   if (isMutagen(f)) f.brewed = true;
   if (opts.form) enterForm(opts.form, f.title);
   const prevTemp = num(S.hpTemp);
-  if (f.onTempHp) S.hpTemp = Math.max(prevTemp, Math.max(0, fxAmount(f.onTempHp)));
+  if (f.onTempHp)
+    S.hpTemp = Math.max(
+      prevTemp,
+      Math.max(
+        0,
+        withLevel(featureLevel(f), () => fxAmount(f.onTempHp)),
+      ),
+    );
   const spent = spendFor(f);
   if (spent) {
     const left = Math.max(0, num(spent.src.usesMax) - num(spent.src.usesUsed));
@@ -102,16 +111,17 @@ export function useFeature(i: number, n?: number) {
     featN: spent.short ? 0 : spent.n,
   };
 }
-/** Divine Smite: spend a slot of level L; the message names the dice to roll. */
-export function useWithSlot(i: number, L: number) {
+/** Divine Smite: spend a slot (a level, or PACT_SLOT); the message names the dice to roll. */
+export function useWithSlot(i: number, ref: number) {
   const f = S.features[i];
   if (!f?.slotDice) return;
-  const prevUsed = spendSlot(L);
+  const L = slotLevelOf(ref);
+  const prevUsed = spendSlot(ref);
   const sd = f.slotDice;
   const vs = sd.vs ? ` (${slotDiceAt(sd, L, true)} vs ${sd.vs})` : '';
   ui.ckUndo = {
     msg: `${f.title} — ${ordinalLevel(L)}-level slot: roll ${slotDiceAt(sd, L)}${sd.type ? ` ${sd.type}` : ''}${vs}.`,
-    slot: L,
+    slot: ref,
     prevUsed,
     prevConc: S.concentration,
   };
