@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react-lite';
-import type { ReactNode } from 'react';
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BACKGROUNDS } from '../../data/backgrounds';
 import { ABILITIES, CLASSES, SKILLS } from '../../data/classes-races';
@@ -12,12 +12,14 @@ import { amod, effSkill, fxSaveProf, score } from '../../rules/effects';
 import { saveTotal, skillTotal } from '../../rules/tempMods';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
+import type { Feature } from '../../types';
 import { fmt, num } from '../../util';
+import { sizeStep, TRAIT_STEPS } from './layout';
 
 // ---------- Printable character sheet ----------
 // The classic three-page character sheet layout — main page, details, spells — drawn by the binder itself (no
 // third-party art), filled from the same functions the tabs use, so paper and screen agree. Mounted only while
-// printing (Settings → Print); print.css shows it under @media print. The browser prints it, so the app's own fonts
+// printing (Settings → Print); print.css lays it out out of sight on screen and shows it under @media print. The browser prints it, so the app's own fonts
 // (Hebrew included) carry over. Writable boxes the player fills at the table (current HP, slots spent…) stay blank.
 
 /** Opens the print dialog over a freshly mounted sheet; it unmounts once the dialog closes. */
@@ -31,8 +33,9 @@ export function printSheet() {
     },
     { once: true },
   );
-  // Let React mount it and the Hebrew overlay (when on) translate it before the dialog snapshots the page.
-  setTimeout(() => window.print(), 250);
+  // Let React mount it, the Hebrew overlay (when on) translate it and the sheet settle which features go on page 2
+  // before the dialog snapshots the page.
+  setTimeout(() => window.print(), 450);
 }
 
 const txt = (v: unknown) => String(v ?? '').trim();
@@ -64,6 +67,44 @@ const Pips = ({ n, cls = '' }: { n: number; cls?: string }) => (
 );
 const restLabel = (per?: string) => (per === 'long' ? 'long rest' : per === 'short' ? 'short rest' : '');
 
+/** A feature as one paragraph: its name, boxes for its uses, and its text. */
+const FeatLine = ({ f }: { f: Feature }) => (
+  <p className="ps-feat">
+    <b>
+      <bdi>{f.title}</bdi>
+    </b>
+    {num(f.usesMax) > 0 ? (
+      <>
+        {' '}
+        <Pips n={num(f.usesMax)} />
+        {restLabel(f.usesPer) ? <small>{` / ${restLabel(f.usesPer)}`}</small> : null}
+      </>
+    ) : null}
+    {txt(f.desc) ? (
+      <span className="ps-feat-d">
+        {' — '}
+        <bdi>{txt(f.desc)}</bdi>
+      </span>
+    ) : null}
+  </p>
+);
+
+/** A free-text box's paragraph: starts a size smaller for each length threshold it passes (s0 normal … s3 smallest),
+ *  and the sheet then shrinks it further, measured, until it fits its box (fitText). */
+const Prose = ({ text, steps, pre }: { text: string; steps: number[]; pre?: boolean }) => (
+  <p className={`ps-text ps-fit ps-s${sizeStep(text, steps)}${pre ? ' ps-pre' : ''}`}>
+    <bdi>{text}</bdi>
+  </p>
+);
+
+const TRAITS = () =>
+  [
+    ['Personality Traits', txt(S.personality)],
+    ['Ideals', txt(S.ideals)],
+    ['Bonds', txt(S.bonds)],
+    ['Flaws', txt(S.flaws)],
+  ] as const;
+
 /** The name banner every page opens with, and the page's own header fields beside it. */
 const Head = ({ nameLabel, name, children }: { nameLabel: string; name: string; children: ReactNode }) => (
   <div className="ps-head">
@@ -77,11 +118,10 @@ const Head = ({ nameLabel, name, children }: { nameLabel: string; name: string; 
   </div>
 );
 
-const MainPage = observer(() => {
+const MainPage = observer(({ feats }: { feats: Feature[] }) => {
   const card = buildCard();
   const hd = hdCount();
   const attacks = (S.attacks || []).filter(a => txt(a.name));
-  const feats = (S.features || []).filter(f => txt(f.title));
   const items = (S.equipment || []).filter(i => txt(i.name));
   const profs = [...(S.languages || []), ...(S.otherProfs || [])].map(txt).filter(Boolean);
   const { dc, atk } = spellDCAtk();
@@ -242,41 +282,15 @@ const MainPage = observer(() => {
         {/* ---- right column: personality, features ---- */}
         <div className="ps-col ps-right">
           <div className="ps-persona">
-            {(
-              [
-                ['Personality Traits', S.personality],
-                ['Ideals', S.ideals],
-                ['Bonds', S.bonds],
-                ['Flaws', S.flaws],
-              ] as const
-            ).map(([label, v]) => (
+            {TRAITS().map(([label, v]) => (
               <Box key={label} label={label} className="ps-trait">
-                <p className="ps-text">
-                  <bdi>{txt(v)}</bdi>
-                </p>
+                <Prose text={v} steps={TRAIT_STEPS} />
               </Box>
             ))}
           </div>
           <Box label="Features & Traits" className="ps-grow ps-feats">
             {feats.map((f, i) => (
-              <p key={i} className="ps-feat">
-                <b>
-                  <bdi>{f.title}</bdi>
-                </b>
-                {num(f.usesMax) > 0 ? (
-                  <>
-                    {' '}
-                    <Pips n={num(f.usesMax)} />
-                    {restLabel(f.usesPer) ? <small>{` / ${restLabel(f.usesPer)}`}</small> : null}
-                  </>
-                ) : null}
-                {txt(f.desc) ? (
-                  <span className="ps-feat-d">
-                    {' — '}
-                    <bdi>{txt(f.desc)}</bdi>
-                  </span>
-                ) : null}
-              </p>
+              <FeatLine key={i} f={f} />
             ))}
           </Box>
         </div>
@@ -285,8 +299,9 @@ const MainPage = observer(() => {
   );
 });
 
-const DetailsPage = observer(() => {
+const DetailsPage = observer(({ more, dense }: { more: Feature[]; dense: number }) => {
   const card = buildCard();
+  const extra = [txt(S.goals), txt(S.secrets)].filter(Boolean).join('\n\n');
   return (
     <div className="ps-page ps-details">
       <Head nameLabel="Character Name" name={card.name}>
@@ -297,7 +312,8 @@ const DetailsPage = observer(() => {
         <Line label="Skin" value={txt(S.skin)} />
         <Line label="Hair" value={txt(S.hair)} />
       </Head>
-      <div className="ps-dgrid">
+      {/* With features carried over from page 1, their box takes the room the others can spare. */}
+      <div className={`ps-dgrid${more.length ? ' more' : ''}${more.length && !txt(S.treasure) ? ' no-treasure' : ''}`}>
         <Box label="Character Appearance" className="ps-appear">
           {S.portrait ? <img className="ps-portrait" src={S.portrait} alt="" /> : null}
         </Box>
@@ -307,24 +323,19 @@ const DetailsPage = observer(() => {
               <bdi>{txt(S.factionName)}</bdi>
             </p>
           ) : null}
-          <p className="ps-text ps-pre">
-            <bdi>{txt(S.allies)}</bdi>
-          </p>
+          <Prose text={txt(S.allies)} steps={[700, 1200, 1800]} pre />
         </Box>
         <Box label="Character Backstory" className="ps-backstory">
-          <p className="ps-text ps-pre">
-            <bdi>{txt(S.backstory)}</bdi>
-          </p>
+          <Prose text={txt(S.backstory)} steps={[1500, 2400, 3400]} pre />
         </Box>
-        <Box label="Additional Features & Traits" className="ps-extra">
-          <p className="ps-text ps-pre">
-            <bdi>{[txt(S.goals), txt(S.secrets)].filter(Boolean).join('\n\n')}</bdi>
-          </p>
+        <Box label="Additional Features & Traits" className={`ps-extra${dense ? ` dense${dense}` : ''}`}>
+          {more.map((f, i) => (
+            <FeatLine key={i} f={f} />
+          ))}
+          {extra ? <Prose text={extra} steps={[600, 1100, 1700]} pre /> : null}
         </Box>
         <Box label="Treasure" className="ps-treasure">
-          <p className="ps-text ps-pre">
-            <bdi>{txt(S.treasure)}</bdi>
-          </p>
+          <Prose text={txt(S.treasure)} steps={[400, 800]} pre />
         </Box>
       </div>
     </div>
@@ -414,14 +425,58 @@ const SpellsPage = observer(() => {
   );
 });
 
+/**
+ * Shrinks a paragraph's type, half a pixel at a time down to about 5.6 pt, until its box stops overflowing. Set on
+ * the element itself (React never sets a style on these), so a re-measure only ever shrinks further.
+ */
+function fitText(el: HTMLElement) {
+  const box = el.parentElement;
+  if (!box) return;
+  let px = parseFloat(getComputedStyle(el).fontSize);
+  while (box.scrollHeight > box.clientHeight + 1 && px > 7.5) {
+    px -= 0.5;
+    el.style.fontSize = `${px}px`;
+    el.style.lineHeight = '1.18';
+  }
+}
+
+/** Index of the first feature paragraph in `box` that runs past the box's bottom edge, or -1 when they all fit. */
+function firstOverflow(box: Element | null | undefined): number {
+  if (!box) return -1;
+  const limit = box.getBoundingClientRect().bottom + 0.5;
+  return [...box.querySelectorAll(':scope > .ps-feat')].findIndex(p => p.getBoundingClientRect().bottom > limit);
+}
+
+// The sheet first lays out every feature on page 1 (out of sight, at A4 size — see print.css), measures where they
+// stop fitting, and moves that one and the rest to page 2's Additional Features & Traits. If even that box overflows,
+// its features are set denser. Measured again a moment later, once the Hebrew overlay (when on) has translated it.
 const Sheet = observer(() => {
-  const casting =
-    !!S.spellAbility || S.spellLevels.some((lv, L) => (L === 0 ? lv.spells.length : num(lv.total) || lv.spells.length));
+  const feats = (S.features || []).filter(f => txt(f.title));
+  const ref = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(feats.length);
+  const [dense, setDense] = useState(0);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const root = ref.current;
+      if (!root) return;
+      const k = firstOverflow(root.querySelector('.ps-main .ps-feats .ps-box-in'));
+      if (k >= 0) setFit(k);
+      const extra = root.querySelector('.ps-extra .ps-box-in');
+      // Carried-over features first get denser; only once they can't, does the text under them shrink.
+      const settling = !!extra && extra.scrollHeight > extra.clientHeight + 1 && dense < 2;
+      if (settling) setDense(d => Math.min(2, d + 1));
+      for (const el of root.querySelectorAll<HTMLElement>('.ps-fit'))
+        if (!(settling && extra?.contains(el))) fitText(el);
+    };
+    measure();
+    const t = setTimeout(measure, 150);
+    return () => clearTimeout(t);
+  });
   return (
-    <div className="print-sheet" id="printSheet">
-      <MainPage />
-      <DetailsPage />
-      {casting ? <SpellsPage /> : null}
+    <div className="print-sheet" id="printSheet" ref={ref}>
+      <MainPage feats={feats.slice(0, fit)} />
+      <DetailsPage more={feats.slice(fit)} dense={dense} />
+      <SpellsPage />
     </div>
   );
 });

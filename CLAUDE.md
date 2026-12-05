@@ -220,8 +220,11 @@ On Combat, `PartyDrawer.tsx` (a portal under `<body>`) shows every player in a s
 a tap or swipe up raises a sheet with the full cards (`ui.partyDrawer`); the header's Table panel keeps opening, joining and the invite link/QR.
 The last player to leave deletes the room's `created` stamp (the rules allow it only once no members are left).
 
-**Printable sheet**: `features/print/PrintSheet.tsx` mounts only while printing (Settings → Print); `styles/print.css`
-shows it under `@media print` and hides the app.
+**Printable sheet**: `features/print/PrintSheet.tsx` mounts only while printing (Settings → Print): the classic
+three-page sheet as fixed A4 pages. `styles/print.css` lays it out out of sight at A4 size on screen, so the component
+can *measure* which features fit on page 1 (the rest move to page 2) and shrink long text to fit its box; under
+`@media print` it replaces the app. Chrome lays the page out on the printer's paper, not `@page`'s A4: smaller paper
+scales the sheet down (`zoom`), larger paper prints it at A4 size, centred — scaling up made Chrome split pages.
 
 **Derived numbers**: `rules/hud.ts` (`calc()` readouts and the breakdown line under each), `rules/tempMods.ts`
 (`skillTotal`/`saveTotal`/`passiveOf` — the only places those totals are computed).
