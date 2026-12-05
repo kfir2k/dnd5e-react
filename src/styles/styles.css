@@ -4460,7 +4460,10 @@ input.sug-sheet-search{display:block;width:calc(100% - 36px);margin:0 18px 10px}
   will-change:transform,opacity;
 }
 .wiz-bd-layer.on{opacity:1;animation:wizbdrift 26s ease-in-out infinite alternate}
-@keyframes wizbdrift{from{background-position:center 18%}to{background-position:center 30%}}
+/* The slow drift moves the layer (`translate`, composited) rather than its background-position: animating that
+   re-painted the whole full-screen art every frame, and on high-DPI tablets (Galaxy Tab S10) the raster fell
+   behind and the stage flickered. ±2.5% of the layer stays inside the backdrop's 6% overscan. */
+@keyframes wizbdrift{from{translate:0 2.5%}to{translate:0 -2.5%}}
 .wiz-tint-layer{
   position:fixed;inset:0;z-index:1;pointer-events:none;
   background:
