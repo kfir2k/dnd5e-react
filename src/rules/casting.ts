@@ -8,8 +8,10 @@ import {
   charClasses,
   classCastAbility,
   classDef,
+  classLevel,
   className,
   isMulticlass,
+  subclassOf,
 } from './classes';
 import { amod } from './effects';
 
@@ -27,11 +29,19 @@ const nine = (s: number[] = []) => Array.from({ length: 9 }, (_, i) => s[i] || 0
 interface Caster extends CharClass {
   kind: CasterKind;
 }
+/** The class level a caster type starts casting at: Paladin/Ranger 2nd, Eldritch Knight / Arcane Trickster 3rd. */
+export function castingStartsAt(kind: CasterKind) {
+  return kind === 'half' ? 2 : kind === 'third' ? 3 : 1;
+}
+/** Whether a class of this caster type casts at all at this class level. */
+export function castsAt(kind: CasterKind, level: number) {
+  return !!kind && level >= castingStartsAt(kind);
+}
 /** Classes with the Spellcasting feature at their current level (Paladin/Ranger from 2nd, EK/AT from 3rd). */
 function spellcasters(cl: CharClass[]): Caster[] {
   return cl
     .map(c => ({ ...c, kind: casterKind(c.classId, c.subclass) }))
-    .filter(c => c.kind && c.kind !== 'pact' && c.level >= (c.kind === 'half' ? 2 : c.kind === 'third' ? 3 : 1));
+    .filter(c => c.kind !== 'pact' && castsAt(c.kind, c.level));
 }
 /** A single class's own slot table. */
 function ownSlots(kind: CasterKind, L: number) {
@@ -74,6 +84,50 @@ export function pactFor(cl: CharClass[] = charClasses()) {
   const i = a.findIndex(Boolean);
   return i < 0 ? null : { total: a[i], lv: i + 1 };
 }
+// ---------- How high each class's spells go (wikidot-cache/rules/multiclassing.md) ----------
+// "You determine what spells you know and can prepare for each class individually, as if you were a
+// single-classed member of that class … this table might give you spell slots of a level that is higher than
+// the spells you know or can prepare. You can use those slots, but only to cast your lower-level spells."
+const highest = (a: number[]) => a.reduce((hi, n, i) => (n ? i + 1 : hi), 0);
+/** The highest level of spell a class can learn or prepare at this class level, as if single-classed
+ *  (0 = it doesn't cast yet). A Warlock's is its pact slots' level; Mystic Arcanum is apart (arcanumLevels). */
+export function maxSpellLevel(classId: string, level: number, subclass = '') {
+  const kind = casterKind(classId, subclass);
+  if (!castsAt(kind, level)) return 0;
+  const L = Math.min(20, level);
+  return highest(kind === 'pact' ? pactSlots(L) : ownSlots(kind, L));
+}
+/** Mystic Arcanum: the spell levels a Warlock casts once a long rest without a slot — 6th at Warlock 11,
+ *  7th at 13, 8th at 15, 9th at 17 (wikidot-cache/classes/warlock.md). */
+export function arcanumLevels(classId: string, level: number) {
+  if (casterKind(classId) !== 'pact' || classId !== 'warlock') return [];
+  return [11, 13, 15, 17].filter(n => level >= n).map((_, i) => 6 + i);
+}
+/** A class on this sheet: its level and subclass, read live. */
+function ofClass(classId: string) {
+  return { level: classLevel(classId), sub: subclassOf(classId) };
+}
+/** The highest spell level any casting class on the sheet can learn (0 = none casts yet). */
+export function sheetMaxSpellLevel(cl: CharClass[] = charClasses()) {
+  return cl.reduce((hi, c) => Math.max(hi, maxSpellLevel(c.classId, c.level, c.subclass)), 0);
+}
+/** A slot-free Mystic Arcanum casting for a spell of this level learned as this class, or nothing. */
+export function arcanumCast(classId: string, spellLevel: number): Partial<Spell> {
+  if (!classId) return {};
+  return arcanumLevels(classId, ofClass(classId).level).includes(spellLevel)
+    ? { free: { n: 1, per: 'long', used: 0, noSlot: true } }
+    : {};
+}
+/** Whether a spell on the sheet sits above what its class can learn ("Too high for Sorcerer 5").
+ *  Only asked on a sheet with two or more casting classes; slot-free magic (racial, feat, item, Arcanum)
+ *  is never too high. Returns the class that can't learn it, or ''. */
+export function spellTooHigh(sp: Spell, L: number) {
+  if (!L || sp.free || castingClasses().length < 2) return '';
+  const id = spellClassOf(sp);
+  if (!id) return '';
+  const { level, sub } = ofClass(id);
+  return L > maxSpellLevel(id, level, sub) ? id : '';
+}
 /** "1/LR", "2/SR", "At will" — how often a spell can be cast without a slot. */
 export function freeLabel(free: FreeCast) {
   if (free.per === 'will') return 'At will';
@@ -83,6 +137,12 @@ export function freeLabel(free: FreeCast) {
 /** The class whose spells an untagged spell counts as: the first class that casts (Spellcasting or Pact Magic). */
 export function mainCaster(cl: CharClass[] = charClasses()) {
   return cl.find(c => casterKind(c.classId, c.subclass))?.classId || '';
+}
+/** The class a newly added spell belongs to unless the player picks another: the first class that casts
+ *  *now*. A Paladin 1 / Cleric 3's new spells are the Cleric's (the Paladin casts from 2nd level), even though
+ *  the Paladin, as the first class, stays the main caster for spells already untagged on the sheet. */
+export function defaultLearnClass(cl: CharClass[] = charClasses()) {
+  return cl.find(c => castsAt(casterKind(c.classId, c.subclass), c.level))?.classId || mainCaster(cl);
 }
 /** Every class on the sheet that casts, in sheet order. */
 export function castingClasses(cl: CharClass[] = charClasses()) {
@@ -134,26 +194,42 @@ export interface CastingInfo {
   known: number;
   prep: number;
   book: number;
+  /** Whether it casts yet at this level (a Paladin 1 doesn't). */
+  casts: boolean;
+  /** The class level its casting starts at. */
+  startsAt: number;
+  /** The highest level of spell it can learn or prepare (maxSpellLevel). */
+  maxLv: number;
+  /** Mystic Arcanum spell levels (Warlock 11+). */
+  arcanum: number[];
 }
-/** What a class at `level` knows or prepares — the class's own table, as if single-classed. */
+/** What a class at `level` knows or prepares — the class's own table, as if single-classed. A class that
+ *  doesn't cast yet (Paladin or Ranger 1) knows and prepares nothing. */
 export function castingInfo(classId: string, level: number, subclass = ''): CastingInfo | null {
   const kind = casterKind(classId, subclass);
   if (!kind) return null;
   const L = Math.max(1, Math.min(20, level));
+  const casts = castsAt(kind, L);
   const third = kind === 'third' && THIRD_CASTERS[classId] ? THIRD_CASTERS[classId] : null;
   const sc = third ? { cantrips: third.cantrips, known: third.known } : SPELLCASTING[classId] || {};
   const ab = classCastAbility(classId, subclass);
   const prep =
-    'prep' in sc && sc.prep ? Math.max(1, (ab ? amod(ab) : 0) + (sc.prep === 'full' ? L : Math.floor(L / 2))) : 0;
+    casts && 'prep' in sc && sc.prep
+      ? Math.max(1, (ab ? amod(ab) : 0) + (sc.prep === 'full' ? L : Math.floor(L / 2)))
+      : 0;
   return {
     classId,
     name: className(classId),
     ab,
     level: L,
-    cantrips: sc.cantrips ? sc.cantrips[L - 1] || 0 : 0,
-    known: sc.known ? sc.known[L - 1] || 0 : 0,
+    cantrips: casts && sc.cantrips ? sc.cantrips[L - 1] || 0 : 0,
+    known: casts && sc.known ? sc.known[L - 1] || 0 : 0,
     prep,
-    book: 'book' in sc ? sc.book || 0 : 0,
+    book: casts && 'book' in sc ? sc.book || 0 : 0,
+    casts,
+    startsAt: castingStartsAt(kind),
+    maxLv: maxSpellLevel(classId, L, subclass),
+    arcanum: arcanumLevels(classId, L),
   };
 }
 // ---------- Why a number is what it is (the explanation under each casting line) ----------
@@ -209,6 +285,34 @@ export function slotsWhy(cl: CharClass[] = charClasses()): string {
       `Pact slots: ${pact.total} of ${ordinal(pact.lv)} level, from Warlock ${cl.find(c => casterKind(c.classId) === 'pact')?.level || ''}`,
     );
   return parts.join(' · ');
+}
+/** The lines under the casting rows on the Spells tab: where the slots come from, and how they may be used. */
+export function slotsWhyLines(cl: CharClass[] = charClasses()): string[] {
+  const out: string[] = [];
+  const src = slotsWhy(cl);
+  const byHand = !!S.buildOverride && 'slots' in S.buildOverride;
+  if (byHand) out.push('Spell slots set by hand (Build ▸ Customize defaults)');
+  else if (src) out.push(src);
+  else return out;
+  if (byHand && pactFor(cl))
+    out.push(
+      slotsWhy(cl)
+        .split(' · ')
+        .filter(s => s.startsWith('Pact slots:'))[0] || '',
+    );
+  const casters = castingClasses(cl);
+  if (casters.length < 2) return out.filter(Boolean);
+  if (usesMulticlassTable(cl) && !byHand) out.push("One shared pool — any of your classes' spells can use these slots");
+  if (pactFor(cl) && spellcasters(cl).length)
+    out.push("Pact slots and spell slots each cast any of your classes' spells");
+  // Slots of a level above every class's spells: only for casting lower spells at a higher level.
+  const ceil = sheetMaxSpellLevel(cl);
+  const top = highest(S.spellLevels.slice(1).map(l => Number(l.total) || 0));
+  if (ceil && top > ceil)
+    out.push(
+      `${ordinal(ceil + 1)}-level slots${top > ceil + 1 ? ' and up' : ''}: only for casting your lower-level spells at a higher level`,
+    );
+  return out.filter(Boolean);
 }
 const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
 /** How many of a class's spells are on the sheet: cantrips, spells of 1st+ level, and prepared ones. */

@@ -82,6 +82,8 @@ export const ui = observable({
   spellModal: null as { L: number; i: number } | null,
   /** Spells tab: whose spell a newly added one is — a classId, '' (the main caster) or 'innate' (no slot). */
   spellLearnAs: '',
+  /** Spells tab, two or more casting classes: show only one class's spells — a classId, 'innate', or '' (all). */
+  spellClassFilter: '',
   /** The Add spells picker, open on a level ('all' = every level). */
   spellPicker: null as { level: number | 'all' } | null,
   /** The spell open in the edit window (unlocked Spells tab). */

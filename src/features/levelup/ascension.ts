@@ -3,7 +3,17 @@ import { ABILITIES, asiLevels, CLASSES } from '../../data/classes-races';
 import { SPELL_DB } from '../../data/spells';
 import { computedBaseAC } from '../../rules/attacks';
 import { applyBuild, gainClassLevel, levelUpHitDieAvg, levelUpNewLevel, subclassLevel } from '../../rules/build';
-import { castingHave, castingInfo, mainCaster, pactFor, slotsFor } from '../../rules/casting';
+import {
+  arcanumLevels,
+  castingClasses,
+  castingHave,
+  castingInfo,
+  castsAt,
+  mainCaster,
+  maxSpellLevel,
+  pactFor,
+  slotsFor,
+} from '../../rules/casting';
 import {
   casterKind,
   charClasses,
@@ -16,6 +26,7 @@ import {
 } from '../../rules/classes';
 import { spellDCAtk } from '../../rules/cockpit';
 import { amod, fxStat, score } from '../../rules/effects';
+import { ordinalLevel } from '../../rules/spells';
 import { saveTotal } from '../../rules/tempMods';
 import { ROSTER, resetView, showTab } from '../../store/roster';
 import { replaceState, S } from '../../store/state';
@@ -152,7 +163,8 @@ export function ascStages(cls: string = ascCls()): StageKey[] {
   if (asiLevels(cls).includes(L)) st.push('power');
   if (CLASSES[cls] && subclassLevel(cls) === L && !subclassOf(cls)) st.push('path');
   const kind = casterKind(cls, subclassOf(cls));
-  if (kind && (kind === 'pact' ? !!pactFor(after) : slotsFor(after).some(Boolean))) st.push('arcana');
+  // Only once the class itself casts: a Paladin 1 beside a Sorcerer has nothing to learn yet.
+  if (castsAt(kind, L) && (kind === 'pact' ? !!pactFor(after) : slotsFor(after).some(Boolean))) st.push('arcana');
   st.push('gifts');
   return st;
 }
@@ -306,10 +318,10 @@ export function arcanaInfo() {
     s.map((n, i) => n + (pact && pact.lv === i + 1 ? pact.total : 0));
   const slotsWas = fold(slotsFor(before), pactFor(before)),
     slotsNow = fold(slotsFor(after), pactFor(after));
-  let maxLv = 0;
-  slotsNow.forEach((n: number, i: number) => {
-    if (n) maxLv = i + 1;
-  });
+  // The spells it may learn go only as high as this class's own (single-classed) limit, even when the
+  // sheet's multiclass slots go higher; plus a Warlock's Mystic Arcanum levels.
+  const maxLv = maxSpellLevel(cls, L, sub);
+  const arcanum = arcanumLevels(cls, L);
   const now = castingInfo(cls, L, sub),
     prev = was ? castingInfo(cls, was, sub) : null;
   const have = castingHave(cls);
@@ -318,6 +330,12 @@ export function arcanaInfo() {
     slotsWas,
     slotsNow,
     maxLv,
+    arcanum,
+    /** Multiclass: a line saying how high this class's spells go, when the sheet's slots go higher. */
+    ceilingNote:
+      castingClasses(after).length > 1 && maxLv && slotsNow.some((n, i) => n && i + 1 > maxLv)
+        ? `${className(cls)} ${L} learns spells up to ${ordinalLevel(maxLv)} level — higher slots cast lower spells at a higher level`
+        : '',
     cantrips:
       now?.cantrips || prev?.cantrips
         ? { have: have.cantrips, was: prev?.cantrips || 0, now: now?.cantrips || 0 }
@@ -352,7 +370,11 @@ export function learnSpell(name: string, maxLv: number) {
   const tag = hasClass(cls) && cls === mainCaster() ? {} : { cls };
   const def = SPELL_DB[n.toLowerCase()];
   if (def) {
-    S.spellLevels[def.lv].spells.push({ name: def.n, prep: false, ...spellFromIndex(def.n), ...tag });
+    // A Warlock's Mystic Arcanum (read at the level it is reaching): cast once a long rest, without a slot.
+    const arcanum = arcanumLevels(cls, ascClassLevel(cls)).includes(def.lv)
+      ? { free: { n: 1, per: 'long' as const, used: 0, noSlot: true } }
+      : {};
+    S.spellLevels[def.lv].spells.push({ name: def.n, prep: false, ...spellFromIndex(def.n), ...tag, ...arcanum });
     return;
   }
   S.spellLevels[Math.min(1, maxLv)].spells.push({

@@ -1940,6 +1940,12 @@ Object.assign(I18N_HE,{
   'Remove this spell':'הסר את הכישוף הזה',
   'No spellcasting ability — pick one to work out the save DC and attack.':'אין תכונת הטלת כישופים — בחר אחת כדי לחשב את DC ההצלה וההתקפה.',
   'Tap a spell to read its full text · ◆ = slots remaining · 🔓 to add spells or change abilities and bonuses':'הקש על כישוף כדי לקרוא את הטקסט המלא · ◆ = משבצות שנותרו · 🔓 כדי להוסיף כישופים או לשנות תכונות ובונוסים',
+  // Multiclass casting: how high each class's spells go, the shared slot pool, one class's spells at a time
+  "Multiclassing: each class learns spells only up to its own level's limit":'רב-מקצועיות: כל מקצוע לומד כישופים רק עד הרמה המרבית שלו',
+  'Show the spells of':'הצג את הכישופים של',
+  'Spell slots set by hand (Build ▸ Customize defaults)':'משבצות הכישוף הוגדרו ידנית (בנייה ▸ התאמת ברירות מחדל)',
+  "One shared pool — any of your classes' spells can use these slots":'מאגר משותף אחד — הכישופים של כל אחד מהמקצועות שלך יכולים להשתמש במשבצות האלה',
+  "Pact slots and spell slots each cast any of your classes' spells":'משבצות ברית ומשבצות כישוף מטילות כל אחת את הכישופים של כל אחד מהמקצועות שלך',
 });
 {
   const AB_WORDS=['Strength','Dexterity','Constitution','Intelligence','Wisdom','Charisma'];
@@ -1983,11 +1989,17 @@ Object.assign(I18N_HE,{
       return `מוכנים ${m[1]} = ${m[2]} ${tr(m[3])} + ${m[4]} ${m[5]?`(חצי מ${name} ${m[6]})`:`רמות ${name}`}${m[8]?' (לפחות 1)':''}`;
     }],
     [/^Spell slots: (.+) (\d+)'s own table(?: · (.+))?$/,(m,tr)=>{const c=cls(m[1],tr);return c?`משבצות כישוף: הטבלה של ${c} ${m[2]}${m[3]?` · ${tr(m[3])}`:''}`:null;}],
-    [/^Spell slots: multiclass caster level (\d+) = (.+?)(?: · (Pact slots: .+))?$/,(m,tr)=>`משבצות כישוף: רמת מטיל רב-מקצועית ${m[1]} = ${m[2].split(' + ').map(p=>{
-      const x=/^(?:(half|a third) of )?(.+) (\d+)(, rounded up)?$/.exec(p);if(!x) return p;
-      const c=cls(x[2],tr)||x[2];
-      return `${x[1]==='half'?'חצי מ':x[1]?'שליש מ':''}${c} ${x[3]}${x[4]?', מעוגל למעלה':''}`;
-    }).join(' + ')}${m[3]?` · ${tr(m[3])}`:''}`],
+    // Every part must be a class at a level, or it declines: a cut-off line ("… + Sorcerer", which the
+    // "<name> <number>" pattern above asks about) must not come back half-translated.
+    [/^Spell slots: multiclass caster level (\d+) = (.+?)(?: · (Pact slots: .+))?$/,(m,tr)=>{
+      const parts=m[2].split(' + ').map(p=>{
+        const x=/^(?:(half|a third) of )?(.+) (\d+)(, rounded up)?$/.exec(p);if(!x) return null;
+        const c=cls(x[2],tr);if(!c) return null;
+        return `${x[1]==='half'?'חצי מ':x[1]?'שליש מ':''}${c} ${x[3]}${x[4]?', מעוגל למעלה':''}`;
+      });
+      if(parts.some(p=>p==null)) return null;
+      return `משבצות כישוף: רמת מטיל רב-מקצועית ${m[1]} = ${parts.join(' + ')}${m[3]?` · ${tr(m[3])}`:''}`;
+    }],
     [/^Pact slots: (\d+) of (\d)(?:st|nd|rd|th) level, from Warlock (\d+)$/,(m,tr)=>`משבצות ברית: ${m[1]} ברמה ${m[2]}, מ${tr('Warlock')} ${m[3]}`],
     [/^(\d+) more — pick a level or keep typing to narrow the list\.$/,m=>`עוד ${m[1]} — בחר רמה או המשך להקליד כדי לצמצם את הרשימה.`],
     [/^Add (cantrips|(\d)(?:st|nd|rd|th)-level spells) from the library$/,m=>m[2]?`הוסף כישופים ברמה ${m[2]} מהספרייה`:'הוסף קנטריפים מהספרייה'],
@@ -2008,5 +2020,20 @@ Object.assign(I18N_HE,{
     [/^(\d+)\/(LR|SR) · (\d+) left$/,m=>`${m[1]}/${restWord(m[2])} · נותרו ${m[3]}`],
     [/^Class's \((\w+|—)\)$/,m=>`של המקצוע (${m[1]})`],
     [/^((?:Cantrips|Known|Prepared) \d+\/\d+)(?: · ((?:Cantrips|Known|Prepared) \d+\/\d+))*$/,m=>m[0].replace(/Cantrips/g,'קנטריפים').replace(/Known/g,'ידועים').replace(/Prepared/g,'מוכנים')],
+    // Multiclass casting: each class's spells go only as high as they would single-classed.
+    [/^Spells up to (\d)(?:st|nd|rd|th) level$/,m=>`כישופים עד רמה ${m[1]}`],
+    [/^Spellcasting from (.+) (\d+)$/,(m,tr)=>{const c=cls(m[1],tr);return c?`הטלת כישופים החל מ${c} ${m[2]}`:null;}],
+    [/^Mystic Arcanum: ((?:\d(?:st|nd|rd|th)(?:, )?)+) \(1\/LR each, no slot\)$/,m=>`ארקנום מיסטי: רמה ${m[1].replace(/(st|nd|rd|th)/g,'')} (פעם אחת לכל מנוחה ארוכה, בלי משבצת)`],
+    [/^⚠ Too high for (.+) (\d+)$/,(m,tr)=>{const c=cls(m[1],tr);return c?`⚠ גבוה מדי עבור ${c} ${m[2]}`:null;}],
+    [/^Above what (.+) (\d+) can learn$/,(m,tr)=>{const c=cls(m[1],tr);return c?`מעל מה ש${c} ${m[2]} יכול ללמוד`:null;}],
+    [/^(\d)(?:st|nd|rd|th)-level slots( and up)?: only for casting your lower-level spells at a higher level$/,m=>`משבצות ברמה ${m[1]}${m[2]?' ומעלה':''}: רק להטלת הכישופים שלך מרמה נמוכה יותר ברמה גבוהה יותר`],
+    [/^Upcast only: no class of yours learns (\d)(?:st|nd|rd|th)-level spells yet\. Spend these slots on a lower-level spell to cast it at (\d)(?:st|nd|rd|th) level\.$/,m=>`להטלה ברמה גבוהה בלבד: אף מקצוע שלך עוד לא לומד כישופים ברמה ${m[1]}. הוצא את המשבצות האלה על כישוף מרמה נמוכה יותר כדי להטיל אותו ברמה ${m[2]}.`],
+    [/^(.+) (\d+) learns spells up to (\d)(?:st|nd|rd|th) level — higher slots cast lower spells at a higher level$/,(m,tr)=>{const c=cls(m[1],tr);return c?`${c} ${m[2]} לומד כישופים עד רמה ${m[3]} — משבצות גבוהות יותר מטילות כישופים מרמה נמוכה יותר ברמה גבוהה יותר`:null;}],
+    // Printed spell line tags on a multiclass sheet: "(Sorcerer, C, 1/LR)" — whose spell first.
+    [/^\((.+?)((?:, (?:C|R|\d+\/(?:LR|SR)|At will))*)\)$/,(m,tr)=>{
+      const c=m[1]==='✦'?'✦':cls(m[1],tr);if(!c) return null;
+      const rest=m[2].split(', ').filter(Boolean).map(p=>{const x=/^(\d+)\/(LR|SR)$/.exec(p);return x?`${x[1]}/${restWord(x[2])}`:p==='At will'?tr(p):p;});
+      return `(${[c,...rest].join(', ')})`;
+    }],
   );
 }

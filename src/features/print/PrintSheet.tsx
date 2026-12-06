@@ -7,7 +7,7 @@ import { splitMeta } from '../../data/spells';
 import { buildCard } from '../../party/card';
 import { atkSummary } from '../../rules/attacks';
 import { abbr3, hdCount, rulesHitDice } from '../../rules/build';
-import { castingClasses, freeLabel, mainCaster } from '../../rules/casting';
+import { castingClasses, freeLabel, mainCaster, spellClassOf } from '../../rules/casting';
 import { classCastAbility, className } from '../../rules/classes';
 import { spellDCAtk, spellIsConc } from '../../rules/cockpit';
 import { amod, effSkill, fxSaveProf, score } from '../../rules/effects';
@@ -361,7 +361,8 @@ const SpellsPage = observer(() => {
   const multi = casters.length > 1;
   const per = casters.map(c => {
     const a = c.classId === mainCaster() ? S.spellAbility : classCastAbility(c.classId, c.subclass);
-    return { a, ...spellDCAtk(a || null) };
+    // Each class with its own flat bonuses (S.spellMods), as the Spells tab shows them.
+    return { a, ...spellDCAtk(a || null, c.classId) };
   });
   const pact = S.pact && num(S.pact.total) > 0 ? S.pact : null;
   return (
@@ -412,6 +413,8 @@ const SpellsPage = observer(() => {
                       const [t, rg] = sp ? splitMeta(sp.meta) : ['', ''];
                       const tags = sp
                         ? [
+                            // Two or more casting classes: whose spell it is (✦ = racial, feat or item magic).
+                            multi ? (spellClassOf(sp) ? className(spellClassOf(sp)) : '✦') : '',
                             sp.conc || spellIsConc(sp) ? 'C' : '',
                             sp.ritual ? 'R' : '',
                             sp.free ? freeLabel(sp.free) : '',

@@ -705,7 +705,7 @@ const ArcanaScene = observer(() => {
   const pick = () =>
     openSuggest({
       label: 'Learn a Spell',
-      items: SPELLS_SORTED.filter(s => s.lv <= a.maxLv).map(s => ({
+      items: SPELLS_SORTED.filter(s => s.lv <= a.maxLv || a.arcanum.includes(s.lv)).map(s => ({
         n: s.n,
         d: `${ORD[s.lv]} · ${SP_SCHOOL[s.sc] || ''}`,
       })),
@@ -746,6 +746,7 @@ const ArcanaScene = observer(() => {
           {a.known ? count('Spells known', a.known) : null}
           {a.prep ? count('Spells prepared', a.prep) : null}
           {a.book ? <div className="asc-count asc-count-note">{`Add ${a.book} spells to your spellbook`}</div> : null}
+          {a.ceilingNote ? <div className="asc-count asc-count-note">{a.ceilingNote}</div> : null}
         </div>
         <button type="button" className="lvlup-addbtn asc-learn" id="ascLearn" onClick={pick}>
           ＋ Learn a spell

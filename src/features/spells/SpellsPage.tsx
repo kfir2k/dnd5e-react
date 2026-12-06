@@ -1,6 +1,6 @@
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
-import { Children, useRef, useState } from 'react';
+import { Children, useLayoutEffect, useRef, useState } from 'react';
 import { CloseX, gi, Modal } from '../../components/common';
 import { Area, Field, Pick } from '../../components/fields';
 import { dmgIconView, resolveIconView } from '../../components/glyphs';
@@ -15,13 +15,16 @@ import {
   freeLabel,
   mainCaster,
   preparedWhy,
-  slotsWhy,
+  sheetMaxSpellLevel,
+  slotsWhyLines,
   spellAbilityOf,
   spellClassOf,
+  spellIsClass,
   spellMathWhy,
   spellMod,
+  spellTooHigh,
 } from '../../rules/casting';
-import { classCastAbility, classDef, className, extraEntry } from '../../rules/classes';
+import { classCastAbility, classDef, classLevel, className, extraEntry } from '../../rules/classes';
 import { spellDCAtk } from '../../rules/cockpit';
 import { amod } from '../../rules/effects';
 import { ordinalLevel, SPELL_DMG_ICON, SPELL_DMG_TYPES, spellFromIndex, spellTier, toRoman } from '../../rules/spells';
@@ -36,15 +39,64 @@ import { openSpellPicker } from './SpellPicker';
 // the main caster) and is cast with that class's ability. Racial, feat and item magic ("innate") may be
 // cast without a slot, n times a rest (Spell.free) — with the ability its trait names (Spell.ab).
 const multiCaster = () => castingClasses().length > 1;
+/** The class the Spells tab is showing ('' = all) — only while it is still one of the sheet's choices. */
+function classFilter() {
+  const f = ui.spellClassFilter;
+  if (!f || !multiCaster()) return '';
+  return f === 'innate' || castingClasses().some(c => c.classId === f) ? f : '';
+}
+function spellInFilter(sp: Spell, f: string) {
+  return f === 'innate' ? !spellClassOf(sp) : spellIsClass(sp, f);
+}
+/** All · Cleric · Sorcerer · Innate — show one class's spells at a time (two or more casting classes). */
+const ClassFilterChips = observer(() => {
+  if (!multiCaster()) return null;
+  const f = classFilter();
+  const innate = S.spellLevels.some(l => l.spells.some(sp => (sp.name || '').trim() && !spellClassOf(sp)));
+  const chips: [string, string][] = [
+    ['', 'All'],
+    ...castingClasses().map(c => [c.classId, className(c.classId)] as [string, string]),
+    ...(innate ? [['innate', 'Innate'] as [string, string]] : []),
+  ];
+  return (
+    <div className="spell-classfilter" role="group" aria-label="Show the spells of">
+      {chips.map(([k, label]) => (
+        <button
+          key={k || 'all'}
+          type="button"
+          className={`fp-chip${f === k ? ' on' : ''}`}
+          aria-pressed={f === k}
+          onClick={() => {
+            ui.spellClassFilter = k;
+          }}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+});
 const AB_SHORT: Record<string, string> = { str: 'STR', dex: 'DEX', con: 'CON', int: 'INT', wis: 'WIS', cha: 'CHA' };
-/** The little "Wizard" / "Innate" / "1/LR" badges on a spell, where they say something. */
-function spellBadgesView(sp: Spell) {
+/** The little "Wizard" / "Innate" / "1/LR" badges on a spell, where they say something. `withHigh` adds the
+ *  too-high warning among them (the read window); the card shows it on a line of its own. */
+function spellBadgesView(sp: Spell, L: number, withHigh = false) {
   const out: ReactNode[] = [];
   const id = spellClassOf(sp);
   if (sp.cls && !classDef(sp.cls)) out.push(<span className="sp-own">Innate</span>);
   else if (multiCaster() && id) out.push(<span className="sp-own">{className(id)}</span>);
   if (sp.free) out.push(<span className="sp-own sp-free">{freeLabel(sp.free)}</span>);
-  return out.length ? Children.toArray(out) : null;
+  if (withHigh) out.push(spellHighView(sp, L));
+  return out.some(Boolean) ? Children.toArray(out) : null;
+}
+/** A warning when a spell is of a higher level than its class can learn (a 4th-level spell on a
+ *  Cleric 5 / Sorcerer 5) — shown, never enforced. */
+function spellHighView(sp: Spell, L: number) {
+  const high = spellTooHigh(sp, L);
+  return high ? (
+    <span className="sp-own sp-high" title="Multiclassing: each class learns spells only up to its own level's limit">
+      {`⚠ Too high for ${className(high)} ${classLevel(high)}`}
+    </span>
+  ) : null;
 }
 
 // Read-only pills built from the spell's own castTag/conc/ritual — owned, editable state (see
@@ -102,8 +154,9 @@ function spellCardView(sp: Spell, L: number, i: number) {
       <div className="sc-head">
         {dot}
         <span className="sc-name">{sp.name || 'Unnamed spell'}</span>
-        {spellBadgesView(sp)}
+        {spellBadgesView(sp, L)}
       </div>
+      {spellTooHigh(sp, L) ? <div className="sc-warn">{spellHighView(sp, L)}</div> : null}
       {actPill || meta ? (
         <div className="sc-meta">
           {actPill}
@@ -140,7 +193,7 @@ export function spellModalView(sp: Spell, L: number) {
         <div className="spell-modal-name">{sp.name || 'Unnamed spell'}</div>
       </div>
       <div className="spell-modal-level">{L === 0 ? 'Cantrip' : ordinalLevel(L) + ' Level'}</div>
-      {spellBadgesView(sp) ? <div className="spell-modal-own">{spellBadgesView(sp)}</div> : null}
+      {spellBadgesView(sp, L, true) ? <div className="spell-modal-own">{spellBadgesView(sp, L, true)}</div> : null}
       <div className="spell-modal-body">
         <div className="spell-stats">
           <div className="ss-cell">
@@ -484,6 +537,9 @@ const SpellLevels = observer(() => {
     if (lv.total > 0) hi = Math.max(hi, L);
   });
   if (S.pact && num(S.pact.total)) hi = Math.max(hi, num(S.pact.lv));
+  // Multiclass: slots of a level above every class's spells are only for casting lower spells higher.
+  const ceil = multiCaster() ? sheetMaxSpellLevel() : 0;
+  const filter = classFilter();
   return (
     <>
       {locked && !anyContent ? (
@@ -524,14 +580,19 @@ const SpellLevels = observer(() => {
                   </div>
                 </>
               );
-            const cards = lv.spells.map((sp, i) => spellCardView(sp, L, i));
+            const cards = lv.spells
+              .map((sp, i) => (filter && !spellInFilter(sp, filter) ? null : spellCardView(sp, L, i)))
+              .filter(Boolean);
+            const upcast = ceil > 0 && L > ceil && lv.total > 0;
             return (
               <div key={L} className={`spell-level tier${spellTier(L)}`} id={`spell-ch-${L}`}>
                 <span className="spell-numeral">{L === 0 ? '✦' : toRoman(L)}</span>
                 <div className="spell-level-head">
                   <h3>{L === 0 ? 'Cantrips' : 'Level ' + L}</h3>
                   {pips}
-                  {locked ? null : (
+                  {/* Not on an upcast-only level: no class of yours learns spells that high, so every spell the
+                      picker would open on is out of reach ("+ Add spells" up top still adds feat or item magic). */}
+                  {locked || upcast ? null : (
                     <button
                       type="button"
                       className="add-btn spell-level-add"
@@ -540,6 +601,11 @@ const SpellLevels = observer(() => {
                     >{`+ Add ${L === 0 ? 'cantrip' : 'spell'}`}</button>
                   )}
                 </div>
+                {upcast ? (
+                  <p className="spell-empty spell-upcast">
+                    {`Upcast only: no class of yours learns ${ordinalLevel(L)}-level spells yet. Spend these slots on a lower-level spell to cast it at ${ordinalLevel(L)} level.`}
+                  </p>
+                ) : null}
                 {cards.length ? <div className="tome-grid">{cards}</div> : null}
               </div>
             );
@@ -779,6 +845,8 @@ const CasterRows = observer(() => {
   const rows = classes.length
     ? classes.map(c => ({ ...c, main: c.classId === mainCaster(), key: c.classId }))
     : [{ classId: '', level: 0, subclass: '', primary: true, main: true, key: 'other' }];
+  const multi = classes.length > 1;
+  const why = slotsWhyLines();
   return (
     <div className="caster-rows">
       {rows.map(c => {
@@ -796,6 +864,14 @@ const CasterRows = observer(() => {
                 info.prep ? `Prepared ${have.prepared}/${info.prep}` : '',
               ].filter(Boolean)
             : [];
+        // A Paladin or Ranger 1 has no Spellcasting yet: no DC, no counts, just when it starts.
+        const notYet = !!info && !info.casts;
+        // Multiclass: how high each class's own spells go (its slots may go higher — those only upcast).
+        const ceiling = multi && info?.casts ? `Spells up to ${ordinalLevel(info.maxLv)} level` : '';
+        const arcanum =
+          multi && info?.arcanum.length
+            ? `Mystic Arcanum: ${info.arcanum.map(ordinalLevel).join(', ')} (1/LR each, no slot)`
+            : '';
         return (
           <div key={c.key} className={`caster-row${edit ? ' edit' : ''}`}>
             <span className="caster-name">{c.classId ? `${className(c.classId)} ${c.level}` : 'Spellcasting'}</span>
@@ -831,15 +907,19 @@ const CasterRows = observer(() => {
               )}
               {ab ? <span className="sc-abilitymod">{fmt(amod(ab))}</span> : null}
             </span>
-            <span className="caster-stat">
-              <b>DC</b>
-              {dc ?? '—'}
-            </span>
-            <span className="caster-stat">
-              <b>Atk</b>
-              {atk != null ? fmt(atk) : '—'}
-            </span>
-            {edit ? (
+            {notYet ? null : (
+              <>
+                <span className="caster-stat">
+                  <b>DC</b>
+                  {dc ?? '—'}
+                </span>
+                <span className="caster-stat">
+                  <b>Atk</b>
+                  {atk != null ? fmt(atk) : '—'}
+                </span>
+              </>
+            )}
+            {notYet ? null : edit ? (
               <span className="caster-mods">
                 <label title="A flat bonus to this class's spell save DC (an item, a DM's boon)">
                   <span>DC ±</span>
@@ -861,28 +941,68 @@ const CasterRows = observer(() => {
                 {[mod.dc ? `DC ${fmt(mod.dc)}` : '', mod.atk ? `Atk ${fmt(mod.atk)}` : ''].filter(Boolean).join(' · ')}
               </span>
             ) : null}
-            {counts.length ? <span className="caster-counts">{counts.join(' · ')}</span> : null}
-            <div className="caster-why">
-              {[
-                ...spellMathWhy(ab, c.key, num(S.profBonus)),
-                c.classId ? preparedWhy(c.classId, c.level, c.subclass) : '',
-              ]
-                .filter(Boolean)
-                .map(w => (
-                  <span key={w}>{w}</span>
-                ))}
-            </div>
+            {notYet && info ? (
+              <span className="caster-counts">{`Spellcasting from ${info.name} ${info.startsAt}`}</span>
+            ) : counts.length ? (
+              <span className="caster-counts">{counts.join(' · ')}</span>
+            ) : null}
+            {ceiling ? <span className="caster-ceiling">{ceiling}</span> : null}
+            {arcanum ? <span className="caster-ceiling">{arcanum}</span> : null}
+            {notYet ? null : (
+              <div className="caster-why">
+                {[
+                  ...spellMathWhy(ab, c.key, num(S.profBonus)),
+                  c.classId ? preparedWhy(c.classId, c.level, c.subclass) : '',
+                ]
+                  .filter(Boolean)
+                  .map(w => (
+                    <span key={w}>{w}</span>
+                  ))}
+              </div>
+            )}
           </div>
         );
       })}
-      {slotsWhy() ? <div className="caster-why caster-slots-why">{slotsWhy()}</div> : null}
+      {why.length ? (
+        <div className="caster-why caster-slots-why">
+          {why.length === 1 ? why[0] : why.map(w => <span key={w}>{w}</span>)}
+        </div>
+      ) : null}
     </div>
   );
 });
-export const SpellsPage = observer(() => (
-  <>
+/** The header pins to the top while the book scrolls, but only its toolbar stays in view: the casting rows above
+ *  it slide away under the tab strip (a multiclass sheet's rows would otherwise fill most of a phone screen and
+ *  cover the levels' own "+ Add" buttons). --ledger-tuck = how far it slides; --ledger-stuck = what stays,
+ *  which a level jumped to leaves room for (scroll-margin), so its heading isn't hidden either. */
+function useLedgerTuck() {
+  const head = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = head.current;
+    if (!el) return;
+    const root = document.documentElement.style;
+    const measure = () => {
+      const rows = el.querySelector<HTMLElement>('.caster-rows');
+      const tuck = rows ? rows.offsetHeight : 0;
+      root.setProperty('--ledger-tuck', `${tuck}px`);
+      root.setProperty('--ledger-stuck', `${Math.max(0, el.offsetHeight - tuck)}px`);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.removeProperty('--ledger-tuck');
+      root.removeProperty('--ledger-stuck');
+    };
+  }, []);
+  return head;
+}
+export const SpellsPage = observer(() => {
+  const head = useLedgerTuck();
+  return (
     <div className="grimoire">
-      <div className="ledger-head">
+      <div className="ledger-head" ref={head}>
         <CasterRows />
         <div className="toolbar-row">
           <button
@@ -900,6 +1020,7 @@ export const SpellsPage = observer(() => (
           <div className="spell-jumprow">
             <JumpChips />
           </div>
+          <ClassFilterChips />
         </div>
         {S.spellsLocked ? null : (
           <div className="add-spells-row">
@@ -924,5 +1045,5 @@ export const SpellsPage = observer(() => (
         <SpellLevels />
       </div>
     </div>
-  </>
-));
+  );
+});

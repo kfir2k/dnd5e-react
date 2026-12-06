@@ -3,8 +3,16 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { CloseX, Modal } from '../../components/common';
 import { Field, Pick } from '../../components/fields';
 import { SP_ICON, SP_SCHOOL, SPELL_DB, spellMetaDefault } from '../../data/spells';
-import { castingClasses, mainCaster, slotsFor } from '../../rules/casting';
-import { classDef, className } from '../../rules/classes';
+import {
+  arcanumCast,
+  arcanumLevels,
+  castingClasses,
+  defaultLearnClass,
+  mainCaster,
+  maxSpellLevel,
+  slotsFor,
+} from '../../rules/casting';
+import { classDef, classLevel, className, subclassOf } from '../../rules/classes';
 import { ordinalLevel, spellFromIndex, spellTier } from '../../rules/spells';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
@@ -34,12 +42,42 @@ function highestSlot() {
   });
   return Math.max(hi, num(S.pact?.total) ? num(S.pact?.lv) : 0);
 }
-const onSheet = (n: string) => S.spellLevels.some(l => l.spells.some(sp => (sp.name || '').trim() === n));
-/** Whose spell a pick becomes: the main caster's stays untagged; innate magic is cast without a slot. */
-function ownership(lv: number): Partial<Spell> {
+/** The class a pick is learned as ('' = innate, or no casting class): the one chosen under "as", else the
+ *  first class that casts now (defaultLearnClass). */
+function learnAsClass() {
   const as = ui.spellLearnAs;
-  if (as === 'innate') return { cls: 'other', free: { n: 1, per: lv ? 'long' : 'will', used: 0, noSlot: true } };
-  return as && classDef(as) && as !== mainCaster() ? { cls: as } : {};
+  if (as === 'innate') return '';
+  return as && castingClasses().some(c => c.classId === as) ? as : defaultLearnClass();
+}
+/** The "as" picker's value: '' stands for the main caster, whose spells stay untagged. */
+function learnAsValue() {
+  if (ui.spellLearnAs === 'innate') return 'innate';
+  const id = learnAsClass();
+  return id === mainCaster() ? '' : id;
+}
+/** Which levels to grey out, and why. With two or more casting classes each class learns spells only as high
+ *  as it would single-classed (a Cleric 5 / Sorcerer 5 has 5th-level slots, but neither learns 5th-level spells);
+ *  a Warlock's Mystic Arcanum levels are open too. Otherwise: above the highest slot. */
+function ceilingOf(): { hi: number; open: number[]; why: string } {
+  const id = learnAsClass();
+  if (id && castingClasses().length > 1) {
+    const L = classLevel(id);
+    return {
+      hi: maxSpellLevel(id, L, subclassOf(id)),
+      open: arcanumLevels(id, L),
+      why: `Above what ${className(id)} ${L} can learn`,
+    };
+  }
+  return { hi: highestSlot(), open: id ? arcanumLevels(id, classLevel(id)) : [], why: 'Above your highest spell slot' };
+}
+const onSheet = (n: string) => S.spellLevels.some(l => l.spells.some(sp => (sp.name || '').trim() === n));
+/** Whose spell a pick becomes: the main caster's stays untagged; innate magic is cast without a slot; a
+ *  Warlock's Mystic Arcanum spell once a long rest, without a slot. */
+function ownership(lv: number): Partial<Spell> {
+  if (ui.spellLearnAs === 'innate')
+    return { cls: 'other', free: { n: 1, per: lv ? 'long' : 'will', used: 0, noSlot: true } };
+  const id = learnAsClass();
+  return { ...(id && classDef(id) && id !== mainCaster() ? { cls: id } : {}), ...arcanumCast(id, lv) };
 }
 export function openSpellPicker(level: number | 'all' = 'all') {
   ui.spellPicker = { level };
@@ -58,7 +96,8 @@ const SpellPickerModal = observer(({ level, onClose }: { level: number | 'all'; 
   const [added, setAdded] = useState<{ name: string; L: number } | null>(null);
   const search = useRef<HTMLInputElement>(null);
   useEffect(() => search.current?.focus(), []);
-  const hi = highestSlot();
+  const ceil = ceilingOf();
+  const beyond = (L: number) => L > ceil.hi && !ceil.open.includes(L);
   const qq = q.trim().toLowerCase();
   const rows = ALL.filter(
     e =>
@@ -123,7 +162,7 @@ const SpellPickerModal = observer(({ level, onClose }: { level: number | 'all'; 
         <label className="add-as">
           <span>as</span>
           <Pick
-            value={ui.spellLearnAs || ''}
+            value={learnAsValue()}
             onPick={v => {
               ui.spellLearnAs = v;
             }}
@@ -146,8 +185,8 @@ const SpellPickerModal = observer(({ level, onClose }: { level: number | 'all'; 
           <button
             key={String(k)}
             type="button"
-            className={`fp-chip${lv === k ? ' on' : ''}${typeof k === 'number' && k > hi ? ' beyond' : ''}`}
-            title={typeof k === 'number' && k > hi ? 'Above your highest spell slot' : undefined}
+            className={`fp-chip${lv === k ? ' on' : ''}${typeof k === 'number' && beyond(k) ? ' beyond' : ''}`}
+            title={typeof k === 'number' && beyond(k) ? ceil.why : undefined}
             onClick={() => setLv(k)}
           >
             {label}
@@ -172,7 +211,7 @@ const SpellPickerModal = observer(({ level, onClose }: { level: number | 'all'; 
               <Fragment key={e.n}>
                 {head ? <div className="grp">{e.lv === 0 ? 'Cantrips' : `${ordinalLevel(e.lv)} Level`}</div> : null}
                 <div
-                  className={`item fp-row sp-row tier${spellTier(e.lv)}${have ? ' have' : ''}${open ? ' open' : ''}${e.lv > hi ? ' beyond' : ''}`}
+                  className={`item fp-row sp-row tier${spellTier(e.lv)}${have ? ' have' : ''}${open ? ' open' : ''}${beyond(e.lv) ? ' beyond' : ''}`}
                   role="button"
                   tabIndex={0}
                   aria-expanded={open}

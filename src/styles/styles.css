@@ -4918,7 +4918,11 @@ nav#tabs.can-l.can-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 4
 .tab-btn:focus-visible{outline:2px solid var(--gold);outline-offset:-4px;border-radius:6px}
 /* Sticky bars inside a tab park just under the strip instead of sliding behind it. */
 .money-hud{top:calc(var(--nav-h) + 8px)}
-.ledger-head{top:var(--nav-h)}
+/* Spells: only the toolbar stays pinned — the casting rows above it slide away under the strip
+   (--ledger-tuck, measured by useLedgerTuck in SpellsPage.tsx), and a level jumped to stops just below
+   what stays pinned (--ledger-stuck) instead of under it. */
+.ledger-head{top:calc(var(--nav-h) - var(--ledger-tuck,0px))}
+.spell-level{scroll-margin-top:calc(var(--nav-h) + var(--ledger-stuck,0px) + 8px)}
 
 /* Header: one tidy row of controls on tablets, icon-only buttons on phones. */
 @media (max-width:900px){
@@ -5975,6 +5979,13 @@ button.ck-state.tg .tg-sum{display:block;font-size:.66rem;opacity:.85;line-heigh
 .sp-picker-top .fp-search{flex:1 1 auto;margin:2px 0 8px}
 .sp-picker-top .add-as{padding:0}
 .fp-chip.beyond{opacity:.55}
+/* Multiclass: how high each class's spells go, and slots above every class's spells (upcast only) */
+.caster-ceiling{font-size:.84rem;color:var(--gold-dim);font-style:italic}
+.sp-own.sp-high{border-color:#d9a54a;color:#f0c879;text-transform:none;letter-spacing:0}
+.sc-warn{display:flex;margin:-2px 0 4px}
+.spell-upcast{padding:2px 14px 10px;font-size:.85rem}
+/* Spells tab: show one class's spells (two or more casting classes) */
+.spell-classfilter{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto}
 .sp-school{margin-inline-start:auto;background:var(--panel2);border:1px solid var(--border-lt);border-radius:999px;color:var(--muted);padding:4px 10px}
 .sp-row .sp-badge{flex:0 0 auto;width:1.5em;text-align:center}
 .sp-row.beyond .fp-name{opacity:.7}
