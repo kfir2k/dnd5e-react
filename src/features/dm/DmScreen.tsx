@@ -1,0 +1,752 @@
+import { runInAction } from 'mobx';
+import { observer } from 'mobx-react-lite';
+import { useEffect, useRef, useState } from 'react';
+import { LineIcon } from '../../components/common';
+import { uiConfirm } from '../../components/dialogs';
+import { Field } from '../../components/fields';
+import { downloadBlob } from '../../store/roster';
+import { ui } from '../../store/ui';
+import { dateStamp, fmt } from '../../util';
+import { AddFxButtons, AllEffects, Asks, FxChips, FxWindow } from './EffectViews';
+import { Counts, EncountersWindow, PlanBox } from './Encounters';
+import {
+  addCombatants,
+  byId,
+  type Combatant,
+  clearFight,
+  endFight,
+  type Fight,
+  isDown,
+  isPlayer,
+  label,
+  missingRolls,
+  moveCombatant,
+  newFight,
+  nextTurn,
+  parseNum,
+  prevTurn,
+  rollMissing,
+  SIDES,
+  setInit,
+  startFight,
+  tiedWith,
+  turnAfter,
+  turnBefore,
+  undo,
+  undoTarget,
+} from './fight';
+import { Inspector, InspectorSheet } from './Inspector';
+import { isLive } from './link';
+import { EditorWindow, Finder, Preview } from './Monsters';
+import { closeDm } from './open';
+import { PartyStatus, PartyWindow } from './Party';
+import { DmWindow, dropPics, focusSoon, HpBar, HpText, LogText, Name, Nm, Portrait, view } from './parts';
+import { DM, saveDm } from './store';
+
+// ---------- DM Screen ----------
+// One page for the whole of a fight. Before it starts: names and initiative. While it runs: the turn bar (who is
+// acting, who is next), the order, and whoever the DM is looking at. Those last two are separate things: looking at or
+// hurting someone never touches the turn.
+
+function useNarrow(query = '(max-width: 860px)') {
+  const [on, set] = useState(() => matchMedia(query).matches);
+  useEffect(() => {
+    const m = matchMedia(query);
+    const h = () => set(m.matches);
+    m.addEventListener('change', h);
+    return () => m.removeEventListener('change', h);
+  }, [query]);
+  return on;
+}
+
+/** Passing the turn also brings the details back to whoever is acting now. */
+function turnTo(step: () => boolean) {
+  if (!step()) return;
+  view.sel = null;
+  view.preview = null;
+  view.roll = null;
+}
+const resetView = () =>
+  runInAction(() =>
+    Object.assign(view, { sel: null, sheet: false, adding: false, reorder: false, preview: null, roll: null }),
+  );
+
+// ---------- Adding ----------
+const EMPTY_FORM = { name: '', init: '', mod: '', ac: '', hp: '', count: '1' };
+const AddForm = observer(({ started }: { started: boolean }) => {
+  const [v, setV] = useState(EMPTY_FORM);
+  const [grouped, setGrouped] = useState(true);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const n = Math.max(1, parseNum(v.count) ?? 1);
+  useEffect(() => {
+    // Straight to typing, except where that would throw a keyboard over the screen.
+    if (started && matchMedia('(pointer:fine)').matches) nameRef.current?.focus();
+  }, [started]);
+  const box = (k: keyof typeof EMPTY_FORM, l: string, ph: string, id: string) => (
+    <label className="dm-fld">
+      <span>{l}</span>
+      <input
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        id={id}
+        value={v[k]}
+        placeholder={ph}
+        onChange={e => setV({ ...v, [k]: e.target.value })}
+      />
+    </label>
+  );
+  return (
+    <form
+      className="dm-add"
+      id="dmAdd"
+      onSubmit={e => {
+        e.preventDefault();
+        nameRef.current?.focus();
+        const added = addCombatants({
+          name: v.name,
+          side: view.side,
+          init: parseNum(v.init),
+          mod: parseNum(v.mod),
+          ac: parseNum(v.ac),
+          hp: parseNum(v.hp),
+          count: n,
+          grouped,
+        });
+        if (added.length) setV(EMPTY_FORM);
+      }}
+    >
+      <div className="dm-add-main">
+        <label className="dm-fld dm-fld-name">
+          <span>Name</span>
+          <input
+            ref={nameRef}
+            type="text"
+            id="dmName"
+            autoComplete="off"
+            dir="auto"
+            maxLength={60}
+            value={v.name}
+            onChange={e => setV({ ...v, name: e.target.value })}
+          />
+        </label>
+        {box('init', 'Initiative', 'Later', 'dmInit')}
+        <button type="submit" className="dm-btn gold" id="dmAddBtn" disabled={!v.name.trim()}>
+          Add
+        </button>
+      </div>
+      <div className="dm-add-opts">
+        <fieldset className="dm-sides">
+          <legend className="dm-sr">Side</legend>
+          {SIDES.map(([s, l]) => (
+            <label key={s} data-side={s}>
+              <input type="radio" name="dmSide" checked={view.side === s} onChange={() => (view.side = s)} />
+              <span>{l}</span>
+            </label>
+          ))}
+        </fieldset>
+        <button
+          type="button"
+          className="dm-link"
+          id="dmMore"
+          aria-expanded={view.more}
+          onClick={() => (view.more = !view.more)}
+        >
+          {view.more ? 'Fewer details' : 'AC, HP, how many…'}
+        </button>
+      </div>
+      {view.more ? (
+        <div className="dm-add-more">
+          {box('ac', 'AC', '?', 'dmAc')}
+          {box('hp', 'HP', '?', 'dmHp')}
+          {box('mod', 'Initiative modifier', '+0', 'dmMod')}
+          {box('count', 'How many', '1', 'dmCount')}
+          {n > 1 ? (
+            <label className="dm-check">
+              <input type="checkbox" checked={grouped} onChange={e => setGrouped(e.target.checked)} />
+              <span>One initiative for all of them</span>
+            </label>
+          ) : null}
+        </div>
+      ) : null}
+      {started ? <p className="dm-hint">They join at their initiative. The turn stays where it is.</p> : null}
+    </form>
+  );
+});
+
+/** Two ways in: type a name, or pick from the monsters. */
+const AddBox = observer(({ started }: { started: boolean }) => (
+  <>
+    <div className="dm-seg" role="group" aria-label="How to add">
+      <button
+        type="button"
+        id="dmByName"
+        aria-pressed={!view.finder}
+        onClick={() => {
+          view.finder = false;
+          view.preview = null;
+        }}
+      >
+        By name
+      </button>
+      <button
+        type="button"
+        id="dmByMonster"
+        aria-pressed={view.finder}
+        onClick={() => {
+          view.finder = true;
+        }}
+      >
+        Monsters
+      </button>
+    </div>
+    {view.finder ? <Finder /> : <AddForm started={started} />}
+  </>
+));
+
+// ---------- The order ----------
+/** The initiative at the start of a row: a box to fill in until the fight starts (and for anyone not rolled yet). */
+const InitBox = observer(({ c }: { c: Combatant }) => (
+  <Field
+    type="text"
+    inputMode="numeric"
+    autoComplete="off"
+    className="dm-initbox"
+    data-missing={c.init == null ? '' : undefined}
+    data-init={c.id}
+    aria-label={`Initiative for ${label(c)}`}
+    placeholder="–"
+    value={c.init ?? ''}
+    onCommit={v => {
+      const n = parseNum(v);
+      if (n != null || !v.trim()) setInit(c.id, n);
+    }}
+    onKeyDown={e => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      e.currentTarget.blur(); // stores it
+      // On to whoever is still missing a roll, so totals can be typed as they are called out.
+      focusSoon('[data-init][data-missing]', `[data-init="${c.id}"]`, '#dmNext');
+    }}
+  />
+));
+
+const MoveButtons = observer(({ f, c, i }: { f: Fight; c: Combatant; i: number }) => (
+  <span className="dm-moves">
+    {([-1, 1] as const).map(by => (
+      <button
+        key={by}
+        type="button"
+        data-move={`${c.id}:${by}`}
+        disabled={i + by < 0 || i + by >= f.list.length}
+        aria-label={`Move ${label(c)} ${by < 0 ? 'earlier' : 'later'}`}
+        onClick={() => {
+          moveCombatant(c.id, by);
+          // The row moved and took the focus with it.
+          focusSoon(`[data-move="${c.id}:${by}"]:enabled`, `[data-move="${c.id}:${-by}"]`);
+        }}
+      >
+        <LineIcon size={16} d={by < 0 ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
+      </button>
+    ))}
+  </span>
+));
+
+const Row = observer(
+  ({ f, c, i, next, narrow }: { f: Fight; c: Combatant; i: number; next: boolean; narrow: boolean }) => {
+    const acting = f.started && f.active === c.id;
+    const shown = !narrow && (view.sel ? view.sel === c.id : acting);
+    const tie = tiedWith(f, i, -1) || tiedWith(f, i, 1);
+    const down = isDown(c);
+    const cls = [acting && 'acting', shown && 'shown', c.out && 'out', down && 'down'].filter(Boolean).join(' ');
+    return (
+      <li
+        className={`dm-row ${cls}`.trim()}
+        data-side={c.side}
+        data-id={c.id}
+        aria-current={acting ? 'true' : undefined}
+      >
+        <span className="dm-init">
+          {!f.started || c.init == null ? <InitBox c={c} /> : <b className="dm-ltr">{c.init}</b>}
+        </span>
+        <button
+          type="button"
+          className="dm-rowbtn"
+          data-open={c.id}
+          aria-pressed={narrow ? undefined : shown}
+          onClick={() => {
+            view.sel = c.id;
+            view.preview = null;
+            if (narrow) view.sheet = true;
+          }}
+        >
+          <Portrait c={c} />
+          <span className="dm-who">
+            <span className="dm-line">
+              <Name c={c} />
+              {acting ? <span className="dm-flag now">Acting now</span> : null}
+              {next && !acting ? <span className="dm-flag">Next</span> : null}
+              {c.out ? <span className="dm-flag bad">Out</span> : null}
+              {down ? <span className="dm-flag bad">Down</span> : null}
+              {c.hidden ? <span className="dm-flag hid">Hidden</span> : null}
+              {c.member && !isLive(c) ? (
+                <span className="dm-flag" title="Not connected. These are the last numbers they shared.">
+                  Out of date
+                </span>
+              ) : null}
+            </span>
+            <span className="dm-sub">
+              <span className="dm-side">{SIDES.find(s => s[0] === c.side)?.[1]}</span>
+              {c.group ? <span>Shared initiative</span> : null}
+              {tie && !f.started ? <span className="dm-tie">Tied: choose who goes first</span> : null}
+            </span>
+            <FxChips f={f} c={c} />
+          </span>
+          <span className="dm-ac">
+            <small>AC</small>
+            <b>{c.ac ?? '?'}</b>
+          </span>
+          <span className="dm-hp">
+            <span className="dm-hpl">
+              <small>HP</small>
+              <HpText c={c} />
+            </span>
+            <HpBar c={c} />
+          </span>
+        </button>
+        {view.reorder || (tie && !f.started) ? <MoveButtons f={f} c={c} i={i} /> : null}
+        {c.init == null && c.card?.enc ? (
+          <button
+            type="button"
+            className="dm-btn sm"
+            title="The total on their own sheet"
+            onClick={() => c.card?.enc && setInit(c.id, c.card.enc.init)}
+          >
+            {`Use ${c.card.enc.init}`}
+          </button>
+        ) : null}
+        {c.init == null && !isPlayer(c) ? (
+          <button
+            type="button"
+            className="dm-roll"
+            aria-label={`Roll initiative for ${label(c)}`}
+            title={`Roll d20 ${fmt(c.mod ?? 0)}`}
+            onClick={() => {
+              rollMissing(c.id);
+              focusSoon('[data-init][data-missing]', `[data-open="${c.id}"]`);
+            }}
+          >
+            🎲
+          </button>
+        ) : null}
+      </li>
+    );
+  },
+);
+
+async function askEnd() {
+  const ok = await uiConfirm(
+    'Players and guests stay listed for the next fight, with their HP and notes. Everyone else and the log are cleared. This can’t be undone.',
+    { title: 'End this fight?', ok: 'End fight', cancel: 'Keep fighting', danger: true },
+  );
+  if (!ok) return;
+  dropPics(endFight());
+  resetView();
+  focusSoon('#dmTitle');
+}
+async function askClear() {
+  const ok = await uiConfirm('Everyone on the list is removed. This can’t be undone.', {
+    title: 'Clear the list?',
+    ok: 'Clear',
+    danger: true,
+  });
+  if (!ok) return;
+  dropPics(clearFight());
+  resetView();
+  focusSoon('#dmTitle');
+}
+
+const Order = observer(({ f, narrow }: { f: Fight; narrow: boolean }) => {
+  const next = f.started ? turnAfter(f, f.active)?.active : null;
+  return (
+    <section className="panel dm-order" aria-labelledby="dmOrderH">
+      <div className="dm-h">
+        <h2 id="dmOrderH">{f.started ? 'Initiative order' : 'Who is in the fight'}</h2>
+        {f.list.length > 1 ? (
+          <button
+            type="button"
+            className="dm-btn sm"
+            id="dmReorder"
+            aria-pressed={view.reorder}
+            onClick={() => (view.reorder = !view.reorder)}
+          >
+            Reorder
+          </button>
+        ) : null}
+        {f.started ? (
+          <>
+            <button
+              type="button"
+              className={`dm-btn sm${view.adding ? ' on' : ''}`}
+              id="dmAddOpen"
+              aria-expanded={view.adding}
+              onClick={() => (view.adding = !view.adding)}
+            >
+              + Add
+            </button>
+            <button type="button" className="dm-btn sm danger" id="dmEnd" onClick={askEnd}>
+              End fight
+            </button>
+          </>
+        ) : f.list.length ? (
+          <button type="button" className="dm-btn sm danger" id="dmClear" onClick={askClear}>
+            Clear
+          </button>
+        ) : null}
+      </div>
+      {!f.started || view.adding ? <AddBox started={f.started} /> : null}
+      {f.list.length ? (
+        <ol className="dm-list" id="dmList">
+          {f.list.map((c, i) => (
+            <Row key={c.id} f={f} c={c} i={i} next={next === c.id} narrow={narrow} />
+          ))}
+        </ol>
+      ) : (
+        <p className="dm-empty" id="dmEmpty">
+          {f.started
+            ? 'Nobody is left in the order. Add someone, or end the fight.'
+            : 'Nobody here yet. A name is enough to begin; initiative, AC and hit points can come later.'}
+        </p>
+      )}
+      {f.list.length ? (
+        <div className="dm-order-foot">
+          <PlanBox key={`${f.id}${f.started}`} f={f} />
+          <AddFxButtons who="" />
+        </div>
+      ) : null}
+      {f.started && f.list.some(c => c.init == null) ? (
+        <p className="dm-hint">Anyone without an initiative acts last until you enter a total.</p>
+      ) : null}
+    </section>
+  );
+});
+
+// ---------- The bar on top ----------
+const UndoButton = observer(({ f }: { f: Fight }) => {
+  const e = undoTarget(f);
+  return (
+    <button
+      type="button"
+      className="dm-btn"
+      id="dmUndo"
+      disabled={!f.undo.length}
+      title={e ? `Undo the last change (${e.who})` : 'Nothing to undo'}
+      onClick={undo}
+    >
+      Undo
+    </button>
+  );
+});
+
+const PrepBar = observer(({ f }: { f: Fight }) => {
+  const missing = missingRolls(f).length;
+  const unrolled = f.list.filter(c => c.init == null).length;
+  return (
+    <section className="dm-bar prep" aria-label="Prepare the fight">
+      <Field
+        type="text"
+        className="dm-fname"
+        id="dmFightName"
+        aria-label="Name of the fight"
+        placeholder="Name this fight (optional)"
+        dir="auto"
+        maxLength={60}
+        value={f.name}
+        onText={v => {
+          f.name = v;
+        }}
+      />
+      <span className="dm-count" role="status">
+        <Counts list={f.list} />
+        {unrolled ? <span>{`${unrolled} without initiative`}</span> : null}
+      </span>
+      <div className="dm-ctl">
+        <UndoButton f={f} />
+        {missing ? (
+          <button type="button" className="dm-btn" id="dmRollAll" onClick={() => rollMissing()}>
+            {missing === 1 ? '🎲 Roll 1 missing' : `🎲 Roll ${missing} missing`}
+          </button>
+        ) : null}
+        <button
+          type="button"
+          className="dm-btn go"
+          id="dmStart"
+          disabled={!f.list.some(c => !c.out)}
+          onClick={() => {
+            if (!startFight()) return;
+            resetView();
+            scrollTo(0, 0);
+            focusSoon('#dmNext');
+          }}
+        >
+          Start fight
+        </button>
+      </div>
+    </section>
+  );
+});
+
+const TurnBar = observer(({ f, narrow }: { f: Fight; narrow: boolean }) => {
+  const now = byId(f.active);
+  const after = turnAfter(f, f.active);
+  const next = byId(after?.active ?? null);
+  return (
+    <section className="dm-bar" aria-label="Turn">
+      <div className="dm-round" id="dmRound">
+        <small>Round</small>
+        <b>{f.round}</b>
+      </div>
+      <div className="dm-now" aria-live="polite" aria-atomic="true">
+        <small>Acting now</small>
+        {now ? (
+          <button
+            type="button"
+            id="dmNow"
+            title="Show their details"
+            onClick={() => {
+              view.sel = null;
+              if (narrow) view.sheet = true;
+            }}
+          >
+            <Name c={now} />
+          </button>
+        ) : (
+          <b>Nobody</b>
+        )}
+      </div>
+      <div className="dm-upnext" id="dmUpNext">
+        <small>Next</small>
+        {next && after ? (
+          <span>
+            <Name c={next} />
+            {after.round > f.round ? <i>{`round ${after.round}`}</i> : null}
+          </span>
+        ) : (
+          <span>Nobody can act</span>
+        )}
+      </div>
+      <div className="dm-ctl">
+        <UndoButton f={f} />
+        <button
+          type="button"
+          className="dm-btn"
+          id="dmPrev"
+          disabled={!turnBefore(f, f.active)}
+          title="Go back one turn. Damage and other changes stay; Undo takes those back."
+          onClick={() => turnTo(prevTurn)}
+        >
+          Previous
+        </button>
+        <button type="button" className="dm-btn go" id="dmNext" disabled={!after} onClick={() => turnTo(nextTurn)}>
+          Next turn
+        </button>
+      </div>
+    </section>
+  );
+});
+
+// ---------- The log ----------
+const Log = observer(({ f }: { f: Fight }) => {
+  const list = [...f.log].reverse();
+  if (!list.length) return null;
+  return (
+    <section className="panel dm-log" aria-labelledby="dmLogH">
+      <div className="dm-h">
+        <h2 id="dmLogH">Private log</h2>
+        <button
+          type="button"
+          className="dm-btn sm"
+          id="dmLogToggle"
+          aria-expanded={view.log}
+          onClick={() => (view.log = !view.log)}
+        >
+          {view.log ? 'Hide the log' : 'Show the log'}
+        </button>
+      </div>
+      {view.log ? (
+        <ul id="dmLog">
+          {list.map((e, i) => (
+            <li key={e.id} className={e.undone ? 'undone' : undefined}>
+              {i === 0 || list[i - 1].round !== e.round ? (
+                <h3>{e.round ? `Round ${e.round}` : 'Before the fight'}</h3>
+              ) : null}
+              <span className="dm-entry">
+                <LogText e={e} />
+                {e.undone ? <i>undone</i> : null}
+              </span>
+              {e.turn && e.turn !== e.who ? (
+                <small>
+                  <span>during the turn of</span> <bdi translate="no">{e.turn}</bdi>
+                </small>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+});
+
+// ---------- The page ----------
+const Notices = observer(() => (
+  <>
+    {DM.saveError ? (
+      <div className="dm-alert" role="alert" id="dmSaveError">
+        <span>
+          This fight is not being saved: the browser refused to store it, probably because its storage is full. Keep
+          this page open, free some space, then try again.
+        </span>
+        <button type="button" className="dm-btn sm" onClick={() => saveDm()}>
+          Try again
+        </button>
+      </div>
+    ) : null}
+    {DM.damaged ? (
+      <div className="dm-alert" role="alert" id="dmDamaged">
+        <span>The saved fight could not be read, so this is a fresh start. Its data was set aside, unchanged.</span>
+        <button
+          type="button"
+          className="dm-btn sm"
+          onClick={() =>
+            downloadBlob(new Blob([DM.damaged], { type: 'application/json' }), `damaged fight ${dateStamp()}.json`)
+          }
+        >
+          Download it
+        </button>
+        <button type="button" className="dm-btn sm" onClick={() => (DM.damaged = '')}>
+          Dismiss
+        </button>
+      </div>
+    ) : null}
+  </>
+));
+
+/** Shown until the first name is added, so just opening the workspace stores nothing. */
+const EMPTY = newFight();
+
+export const DmScreen = observer(() => {
+  const narrow = useNarrow();
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    document.title = "DM Screen — Hero's Codex";
+    scrollTo(0, 0);
+    title.current?.focus({ preventScroll: true });
+  }, []);
+  const f = DM.fight ?? EMPTY;
+  const shown = byId(view.sel) ?? (f.started ? byId(f.active) : null);
+  return (
+    <div className={`dm${f.started ? ' live' : ''}`} id="dmScreen">
+      <div className="dm-scene" aria-hidden="true" />
+      <div className="dm-top">
+        <button type="button" className="dm-btn" id="dmBack" onClick={closeDm}>
+          <span className="dm-back-ic">
+            <LineIcon d="M14.5 6L8.5 12l6 6" size={16} />
+          </span>
+          <span>Back to Characters</span>
+        </button>
+        <h1 id="dmTitle" ref={title} tabIndex={-1}>
+          DM Screen
+        </h1>
+        {f.started && f.name.trim() ? (
+          <span className="dm-fight-name">
+            <bdi translate="no">{f.name}</bdi>
+          </span>
+        ) : null}
+        <span className="dm-top-btns">
+          <button
+            type="button"
+            className="dm-btn"
+            id="dmEncBtn"
+            onClick={() => {
+              view.encounters = true;
+            }}
+          >
+            Encounters
+          </button>
+          <PartyStatus />
+        </span>
+        <span className={`dm-saved${DM.saveError ? ' bad' : ''}`} id="dmSaved">
+          {DM.saveError ? 'Not saved' : 'Saved on this device'}
+        </span>
+        <button
+          type="button"
+          className="dm-btn sq"
+          id="dmWide"
+          aria-label="Toggle wide layout"
+          aria-pressed={ui.wide}
+          title={ui.wide ? 'Back to normal width' : 'Widen the layout for more room'}
+          onClick={() => {
+            ui.wide = !ui.wide;
+          }}
+        >
+          <LineIcon d="M14.5 4H20v5.5M20 4l-6.5 6.5M9.5 20H4v-5.5M4 20l6.5-6.5" size={16} />
+        </button>
+      </div>
+      <main className="dm-main">
+        <Notices />
+        {f.started ? <TurnBar f={f} narrow={narrow} /> : f.list.length ? <PrepBar f={f} /> : null}
+        <Asks f={f} />
+        <div className="dm-cols">
+          <div className="dm-col">
+            <Order f={f} narrow={narrow} />
+            <AllEffects f={f} />
+            <Log f={f} />
+          </div>
+          {narrow ? null : (
+            <aside className="panel dm-aside" aria-label="Details">
+              {view.preview ? (
+                <Preview m={view.preview} />
+              ) : shown ? (
+                <Inspector key={shown.id} f={f} c={shown} />
+              ) : (
+                <div className="dm-guide">
+                  <h2>How it works</h2>
+                  <ol>
+                    <li>Add everyone: connect the players, type a name, or pick from the monsters.</li>
+                    <li>Type the initiative totals, and roll for the monsters with one button.</li>
+                    <li>Start the fight. Pick anyone in the order to hurt, heal or put an effect on them.</li>
+                  </ol>
+                  <p className="dm-hint">
+                    The fight is saved on this device after every change. It is not shared with the party and not part
+                    of any character backup. Anyone using this device can open it.
+                  </p>
+                </div>
+              )}
+            </aside>
+          )}
+        </div>
+      </main>
+      {narrow ? (
+        <>
+          <InspectorSheet f={f} c={view.sheet ? shown : null} />
+          <DmWindow
+            open={!!view.preview}
+            onClose={() => {
+              view.preview = null;
+            }}
+            id="dmPreviewSheet"
+            title={view.preview ? <Nm>{view.preview.n}</Nm> : null}
+            quiet
+            under
+          >
+            {view.preview ? <Preview m={view.preview} /> : null}
+          </DmWindow>
+        </>
+      ) : null}
+      <PartyWindow />
+      <EncountersWindow />
+      <FxWindow />
+      <EditorWindow />
+    </div>
+  );
+});

@@ -41,6 +41,8 @@ Node 22+ is required.
 | `src/store/media.ts` | Map/bestiary pictures (IndexedDB). |
 | `src/components/` | Shared UI: fields, modal, dialogs, select sheet, suggest sheet, glyphs, ambience. |
 | `src/features/<tab>/` | One folder per tab, plus `levelup`, `map`, `print`, `roster`, `wizard`. |
+| `src/features/dm/` | DM Screen. Logic without React: `fight.ts`, `effects.ts`, `link.ts` (party), `library.ts`, `dice.ts`, `store.ts`. The rest is views. |
+| `tools/monsters/` | Generator of `src/data/monsters.ts` from SRD records. |
 | `src/party/` | Party Table: the shared card (`card.ts`), the session (`party.ts`), transports, the panel. |
 | `src/app/` | Shell: header, tab strip, `App`. |
 | `src/i18n/` | Language switch, the Hebrew overlay engine, `he/` dictionaries. |
@@ -220,6 +222,32 @@ On Combat, `PartyDrawer.tsx` (a portal under `<body>`) shows every player in a s
 a tap or swipe up raises a sheet with the full cards (`ui.partyDrawer`); the header's Table panel keeps opening, joining and the invite link/QR.
 The last player to leave deletes the room's `created` stamp (the rules allow it only once no members are left).
 
+**DM Screen**: `src/features/dm/`, opened from character select (`DmEntry`), the header and the Party Table window. It takes
+the whole page: while `ui.dm` is on, `SheetLayer` in `App.tsx` hides the sheet and its windows in an `<Activity>`, so a new
+overlay that must work over both belongs outside that layer. It never reads or writes `S`, the roster or the party card.
+`DM.fight` (`store.ts`) is one MobX object written to its own key synchronously on every change. `Fight.list` *is* the turn
+order; refer to combatants by id, never index. Two kinds of change: `nextTurn`/`prevTurn` move the turn and nothing else;
+everything else goes through `edit()` in `fight.ts`, which writes the private log and an Undo step holding only the fields
+that changed. Undo never moves the turn unless that edit did. At 0 HP players and guests are *down* (keep their turn),
+everyone else is `out` (skipped). Unknown AC/HP is `null`, not 0. Whom the DM is looking at is `view.sel` (`parts.tsx`),
+separate from `fight.active`. Names go through `<Name>`/`<Nm>` (isolated, `translate="no"`). What is built and what is next:
+`plans/dm-combat-brief.md`.
+- **Monsters** (`src/data/monsters.ts`, its own lazy chunk) are **generated**: add a slug to `LIST` in
+  `tools/monsters/build.mjs` and run `node tools/monsters/build.mjs --check`. It checks every stat block against itself and
+  against a second copy of the SRD; a known mistake in the source goes in `FIXES` with its reason. Only SRD 5.1 (CC BY 4.0,
+  credited under the list); other published monsters can't be shipped. Pictures come from dnd5eapi.co through
+  `tools/monsters/art.mjs`, shrunk into `public/monster-art` (`Monster.art`); the `-face` files are precached. A fight keeps its own copy of each stat block
+  (`Fight.stats`, keyed by `Combatant.stat`), so library edits never reach a running fight.
+- **Effects and questions** (`effects.ts`): the turn passing is a list of keyed moments (`"3/<id>/end"`). An effect stores the
+  keys that counted (`seen`) and "ran out" is derived, so Previous/Next over the same moment can't count twice; `Fight.back`
+  remembers what a moment gone back over had *not* counted for. `Ask`s are keyed the same way. Moments only ask; HP change
+  only in the answers, each one `edit()`.
+- **Party link** (`link.ts`): `PARTY.watch` = this device is at the table as a DM: it reads and never publishes. A linked
+  combatant (`member`) mirrors that player's card outside Undo, and `fight.ts` refuses to change its HP or AC. An HP drop only
+  asks about concentration. Unknown (no max HP, AC 0) is `null`. `PartyMore` (saves, darkvision, resistances, stress) travels
+  apart from the card because databases with older rules refuse it.
+- **Saved encounters** and the DM's own monsters are `LIB`, under their own key. Saving and loading copy everything.
+
 **Printable sheet**: `features/print/PrintSheet.tsx` mounts only while printing (Settings → Print): the classic
 three-page sheet as fixed A4 pages. `styles/print.css` lays it out out of sight at A4 size on screen, so the component
 can *measure* which features fit on page 1 (the rest move to page 2) and shrink long text to fit its box; under
@@ -284,9 +312,16 @@ Everything is `localStorage`, no backend:
   **Neither the maps nor the bestiary are part of `S`, a character export, or "Back up all".**
 - `dnd5e-binder-wide-v1` — UI-only wide-layout preference, independent of character/roster
 - `dnd5e-binder-tab-v1` — UI-only last-open tab (restored at boot by `restoreView()`), independent of character/roster
-- `dnd5e-binder-table-v1` — UI-only `{code, t}`: the Party Table this device last joined, quietly rejoined on reload
-  for 12 hours. Never in `S` or any export. (`dnd5e-binder-party-local` = `'1'` switches the table to the
+- `dnd5e-binder-table-v1` — UI-only `{code, t, watch?}`: the Party Table this device last joined, quietly rejoined on reload
+  for 12 hours. Never in `S` or any export. `dnd5e-binder-table-role` (`sessionStorage`) is this tab's own part, `dm` or `player`.
+  (`dnd5e-binder-party-local` = `'1'` switches the table to the
   same-browser transport.)
+- `dnd5e-binder-dm-library-v1` — the DM's saved encounters and own monsters, `{v:1, encounters, monsters}`. Same privacy
+  as the next one.
+- `dnd5e-binder-dm-v1` — the DM Screen's fight, `{v:1, fight, absent}`: private to this device, never in `S`, an export, "Back up
+  all" or the party card. Portraits are in IndexedDB under `dm:<id>`. One that can't be read is moved to
+  `dnd5e-binder-dm-rescue-<ts>`. (`dnd5e-binder-dm-open` in `sessionStorage` = this tab was on the DM Screen, so a reload
+  returns to it.)
 - `dnd5e-binder-lang-v1` — UI-only language, `'en'` (default) or `'he'`; read by `src/i18n/i18n.ts` before
   React renders, written only by the language controls (Settings → Language, and the corner of the character-select
   screen). Never in `S` or any export. (`dnd5e-binder-lang-reload` in `sessionStorage` is a one-shot flag

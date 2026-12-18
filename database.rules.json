@@ -59,6 +59,16 @@
               },
               "$other": { ".validate": false }
             },
+            "more": {
+              ".validate": "newData.hasChildren(['saves', 'stress'])",
+              "saves": {
+                "$i": { ".validate": "$i.matches(/^[0-5]$/) && newData.isNumber()" }
+              },
+              "dv": { ".validate": "newData.isString() && newData.val().length <= 40" },
+              "resist": { ".validate": "newData.isString() && newData.val().length <= 120" },
+              "stress": { ".validate": "newData.isNumber()" },
+              "$other": { ".validate": false }
+            },
             "pic": {
               ".validate": "newData.isString() && newData.val().length <= 12000 && newData.val().beginsWith('data:image/jpeg;base64,')"
             },

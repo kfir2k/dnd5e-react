@@ -37,6 +37,8 @@ export const ui = observable({
   saveStatus: 'saved',
   saveFlash: false,
   charSelect: false,
+  /** The DM Screen is open (in place of the character sheet). */
+  dm: false,
   settings: false,
   map: false,
   /** The Party Table panel. */

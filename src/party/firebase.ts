@@ -13,7 +13,7 @@ import {
   set,
   update,
 } from 'firebase/database';
-import { normalizeCard, type PartyCard } from './card';
+import { normalizeCard, normalizeMore, type PartyCard, type PartyMore } from './card';
 import type { FIREBASE_CONFIG } from './firebaseConfig';
 import { type Members, PartyError, type PartyTransport } from './transport';
 
@@ -23,6 +23,8 @@ import { type Members, PartyError, type PartyTransport } from './transport';
 //   rooms/<CODE>/created            server time the table was opened (written once)
 //   rooms/<CODE>/members/<uid>/card  one player's card — only that player can write it
 //   rooms/<CODE>/members/<uid>/pic   their 64 px portrait, apart from the card
+//   rooms/<CODE>/members/<uid>/more  a few extra numbers for a DM; refused by a database with the older rules
+// A DM only reads: they never appear under members, and write nothing but the table's own timestamp.
 // Each device signs in anonymously; its card is removed when it leaves or its connection drops (onDisconnect).
 // Only the fields that changed are sent, so a session costs a few megabytes, not gigabytes.
 
@@ -56,6 +58,10 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
   let sent: Record<string, unknown> = {};
   let card: PartyCard | null = null;
   let pic = '';
+  let more: PartyMore | null = null;
+  /** This database's rules don't know `more`: asked once, then left alone. */
+  let noMore = false;
+  let watching = false;
   let stopConn: (() => void) | null = null;
   let me = '';
   /** Players at the table besides this device, as last seen: the last one out deletes the room. */
@@ -73,17 +79,32 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
     sent = JSON.parse(JSON.stringify(card));
   }
 
+  async function sendMore() {
+    if (!base || !card || !more || noMore) return;
+    try {
+      await set(ref(db, `${base}/more`), more);
+    } catch {
+      noMore = true;
+    }
+  }
+
   return {
-    async join(c, create) {
+    async join(c, create, watch = false) {
       try {
         goOnline(db);
         const user = auth.currentUser ?? (await signInAnonymously(auth)).user;
         code = c;
-        if (create) await set(ref(db, `rooms/${code}/created`), serverTimestamp());
+        if (create && watch) {
+          // Coming back to a table the DM opened: open it again only if it was closed meanwhile.
+          await set(ref(db, `rooms/${code}/created`), serverTimestamp()).catch(() => {});
+          await get(ref(db, `rooms/${code}/created`));
+        } else if (create) await set(ref(db, `rooms/${code}/created`), serverTimestamp());
         // Reading the table's own timestamp is refused for a code that doesn't exist or has expired.
         else if (!(await get(ref(db, `rooms/${code}/created`))).exists())
           throw Object.assign(new Error('no such table'), { code: 'permission_denied' });
         me = user.uid;
+        watching = watch;
+        if (watch) return me;
         base = `rooms/${code}/members/${user.uid}`;
         sent = {};
         await onDisconnect(ref(db, base)).remove();
@@ -97,6 +118,7 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
           sent = {};
           sendCard()
             .then(() => (pic ? set(ref(db, `${base}/pic`), pic) : undefined))
+            .then(sendMore)
             .catch(() => {});
         });
         return user.uid;
@@ -112,22 +134,53 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
       pic = p;
       if (base && card) await set(ref(db, `${base}/pic`), p || null);
     },
+    async publishMore(m) {
+      more = m;
+      await sendMore();
+    },
     subscribe(cb, onError) {
-      return onValue(
-        ref(db, `rooms/${code}/members`),
-        snap => {
-          const out: Members = {};
-          others = 0;
-          snap.forEach(ch => {
-            if (ch.key !== me) others++;
-            const v = ch.val();
-            const c = normalizeCard(v?.card);
-            if (c && ch.key) out[ch.key] = { card: c, pic: typeof v.pic === 'string' ? v.pic : undefined };
-          });
-          cb(out);
-        },
-        e => onError?.(readable(e, true)),
-      );
+      let stop = () => {};
+      let live = true;
+      let tries = 0;
+      // The last player to leave closes the table, which also cuts off a DM who is only watching. The DM opens it again
+      // under the same code (the rules let anyone open a code nobody is using), so players can come and go all evening.
+      const lost = async (e: Error) => {
+        if (live && watching && tries++ < 20) {
+          try {
+            await set(ref(db, `rooms/${code}/created`), serverTimestamp());
+            if (live) listen();
+            return;
+          } catch {}
+        }
+        if (live) onError?.(readable(e, true));
+      };
+      const listen = () => {
+        stop = onValue(
+          ref(db, `rooms/${code}/members`),
+          snap => {
+            const out: Members = {};
+            others = 0;
+            snap.forEach(ch => {
+              if (ch.key !== me) others++;
+              const v = ch.val();
+              const c = normalizeCard(v?.card);
+              if (c && ch.key)
+                out[ch.key] = {
+                  card: c,
+                  pic: typeof v.pic === 'string' ? v.pic : undefined,
+                  more: normalizeMore(v.more),
+                };
+            });
+            cb(out);
+          },
+          lost,
+        );
+      };
+      listen();
+      return () => {
+        live = false;
+        stop();
+      };
     },
     async leave() {
       stopConn?.();
@@ -136,6 +189,9 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
       base = '';
       card = null;
       sent = {};
+      // A DM leaving an empty table closes it, as the last player would.
+      if (watching && !others) await remove(ref(db, `rooms/${code}/created`)).catch(() => {});
+      watching = false;
       if (b) {
         await onDisconnect(ref(db, b))
           .cancel()

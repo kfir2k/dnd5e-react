@@ -12,6 +12,8 @@ changes.
 - **Shared:** only a small card for each player at the table: name, class, race, HP, AC, initiative, speed,
   passive scores, spell save DC, slots left, conditions, concentration, inspiration, death saves, and a 64 px
   portrait thumbnail.
+- **Also shared, once the database rules are up to date** (see Housekeeping): save bonuses, darkvision, resistances and
+  stress. The DM Screen shows them. With the older rules everything else keeps working, and these show as "?".
 - **Never shared:** notes, backstory, inventory, or anything else on the sheet.
 - **How long it's kept:** a card is deleted when its player leaves the table or closes the binder.
 - **Tables expire:** after 24 hours a table can no longer be read or joined.
@@ -99,6 +101,12 @@ time in **Realtime Database → Data**.
 
 **Whenever `database.rules.json` changes in this repository, paste it into Realtime Database → Rules and click
 Publish again.** The console doesn't pick it up from GitHub by itself.
+
+## The DM
+
+Open the **DM Screen** from the character list and tap **Connect players**. The DM can open the table or join with the code.
+A DM's device only reads: no character of theirs appears at the table, and nothing from the DM Screen is ever sent. While the
+DM is connected the table also stays open if every player leaves for a moment.
 
 ## How the group uses it
 

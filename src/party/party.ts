@@ -1,7 +1,7 @@
 import { compareStructural, observable, observableRef, reaction, runInAction, when } from 'mobx';
 import { S } from '../store/state';
 import { ui } from '../store/ui';
-import { buildCard, newRoomCode, parseRoomCode } from './card';
+import { buildCard, buildMore, newRoomCode, parseRoomCode } from './card';
 import { FIREBASE_CONFIG } from './firebaseConfig';
 import { localTransport, type Members, PartyError, type PartyTransport } from './transport';
 
@@ -12,6 +12,11 @@ import { localTransport, type Members, PartyError, type PartyTransport } from '.
 
 /** UI-only: the table this device last joined, so a reload rejoins it. Never part of a sheet or an export. */
 const TABLE_KEY = 'dnd5e-binder-table-v1';
+/**
+ * This tab's own part at the table, 'dm' or 'player'. TABLE_KEY is shared by every tab of the browser: without this, a DM's
+ * tab reloading after a player's tab had joined would come back as a player and share that character.
+ */
+const ROLE_KEY = 'dnd5e-binder-table-role';
 /** Set to '1' to carry cards between tabs of this browser instead of Firebase (development, end-to-end tests). */
 export const PARTY_LOCAL_KEY = 'dnd5e-binder-party-local';
 /** A remembered table is rejoined on reload for this long: one evening's session. */
@@ -25,6 +30,8 @@ export const PARTY = observable(
     /** This device's member id. */
     me: '',
     members: {} as Members,
+    /** At the table as a DM: this device reads the cards and shares none of its own. */
+    watch: false,
     error: '',
     /** A code from an invite link, waiting for the player to say "Join". */
     pending: '',
@@ -84,24 +91,29 @@ function thumb(src: string): Promise<string> {
   });
 }
 
-function remember(code: string) {
+function remember(code: string, watch = false) {
   try {
-    if (code) localStorage.setItem(TABLE_KEY, JSON.stringify({ code, t: Date.now() }));
+    if (code) sessionStorage.setItem(ROLE_KEY, watch ? 'dm' : 'player');
+    else sessionStorage.removeItem(ROLE_KEY);
+    if (code) localStorage.setItem(TABLE_KEY, JSON.stringify({ code, t: Date.now(), ...(watch ? { watch } : {}) }));
     else localStorage.removeItem(TABLE_KEY);
   } catch {}
 }
-function remembered(): string {
+function remembered(): { code: string; watch: boolean } | null {
   try {
     const v = JSON.parse(localStorage.getItem(TABLE_KEY) || 'null');
-    if (v && typeof v.code === 'string' && Date.now() - Number(v.t) < REJOIN_MS) return v.code;
+    if (v && typeof v.code === 'string' && Date.now() - Number(v.t) < REJOIN_MS) {
+      const role = sessionStorage.getItem(ROLE_KEY);
+      return { code: v.code, watch: role ? role === 'dm' : v.watch === true };
+    }
   } catch {}
-  return '';
+  return null;
 }
 
 const failMsg = (e: unknown) =>
   e instanceof PartyError ? e.message : 'The table is unavailable right now. Your sheet works as normal.';
 
-async function connect(code: string, create: boolean, quiet = false) {
+async function connect(code: string, create: boolean, quiet = false, watch = false) {
   await disconnect();
   runInAction(() => {
     PARTY.status = 'connecting';
@@ -109,12 +121,13 @@ async function connect(code: string, create: boolean, quiet = false) {
     PARTY.error = '';
     PARTY.pending = '';
     PARTY.members = {};
+    PARTY.watch = watch;
   });
   try {
     const t = await makeTransport();
     // Set before joining, so a join that fails halfway still disconnects in the catch below.
     tp = t;
-    const me = await t.join(code, create);
+    const me = await t.join(code, create, watch);
     const fail = (e: unknown) => runInAction(() => (PARTY.error = failMsg(e)));
     stops.push(
       t.subscribe(
@@ -126,48 +139,70 @@ async function connect(code: string, create: boolean, quiet = false) {
         fail,
       ),
     );
-    stops.push(
-      reaction(
-        () => buildCard(),
-        card => {
-          t.publish(card).catch(fail);
-        },
-        { equals: compareStructural, delay: 400, fireImmediately: true },
-      ),
-    );
-    stops.push(
-      reaction(
-        () => S.portrait,
-        p => {
-          thumb(p)
-            .then(u => t.publishPic(u))
-            .catch(() => {});
-        },
-        { fireImmediately: true },
-      ),
-    );
+    // A DM shares nothing, least of all whichever character happens to be open on this device.
+    if (!watch) publishSheet(t, fail);
     runInAction(() => {
       PARTY.me = me;
       PARTY.status = 'on';
     });
-    remember(code);
+    remember(code, watch);
   } catch (e) {
     await disconnect();
     runInAction(() => {
       // A quiet rejoin after a reload that no longer works just ends; there is nothing for the player to fix.
-      PARTY.status = quiet ? 'off' : 'error';
-      PARTY.code = quiet ? '' : code;
-      PARTY.error = quiet ? '' : failMsg(e);
+      // A DM in the middle of a session is told, and can try again with the same code.
+      const drop = quiet && !watch;
+      PARTY.status = drop ? 'off' : 'error';
+      PARTY.code = drop ? '' : code;
+      PARTY.error = drop ? '' : failMsg(e);
     });
-    if (quiet) remember('');
+    if (quiet && !watch) remember('');
   }
+}
+/** Keeps this device's card at the table up to date, until `stops` run. */
+function publishSheet(t: PartyTransport, fail: (e: unknown) => void) {
+  stops.push(
+    reaction(
+      () => buildCard(),
+      card => {
+        t.publish(card).catch(fail);
+      },
+      { equals: compareStructural, delay: 400, fireImmediately: true },
+    ),
+  );
+  stops.push(
+    reaction(
+      () => S.portrait,
+      p => {
+        thumb(p)
+          .then(u => t.publishPic(u))
+          .catch(() => {});
+      },
+      { fireImmediately: true },
+    ),
+  );
+  stops.push(
+    reaction(
+      () => buildMore(),
+      more => {
+        // After the card: the database wants that first.
+        t.publish(buildCard())
+          .then(() => t.publishMore(more))
+          .catch(() => {});
+      },
+      { equals: compareStructural, delay: 600, fireImmediately: true },
+    ),
+  );
 }
 
 /** Opens a new table with a fresh code. */
-export const openTable = () => connect(newRoomCode(), true);
+export const openTable = (watch = false) => connect(newRoomCode(), true, false, watch);
+
+/** A DM's connection that failed: the same table again. */
+export const retryTable = () => connect(PARTY.code, PARTY.watch, true, PARTY.watch);
 
 /** Joins with a typed code or a pasted invite link. Returns false when it isn't a code at all. */
-export function joinTable(raw: string): boolean {
+export function joinTable(raw: string, watch = false): boolean {
   const code = parseRoomCode(raw);
   if (!code) {
     runInAction(() => {
@@ -175,7 +210,7 @@ export function joinTable(raw: string): boolean {
     });
     return false;
   }
-  connect(code, false);
+  connect(code, false, false, watch);
   return true;
 }
 
@@ -187,6 +222,7 @@ export async function leaveTable() {
     PARTY.code = '';
     PARTY.me = '';
     PARTY.members = {};
+    PARTY.watch = false;
     PARTY.error = '';
   });
 }
@@ -209,15 +245,15 @@ export function partyOrder(byInit = false): [string, Members[string]][] {
 }
 
 /**
- * At boot: an invite link (#table=CODE) waits for the player's yes, shown once the roster screen and the
- * wizard are out of the way (so they first pick the character to bring). Otherwise a table joined in the last
+ * At boot: an invite link (#table=CODE) waits for the player's yes, shown once the roster screen, the DM Screen and
+ * the wizard are out of the way (so they first pick the character to bring). Otherwise a table joined in the last
  * few hours is quietly rejoined.
  */
 export function initParty() {
   addEventListener('hashchange', takeInvite);
   if (takeInvite()) return;
-  const code = remembered();
-  if (code && partyAvailable()) connect(code, false, true);
+  const was = remembered();
+  if (was && partyAvailable()) connect(was.code, was.watch, true, was.watch);
 }
 /** Reads an invite link from the address (at boot, or pasted into an open tab); true when there was one. */
 function takeInvite(): boolean {
@@ -233,7 +269,7 @@ function takeInvite(): boolean {
   }
   PARTY.pending = code;
   when(
-    () => !ui.charSelect && !ui.wizard,
+    () => !ui.charSelect && !ui.wizard && !ui.dm,
     () => {
       ui.party = true;
     },

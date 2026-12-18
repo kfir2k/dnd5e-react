@@ -11,6 +11,7 @@ import { BestiaryModal, BestiaryPage } from '../features/bestiary/BestiaryPage';
 import { BuildPage } from '../features/build/BuildPage';
 import { CharacterPage } from '../features/character/CharacterPage';
 import { CombatOverlays, CombatPage } from '../features/combat/CombatPage';
+import { DmScreen } from '../features/dm/DmScreen';
 import { FeaturesPage } from '../features/features/FeaturesPage';
 import { InventoryOverlays, InventoryPage } from '../features/inventory/InventoryPage';
 import { LevelUp } from '../features/levelup/LevelUp';
@@ -88,32 +89,49 @@ export function restoreView() {
   });
 }
 
+/** The sheet and its windows. Put away (but kept) while the DM Screen is open, which takes the whole page. */
+const SheetLayer = observer(({ children }: { children: React.ReactNode }) => (
+  <Activity mode={ui.dm ? 'hidden' : 'visible'}>{children}</Activity>
+));
+const DmLayer = observer(() =>
+  ui.dm ? (
+    <ErrorBoundary what="The DM Screen">
+      <DmScreen />
+    </ErrorBoundary>
+  ) : null,
+);
+
 export function App() {
   useTapTips();
   return (
     <>
-      <ClassAmbience />
-      <Header />
-      <SafetyBar />
-      <Tabs />
-      <Pages />
+      <SheetLayer>
+        <ClassAmbience />
+        <Header />
+        <SafetyBar />
+        <Tabs />
+        <Pages />
+        <ErrorBoundary what="A window">
+          <CombatOverlays />
+          <InventoryOverlays />
+          <SpellModal />
+          <SpellEditModal />
+          <SpellPicker />
+          <LevelUp />
+          <MapModal />
+          <BestiaryModal />
+          <PartyPanel />
+          <PartyDrawer />
+          <PrintSheet />
+          <RestVeil />
+          <Vignette />
+        </ErrorBoundary>
+      </SheetLayer>
+      <DmLayer />
       <ErrorBoundary what="A window">
-        <CombatOverlays />
-        <InventoryOverlays />
-        <SpellModal />
-        <SpellEditModal />
-        <SpellPicker />
-        <LevelUp />
-        <MapModal />
-        <BestiaryModal />
-        <PartyPanel />
-        <PartyDrawer />
-        <PrintSheet />
         <CharSelect />
         <Wizard />
         <Settings />
-        <RestVeil />
-        <Vignette />
         <SelectSheet />
         <SuggestSheet />
       </ErrorBoundary>

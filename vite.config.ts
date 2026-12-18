@@ -15,7 +15,7 @@ export default defineConfig({
       // Same name as before, so binders already installed to a home screen keep finding it.
       manifestFilename: 'manifest.json',
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,woff2}', 'icons/**/*.{svg,png}'],
+        globPatterns: ['**/*.{js,css,html,woff2}', 'icons/**/*.{svg,png}', 'monster-art/*-face.webp'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
       manifest: {
@@ -43,7 +43,8 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
-            { name: 'game-data', test: /[/]src[/]data[/]/ },
+            // The DM's monsters are fetched on their own, the first time they are opened.
+            { name: 'game-data', test: /[/]src[/]data[/](?!monsters)/ },
             { name: 'vendor', test: /node_modules[/](react|react-dom|scheduler|mobx|mobx-react-lite)[/]/ },
           ],
         },

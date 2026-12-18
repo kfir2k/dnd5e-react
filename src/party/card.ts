@@ -1,10 +1,11 @@
 import { CLASSES } from '../data/classes-races';
 import { computedBaseAC } from '../rules/attacks';
 import { isMulticlass, classLine as multiClassLine } from '../rules/classes';
-import { fxStat, raceInfo } from '../rules/effects';
+import { fxResists, fxStat, raceInfo } from '../rules/effects';
 import { inForm } from '../rules/forms';
 import { calc } from '../rules/hud';
 import { slotLevels } from '../rules/slots';
+import { saveTotal } from '../rules/tempMods';
 import { S } from '../store/state';
 import { num } from '../util';
 
@@ -47,6 +48,44 @@ export interface PartyCard {
   form?: { n: string; hp: number; max: number };
   /** Encounter Clock: the rolled initiative and the round, while an encounter runs. */
   enc?: { init: number; round: number };
+}
+
+/**
+ * A few more numbers a DM asks for. Sent apart from the card, because a table whose database rules don't know them yet
+ * refuses them: the card itself must still get through (see docs/party-table.md).
+ */
+export interface PartyMore {
+  /** Save bonuses, STR to CHA. */
+  saves: number[];
+  /** "60 ft.", '' for none. */
+  dv: string;
+  /** Resistances, in words. */
+  resist: string;
+  /** 0 when the table doesn't use it. */
+  stress: number;
+}
+const ABS = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+export function buildMore(): PartyMore {
+  const dv = (S.vision || '').trim();
+  return {
+    saves: ABS.map(a => saveTotal(a)),
+    dv: /^(none|-|—|0)?$/i.test(dv) ? '' : dv.slice(0, 40),
+    resist: [...new Set(fxResists().flatMap(r => r.types))].join(', ').slice(0, 120),
+    stress: Math.max(0, num(S.stress)),
+  };
+}
+export function normalizeMore(raw: unknown): PartyMore | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Record<string, unknown>;
+  const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+  const s = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
+  const list = r.saves && typeof r.saves === 'object' ? Object.values(r.saves) : [];
+  return {
+    saves: list.length === 6 ? list.map(n) : [],
+    dv: s(r.dv, 40),
+    resist: s(r.resist, 120),
+    stress: n(r.stress),
+  };
 }
 
 /** Slot rows by spell level, pact slots folded into theirs: [level, left, total]. */

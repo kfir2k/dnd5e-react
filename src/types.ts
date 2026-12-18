@@ -173,6 +173,55 @@ export interface BeastForm {
   traits: string[];
   custom?: boolean;
 }
+/** One attack, action or trait of a monster. */
+export interface MonsterAction {
+  n: string;
+  /** The full rules text. */
+  d: string;
+  /** Attack bonus. */
+  hit?: number;
+  /** Damage: dice and type. `alt` = instead of the first one (two-handed, at range); `save` = after its saving throw. */
+  dmg?: { d: string; t: string; alt?: string | true; save?: true }[];
+  /** Saving throw: DC and ability ('dex'). */
+  dc?: [number, string];
+  /** "Recharge 5–6", "1/Day". */
+  use?: string;
+}
+/** A creature's full stat block (data/monsters.ts, and the DM's own). */
+export interface Monster {
+  id: string;
+  n: string;
+  size: string;
+  type: string;
+  sub?: string;
+  /** Picture files in public/monster-art: "<art>.webp" and "<art>-face.webp". */
+  art?: string;
+  /** How far down the face is, in percent, for a strip cut across the picture (0 = at the top). */
+  artY?: number;
+  align?: string;
+  cr: number;
+  ac: number;
+  acNote?: string;
+  hp: number;
+  hpDice?: string;
+  speed: string;
+  /** STR, DEX, CON, INT, WIS, CHA. */
+  ab: number[];
+  saves?: Record<string, number>;
+  skills?: Record<string, number>;
+  vuln?: string;
+  resist?: string;
+  immune?: string;
+  condImmune?: string;
+  senses?: string;
+  lang?: string;
+  traits?: MonsterAction[];
+  actions: MonsterAction[];
+  reactions?: MonsterAction[];
+  legendary?: MonsterAction[];
+  /** Made or changed by the DM. */
+  custom?: boolean;
+}
 /** The form the character is in right now — a copy, so a later data edit never changes a saved sheet. */
 export interface ShapeState {
   form: BeastForm | null;

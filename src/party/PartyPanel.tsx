@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { encode } from 'uqr';
 import { CloseX, LineIcon, Modal, useFocusOnOpen } from '../components/common';
 import { dialogOpen } from '../components/dialogs';
+import { DmShortcut } from '../features/dm/open';
 import { S } from '../store/state';
 import { ui } from '../store/ui';
 import { inviteLink, type PartyCard, showCode } from './card';
@@ -119,8 +120,6 @@ export function CardView({ card, pic, me }: { card: PartyCard; pic?: string; me:
 }
 
 const NotAtTable = observer(() => {
-  const [code, setCode] = useState('');
-  const inp = useFocusOnOpen<HTMLInputElement>(ui.party && !PARTY.pending);
   const name = (S.name || '').trim() || 'this character';
   if (PARTY.pending)
     return (
@@ -142,12 +141,19 @@ const NotAtTable = observer(() => {
         <p className="pt-hint">To bring a different hero, pick them in Characters first, then open the link again.</p>
       </div>
     );
+  return <TableStart />;
+});
+
+/** Open a table or join one. `watch`: as a DM, sharing no character. */
+export const TableStart = observer(({ watch = false }: { watch?: boolean }) => {
+  const [code, setCode] = useState('');
+  const inp = useFocusOnOpen<HTMLInputElement>(ui.party && !PARTY.pending);
   return (
     <div className="pt-start">
       <section>
         <h3>Start a table</h3>
         <p>Open a table for tonight’s session and send the others the link or the code.</p>
-        <button type="button" className="icon-btn pt-primary" id="ptOpen" onClick={openTable}>
+        <button type="button" className="icon-btn pt-primary" id="ptOpen" onClick={() => openTable(watch)}>
           ⚔ Open a table
         </button>
       </section>
@@ -158,7 +164,7 @@ const NotAtTable = observer(() => {
           className="pt-join"
           onSubmit={e => {
             e.preventDefault();
-            if (joinTable(code)) setCode('');
+            if (joinTable(code, watch)) setCode('');
           }}
         >
           <input
@@ -176,10 +182,12 @@ const NotAtTable = observer(() => {
             Join
           </button>
         </form>
-        <p className="pt-hint">
-          On an iPhone or iPad with the binder on the home screen, type the code here: a scanned link opens Safari,
-          which doesn’t have your characters.
-        </p>
+        {watch ? null : (
+          <p className="pt-hint">
+            On an iPhone or iPad with the binder on the home screen, type the code here: a scanned link opens Safari,
+            which doesn’t have your characters.
+          </p>
+        )}
       </section>
     </div>
   );
@@ -211,7 +219,8 @@ function QrCode({ text }: { text: string }) {
   );
 }
 
-const AtTable = observer(() => {
+/** The ways in: link, code, QR; and the way out. */
+export const Invite = observer(() => {
   const [copied, setCopied] = useState(false);
   // The QR shows while you wait for the others, and folds away once they're in (a tap brings it back).
   const [qrOpen, setQrOpen] = useState<boolean | null>(null);
@@ -258,6 +267,25 @@ const AtTable = observer(() => {
           Leave table
         </button>
       </div>
+    </>
+  );
+});
+
+const AtTable = observer(() => {
+  const list = partyOrder();
+  const name = (S.name || '').trim() || 'this character';
+  return (
+    <>
+      <Invite />
+      {PARTY.watch ? (
+        <div className="pt-invite pt-watching">
+          <p>This device is connected as the DM, so your character isn’t at the table.</p>
+          <button type="button" className="icon-btn pt-primary" onClick={() => joinTable(PARTY.code)}>
+            {'⚔ Join as '}
+            <bdi>{name}</bdi>
+          </button>
+        </div>
+      ) : null}
       {list.length ? (
         <div className="pt-grid" id="ptGrid">
           {list.map(([id, m]) => (
@@ -267,7 +295,9 @@ const AtTable = observer(() => {
       ) : (
         <p className="pt-hint">Waiting for the table…</p>
       )}
-      {list.length === 1 ? <p className="pt-hint">Nobody else is here yet. Send them the link or the code.</p> : null}
+      {list.length === 1 && !PARTY.watch ? (
+        <p className="pt-hint">Nobody else is here yet. Send them the link or the code.</p>
+      ) : null}
     </>
   );
 });
@@ -303,6 +333,7 @@ export const PartyPanel = observer(() => {
           {PARTY.error}
         </p>
       ) : null}
+      <DmShortcut />
     </Modal>
   );
 });

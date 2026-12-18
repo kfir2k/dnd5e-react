@@ -32,6 +32,7 @@ import {
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
 import { num } from '../../util';
+import { DmEntry } from '../dm/open';
 import { printSheet } from '../print/PrintSheet';
 import { openWizard } from '../wizard/Wizard';
 // ---------- Character select screen ----------
@@ -94,6 +95,7 @@ export const CharSelect = observer(() => {
       <div className="cs-inner">
         <h1 className="cs-title">Choose Your Adventurer</h1>
         <p className="cs-sub">Tap a character to open their sheet. Everything saves automatically as you play.</p>
+        {isOpen ? <DmEntry /> : null}
         <div className="cs-grid" id="csGrid">
           {isOpen ? (
             <>

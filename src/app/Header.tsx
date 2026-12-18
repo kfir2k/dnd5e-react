@@ -5,6 +5,7 @@ import { longRest, shortRest } from '../components/ambience';
 import { gi, LineIcon, useEscape } from '../components/common';
 import { BindInput } from '../components/fields';
 import { CLASS_ICON, CLASSES } from '../data/classes-races';
+import { DmButton } from '../features/dm/open';
 import { openLevelUp } from '../features/levelup/LevelUp';
 import { openMap } from '../features/map/MapModal';
 import { PartyButton } from '../party/PartyPanel';
@@ -181,6 +182,7 @@ export const Header = observer(() => {
           <LineIcon d={HDR_ICON.map} />
         </button>
         <PartyButton />
+        <DmButton />
         <button
           className="icon-btn hdr-ic"
           id="settingsBtn"

@@ -18,7 +18,7 @@ registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')));
 
 // Class and heritage art is large: kept once seen, rather than downloaded up front.
 registerRoute(
-  ({ url }) => /\/(class|race)-art\//.test(url.pathname),
+  ({ url }) => /\/(class|race|monster)-art\//.test(url.pathname),
   new CacheFirst({ cacheName: 'binder-art', plugins: [new ExpirationPlugin({ maxEntries: 200 })] }),
 );
 
