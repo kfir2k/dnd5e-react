@@ -45,6 +45,7 @@ Players don't need accounts. Each device signs in anonymously, which lets the da
 The rules make sure that:
 - only a signed-in binder can read or write;
 - each player can change **only their own card**;
+- only the DM who opened the table can show the players a round and effects;
 - nobody can list or browse tables, so a table is found only by its code;
 - only a card of the expected shape and size is accepted;
 - a table more than 24 hours old can't be read or joined.
@@ -105,8 +106,13 @@ Publish again.** The console doesn't pick it up from GitHub by itself.
 ## The DM
 
 Open the **DM Screen** from the character list and tap **Connect players**. The DM can open the table or join with the code.
-A DM's device only reads: no character of theirs appears at the table, and nothing from the DM Screen is ever sent. While the
-DM is connected the table also stays open if every player leaves for a moment.
+No character of the DM's appears at the table. While the DM is connected the table also stays open if every player leaves for
+a moment.
+
+When the **DM opened the table** (not just joined it), each player's **Combat** tab shows the DM's round and the effects the
+DM put on that player. That is all a DM's device sends: no monsters, HP, notes or turn order. The DM can keep a single effect
+secret, or switch it all off in the party window. This needs the current database rules (see Housekeeping). Knowing the table
+code is not enough to do it: the rules accept only the device that opened the table as DM.
 
 ## How the group uses it
 

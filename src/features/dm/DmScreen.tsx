@@ -1,12 +1,13 @@
 import { runInAction } from 'mobx';
 import { observer } from 'mobx-react-lite';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { LineIcon } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
 import { Field } from '../../components/fields';
 import { downloadBlob } from '../../store/roster';
 import { ui } from '../../store/ui';
 import { dateStamp, fmt } from '../../util';
+import { dragRow } from './dragRow';
 import { AddFxButtons, AllEffects, Asks, FxChips, FxWindow } from './EffectViews';
 import { Counts, EncountersWindow, PlanBox } from './Encounters';
 import {
@@ -21,6 +22,7 @@ import {
   label,
   missingRolls,
   moveCombatant,
+  moveTo,
   newFight,
   nextTurn,
   parseNum,
@@ -265,6 +267,7 @@ const Row = observer(
         data-side={c.side}
         data-id={c.id}
         aria-current={acting ? 'true' : undefined}
+        onPointerDown={f.list.length > 1 ? e => dragRow(e, to => moveTo(c.id, to)) : undefined}
       >
         <span className="dm-init">
           {!f.started || c.init == null ? <InitBox c={c} /> : <b className="dm-ltr">{c.init}</b>}
@@ -338,6 +341,18 @@ const Row = observer(
           >
             🎲
           </button>
+        ) : null}
+        {f.list.length > 1 ? (
+          <span className="dm-grip" title="Drag to change the order" aria-hidden="true">
+            <svg viewBox="0 0 10 18" width="10" height="18" fill="currentColor" aria-hidden="true">
+              {[3, 9, 15].map(y => (
+                <Fragment key={y}>
+                  <circle cx="2" cy={y} r="1.6" />
+                  <circle cx="8" cy={y} r="1.6" />
+                </Fragment>
+              ))}
+            </svg>
+          </span>
         ) : null}
       </li>
     );

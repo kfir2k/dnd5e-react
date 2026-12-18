@@ -2,6 +2,7 @@ import { compareStructural, observable, observableRef, reaction, runInAction, wh
 import { S } from '../store/state';
 import { ui } from '../store/ui';
 import { buildCard, buildMore, newRoomCode, parseRoomCode } from './card';
+import type { DmView } from './dmView';
 import { FIREBASE_CONFIG } from './firebaseConfig';
 import { localTransport, type Members, PartyError, type PartyTransport } from './transport';
 
@@ -32,11 +33,15 @@ export const PARTY = observable(
     members: {} as Members,
     /** At the table as a DM: this device reads the cards and shares none of its own. */
     watch: false,
+    /** This device opened the table as its DM, so it may show the players the round and their effects. */
+    lead: false,
+    /** For a player: what the DM is showing, while there is a fight. */
+    dm: null as DmView | null,
     error: '',
     /** A code from an invite link, waiting for the player to say "Join". */
     pending: '',
   },
-  { members: observableRef },
+  { members: observableRef, dm: observableRef },
 );
 
 export function partyMode(): 'firebase' | 'local' | '' {
@@ -122,6 +127,8 @@ async function connect(code: string, create: boolean, quiet = false, watch = fal
     PARTY.pending = '';
     PARTY.members = {};
     PARTY.watch = watch;
+    PARTY.lead = false;
+    PARTY.dm = null;
   });
   try {
     const t = await makeTransport();
@@ -140,9 +147,13 @@ async function connect(code: string, create: boolean, quiet = false, watch = fal
       ),
     );
     // A DM shares nothing, least of all whichever character happens to be open on this device.
-    if (!watch) publishSheet(t, fail);
+    if (!watch) {
+      publishSheet(t, fail);
+      stops.push(t.subscribeView(v => runInAction(() => (PARTY.dm = v))));
+    }
     runInAction(() => {
       PARTY.me = me;
+      PARTY.lead = t.isDm();
       PARTY.status = 'on';
     });
     remember(code, watch);
@@ -198,6 +209,11 @@ function publishSheet(t: PartyTransport, fail: (e: unknown) => void) {
 /** Opens a new table with a fresh code. */
 export const openTable = (watch = false) => connect(newRoomCode(), true, false, watch);
 
+/** Shows the players something (null: nothing any more). Only the DM who opened the table can. */
+export function shareView(v: DmView | null) {
+  if (PARTY.lead) tp?.publishView(v).catch(() => {});
+}
+
 /** A DM's connection that failed: the same table again. */
 export const retryTable = () => connect(PARTY.code, PARTY.watch, true, PARTY.watch);
 
@@ -223,6 +239,8 @@ export async function leaveTable() {
     PARTY.me = '';
     PARTY.members = {};
     PARTY.watch = false;
+    PARTY.lead = false;
+    PARTY.dm = null;
     PARTY.error = '';
   });
 }

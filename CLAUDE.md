@@ -246,6 +246,14 @@ separate from `fight.active`. Names go through `<Name>`/`<Nm>` (isolated, `trans
   combatant (`member`) mirrors that player's card outside Undo, and `fight.ts` refuses to change its HP or AC. An HP drop only
   asks about concentration. Unknown (no max HP, AC 0) is `null`. `PartyMore` (saves, darkvision, resistances, stress) travels
   apart from the card because databases with older rules refuse it.
+- **What players see** (`party/dmView.ts`, built by `dmView()` in `link.ts`, shown by `combat/DmStrip.tsx`): the round, and the
+  names of the effects on them with `shared: true`. It is the only thing a DM's device sends; add a field there and in
+  `database.rules.json` only after asking what it could give away (hidden creatures, someone else's turn). Only the device
+  that opened the table as DM may send it (`PARTY.lead`): `dm/uid` can be written only in the same write as `created`.
+- **Rules tests**: `src/test/rulesDb.ts` is a small in-memory database that runs the real `database.rules.json`. Change the
+  rules together with a test in `dm-party.test.ts`.
+- **Dragging the order** is `dragRow.ts` (transforms only; one `moveTo()` on drop). The Reorder arrows stay: they are the
+  keyboard's way.
 - **Saved encounters** and the DM's own monsters are `LIB`, under their own key. Saving and loading copy everything.
 
 **Printable sheet**: `features/print/PrintSheet.tsx` mounts only while printing (Settings → Print): the classic
@@ -318,7 +326,7 @@ Everything is `localStorage`, no backend:
   same-browser transport.)
 - `dnd5e-binder-dm-library-v1` — the DM's saved encounters and own monsters, `{v:1, encounters, monsters}`. Same privacy
   as the next one.
-- `dnd5e-binder-dm-v1` — the DM Screen's fight, `{v:1, fight, absent}`: private to this device, never in `S`, an export, "Back up
+- `dnd5e-binder-dm-v1` — the DM Screen's fight, `{v:1, fight, absent, share}`: private to this device, never in `S`, an export, "Back up
   all" or the party card. Portraits are in IndexedDB under `dm:<id>`. One that can't be read is moved to
   `dnd5e-binder-dm-rescue-<ts>`. (`dnd5e-binder-dm-open` in `sessionStorage` = this tab was on the DM Screen, so a reload
   returns to it.)

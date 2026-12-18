@@ -15,7 +15,8 @@ Preserve the existing theme, keyboard access, wide mode, mobile support, charact
 | 03 Connect the party and read shared stats | Done. Saves, darkvision, defenses and stress need the new database rules (below) |
 | 04 Find monsters and prepare reusable encounters | Done, with 20 built-in monsters |
 | 05 Track effects and finish the first release | Done |
-| 06–11 | Backlog |
+| 08 Share initiative safely | Started, on request: players see the round and the effects on them. The turn order is not shared |
+| 06, 07, 09–11 | Backlog |
 
 ### What was decided
 
@@ -35,17 +36,22 @@ Preserve the existing theme, keyboard access, wide mode, mobile support, charact
   their own, or change a single creature for one fight.
 - **Pictures** for the 20 come from dnd5eapi.co, shrunk and shipped with the app (636 KB in all). The project does not state
   who made them or under what licence.
-- **Hidden creatures** take their turns as usual and are only marked for the DM. Nothing is shared with players yet (part 08).
+- **Hidden creatures** take their turns as usual and are only marked for the DM. Nothing shared with players mentions them.
 - **Linked players** are read only. Their HP comes from their own sheet, never from here, and an HP drop only asks about
   concentration. "Track them here instead" unlinks one.
 - **Effects:** "the end of their next turn" skips the turn it was made in. If the creature a clock waits for leaves the fight,
   the clock runs on rounds. Going back a turn revives what ran out; answered questions are never asked or applied again.
+- **Players see** the DM's round and the effects on them at the top of their Combat tab, when the DM opened the table. On by
+  default, with a switch in the party window; "The player can see its name" can be turned off per effect. An effect that ends
+  on someone else's turn shows its name only, so it can't give a hidden creature away. Nothing changes on their sheet.
+- **The order can be dragged:** a row with the mouse, the dotted grip with a finger. The arrows under Reorder remain.
 - **At 0 HP:** concentration ends, and damage to a downed character counts as one failed death save (correct it by tapping).
 
 ### Setup needed
 
-Paste `database.rules.json` into Firebase → Realtime Database → Rules and publish it. It adds one optional, size-limited field
-that only its own player can write. Until then the table works as before and those extra stats show as "?".
+Paste `database.rules.json` into Firebase → Realtime Database → Rules and publish it. It adds two
+things: one optional, size-limited field that only its own player can write, and the DM's seat, which only the device that opens
+the table can take. Until then the table works as before, the extra stats show as "?", and players don't see the round.
 
 ### Known limits
 
@@ -56,15 +62,16 @@ that only its own player can write. Until then the table works as before and tho
 
 ### Checks
 
-- `npm run check`, `npm run i18n` and `npm run build` pass. Unit tests: 227, of which 72 are for the DM Screen.
-- `npm run e2e` passes: 32 tests, of which 16 are for the DM Screen. `e2e/dm-release.spec.ts` runs the P0 release test below
+- `npm run check`, `npm run i18n` and `npm run build` pass. Unit tests: 234, of which 79 are for the DM Screen.
+- `npm run e2e` passes: 34 tests, of which 18 are for the DM Screen. `e2e/dm-release.spec.ts` runs the P0 release test below
   with four player tabs, reads everything sent over the table to make sure no hidden creature is in it, and checks a 1366×768
   laptop and a 390 px phone (nothing off the screen, every control named).
 - The build from before the DM Screen was compared with the new one: with the DM buttons hidden, every tab of the six sample
   characters is identical in English, Hebrew and at 390 px. The click-through scenarios differ in no step that still runs; 22
   outdated steps run in neither build.
-- The Firebase code was tested against a database in memory that refuses what the main rules refuse. **The rules file itself was
-  not tested**: the Firebase emulator needs Java, which is not installed here.
+- `database.rules.json` itself is tested, by a small in-memory database that runs its expressions (`src/test/rulesDb.ts`):
+  nobody else can take the DM's seat, speak as them or close their table, and everything else works with the older rules too.
+  It is not Google's own emulator, which needs Java.
 - Not tested: a real Firebase table, a real phone or tablet, Safari or Firefox, or a screen reader.
 
 ## Delivery order

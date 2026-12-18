@@ -17,6 +17,8 @@ export const DM = observable({
   fight: null as Fight | null,
   /** Party Table members who are not playing tonight, by member id. */
   absent: [] as string[],
+  /** Show the players the round and the effects on them (those not kept secret). */
+  share: true,
   /** The last write failed: what is on screen is not stored. */
   saveError: false,
   /** The text of a saved fight that could not be read. */
@@ -228,12 +230,13 @@ interface Box {
 }
 const fightBox: Box = {
   key: DM_KEY,
-  json: () => JSON.stringify({ v: VERSION, fight: DM.fight, absent: DM.absent }),
-  empty: () => !DM.fight && !DM.absent.length,
+  json: () => JSON.stringify({ v: VERSION, fight: DM.fight, absent: DM.absent, share: DM.share }),
+  empty: () => !DM.fight && !DM.absent.length && DM.share,
   adopt(raw) {
     const fight = raw ? parseDm(raw) : null;
-    const absent = raw ? JSON.parse(raw).absent : [];
+    const { absent = [], share = true } = raw ? JSON.parse(raw) : {};
     DM.fight = fight;
+    DM.share = share !== false;
     DM.absent = strs(absent) ? absent : [];
   },
   stored: null,

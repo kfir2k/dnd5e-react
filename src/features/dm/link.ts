@@ -1,10 +1,11 @@
-import { reaction, runInAction, toJS } from 'mobx';
+import { compareStructural, reaction, runInAction, toJS } from 'mobx';
 import type { PartyCard } from '../../party/card';
-import { PARTY } from '../../party/party';
+import { type DmView, type DmWhen, MAX_FX } from '../../party/dmView';
+import { PARTY, shareView } from '../../party/party';
 import type { Member } from '../../party/transport';
 import { ui } from '../../store/ui';
 import { num } from '../../util';
-import { concentrating } from './effects';
+import { concentrating, effectsOn, type Fx, left } from './effects';
 import { addCombatants, type Combatant, edit, type Fight, isPlayer, label, removeCombatant } from './fight';
 import { DM } from './store';
 
@@ -94,15 +95,50 @@ export const waiting = () =>
     ([id, m]) => m?.card && !DM.absent.includes(id) && !DM.fight?.list.some(c => c.member === id),
   );
 
+/** When it ends, in the player's own terms. Anything tied to someone else's turn is left unsaid: it would give them away. */
+function ends(e: Fx, me: string): DmWhen {
+  if (e.end.at === 'round') return 'r';
+  if (e.end.who !== me) return '';
+  return e.end.at === 'start' ? 's' : e.end.at === 'end' ? 'e' : '';
+}
+/** What the players get to see. Built only from what is named here, so nothing else can slip in. */
+export function dmView(): DmView | null {
+  const f = DM.fight;
+  if (!f?.started) return null;
+  const fx: DmView['fx'] = {};
+  for (const c of f.list) {
+    if (!c.member) continue;
+    const list = effectsOn(f, c.id).filter(e => e.shared);
+    if (!list.length) continue;
+    fx[c.member] = list.slice(0, MAX_FX).map(e => {
+      const w = ends(e, c.id);
+      return { n: e.name.slice(0, 80), w, l: w ? left(e) : 0 };
+    });
+  }
+  return { round: f.round, fx };
+}
+
 let stop: (() => void) | null = null;
-/** One listener, only while the DM Screen is open. */
+/** Reads the party while the DM Screen is open, and keeps the players' view up to date while connected. */
 export function startLink() {
   stop?.();
-  stop = reaction(
+  // Goes on while the DM looks at something else in the app: the fight is still running.
+  const stopView = reaction(
+    () => (PARTY.status === 'on' && PARTY.lead ? (DM.share ? dmView() : null) : undefined),
+    v => {
+      if (v !== undefined) shareView(v);
+    },
+    { equals: compareStructural, fireImmediately: true, delay: 150 },
+  );
+  const stopSync = reaction(
     () => [ui.dm, PARTY.status, PARTY.members, DM.fight?.list.map(c => c.member).join()],
     () => {
       if (ui.dm) syncParty();
     },
     { fireImmediately: true },
   );
+  stop = () => {
+    stopView();
+    stopSync();
+  };
 }

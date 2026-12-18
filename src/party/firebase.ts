@@ -14,6 +14,7 @@ import {
   update,
 } from 'firebase/database';
 import { normalizeCard, normalizeMore, type PartyCard, type PartyMore } from './card';
+import { type DmView, normalizeView } from './dmView';
 import type { FIREBASE_CONFIG } from './firebaseConfig';
 import { type Members, PartyError, type PartyTransport } from './transport';
 
@@ -24,7 +25,10 @@ import { type Members, PartyError, type PartyTransport } from './transport';
 //   rooms/<CODE>/members/<uid>/card  one player's card — only that player can write it
 //   rooms/<CODE>/members/<uid>/pic   their 64 px portrait, apart from the card
 //   rooms/<CODE>/members/<uid>/more  a few extra numbers for a DM; refused by a database with the older rules
-// A DM only reads: they never appear under members, and write nothing but the table's own timestamp.
+//   rooms/<CODE>/dm/uid              who opened the table as its DM. It can only be written together with `created`, so
+//                                    knowing a code never makes anyone the DM
+//   rooms/<CODE>/dm/view             what that DM shows the players (dmView.ts): the round and the effects on them
+// A DM never appears under members. Beyond the two lines above, a DM's device writes nothing.
 // Each device signs in anonymously; its card is removed when it leaves or its connection drops (onDisconnect).
 // Only the fields that changed are sent, so a session costs a few megabytes, not gigabytes.
 
@@ -62,6 +66,8 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
   /** This database's rules don't know `more`: asked once, then left alone. */
   let noMore = false;
   let watching = false;
+  let dm = false;
+  let view: DmView | null = null;
   let stopConn: (() => void) | null = null;
   let me = '';
   /** Players at the table besides this device, as last seen: the last one out deletes the room. */
@@ -88,23 +94,47 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
     }
   }
 
+  /** Opens the table with this device in the DM's seat; just the table, where the rules don't know that seat yet. */
+  async function openAsDm() {
+    const room = ref(db, `rooms/${code}`);
+    await update(room, { created: serverTimestamp(), 'dm/uid': me }).catch(() =>
+      set(ref(db, `rooms/${code}/created`), serverTimestamp()),
+    );
+  }
+  async function takeSeat() {
+    const path = `rooms/${code}/dm`;
+    dm = (await get(ref(db, `${path}/uid`)).catch(() => null))?.val() === me;
+    if (!dm) return;
+    // Gone with the connection, so nobody reads a round from a DM who isn't there; sent again when it is back.
+    stopConn = onValue(ref(db, '.info/connected'), s => {
+      if (s.val() !== true || !dm) return;
+      onDisconnect(ref(db, `${path}/view`))
+        .remove()
+        .then(() => (view && dm ? set(ref(db, `${path}/view`), view) : undefined))
+        .catch(() => {});
+    });
+  }
+
   return {
     async join(c, create, watch = false) {
       try {
         goOnline(db);
         const user = auth.currentUser ?? (await signInAnonymously(auth)).user;
         code = c;
+        me = user.uid;
         if (create && watch) {
-          // Coming back to a table the DM opened: open it again only if it was closed meanwhile.
-          await set(ref(db, `rooms/${code}/created`), serverTimestamp()).catch(() => {});
+          // Coming back to a table the DM opened, this is refused, and that is fine: the seat is still theirs.
+          await openAsDm().catch(() => {});
           await get(ref(db, `rooms/${code}/created`));
         } else if (create) await set(ref(db, `rooms/${code}/created`), serverTimestamp());
         // Reading the table's own timestamp is refused for a code that doesn't exist or has expired.
         else if (!(await get(ref(db, `rooms/${code}/created`))).exists())
           throw Object.assign(new Error('no such table'), { code: 'permission_denied' });
-        me = user.uid;
         watching = watch;
-        if (watch) return me;
+        if (watch) {
+          await takeSeat();
+          return me;
+        }
         base = `rooms/${code}/members/${user.uid}`;
         sent = {};
         await onDisconnect(ref(db, base)).remove();
@@ -147,7 +177,7 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
       const lost = async (e: Error) => {
         if (live && watching && tries++ < 20) {
           try {
-            await set(ref(db, `rooms/${code}/created`), serverTimestamp());
+            await openAsDm();
             if (live) listen();
             return;
           } catch {}
@@ -182,6 +212,18 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
         stop();
       };
     },
+    isDm: () => dm,
+    async publishView(v) {
+      view = v;
+      if (dm) await set(ref(db, `rooms/${code}/dm/view`), v);
+    },
+    subscribeView(cb) {
+      return onValue(
+        ref(db, `rooms/${code}/dm/view`),
+        s => cb(normalizeView(s.val())),
+        () => cb(null),
+      );
+    },
     async leave() {
       stopConn?.();
       stopConn = null;
@@ -189,6 +231,15 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
       base = '';
       card = null;
       sent = {};
+      if (dm) {
+        dm = false;
+        view = null;
+        const path = `rooms/${code}/dm`;
+        await onDisconnect(ref(db, `${path}/view`))
+          .cancel()
+          .catch(() => {});
+        await update(ref(db, path), { view: null, uid: null }).catch(() => {});
+      }
       // A DM leaving an empty table closes it, as the last player would.
       if (watching && !others) await remove(ref(db, `rooms/${code}/created`)).catch(() => {});
       watching = false;

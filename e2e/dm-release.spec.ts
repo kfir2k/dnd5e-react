@@ -390,6 +390,140 @@ test('a DM tab stays the DM after a reload, even with a player in another tab of
   await other.close();
 });
 
+test('the order is changed by dragging, with a mouse or a finger', async ({ page, browser }) => {
+  const fill = async (p: Page) => {
+    for (const [n, i] of [
+      ['Ann', '20'],
+      ['Bob', '15'],
+      ['Cid', '10'],
+      ['Eve', '5'],
+    ]) {
+      await p.fill('#dmName', n);
+      await p.fill('#dmInit', i);
+      await p.press('#dmInit', 'Enter');
+      await expect(p.locator('#dmName')).toHaveValue('');
+    }
+    await p.click('#dmStart');
+  };
+  const mid = async (p: Page, sel: string, name: string) => {
+    const b = (await row(p, name).locator(sel).boundingBox())!;
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await openDm(page);
+  await fill(page);
+  const from = await mid(page, '.dm-who', 'Eve');
+  const to = await mid(page, '.dm-who', 'Bob');
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y - 10, { steps: 8 });
+  await expect(row(page, 'Eve')).toHaveClass(/lifted/);
+  await page.mouse.up();
+  expect(await names(page)).toEqual(['Ann', 'Eve', 'Bob', 'Cid']);
+  // Neither the turn nor what the DM is looking at followed the mouse.
+  await expect(page.locator('#dmNow')).toHaveText('Ann');
+  await expect(page.locator('#dmInspName')).toHaveValue('Ann');
+  await page.click('#dmUndo');
+  expect(await names(page)).toEqual(['Ann', 'Bob', 'Cid', 'Eve']);
+  // Escape lets go; a plain click is still a click.
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 5 });
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  expect(await names(page)).toEqual(['Ann', 'Bob', 'Cid', 'Eve']);
+  await row(page, 'Cid').locator('.dm-rowbtn').click();
+  await expect(page.locator('#dmInspName')).toHaveValue('Cid');
+
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const phone = await ctx.newPage();
+  watch(phone);
+  await openDm(phone);
+  await fill(phone);
+  const cdp = await ctx.newCDPSession(phone);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', p?: { x: number; y: number }) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [p] : [] });
+  const swipe = async (a: { x: number; y: number }, b: { x: number; y: number }) => {
+    await touch('touchStart', a);
+    for (let i = 1; i <= 8; i++)
+      await touch('touchMove', { x: a.x + ((b.x - a.x) * i) / 8, y: a.y + ((b.y - a.y) * i) / 8 });
+    await touch('touchEnd');
+  };
+  const a = await mid(phone, '.dm-grip', 'Ann');
+  const c = await mid(phone, '.dm-grip', 'Cid');
+  await swipe(a, { x: a.x, y: c.y + 12 });
+  await expect.poll(() => names(phone)).toEqual(['Bob', 'Cid', 'Ann', 'Eve']);
+  await expect(phone.locator('#dmNow')).toHaveText('Ann');
+  await expect(phone.locator('#dmSheet .dm-sheet')).toHaveCount(0);
+  // A swipe on the row itself is scrolling, not dragging.
+  const body = await mid(phone, '.dm-who', 'Ann');
+  await swipe(body, { x: body.x, y: body.y - 160 });
+  expect(await names(phone)).toEqual(['Bob', 'Cid', 'Ann', 'Eve']);
+  await ctx.close();
+});
+
+test('a player sees the DM’s round and the effects on them, and not the secret ones', async ({ page, context }) => {
+  await local(context);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await openDm(page);
+  await page.click('#dmPartyBtn');
+  await page.click('#dmParty #ptOpen');
+  const code = (await page.locator('#dmParty .pt-code').textContent())!.replace('-', '');
+  const mira = await player(context, code, { name: 'Mira', classId: 'ranger', level: 3, hpMax: 20, hpCurrent: 20 });
+  await mira.click('#tab-combat');
+  await expect(mira.locator('#dmStrip')).toHaveCount(0); // no fight yet
+
+  await page.bringToFront();
+  await page.click('#dmAddParty');
+  await page.click('#dmParty .close-x');
+  await page.click('#dmByMonster');
+  await page.click('[data-plus=wight]');
+  await page.getByRole('textbox', { name: 'Initiative for Mira', exact: true }).fill('18');
+  await page.keyboard.press('Enter');
+  await page.getByRole('textbox', { name: 'Initiative for Wight', exact: true }).fill('9');
+  await page.keyboard.press('Enter');
+  await page.click('#dmStart');
+  await expect(mira.locator('#dmStrip')).toContainText('1');
+  await expect(mira.locator('#dmStrip')).toContainText('No effects on you');
+
+  const effect = async (name: string, shown: boolean) => {
+    await row(page, 'Mira').locator('.dm-rowbtn').click();
+    await page.click('#dmInspector [data-addfx=effect]');
+    await page.fill('#dmFxName', name);
+    await page.locator('#dmFxShared').setChecked(shown);
+    await page.click('#dmFxSave');
+  };
+  await effect('Poisoned', true);
+  await effect('Marked by the hag', false);
+  await expect(page.locator('#dmEffects')).toContainText('Secret');
+  const strip = mira.locator('#dmStrip');
+  await expect(strip).toContainText('Poisoned');
+  await expect(strip).toContainText('until the end of your next turn');
+  await expect(strip).not.toContainText('hag');
+  await page.click('#dmNext');
+  await page.click('#dmNext');
+  await expect(strip.locator('b').first()).toHaveText('2');
+  await page.click('#dmNext'); // the end of her next turn
+  await expect(strip).not.toContainText('Poisoned');
+
+  // The DM's own switch, a reload on each side, and the end.
+  await page.click('#dmPartyBtn');
+  await page.click('#dmShare');
+  await expect(strip).toHaveCount(0);
+  await page.click('#dmShare');
+  await expect(strip).toBeVisible();
+  await mira.reload();
+  await mira.click('#tab-combat');
+  await expect(strip.locator('b').first()).toHaveText('2');
+  await page.reload();
+  await expect(strip.locator('b').first()).toHaveText('2');
+  await page.click('#dmEnd');
+  await page.click('.ui-dlg-ok');
+  await expect(strip).toHaveCount(0);
+  // Her sheet itself was never touched.
+  expect(await mira.evaluate(() => JSON.stringify((window as any).binder.S))).not.toMatch(/Poisoned|hag|Wight/);
+});
+
 test('on a phone: find a monster, attack, and answer a question', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();

@@ -153,9 +153,29 @@ export const PartyWindow = observer(() => {
         ) : PARTY.status === 'on' ? (
           <>
             {PARTY.watch ? (
-              <p className="dm-hint">
-                You are connected as the DM: you see the players, and no character of yours is shared.
-              </p>
+              <>
+                <p className="dm-hint">
+                  You are connected as the DM: you see the players, and no character of yours is shared.
+                </p>
+                {PARTY.lead ? (
+                  <label className="dm-check">
+                    <input
+                      type="checkbox"
+                      id="dmShare"
+                      checked={DM.share}
+                      onChange={e => {
+                        DM.share = e.target.checked;
+                      }}
+                    />
+                    <span>Show the players the round and the effects on them</span>
+                  </label>
+                ) : (
+                  <p className="dm-hint" id="dmNoShare">
+                    The players can’t see the round or their effects from this table. For that, open the table from this
+                    screen; the table’s database rules also have to be up to date.
+                  </p>
+                )}
+              </>
             ) : (
               <div className="dm-alert">
                 <span>

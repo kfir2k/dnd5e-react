@@ -1,4 +1,5 @@
 import type { PartyCard, PartyMore } from './card';
+import type { DmView } from './dmView';
 
 // ---------- How cards travel between devices ----------
 // One small interface, two ways to carry it: Firebase (firebase.ts, loaded only when a table is opened) for real
@@ -25,6 +26,11 @@ export interface PartyTransport {
   publishMore(more: PartyMore): Promise<void>;
   /** Every member's card (this device's own included), each time any of them changes. */
   subscribe(cb: (members: Members) => void, onError?: (e: Error) => void): () => void;
+  /** Whether this device opened the table as its DM, and so may show the players something. A code is not enough. */
+  isDm(): boolean;
+  /** The DM's word to the players; null takes it back. Does nothing unless `isDm()`. */
+  publishView(view: DmView | null): Promise<void>;
+  subscribeView(cb: (view: DmView | null) => void): () => void;
   /** Removes this device's card and disconnects. */
   leave(): Promise<void>;
 }
@@ -38,6 +44,7 @@ type Msg =
   | { t: 'card'; from: string; card: PartyCard }
   | { t: 'pic'; from: string; pic: string }
   | { t: 'more'; from: string; more: PartyMore }
+  | { t: 'view'; from: string; view: DmView | null }
   | { t: 'bye'; from: string };
 
 export function localTransport(): PartyTransport {
@@ -49,6 +56,14 @@ export function localTransport(): PartyTransport {
   const subs = new Set<(m: Members) => void>();
   let ch: BroadcastChannel | null = null;
   let mine: Member | null = null;
+  let dm = false;
+  let view: DmView | null = null;
+  let viewFrom = '';
+  const viewSubs = new Set<(v: DmView | null) => void>();
+  const seen = (v: DmView | null) => {
+    view = v;
+    for (const cb of viewSubs) cb(v);
+  };
   const emit = () => {
     for (const cb of subs) cb({ ...members });
   };
@@ -57,6 +72,7 @@ export function localTransport(): PartyTransport {
     const m = e.data;
     if (m.from === me) return;
     if (m.t === 'hello') {
+      if (dm && view) post({ t: 'view', from: me, view });
       // A newcomer: tell them who is here.
       if (mine) {
         post({ t: 'card', from: me, card: mine.card });
@@ -65,6 +81,11 @@ export function localTransport(): PartyTransport {
       }
       return;
     }
+    if (m.t === 'view') {
+      viewFrom = m.from;
+      return seen(m.view);
+    }
+    if (m.t === 'bye' && m.from === viewFrom) seen(null);
     if (m.t === 'bye') delete members[m.from];
     else if (m.t === 'card') members[m.from] = { ...members[m.from], card: m.card };
     else if (m.t === 'pic' && members[m.from]) members[m.from].pic = m.pic;
@@ -73,7 +94,8 @@ export function localTransport(): PartyTransport {
   };
   const bye = () => post({ t: 'bye', from: me });
   return {
-    async join(code) {
+    async join(code, _create, watch = false) {
+      dm = watch;
       ch = new BroadcastChannel(`dnd5e-binder-party-${code}`);
       ch.onmessage = onMsg;
       addEventListener('pagehide', bye);
@@ -104,6 +126,17 @@ export function localTransport(): PartyTransport {
       subs.add(cb);
       cb({ ...members });
       return () => subs.delete(cb);
+    },
+    isDm: () => dm,
+    async publishView(v) {
+      if (!dm) return;
+      view = v;
+      post({ t: 'view', from: me, view: v });
+    },
+    subscribeView(cb) {
+      viewSubs.add(cb);
+      cb(view);
+      return () => viewSubs.delete(cb);
     },
     async leave() {
       bye();

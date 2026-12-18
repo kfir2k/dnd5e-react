@@ -12,6 +12,7 @@ import {
   label,
   missingRolls,
   moveCombatant,
+  moveTo,
   nextTurn,
   parseNum,
   prevTurn,
@@ -78,6 +79,20 @@ describe('order', () => {
     expect(order()).toEqual(['Bob', 'Ann']);
     startFight();
     expect(acting()).toBe('1:Bob');
+  });
+
+  it('moves to any place at once, as one Undo step, without passing the turn', () => {
+    const [a, , , d] = ['Ann', 'Bob', 'Cid', 'Dan'].map((n, i) => add(n, 20 - i));
+    startFight();
+    moveTo(a, 3);
+    expect([order(), acting()]).toEqual([['Bob', 'Cid', 'Dan', 'Ann'], '1:Ann']);
+    moveTo(d, 0);
+    expect(order()).toEqual(['Dan', 'Bob', 'Cid', 'Ann']);
+    moveTo(d, 0);
+    moveTo(d, 9);
+    undo();
+    undo();
+    expect(order()).toEqual(['Ann', 'Bob', 'Cid', 'Dan']);
   });
 
   it('gives same-named creatures stable ids and letters that never reshuffle', () => {

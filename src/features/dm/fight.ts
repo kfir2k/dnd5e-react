@@ -471,16 +471,20 @@ export function removeCombatant(id: string) {
   });
 }
 
-/** One step earlier (-1) or later (+1) in the order. The turn stays with whoever has it. */
-export function moveCombatant(id: string, by: -1 | 1) {
+/** To another place in the order (0 = first). The turn stays with whoever has it, and so does each initiative total. */
+export function moveTo(id: string, to: number) {
   edit(f => {
     const i = f.list.findIndex(c => c.id === id);
-    const j = i + by;
-    if (i < 0 || j < 0 || j >= f.list.length) return null;
+    if (i < 0 || to === i || to < 0 || to >= f.list.length) return null;
     const [c] = f.list.splice(i, 1);
-    f.list.splice(j, 0, c);
-    return { kind: 'move', who: label(c), from: i + 1, to: j + 1 };
+    f.list.splice(to, 0, c);
+    return { kind: 'move', who: label(c), from: i + 1, to: to + 1 };
   });
+}
+/** One step earlier (-1) or later (+1). */
+export function moveCombatant(id: string, by: -1 | 1) {
+  const i = DM.fight?.list.findIndex(c => c.id === id) ?? -1;
+  if (i >= 0) moveTo(id, i + by);
 }
 
 /** Two neighbours with the same total: the DM decides who goes first. */

@@ -2390,3 +2390,23 @@ I18N_HE_RX.push(
   [/^Action (\d+)$/,m=>`פעולה ${m[1]}`],
   [/^(Successes|Failures) (\d)$/,(m,tr)=>`${tr(m[1])} ${m[2]}`],
 );
+
+// ---------- What the DM shows the players ----------
+Object.assign(I18N_HE,{
+  'From the DM':'מהמנחה',
+  'The DM’s round':'הסבב אצל המנחה',
+  'No effects on you from the DM':'אין עליך השפעות מהמנחה',
+  'until the next round':'עד הסבב הבא',
+  'until the start of your next turn':'עד תחילת התור הבא שלך',
+  'until the end of your next turn':'עד סוף התור הבא שלך',
+  'Show the players the round and the effects on them':'להציג לשחקנים את הסבב ואת ההשפעות שעליהם',
+  'The players can’t see the round or their effects from this table. For that, open the table from this screen; the table’s database rules also have to be up to date.':'השחקנים לא יכולים לראות את הסבב או את ההשפעות שלהם מהשולחן הזה. בשביל זה צריך לפתוח את השולחן מהמסך הזה; גם חוקי מסד הנתונים של השולחן צריכים להיות מעודכנים.',
+  'The player can see its name on their sheet':'השחקן יכול לראות את השם שלה בגיליון שלו',
+  'The player doesn’t see it':'השחקן לא רואה את זה',
+  'Secret':'סודי',
+  'Drag to change the order':'גרירה לשינוי הסדר',
+});
+I18N_HE_RX.push(
+  [/^for (\d+) more rounds$/,m=>`לעוד ${m[1]} סבבים`],
+  [/^for (\d+) more of your turns$/,m=>`לעוד ${m[1]} תורות שלך`],
+);

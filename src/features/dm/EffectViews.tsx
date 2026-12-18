@@ -21,7 +21,7 @@ import {
   openAsks,
   running,
 } from './effects';
-import { byId, type Combatant, type Fight, label, parseNum } from './fight';
+import { byId, type Combatant, type Fight, isPlayer, label, parseNum } from './fight';
 import { DmWindow, focusSoon, Name, Nm, view } from './parts';
 import { DM } from './store';
 
@@ -215,6 +215,11 @@ const FxLine = observer(({ e, showWho }: { e: Fx; showWho?: boolean }) => {
           <Nm>{e.name}</Nm>
           {e.kind === 'reminder' ? <span className="dm-flag">Reminder</span> : null}
           {e.conc ? <span className="dm-flag">Concentration</span> : null}
+          {e.kind === 'effect' && !e.shared && who.some(isPlayer) ? (
+            <span className="dm-flag hid" title="The player doesn’t see it">
+              Secret
+            </span>
+          ) : null}
         </span>
         <span className="dm-sub">
           {showWho && who.length ? (
@@ -370,7 +375,9 @@ const FxForm = observer(({ f, kind, who }: { f: Fight; kind: 'effect' | 'reminde
     dc: '',
     dice: '',
     type: 'fire',
+    shared: true,
   });
+  const onPlayer = v.targets.some(id => f.list.some(c => c.id === id && isPlayer(c)));
   const put = (x: Partial<typeof v>) => setV({ ...v, ...x });
   const [bad, setBad] = useState('');
   const close = () => {
@@ -399,6 +406,7 @@ const FxForm = observer(({ f, kind, who }: { f: Fight; kind: 'effect' | 'reminde
       source: rem ? '' : v.source,
       targets: rem ? [] : v.targets,
       conc: !rem && v.conc && !!v.source,
+      shared: !rem && v.shared,
       end: rem && v.every ? { at: 'hand', who: '', init: 0, n: 1 } : { ...when, n },
       tick: rem
         ? v.every
@@ -626,6 +634,12 @@ const FxForm = observer(({ f, kind, who }: { f: Fight; kind: 'effect' | 'reminde
           onChange={e => put({ note: e.target.value })}
         />
       </label>
+      {!rem && onPlayer ? (
+        <label className="dm-check">
+          <input type="checkbox" id="dmFxShared" checked={v.shared} onChange={e => put({ shared: e.target.checked })} />
+          <span>The player can see its name on their sheet</span>
+        </label>
+      ) : null}
       {bad ? (
         <p className="dm-bad" role="alert">
           {bad}

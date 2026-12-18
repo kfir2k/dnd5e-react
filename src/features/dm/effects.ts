@@ -48,6 +48,8 @@ export interface Fx {
   seen: string[];
   /** Ended by hand, by a save, or by lost concentration. */
   off: boolean;
+  /** A linked player it is on may see its name on their own sheet. Never true for reminders. */
+  shared: boolean;
 }
 export interface Ask {
   id: string;

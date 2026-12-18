@@ -486,6 +486,35 @@ main.dm-main{padding:14px 20px 0}
   .dm-act-btns .dm-btn.sm{min-height:40px}
 }
 
+/* ---------- Dragging a row ---------- */
+.dm-grip{
+  flex:none;width:30px;align-self:stretch;display:inline-flex;align-items:center;justify-content:center;margin-inline-end:-6px;
+  color:var(--faint);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+.dm-row:hover .dm-grip{color:var(--gold)}
+.dm-list.dragging{cursor:grabbing;-webkit-user-select:none;user-select:none}
+.dm-list.dragging .dm-row{transition:transform .16s ease}
+.dm-list.dragging .dm-row *{cursor:grabbing}
+.dm-list .dm-row.lifted{
+  z-index:5;transition:none;background:#2a1d14;border-color:var(--gold);box-shadow:0 16px 30px -10px #000;
+}
+
+/* ---------- On the player's Combat tab: what the DM shows ---------- */
+.dmv{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:10px;padding:8px 14px;
+  background:linear-gradient(180deg,rgba(66,28,20,.75),rgba(28,16,12,.85));
+  border:1px solid rgba(176,84,68,.75);border-inline-start:4px solid #d04a3c;border-radius:5px;
+}
+.dmv-round{display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap}
+.dmv-round small,.dmv-none{color:#d9c4b4;font-size:.92rem}
+.dmv-round b{font-family:'Cinzel',serif;font-size:1.5rem;line-height:1;color:var(--gold-lt)}
+.dmv ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none}
+.dmv li{
+  display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;padding:3px 12px;border-radius:999px;
+  border:1px solid #b8564a;background:rgba(90,30,22,.5);color:#ffe3da;
+}
+.dmv li small{color:#e2b9ad;font-size:.86rem}
+
 /* ---------- The ways in ---------- */
 .cs-dm{
   position:relative;display:flex;align-items:center;gap:16px;width:100%;max-width:620px;margin:0 auto 28px;padding:13px 20px;

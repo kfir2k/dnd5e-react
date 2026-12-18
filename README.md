@@ -35,7 +35,7 @@ uploading and publishing a fix, one command at a time.
   helper for physical dice.
 - **Skills, Spells, Features, Inventory** — searchable libraries with the mechanical effects already attached.
 - **DM Screen** — initiative, turns and hit points for a fight, the players' live stats, 20 searchable SRD monsters with rolls,
-  saved encounters, effects and reminders, with undo and recovery after a reload. Opens from the
+  saved encounters, effects and reminders, with undo and recovery after a reload. Players at the table see the round and the effects on them. Opens from the
   character list, needs no character, and stays on this device.
 - **Notes, Bestiary, Map** — a campaign notebook, a monster journal, and an atlas with pins.
 - **Hebrew** — the interface, spells, features, race traits, backgrounds and weapons, mirrored right-to-left (items, armor and

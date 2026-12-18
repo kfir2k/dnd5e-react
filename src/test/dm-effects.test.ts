@@ -66,7 +66,18 @@ const acting = () => `${f().round}:${label(byId(f().active)!)}`;
 const asks = () => openAsks(f()).map(a => `${a.kind} ${byId(a.who)?.name ?? ''}`.trim());
 const hand = { at: 'hand' as const, who: '', init: 0, n: 1 };
 const fx = (o: Partial<NewFx>) => {
-  addFx({ kind: 'effect', name: 'X', note: '', source: '', targets: [], conc: false, end: hand, tick: null, ...o });
+  addFx({
+    kind: 'effect',
+    name: 'X',
+    note: '',
+    source: '',
+    targets: [],
+    conc: false,
+    shared: true,
+    end: hand,
+    tick: null,
+    ...o,
+  });
   return f().fx.at(-1)!.id;
 };
 const tick = (o: Partial<NonNullable<NewFx['tick']>>): NonNullable<NewFx['tick']> => ({

@@ -1,102 +1,48 @@
 // DM Screen, part 03: reading the party live, and never writing anything back.
 import { configure, runInAction } from 'mobx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { openAsks } from '../features/dm/effects';
+import { addFx, type NewFx, openAsks } from '../features/dm/effects';
 import { addCombatants, byId, damage, heal, label, nextTurn, setNum, startFight, undo } from '../features/dm/fight';
-import { addMember, isLive, setAbsent, syncParty, unlink, waiting } from '../features/dm/link';
+import { addMember, dmView, isLive, setAbsent, syncParty, unlink, waiting } from '../features/dm/link';
 import { DM, LIB } from '../features/dm/store';
 import { buildMore, normalizeCard, normalizeMore, type PartyCard } from '../party/card';
+import { normalizeView } from '../party/dmView';
 import { PARTY } from '../party/party';
 
 configure({ enforceActions: 'never' });
 
-// ---------- A database in memory, refusing what database.rules.json refuses ----------
-const db = vi.hoisted(() => {
-  const state = {
-    data: {} as Record<string, unknown>,
-    writes: [] as string[],
-    uid: 'me',
-    allowMore: true,
-    listeners: [] as { path: string; cb: (s: unknown) => void; err: (e: Error) => void }[],
-  };
-  const denied = () => Object.assign(new Error('permission_denied'), { code: 'PERMISSION_DENIED' });
-  const room = (path: string) => path.split('/')[1];
-  const open = (code: string) => `rooms/${code}/created` in state.data;
-  const members = (code: string) => Object.keys(state.data).some(k => k.startsWith(`rooms/${code}/members/`));
-  const snap = (path: string) => {
-    const kids = new Map<string, Record<string, unknown>>();
-    for (const [k, v] of Object.entries(state.data)) {
-      if (!k.startsWith(`${path}/`)) continue;
-      const [uid, part, field] = k.slice(path.length + 1).split('/');
-      const m = kids.get(uid) ?? {};
-      if (field) m[part] = { ...(m[part] as object), [field]: v };
-      else m[part] = v;
-      kids.set(uid, m);
-    }
-    return {
-      val: () => state.data[path],
-      exists: () => path in state.data,
-      forEach: (fn: (c: { key: string; val: () => unknown }) => void) => {
-        for (const [key, v] of kids) fn({ key, val: () => v });
-      },
-    };
-  };
-  const tell = () => {
-    for (const l of [...state.listeners]) {
-      if (l.path === '.info/connected') continue;
-      if (open(room(l.path))) l.cb(snap(l.path));
-      else {
-        state.listeners = state.listeners.filter(x => x !== l);
-        l.err(denied());
-      }
-    }
-  };
-  const put = async (path: string, v: unknown) => {
-    const code = room(path);
-    if (path.endsWith('/created')) {
-      if (v !== null && path in state.data) throw denied();
-      if (v === null && members(code)) throw denied();
-    } else if (!path.startsWith(`rooms/${code}/members/${state.uid}`) || !open(code)) throw denied();
-    if (path.includes('/more') && !state.allowMore) throw denied();
-    state.writes.push(path);
-    if (v === null) {
-      for (const k of Object.keys(state.data)) if (k === path || k.startsWith(`${path}/`)) delete state.data[k];
-    } else state.data[path] = v;
-    tell();
-  };
-  return { state, snap, put, denied, open, room, tell };
-});
+// ---------- Firebase, replaced by a database in memory that runs database.rules.json ----------
+const db = await vi.hoisted(async () => (await import('./rulesDb')).makeDb());
 vi.mock('firebase/app', () => ({ getApps: () => [], initializeApp: () => ({}) }));
 vi.mock('firebase/auth', () => ({
   getAuth: () => ({ currentUser: null }),
-  signInAnonymously: async () => ({ user: { uid: db.state.uid } }),
+  signInAnonymously: async () => ({ user: { uid: db.uid } }),
 }));
 vi.mock('firebase/database', () => ({
   getDatabase: () => ({}),
   goOffline: () => {},
   goOnline: () => {},
-  serverTimestamp: () => Date.now(),
+  serverTimestamp: () => db.TIMESTAMP,
   ref: (_: unknown, path: string) => path,
-  get: async (path: string) => {
-    if (!db.open(db.room(path))) throw db.denied();
-    return db.snap(path);
-  },
-  set: (path: string, v: unknown) => db.put(path, v),
-  remove: (path: string) => db.put(path, null),
-  update: async (path: string, v: Record<string, unknown>) => {
-    for (const [k, x] of Object.entries(v)) await db.put(`${path}/${k}`, x);
-  },
-  onDisconnect: () => ({ remove: async () => {}, cancel: async () => {} }),
-  onValue: (path: string, cb: (s: unknown) => void, err: (e: Error) => void) => {
-    const l = { path, cb, err };
-    db.state.listeners.push(l);
-    if (path !== '.info/connected') {
-      if (db.open(db.room(path))) cb(db.snap(path));
-      else err(db.denied());
+  get: async (path: string) => db.read(path),
+  set: async (path: string, v: unknown) => db.write({ [path]: v }),
+  remove: async (path: string) => db.write({ [path]: null }),
+  update: async (path: string, v: Record<string, unknown>) =>
+    db.write(Object.fromEntries(Object.entries(v).map(([k, x]) => [`${path}/${k}`, x]))),
+  onDisconnect: (path: string) => ({
+    remove: async () => {
+      db.armed.push(path);
+    },
+    cancel: async () => {
+      db.armed.splice(0, db.armed.length, ...db.armed.filter(x => x !== path));
+    },
+  }),
+  onValue: (path: string, cb: (s: { val: () => unknown }) => void, err: (e: Error) => void) => {
+    if (path === '.info/connected') {
+      cb({ val: () => true });
+      return () => {};
     }
-    return () => {
-      db.state.listeners = db.state.listeners.filter(x => x !== l);
-    };
+    return db.listen(path, cb, err);
   },
 }));
 
@@ -238,33 +184,156 @@ describe('the extra stats', () => {
   });
 });
 
-describe('the Firebase table', () => {
+describe('what the players get to see', () => {
+  const fx = (o: Partial<NewFx>) =>
+    addFx({
+      kind: 'effect',
+      name: 'X',
+      note: 'the note',
+      source: '',
+      targets: [],
+      conc: false,
+      shared: true,
+      end: { at: 'hand', who: '', init: 0, n: 1 },
+      tick: null,
+      ...o,
+    });
+  it('is the round and the effects on them, in their own terms, and nothing else', () => {
+    join('d1', card());
+    addMember('d1', PARTY.members.d1);
+    const darcy = f().list[0].id;
+    const wight = addCombatants({ name: 'Wight', init: 20, side: 'enemy', hidden: true })[0];
+    expect(dmView()).toBe(null); // nothing before the fight
+    startFight();
+    fx({ name: 'Poisoned', targets: [darcy], source: wight, end: { at: 'end', who: darcy, init: 0, n: 2 } });
+    fx({ name: 'Frightened', targets: [darcy, wight], end: { at: 'end', who: wight, init: 0, n: 2 } });
+    fx({ name: 'Marked by the hag', targets: [darcy], shared: false });
+    fx({ name: 'Bleeding', targets: [wight] });
+    fx({ kind: 'reminder', name: 'Werewolf check', end: { at: 'start', who: darcy, init: 0, n: 1 } });
+    expect(dmView()).toEqual({
+      round: 1,
+      fx: {
+        d1: [
+          { n: 'Poisoned', w: 'e', l: 2 },
+          { n: 'Frightened', w: '', l: 0 },
+        ],
+      },
+    });
+    expect(JSON.stringify(dmView())).not.toMatch(/Wight|note|hag|Bleeding|Werewolf|Darcy/);
+    for (let i = 0; i < 2; i++) nextTurn();
+    expect(dmView()).toMatchObject({ round: 2, fx: { d1: [{ n: 'Poisoned', l: 1 }, {}] } });
+  });
+  it('is checked on arrival', () => {
+    expect(
+      normalizeView({ round: 3, fx: { a: { 0: { n: 'Prone', w: 'x', l: 'y' }, 1: { w: 's' } }, b: 'no' } }),
+    ).toEqual({
+      round: 3,
+      fx: { a: [{ n: 'Prone', w: '', l: 0 }], b: [] },
+    });
+    expect([normalizeView(null), normalizeView({ round: 'x' })]).toEqual([null, null]);
+  });
+});
+
+describe('the Firebase table, under the rules in database.rules.json', () => {
+  const R = 'rooms/K7FQ2M';
   const start = async () => {
     const { firebaseTransport } = await import('../party/firebase');
     return firebaseTransport({} as never);
   };
-  beforeEach(() => {
-    Object.assign(db.state, { data: {}, writes: [], uid: 'me', allowMore: true, listeners: [] });
-  });
+  const as = <T>(uid: string, fn: () => T) => {
+    const was = db.uid;
+    db.uid = uid;
+    try {
+      return fn();
+    } finally {
+      db.uid = was;
+    }
+  };
+  /** A player arriving and leaving on another device. */
+  const arrive = (uid: string, name: string) =>
+    as(uid, () => db.write({ [`${R}/members/${uid}/card`]: { v: 1, name } }));
+  const depart = (uid: string) =>
+    as(uid, () => {
+      db.write({ [`${R}/members/${uid}`]: null });
+      try {
+        db.write({ [`${R}/created`]: null });
+      } catch {}
+    });
+  const view = { round: 2, fx: { p1: [{ n: 'Prone', w: '' as const, l: 0 }] } };
+  beforeEach(() => db.reset());
 
-  it('a DM writes nothing but the table itself, and leaves no member behind', async () => {
+  it('the DM who opens the table can show things, and leaves no member and nothing else behind', async () => {
     const t = await start();
     await t.join('K7FQ2M', true, true);
-    const seen: string[][] = [];
-    t.subscribe(m => seen.push(Object.keys(m)));
-    db.state.uid = 'p1';
-    await db.put('rooms/K7FQ2M/members/p1/card/name', 'Darcy');
-    db.state.uid = 'me';
-    expect(seen.at(-1)).toEqual(['p1']);
+    expect(t.isDm()).toBe(true);
+    arrive('p1', 'Darcy');
+    await t.publishView(view);
+    const seen: unknown[] = [];
+    as('p1', () =>
+      db.listen(
+        `${R}/dm/view`,
+        s => seen.push(s.val()),
+        () => {},
+      ),
+    );
+    expect(seen).toEqual([view]);
+    expect(db.armed).toEqual([`${R}/dm/view`]); // gone if the DM's connection drops
     await t.leave();
-    expect(db.state.writes.filter(w => w.includes('/members/me'))).toEqual([]);
-    expect('rooms/K7FQ2M/members/p1/card/name' in db.state.data).toBe(true);
+    expect(seen.at(-1)).toBe(null);
+    expect([db.peek(`${R}/dm`), db.peek(`${R}/members/me`), db.peek(`${R}/members/p1/card/name`)]).toEqual([
+      null,
+      null,
+      'Darcy',
+    ]);
+    expect(db.writes.filter(w => w.includes('/members/me'))).toEqual([]);
+    depart('p1');
+    expect(db.peek(R)).toBe(null);
   });
 
-  it('a DM keeps the table open when the last player leaves, and can come back to it', async () => {
+  it('knowing the code is not enough: nobody else can be the DM, speak as them, or close their table', async () => {
     const t = await start();
-    const errors: Error[] = [];
     await t.join('K7FQ2M', true, true);
+    await t.publishView(view);
+    const tries: Record<string, unknown>[] = [
+      { [`${R}/dm/uid`]: 'mallory' },
+      { [`${R}/dm/uid`]: null },
+      { [`${R}/dm/view`]: { round: 99 } },
+      { [`${R}/dm/view`]: null },
+      { [`${R}/dm`]: null },
+      { [`${R}/created`]: null },
+      { [`${R}/created`]: db.TIMESTAMP, [`${R}/dm/uid`]: 'mallory' },
+      { [R]: null },
+    ];
+    for (const x of tries) expect(() => as('mallory', () => db.write(x)), JSON.stringify(x)).toThrow('permission');
+    // …and a DM who comes in with the code of someone else's table only reads.
+    db.reset();
+    as('p1', () => db.write({ [`${R}/created`]: db.TIMESTAMP }));
+    const u = await start();
+    await u.join('K7FQ2M', false, true);
+    expect(u.isDm()).toBe(false);
+    await u.publishView(view);
+    expect(db.peek(`${R}/dm`)).toBe(null);
+    expect(() => db.write({ [`${R}/dm/uid`]: 'me' })).toThrow('permission');
+  });
+
+  it('the view holds only what it should', async () => {
+    const t = await start();
+    await t.join('K7FQ2M', true, true);
+    const bad = [
+      { round: 1, enemies: 3 },
+      { round: 'one' },
+      { fx: { p1: [{ n: 'Prone', w: '', l: 0 }] } },
+      { round: 1, fx: { p1: [{ n: 'Prone', w: '', l: 0, note: 'x' }] } },
+      { round: 1, fx: { p1: [{ n: 'x'.repeat(81), w: '', l: 0 }] } },
+    ];
+    for (const v of bad) await expect(t.publishView(v as never), JSON.stringify(v).slice(0, 60)).rejects.toThrow();
+    await t.publishView({ round: 1, fx: {} });
+  });
+
+  it('the table stays open for the DM while players come and go, and the seat survives a reload', async () => {
+    const t = await start();
+    await t.join('K7FQ2M', true, true);
+    const errors: Error[] = [];
     let names: string[] = [];
     t.subscribe(
       m => {
@@ -272,28 +341,71 @@ describe('the Firebase table', () => {
       },
       e => errors.push(e),
     );
-    delete db.state.data['rooms/K7FQ2M/created'];
-    db.tell();
-    await vi.waitFor(() => expect(db.open('K7FQ2M')).toBe(true));
-    db.state.uid = 'p1';
-    await db.put('rooms/K7FQ2M/members/p1/card/name', 'Darcy');
-    expect([names, errors.length]).toEqual([['Darcy'], 0]);
+    arrive('p1', 'Darcy');
+    depart('p1');
+    arrive('p2', 'Mira');
+    expect([names, errors.length]).toEqual([['Mira'], 0]);
+    // A reload is a new transport that never said goodbye.
+    const again = await start();
+    await again.join('K7FQ2M', true, true);
+    expect(again.isDm()).toBe(true);
+    await again.publishView(view);
+    expect(db.peek(`${R}/dm/view/round`)).toBe(2);
   });
 
   it('a wrong code is refused instead of opening a table', async () => {
     const t = await start();
     await expect(t.join('AAAAAA', false, true)).rejects.toThrow(/no open table/);
-    expect(db.state.writes).toEqual([]);
+    expect(db.writes).toEqual([]);
   });
 
-  it('a player’s card gets through even where the rules don’t know the extra stats', async () => {
-    db.state.allowMore = false;
+  it('a player publishes a whole card, and only their own', async () => {
     const t = await start();
     await t.join('K7FQ2M', true);
-    await t.publish(card());
+    const full = card({ conds: ['Prone'], slots: [[1, 2, 4]], enc: { init: 12, round: 1 }, conc: 'Bless' });
+    await t.publish(full);
     await t.publishMore(buildMore());
-    await t.publish(card({ hp: 5 }));
-    expect(db.state.data['rooms/K7FQ2M/members/me/card/hp']).toBe(5);
-    expect(Object.keys(db.state.data).some(k => k.includes('/more'))).toBe(false);
+    expect(normalizeCard(db.peek(`${R}/members/me/card`))).toEqual(full);
+    expect(db.peek(`${R}/members/me/more/saves`).length).toBe(6);
+    expect(() => db.write({ [`${R}/members/p1/card`]: { v: 1, name: 'X' } })).toThrow('permission');
+  });
+
+  it('with the older rules still in the database, everything but the new parts goes on working', async () => {
+    db.reset(true);
+    const t = await start();
+    await t.join('K7FQ2M', true, true);
+    expect(t.isDm()).toBe(false);
+    await t.publishView(view);
+    let names: string[] = [];
+    const errors: Error[] = [];
+    t.subscribe(
+      m => {
+        names = Object.values(m).map(x => x.card.name);
+      },
+      e => errors.push(e),
+    );
+    arrive('p1', 'Darcy');
+    expect(names).toEqual(['Darcy']);
+    depart('p1'); // the old rules let the last player close the table: the DM opens it again
+    await vi.waitFor(() => expect(db.peek(`${R}/created`)).not.toBe(null));
+    arrive('p2', 'Mira');
+    await vi.waitFor(() => expect(names).toEqual(['Mira']));
+    expect(errors).toEqual([]);
+
+    db.reset(true);
+    const player = await start();
+    await player.join('K7FQ2M', true);
+    await player.publish(card());
+    await player.publishMore(buildMore());
+    await player.publish(card({ hp: 5 }));
+    expect([db.peek(`${R}/members/me/card/hp`), db.peek(`${R}/members/me/more`)]).toEqual([5, null]);
+  });
+
+  it('a table more than a day old can no longer be read or written', async () => {
+    const t = await start();
+    await t.join('K7FQ2M', true, true);
+    db.pass(25 * 3600 * 1000);
+    expect(() => db.read(`${R}/members`)).toThrow('permission');
+    await expect(t.publishView(view)).rejects.toThrow('permission');
   });
 });
