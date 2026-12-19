@@ -30,6 +30,7 @@
   background:linear-gradient(180deg,rgba(18,13,9,.55),rgba(12,9,6,.9));
 }
 .dm-top h1{color:var(--gold-lt);font-size:1.2rem;letter-spacing:2.5px;outline:none;white-space:nowrap}
+.dm-top .dm-btn{--h:38px}
 .dm-fight-name{color:var(--muted);font-style:italic;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dm-saved{margin-inline-start:auto;display:inline-flex;align-items:center;gap:7px;color:var(--faint);font-size:.82rem;font-style:italic;white-space:nowrap}
 .dm-saved::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green)}
@@ -38,59 +39,260 @@
 main.dm-main{padding:14px 20px 0}
 .dm-back-ic{display:inline-flex;transform:scaleX(var(--flip))}
 
-/* ---------- Buttons and boxes ---------- */
-.dm-btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 14px;
-  background:rgba(14,10,7,.62);border:1px solid var(--border-lt);border-radius:6px;color:var(--gold);
-  font-size:.84rem;letter-spacing:.5px;cursor:pointer;white-space:nowrap;
-  transition:background .15s ease,border-color .15s ease,color .15s ease;
-}
-.dm-btn:hover:not(:disabled){background:var(--panel3);border-color:var(--gold-dim);color:var(--gold-lt)}
-.dm-btn:disabled{opacity:.42;cursor:default}
-.dm-btn.sm{min-height:34px;padding:4px 12px;font-size:.76rem}
-.dm-btn.sq{padding:0;width:40px}
-.dm-btn.on,.dm-btn[aria-pressed=true]{background:rgba(227,193,92,.16);border-color:var(--gold-dim);color:var(--gold-lt)}
-.dm-btn.danger{color:var(--red);border-color:#5a352f}
-.dm-btn.danger:hover:not(:disabled){background:rgba(224,117,102,.12);border-color:var(--red);color:#f0a196}
-.dm-btn.gold{border-color:var(--gold-dim);background:rgba(201,162,39,.14);color:var(--gold-lt)}
-.dm-btn.go{
-  background:linear-gradient(180deg,#b23a2e,#822419);border-color:#dc6a58;color:#fff3e6;font-weight:700;
-  padding-inline:22px;box-shadow:0 0 18px -6px var(--class);
-}
-.dm-btn.go:hover:not(:disabled){background:linear-gradient(180deg,#c4463a,#962c20);border-color:#f0907f;color:#fff}
-.dm-link{
-  background:none;border:none;color:var(--gold-lt);cursor:pointer;font-family:'Crimson Pro',serif;font-size:.92rem;
-  text-decoration:underline;text-decoration-color:var(--gold-dim);text-underline-offset:3px;padding:6px 2px;
-}
-.dm input[type=text],.dm textarea{
-  width:100%;min-width:0;background:var(--ink);border:1px solid var(--border-lt);border-radius:6px;color:var(--text);
-  font-family:'Crimson Pro',serif;font-size:1.02rem;padding:8px 10px;
-}
-.dm input[type=text]:focus,.dm textarea:focus{outline:2px solid var(--gold);outline-offset:0;border-color:var(--gold)}
-.dm input::placeholder,.dm textarea::placeholder{color:var(--faint)}
-.dm textarea{resize:vertical;line-height:1.4}
-.dm-fld{display:flex;flex-direction:column;gap:3px;min-width:0}
-.dm-fld>span,.dm .dm-fld.fld>span{
-  font-family:'Crimson Pro',serif;font-size:.8rem;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted);
-}
-.dm-check{display:flex;align-items:center;gap:8px;min-height:36px;color:var(--text);font-size:.94rem;cursor:pointer}
-.dm-check input{color-scheme:dark;width:18px;height:18px;accent-color:var(--gold);flex:none}
-.dm-hint{color:var(--muted);font-size:.88rem;font-style:italic;margin:8px 0 0}
+.dm-hint{color:#b3a07a;font-size:.92rem;font-style:italic;margin:8px 0 0}
 .dm-alert{
   display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;padding:10px 14px;
   background:rgba(120,30,22,.35);border:1px solid var(--red);border-radius:6px;color:#f6d9d3;
 }
 .dm-alert>span{flex:1 1 320px}
 
-/* Whose side: a colour and always the word. Real radio buttons underneath. */
+
+/* ==========================================================================================
+   Controls
+   Three ranks of button, so the eye finds the one that matters while the DM is talking:
+     seal   (.go)    crimson, Cinzel capitals: the one thing to press next. One per view.
+     brass  (.gold)  solid, dark lettering: commits something (Add, Save, Apply).
+     plate  (plain)  a quiet raised plate; .quiet drops even that.
+   Only the seal speaks in capitals. Everything else is Crimson Pro in sentence case, at reading size.
+   Fields are wells: recessed, dark, lit with a gold ring when typed in.
+   Crimson Pro is loaded at 400 and 600 only, Cinzel at 500 and 700: other weights would be faked.
+   ========================================================================================== */
+.dm{
+  --well:#0a0705;--well-edge:rgba(128,104,62,.6);--well-in:inset 0 2px 5px rgba(0,0,0,.65);
+  --plate:rgba(255,236,190,.055);--plate-edge:rgba(160,132,82,.45);
+  --brass-a:#e9c96e;--brass-b:#b68e2c;--brass-ink:#1d1406;
+  --ring:0 0 0 3px rgba(227,193,92,.34);
+  --soft:#cbbd9f;--bright:#fff6e2;
+}
+.dm-btn{
+  --h:42px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--h);padding:0 16px;
+  font-family:'Crimson Pro',Georgia,serif;font-size:1.02rem;font-weight:600;line-height:1.1;letter-spacing:.01em;
+  color:var(--text);background:var(--plate);border:1px solid var(--plate-edge);border-radius:5px;
+  box-shadow:inset 0 1px 0 rgba(255,236,190,.07);cursor:pointer;white-space:nowrap;
+  transition:background .14s ease,border-color .14s ease,color .14s ease,box-shadow .14s ease,transform .06s ease;
+}
+.dm-btn:hover:not(:disabled){background:rgba(255,236,190,.11);border-color:rgba(227,193,92,.65);color:var(--bright)}
+.dm-btn:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(0,0,0,.5)}
+.dm-btn:disabled{opacity:.38;cursor:default;box-shadow:none}
+.dm-btn.sm{--h:36px;padding:0 12px;font-size:.97rem}
+.dm-btn.sq{padding:0;width:var(--h)}
+.dm-btn.on,.dm-btn[aria-pressed=true],.dm-btn[aria-expanded=true]{
+  background:rgba(227,193,92,.17);border-color:var(--gold);color:var(--gold-lt);
+}
+.dm-btn.quiet{background:none;border-color:transparent;box-shadow:none;color:var(--soft);padding-inline:10px}
+.dm-btn.quiet:hover:not(:disabled){background:rgba(255,236,190,.08);border-color:transparent;color:var(--bright)}
+.dm-btn.danger{color:#f0a196}
+.dm-btn.danger:hover:not(:disabled){background:rgba(190,62,48,.3);border-color:#e37966;color:#ffe6df}
+.dm-btn.gold{
+  background:linear-gradient(180deg,var(--brass-a),var(--brass-b));border-color:#f3dc92;color:var(--brass-ink);
+  text-shadow:0 1px 0 rgba(255,240,190,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(90,62,10,.35),0 8px 14px -10px #000;
+}
+.dm-btn.gold:hover:not(:disabled){background:linear-gradient(180deg,#f4d985,#c79d38);border-color:#fff0b8;color:#120c02}
+.dm-btn.gold:disabled{background:rgba(227,193,92,.2);border-color:rgba(227,193,92,.35);color:var(--soft);text-shadow:none}
+.dm-btn.go{
+  --h:46px;padding:0 26px;font-family:'Cinzel',Georgia,serif;font-size:.92rem;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:#fff1e4;background:linear-gradient(180deg,#c5473a,#8a271c);border-color:#e37966;
+  box-shadow:inset 0 1px 0 rgba(255,200,180,.35),inset 0 -3px 0 rgba(60,10,6,.45),0 0 22px -8px var(--class);
+}
+.dm-btn:is(.hurt,.heal,.go):disabled{opacity:.5}
+.dm-btn.go:hover:not(:disabled){background:linear-gradient(180deg,#d65446,#9c2f22);border-color:#f59f8e;color:#fff}
+[dir="rtl"] .dm-btn.go{letter-spacing:0;font-size:1rem}
+.dm-btn.hurt{
+  background:linear-gradient(180deg,#a23a2f,#74231b);border-color:#cf6a5b;color:#ffe6df;
+  box-shadow:inset 0 1px 0 rgba(255,190,170,.25),inset 0 -2px 0 rgba(50,8,4,.4);
+}
+.dm-btn.hurt:hover:not(:disabled){background:linear-gradient(180deg,#b9463a,#872a20);border-color:#f08c7b;color:#fff}
+.dm-btn.heal{
+  background:linear-gradient(180deg,#4f7f48,#35592f);border-color:#86b97c;color:#ecf8e6;
+  box-shadow:inset 0 1px 0 rgba(210,255,200,.22),inset 0 -2px 0 rgba(10,30,8,.4);
+}
+.dm-btn.heal:hover:not(:disabled){background:linear-gradient(180deg,#5d9155,#3f6938);border-color:#a8d79e;color:#fff}
+.dm-link{
+  background:none;border:none;padding:6px 2px;cursor:pointer;color:var(--gold-lt);
+  font-family:'Crimson Pro',Georgia,serif;font-size:.98rem;font-weight:600;
+  text-decoration:underline;text-decoration-color:rgba(227,193,92,.45);text-decoration-thickness:1px;text-underline-offset:4px;
+}
+.dm-link:hover{color:var(--bright);text-decoration-color:var(--gold-lt)}
+/* Small square keys: move, roll, add one, close. */
+.dm-moves button,.dm-roll,.dm-step-n button,.dm-x{
+  flex:none;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  font-family:'Crimson Pro',Georgia,serif;font-size:1.3rem;line-height:1;color:var(--gold-lt);
+  background:var(--plate);border:1px solid var(--plate-edge);border-radius:5px;
+  transition:background .14s ease,border-color .14s ease,transform .06s ease;
+}
+.dm-moves button:hover:not(:disabled),.dm-roll:hover,.dm-step-n button:hover,.dm-x:hover{
+  background:rgba(227,193,92,.2);border-color:var(--gold);
+}
+.dm-moves button:active:not(:disabled),.dm-roll:active,.dm-step-n button:active{transform:translateY(1px)}
+.dm-moves button:disabled{opacity:.3;cursor:default}
+/* The star: an outline until the monster is a favourite, then brass. */
+.dm-star{
+  flex:none;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  background:none;border:1px solid transparent;border-radius:5px;transition:background .14s ease,transform .12s ease;
+}
+.dm-star path{fill:none;stroke:#8f7d58;stroke-width:1.6;stroke-linejoin:round;transition:fill .14s ease,stroke .14s ease}
+.dm-star:hover{background:rgba(227,193,92,.14)}
+.dm-star:hover path{stroke:var(--gold-lt)}
+.dm-star[aria-pressed=true] path{fill:var(--brass-a);stroke:#f3dc92}
+.dm-star:active{transform:scale(.88)}
+.dm-favonly::before{content:'★';color:var(--gold-lt);font-size:.95em}
+.dm-step-n button[data-plus]{background:rgba(227,193,92,.15);border-color:rgba(227,193,92,.7)}
+.dm-x{margin-inline-start:auto;width:32px;height:32px;font-size:1rem;background:none;border-color:transparent;color:var(--soft)}
+
+/* ---------- Fields ---------- */
+.dm input[type=text],.dm input[type=search],.dm textarea,.dm select{
+  width:100%;min-width:0;min-height:42px;padding:8px 12px;
+  font-family:'Crimson Pro',Georgia,serif;font-size:1.06rem;color:#f4ead6;font-variant-numeric:lining-nums tabular-nums;
+  background-color:var(--well);border:1px solid var(--well-edge);border-radius:5px;
+  box-shadow:var(--well-in),0 1px 0 rgba(255,236,190,.05);
+  transition:border-color .14s ease,box-shadow .14s ease;
+}
+.dm input[type=text]:hover,.dm input[type=search]:hover,.dm textarea:hover,.dm select:hover{border-color:rgba(227,193,92,.6)}
+.dm input[type=text]:focus,.dm input[type=search]:focus,.dm textarea:focus,.dm select:focus{
+  outline:none;border-color:var(--gold-lt);box-shadow:var(--well-in),var(--ring);
+}
+.dm input::placeholder,.dm textarea::placeholder{color:#857657;font-style:italic;font-weight:400}
+.dm input[inputmode=numeric]{text-align:center;font-weight:600}
+.dm input[aria-invalid=true]{border-color:#e37966}
+.dm input[readonly]{border-style:dashed;color:var(--soft)}
+.dm textarea{resize:vertical;line-height:1.4;min-height:0}
+.dm select{
+  -webkit-appearance:none;appearance:none;cursor:pointer;padding-inline-end:36px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23e3c15c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;
+}
+[dir="rtl"] .dm select{background-position:left 13px center}
+.dm select option{background:#17110c;color:var(--text)}
+.dm-fld,.dm label.dm-fld{display:flex;flex-direction:column;gap:4px;min-width:0;margin:0}
+.dm-fld>span,.dm label.dm-fld>span{
+  display:block;margin:0;line-height:1.3;
+  font-family:'Crimson Pro',Georgia,serif;font-size:.88rem;font-weight:400;letter-spacing:0;text-transform:none;color:#bda97f;
+}
+/* A field that is part of a heading: no box until it is typed in. */
+.dm input.dm-nameinput,.dm .dm-bar.prep .dm-fname{min-height:0;background-color:transparent;box-shadow:none}
+/* The tick box, drawn: brass when ticked. */
+.dm-check{display:flex;align-items:center;gap:9px;min-height:38px;color:var(--text);font-size:1rem;cursor:pointer}
+.dm-check input{
+  -webkit-appearance:none;appearance:none;flex:none;width:20px;height:20px;margin:0;display:grid;place-content:center;cursor:pointer;
+  background:var(--well);border:1px solid var(--well-edge);border-radius:4px;box-shadow:var(--well-in);
+  transition:background .14s ease,border-color .14s ease,box-shadow .14s ease;
+}
+.dm-check input::after{
+  content:'';width:10px;height:5px;margin-top:-2px;border-left:2px solid var(--brass-ink);border-bottom:2px solid var(--brass-ink);
+  transform:rotate(-45deg) scale(0);transition:transform .12s ease;
+}
+.dm-check:hover input{border-color:rgba(227,193,92,.7)}
+.dm-check input:checked{background:linear-gradient(180deg,var(--brass-a),var(--brass-b));border-color:#f3dc92;box-shadow:none}
+.dm-check input:checked::after{transform:rotate(-45deg) scale(1)}
+.dm-check input:focus-visible{outline:none;box-shadow:var(--ring)}
+.dm-check input:disabled{opacity:.4;cursor:default}
+.dm-check:has(input:disabled){color:var(--soft);cursor:default}
+/* Whose side: a token of the side's colour and always the word. Real radio buttons underneath. */
 .dm-sides{display:flex;flex-wrap:wrap;gap:6px;border:none;min-width:0}
 .dm-sides label{position:relative;cursor:pointer}
 .dm-sides input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;width:100%;height:100%}
 .dm-sides span{
-  display:block;padding:5px 12px;border:1px solid var(--border-lt);border-radius:999px;color:var(--muted);font-size:.9rem;
+  display:inline-flex;align-items:center;gap:7px;min-height:34px;padding-inline:10px 13px;
+  font-size:.97rem;font-weight:600;color:var(--soft);
+  background:var(--plate);border:1px solid var(--plate-edge);border-radius:999px;
+  transition:background .14s ease,border-color .14s ease,color .14s ease;
 }
-.dm-sides input:checked+span{border-color:var(--side);color:var(--side);background:color-mix(in srgb,var(--side) 14%,transparent)}
+.dm-sides span::before{
+  content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--side);opacity:.55;
+  box-shadow:0 0 0 2px rgba(0,0,0,.45);transition:opacity .14s ease,box-shadow .14s ease;
+}
+.dm-sides label:hover span{color:var(--bright);border-color:color-mix(in srgb,var(--side) 60%,transparent)}
+.dm-sides input:checked+span{
+  color:var(--bright);border-color:var(--side);background:color-mix(in srgb,var(--side) 20%,transparent);
+}
+.dm-sides input:checked+span::before{opacity:1;box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 9px var(--side)}
 .dm-sides input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+/* Words to pick from, and a check to roll. */
+.dm-presets button,.dm-chk{
+  min-height:32px;padding:0 12px;cursor:pointer;font-family:'Crimson Pro',Georgia,serif;font-size:.97rem;color:var(--soft);
+  background:var(--plate);border:1px solid var(--plate-edge);border-radius:999px;
+  transition:background .14s ease,border-color .14s ease,color .14s ease;
+}
+.dm-presets button:hover,.dm-chk:hover{border-color:rgba(227,193,92,.65);color:var(--bright)}
+.dm-presets button[aria-pressed=true]{background:rgba(227,193,92,.2);border-color:var(--gold);color:var(--gold-lt);font-weight:600}
+.dm-chk{color:var(--text);font-variant-numeric:lining-nums tabular-nums}
+/* One of two: a track with the chosen one raised on it. */
+.dm-seg{
+  display:inline-flex;gap:3px;padding:3px;margin-bottom:12px;
+  background:var(--well);border:1px solid var(--well-edge);border-radius:7px;box-shadow:var(--well-in);
+}
+.dm-seg button{
+  min-height:34px;padding:0 20px;cursor:pointer;font-family:'Crimson Pro',Georgia,serif;font-size:1rem;font-weight:600;
+  color:#b9a680;background:none;border:1px solid transparent;border-radius:4px;
+  transition:background .14s ease,color .14s ease,border-color .14s ease;
+}
+.dm-seg button:hover{color:var(--bright)}
+.dm-seg button[aria-pressed=true]{
+  color:#fff3d6;border-color:rgba(227,193,92,.6);box-shadow:inset 0 1px 0 rgba(255,236,190,.18);
+  background:linear-gradient(180deg,rgba(233,201,110,.28),rgba(182,142,44,.16));
+}
+/* A tray of fields set into the plate. */
+.dm-add,.dm-finder{margin-bottom:12px;padding:12px 14px;background:rgba(0,0,0,.26);border-radius:6px;box-shadow:inset 0 1px 0 rgba(0,0,0,.5),inset 0 0 0 1px rgba(92,76,50,.3)}
+.dm input.dm-initbox{
+  width:46px;min-height:42px;padding:2px;font-family:'Cinzel',Georgia,serif;font-size:1.12rem;font-weight:700;color:var(--gold-lt);
+}
+.dm input.dm-initbox[data-missing]{border-style:dashed;border-color:rgba(227,193,92,.75);background-color:rgba(227,193,92,.07)}
+.dm .dm-ask-btns input[type=text]{width:88px;min-height:36px;padding:4px 8px}
+.dm .dm-abedit input{padding:6px 2px}
+
+/* ---------- Hit points: one instrument ----------
+   The amount, and the two things done with it, are one piece. Under it a rail of the small steps: harm on one side, healing
+   on the other. */
+.dm-amount{display:flex;flex-wrap:wrap;align-items:stretch;margin-top:12px}
+.dm .dm-amount input{
+  flex:1 1 84px;width:auto;min-height:48px;padding:4px 8px;position:relative;
+  font-family:'Cinzel',Georgia,serif;font-size:1.5rem;font-weight:700;color:#fff3e0;
+  border-start-end-radius:0;border-end-end-radius:0;
+}
+.dm .dm-amount input::placeholder{font-family:'Crimson Pro',Georgia,serif;font-size:1.05rem}
+.dm-amount .dm-btn{--h:48px;position:relative}
+.dm-amount .hurt{border-radius:0;margin-inline-start:-1px;padding-inline:20px}
+.dm-amount .heal{border-start-start-radius:0;border-end-start-radius:0;margin-inline-start:-1px;padding-inline:20px}
+.dm-amount .dm-btn:not(.hurt):not(.heal){margin-inline-start:8px}
+.dm-amount :is(input,.dm-btn):is(:focus,:focus-visible,:hover){z-index:1}
+.dm-quick{
+  display:grid;grid-template-columns:repeat(6,1fr);margin-top:8px;direction:ltr;overflow:hidden;
+  background:var(--plate);border:1px solid var(--plate-edge);border-radius:5px;
+}
+.dm-quick button{
+  min-height:36px;cursor:pointer;background:none;border:none;border-left:1px solid rgba(160,132,82,.28);
+  font-family:'Crimson Pro',Georgia,serif;font-size:1.04rem;font-weight:600;font-variant-numeric:lining-nums tabular-nums;
+  color:#f3b5a8;transition:background .14s ease,color .14s ease;
+}
+.dm-quick button:first-child{border-left:none}
+.dm-quick button:nth-child(n+4){color:#b9dfad}
+.dm-quick button:nth-child(4){border-left:2px solid rgba(160,132,82,.6)}
+.dm-quick button:hover{background:rgba(190,62,48,.28);color:#fff}
+.dm-quick button:nth-child(n+4):hover{background:rgba(95,145,85,.3)}
+.dm-quick button:active{background:rgba(255,236,190,.16)}
+.dm-quick button:focus-visible{outline-offset:-3px}
+/* What changes the creature, then what removes it, apart. */
+.dm-insp-foot{display:flex;flex-wrap:wrap;gap:6px;padding-top:12px;border-top:1px solid var(--edge)}
+.dm-insp-foot .danger{margin-inline-start:auto}
+/* The shared Party Table pieces, in this screen's dress. */
+.dm-party .icon-btn{
+  min-height:42px;padding:0 16px;font-family:'Crimson Pro',Georgia,serif;font-size:1.02rem;font-weight:600;letter-spacing:.01em;
+  color:var(--text);background:var(--plate);border:1px solid var(--plate-edge);border-radius:5px;
+}
+.dm-party .icon-btn:hover{background:rgba(255,236,190,.11);border-color:rgba(227,193,92,.65);color:var(--bright)}
+.dm-party .icon-btn.sm{min-height:36px;padding:0 12px;font-size:.97rem}
+.dm-party .icon-btn.pt-primary{
+  background:linear-gradient(180deg,var(--brass-a),var(--brass-b));border-color:#f3dc92;color:var(--brass-ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(90,62,10,.35);
+}
+.dm-party .icon-btn.pt-primary:hover{background:linear-gradient(180deg,#f4d985,#c79d38);color:#120c02}
+.dm-party .icon-btn.danger{color:#f0a196}
+.dm-party .icon-btn.danger:hover{background:rgba(190,62,48,.3);border-color:#e37966;color:#ffe6df}
+.dm-party .pt-join input{background:var(--well);border-color:var(--well-edge);border-radius:5px;box-shadow:var(--well-in)}
+.dm-party .pt-join input:focus{outline:none;border-color:var(--gold-lt);box-shadow:var(--well-in),var(--ring)}
+@media (prefers-reduced-motion:reduce){ .dm-star:active,.dm-btn:active:not(:disabled),.dm-moves button:active,.dm-roll:active,.dm-step-n button:active{transform:none} }
 
 /* ---------- The bar that stays in view ---------- */
 .dm-bar{
@@ -129,9 +331,6 @@ main.dm-main{padding:14px 20px 0}
 .dm-guide ol{padding-inline-start:20px;display:grid;gap:8px;color:var(--text)}
 
 /* ---------- Adding ---------- */
-.dm-add{
-  margin-bottom:12px;padding:10px 12px;background:rgba(10,8,5,.45);border:1px solid var(--border);border-radius:6px;
-}
 .dm-add-main{display:flex;gap:8px;align-items:flex-end}
 .dm-fld-name{flex:1 1 auto}
 .dm-add-main .dm-fld:not(.dm-fld-name){flex:0 0 84px}
@@ -154,8 +353,6 @@ main.dm-main{padding:14px 20px 0}
   min-width:38px;text-align:center;padding:2px 0;background:#15100b;border-radius:4px;
   font-family:'Cinzel',serif;font-size:1.3rem;line-height:1.3;color:var(--gold-lt);
 }
-.dm input.dm-initbox{width:44px;height:40px;padding:2px;text-align:center;font-family:'Cinzel',serif;font-size:1.1rem;color:var(--gold-lt)}
-.dm input.dm-initbox[data-missing]{border-style:dashed;border-color:var(--gold-dim)}
 .dm-rowbtn{
   flex:1 1 auto;min-width:0;display:grid;grid-template-columns:36px minmax(0,1fr) 40px 150px;align-items:center;gap:10px;
   background:none;border:none;color:var(--text);text-align:start;padding:7px 0;cursor:pointer;
@@ -204,12 +401,6 @@ main.dm-main{padding:14px 20px 0}
 .dm-row.out .dm-rowbtn,.dm-row.out .dm-init{opacity:.6}
 .dm-row.out .dm-line .dm-nm{text-decoration:line-through}
 .dm-moves{display:flex;gap:4px;flex:none}
-.dm-moves button,.dm-roll{
-  width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
-  background:rgba(14,10,7,.7);border:1px solid var(--border-lt);border-radius:6px;color:var(--gold-lt);flex:none;
-}
-.dm-moves button:hover:not(:disabled),.dm-roll:hover{border-color:var(--gold);background:var(--panel3)}
-.dm-moves button:disabled{opacity:.3;cursor:default}
 
 /* ---------- Details ---------- */
 .dm-insp{display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
@@ -231,22 +422,8 @@ main.dm-main{padding:14px 20px 0}
 .dm-bighp small{color:var(--muted);font-size:.9rem}
 .dm-bighp .dm-hpt{font-family:'Cinzel',serif;font-size:1.6rem;line-height:1.2;color:#ffe9dd}
 .dm-bighp .dm-hpt em{font-size:.95rem}
-.dm-amount{display:grid;grid-template-columns:minmax(72px,1fr) auto auto auto;gap:7px;margin-top:10px}
-.dm-amount .dm-btn{padding-inline:11px}
-.dm input#dmAmount{font-size:1.2rem;text-align:center;padding:4px 6px}
-.dm-btn.hurt{background:rgba(192,70,56,.28);border-color:#b8564a;color:#ffd9d0}
-.dm-btn.hurt:hover:not(:disabled){background:rgba(192,70,56,.5);border-color:#ee7a66;color:#fff}
-.dm-btn.heal{background:rgba(111,158,99,.22);border-color:#6f9e63;color:#cfe9c6}
-.dm-btn.heal:hover:not(:disabled){background:rgba(111,158,99,.4);border-color:#93c784;color:#fff}
-.dm-quick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:7px;direction:ltr}
-.dm-quick button{
-  min-height:34px;background:rgba(14,10,7,.6);border:1px solid var(--border);border-radius:6px;color:var(--text);cursor:pointer;
-  font-family:'Crimson Pro',serif;font-size:1rem;font-weight:600;
-}
-.dm-quick button:hover{border-color:var(--gold-dim);background:var(--panel3)}
 .dm p.dm-last{min-height:1.5em;margin:6px 0 0;font-size:.92rem;color:var(--muted)}
 .dm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.dm-insp-foot{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px;border-top:1px solid var(--edge)}
 
 /* ---------- Log ---------- */
 .dm-log ul{list-style:none;max-height:340px;overflow-y:auto}
@@ -276,7 +453,6 @@ main.dm-main{padding:14px 20px 0}
     flex-wrap:wrap;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));
     background:rgba(14,10,7,.97);border-top:1px solid var(--edge-strong);
   }
-  .dm-ctl .dm-btn{min-height:48px;padding-inline:12px}
   .dm-ctl .dm-btn.go{flex:1 1 auto}
 }
 @media (max-width:560px){
@@ -285,7 +461,6 @@ main.dm-main{padding:14px 20px 0}
   .dm-fight-name{display:none}
   .dm-cols .panel{padding:12px 10px}
   .dm .dm-h h2{flex:1 0 100%}
-  .dm-ctl .dm-btn{letter-spacing:0;padding-inline:11px}
   .dm-round{padding-inline-end:12px}
   .dm-now button,.dm-now b{font-size:1.15rem}
   .dm-rowbtn{grid-template-columns:34px minmax(0,1fr) 34px;gap:4px 8px}
@@ -297,31 +472,10 @@ main.dm-main{padding:14px 20px 0}
   .dm-add-main .dm-fld:not(.dm-fld-name),.dm-add-main .dm-btn{flex:1 1 90px}
   .dm-bar.prep{flex-direction:column;align-items:stretch;gap:4px}
   .dm .dm-bar.prep .dm-fname{flex:none}
-  .dm-amount{grid-template-columns:repeat(3,1fr)}
-  .dm input#dmAmount{grid-column:1/-1;min-height:46px}
-  .dm-amount .dm-btn{min-height:46px;padding-inline:4px}
-  .dm-quick button{min-height:42px}
 }
 
 /* ---------- Adding: by name or from the monsters ---------- */
-.dm-seg{display:inline-flex;margin-bottom:10px;border:1px solid var(--border-lt);border-radius:6px;overflow:hidden}
-.dm-seg button{min-height:36px;padding:4px 18px;background:rgba(14,10,7,.62);border:none;color:var(--muted);font-size:.8rem;letter-spacing:.5px;cursor:pointer}
-.dm-seg button+button{border-inline-start:1px solid var(--border-lt)}
-.dm-seg button:hover{color:var(--gold-lt)}
-.dm-seg button[aria-pressed=true]{background:rgba(227,193,92,.16);color:var(--gold-lt)}
-.dm-seg button:focus-visible{outline-offset:-3px}
-.dm-finder{margin-bottom:12px;padding:10px 12px;background:rgba(10,8,5,.45);border:1px solid var(--border);border-radius:6px}
 .dm-finder .dm-add-main .dm-fld.dm-typesel{flex:0 0 140px}
-.dm select{
-  width:100%;min-height:40px;background:var(--ink);border:1px solid var(--border-lt);border-radius:6px;color:var(--text);
-  font-family:'Crimson Pro',serif;font-size:1.02rem;padding:6px 8px;cursor:pointer;
-}
-.dm input[type=search]{
-  width:100%;background:var(--ink);border:1px solid var(--border-lt);border-radius:6px;color:var(--text);
-  font-family:'Crimson Pro',serif;font-size:1.02rem;padding:8px 10px;
-}
-.dm input[type=search]:focus{outline:2px solid var(--gold);border-color:var(--gold)}
-.dm input[aria-invalid=true]{border-color:var(--red)}
 .dm-mons{list-style:none;max-height:min(340px,48vh);overflow-y:auto;margin-top:8px;border-top:1px solid var(--edge)}
 .dm-mons li{display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(92,76,50,.35)}
 .dm-mons li.on{background:rgba(227,193,92,.1)}
@@ -335,11 +489,7 @@ main.dm-main{padding:14px 20px 0}
 .dm-monstat{flex:0 0 auto;min-width:52px;color:var(--muted);font-size:.92rem;white-space:nowrap}
 .dm-step-n{display:inline-flex;align-items:center;gap:6px;flex:none}
 .dm-step-n b{min-width:26px;text-align:center;color:var(--gold-lt)}
-.dm-step-n button{
-  width:36px;height:36px;background:rgba(201,162,39,.12);border:1px solid var(--gold-dim);border-radius:6px;color:var(--gold-lt);
-  font-size:1.15rem;line-height:1;cursor:pointer;
-}
-.dm-step-n button:hover{background:rgba(201,162,39,.28);border-color:var(--gold)}
+.dm-found{margin-top:8px;color:var(--muted);font-size:.9rem}
 .dm-credit{margin-top:8px;font-size:.8rem;color:var(--faint)}
 .dm-credit a{color:var(--muted)}
 .dm-order-foot{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px 12px;margin-top:8px}
@@ -365,18 +515,11 @@ main.dm-main{padding:14px 20px 0}
 .dm-ab b{font-size:1.1rem}
 .dm-ab span{font-size:.88rem;color:var(--gold-lt)}
 .dm-checks{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px}
-.dm-chk{
-  min-height:30px;padding:2px 9px;background:rgba(14,10,7,.6);border:1px solid var(--border-lt);border-radius:999px;color:var(--text);
-  font-family:'Crimson Pro',serif;font-size:.94rem;cursor:pointer;
-}
-.dm-chk:hover{border-color:var(--gold);color:var(--gold-lt)}
 .dm-rollbox{padding:10px 12px;background:rgba(66,28,20,.5);border:1px solid #b8564a;border-radius:6px}
 .dm-rollline{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px}
 .dm-rollline>b{font-family:'Cinzel',serif;color:var(--gold-lt)}
 .dm-rollline em{margin-inline-start:8px;font-style:normal;color:var(--muted)}
 .dm-crit,.dm-crit em{color:var(--ember-lt);font-weight:600}
-.dm-x{margin-inline-start:auto;width:32px;height:32px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem}
-.dm-x:hover{color:var(--gold-lt)}
 .dm-rollgrid{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;margin-top:6px}
 .dm-rollbtns{display:flex;gap:8px;margin-top:8px}
 .dm-rollbtns .hurt{flex:1 1 auto}
@@ -393,7 +536,6 @@ main.dm-main{padding:14px 20px 0}
 .dm-ask-why,.dm-ask-note{color:var(--muted);font-size:.92rem}
 .dm-ask-note{flex-basis:100%}
 .dm-ask-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.dm .dm-ask-btns input[type=text]{width:84px;min-height:34px;padding:4px 8px;text-align:center}
 
 /* ---------- Effects ---------- */
 .dm-fxs ul,.dm-allfx ul{list-style:none;margin-top:4px}
@@ -430,6 +572,8 @@ main.dm-main{padding:14px 20px 0}
 .dm-party .pt-start section .icon-btn{width:auto}
 .dm .dm-party .pt-join input{font-size:1.3rem;text-align:center;font-family:'Cinzel',serif}
 .dm-party p.dm-hint{margin:0}
+.dm-party>.dm-btn{justify-self:start}
+.dm-two .dm-check{min-height:42px}
 
 /* ---------- Windows and forms ---------- */
 .modal.dm-sheet{max-width:640px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;padding:0}
@@ -445,16 +589,9 @@ main.dm-main{padding:14px 20px 0}
 .dm-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
 .dm-formfoot{display:flex;justify-content:flex-end;gap:8px}
 .dm-presets{display:flex;flex-wrap:wrap;gap:5px}
-.dm-presets button{
-  min-height:32px;padding:2px 11px;background:rgba(14,10,7,.6);border:1px solid var(--border);border-radius:999px;color:var(--muted);
-  font-family:'Crimson Pro',serif;font-size:.94rem;cursor:pointer;
-}
-.dm-presets button:hover{border-color:var(--gold-dim);color:var(--text)}
-.dm-presets button[aria-pressed=true]{border-color:var(--gold);color:var(--gold-lt);background:rgba(227,193,92,.14)}
 .dm-pickwho{border:1px solid var(--border);border-radius:6px;padding:4px 12px 6px;display:flex;flex-wrap:wrap;gap:0 18px}
 .dm-pickwho legend{font-size:.8rem;color:var(--muted);padding:0 4px}
 .dm-abedit{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.dm .dm-abedit input{text-align:center;padding:6px 2px}
 .dm-actedit{border:1px solid var(--border);border-radius:6px;padding:8px;display:grid;grid-template-columns:2fr 70px 1fr 1fr;gap:6px}
 .dm-actedit textarea{grid-column:1/-1}
 .dm-savebox{display:grid;gap:8px;padding:10px 12px;margin-bottom:12px;background:rgba(10,8,5,.45);border:1px solid var(--border);border-radius:6px}
@@ -480,10 +617,8 @@ main.dm-main{padding:14px 20px 0}
   .dm-mon{gap:8px}
   .dm-mon .dm-monstat:last-child{display:none}
   .dm-monstat{min-width:44px}
-  .dm-ask .dm-ask-btns .dm-btn{flex:1 1 auto;min-height:42px}
   .dm-actedit{grid-template-columns:1fr 1fr}
   .dm-formfoot .gold{flex:1 1 auto}
-  .dm-act-btns .dm-btn.sm{min-height:40px}
 }
 
 /* ---------- Dragging a row ---------- */
@@ -532,3 +667,25 @@ main.dm-main{padding:14px 20px 0}
 .cs-sub:has(+.cs-dm){margin-bottom:20px}
 .pt-dm{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:18px;padding-top:12px;border-top:1px solid var(--border)}
 .party-modal .pt-dm p.pt-hint{margin:0;font-size:.88rem;color:var(--muted)}
+
+/* ---------- Controls on small screens: nothing smaller than a fingertip ---------- */
+@media (max-width:860px){
+  .dm-ctl .dm-btn{--h:50px;padding-inline:14px}
+  .dm-ctl .dm-btn.go{padding-inline:16px}
+}
+@media (max-width:560px){
+  .dm-btn.sm,.dm-party .icon-btn.sm{--h:42px;min-height:42px}
+  .dm-btn.go{letter-spacing:.05em}
+  .dm-amount .dm-btn:not(.hurt):not(.heal){flex:1 1 100%;margin:8px 0 0;--h:40px;background:none;box-shadow:none}
+  .dm-amount .hurt,.dm-amount .heal{padding-inline:16px}
+  .dm-quick button{min-height:44px}
+  .dm-ask .dm-ask-btns .dm-btn{flex:1 1 auto}
+  .dm-moves button,.dm-roll,.dm-step-n button{width:42px;height:42px}
+  .dm-star{width:40px;height:42px}
+  .dm-mon .dm-monstat+.dm-monstat{display:none}
+  .dm-presets button,.dm-chk,.dm-sides span{min-height:38px}
+  .dm-seg{display:flex}
+  .dm-seg button{flex:1 1 0;min-height:40px}
+  .dm-insp-foot .dm-btn{flex:1 1 auto}
+  .dm-insp-foot .danger{margin-inline-start:0}
+}

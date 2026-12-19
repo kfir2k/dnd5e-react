@@ -16,9 +16,12 @@ import {
   dropMonster,
   type Found,
   findMonsters,
+  isFav,
+  keepFaces,
   loadMonsters,
   readCr,
   saveMonster,
+  toggleFav,
 } from './library';
 import { DmWindow, Face, focusSoon, MonsterArt, Nm, view } from './parts';
 import { AB, StatBlock } from './StatBlock';
@@ -70,18 +73,45 @@ export const Stepper = observer(({ m }: { m: Found }) => {
   );
 });
 
+/** Keeps a monster at the top of the list, and in the list of favourites. */
+const Star = observer(({ m }: { m: Found }) => {
+  const on = isFav(m.id);
+  return (
+    <button
+      type="button"
+      className="dm-star"
+      data-fav={m.id}
+      aria-pressed={on}
+      aria-label={`Favorite: ${m.n}`}
+      title={on ? 'Remove from favorites' : 'Add to favorites'}
+      onClick={() => toggleFav(m.id)}
+    >
+      <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+        <path d="M12 3.4l2.65 5.45 5.95.82-4.33 4.16 1.05 5.92L12 16.93l-5.32 2.82 1.05-5.92L3.4 9.67l5.95-.82z" />
+      </svg>
+    </button>
+  );
+});
+
 export const Finder = observer(() => {
   const [srd, setSrd] = useState<Monster[] | null>(null);
   const [failed, setFailed] = useState(false);
   const load = () => {
     setFailed(false);
-    loadMonsters().then(setSrd, () => setFailed(true));
+    loadMonsters().then(
+      list => {
+        setSrd(list);
+        keepFaces(list);
+      },
+      () => setFailed(true),
+    );
   };
   useEffect(load, []);
   const all: Found[] = [...LIB.monsters, ...(srd ?? [])];
   const types = TYPES.filter(t => all.some(m => m.type === t));
   const badCr = !!view.mcr.trim() && !readCr(view.mcr);
-  const list = findMonsters(all, view.mq, view.mtype, view.mcr);
+  const favs = new Set(LIB.favs.filter(id => all.some(m => m.id === id)));
+  const list = findMonsters(all, view.mq, view.mtype, view.mcr, favs, view.mfav);
   return (
     <div className="dm-finder" id="dmFinder">
       <div className="dm-add-main">
@@ -144,6 +174,17 @@ export const Finder = observer(() => {
         </label>
         <button
           type="button"
+          className="dm-btn sm dm-favonly"
+          id="dmFavOnly"
+          aria-pressed={view.mfav}
+          onClick={() => {
+            view.mfav = !view.mfav;
+          }}
+        >
+          {favs.size ? `Favorites: ${favs.size}` : 'Favorites'}
+        </button>
+        <button
+          type="button"
           className="dm-link"
           id="dmNewMonster"
           onClick={() => {
@@ -163,6 +204,11 @@ export const Finder = observer(() => {
         </p>
       ) : !srd ? (
         <p className="dm-hint">Loading the monsters…</p>
+      ) : null}
+      {srd && list.length ? (
+        <p className="dm-found" role="status" id="dmFound">
+          {list.length === 1 ? '1 monster' : `${list.length} monsters`}
+        </p>
       ) : null}
       {list.length ? (
         <ul className="dm-mons" id="dmMons" aria-label="Monsters">
@@ -189,13 +235,16 @@ export const Finder = observer(() => {
                 <span className="dm-monstat dm-ltr">{`AC ${m.ac}`}</span>
                 <span className="dm-monstat dm-ltr">{`HP ${m.hp}`}</span>
               </button>
+              <Star m={m} />
               <Stepper m={m} />
             </li>
           ))}
         </ul>
       ) : srd ? (
         <p className="dm-empty" id="dmNoMons">
-          No monster matches. Try another word, or make your own.
+          {view.mfav && !favs.size
+            ? 'No favorites yet. Tap the star beside a monster to keep it here.'
+            : 'No monster matches. Try another word, or make your own.'}
         </p>
       ) : null}
       <p className="dm-credit">
@@ -219,6 +268,7 @@ export const Preview = observer(({ m }: { m: Found }) => (
       <h2>
         <Nm>{m.n}</Nm>
       </h2>
+      <Star m={m} />
       <Stepper m={m} />
     </div>
     {m.art ? <MonsterArt key={m.id} m={m} banner /> : null}

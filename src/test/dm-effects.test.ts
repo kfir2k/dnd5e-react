@@ -43,6 +43,7 @@ import {
   countOf,
   crText,
   deleteEncounter,
+  deleteMonster,
   dropMonster,
   duplicateEncounter,
   findMonsters,
@@ -52,6 +53,7 @@ import {
   saveEncounter,
   saveMonster,
   sides,
+  toggleFav,
   wouldLose,
 } from '../features/dm/library';
 import { DM, DM_KEY, LIB, LIB_KEY, parseDm, parseLib, saveDm } from '../features/dm/store';
@@ -104,23 +106,29 @@ beforeEach(() => {
     DM.absent = [];
     LIB.encounters = [];
     LIB.monsters = [];
+    LIB.favs = [];
   });
 });
 
 describe('the monster data', () => {
-  it('has twenty different monsters, each agreeing with itself', () => {
-    expect(MONSTERS.length).toBe(20);
-    expect(new Set(MONSTERS.map(m => m.id)).size).toBe(20);
+  it('has every monster of the SRD once, each agreeing with itself', () => {
+    expect(MONSTERS.length).toBe(334);
+    expect(new Set(MONSTERS.map(m => m.id)).size).toBe(334);
+    expect(MONSTERS.filter(m => !m.actions.length).map(m => m.id)).toEqual([
+      'frog',
+      'sea-horse',
+      'shrieker',
+      'vampire-mist',
+    ]);
     for (const m of MONSTERS) {
       expect(average(m.hpDice!), `${m.n} hit dice`).toBe(m.hp);
       expect(m.ab.length).toBe(6);
-      expect(m.actions.length, m.n).toBeGreaterThan(0);
       for (const a of m.actions) {
-        const hit = /([+-]\d+) to hit/.exec(a.d);
+        const hit = /Attack: ([+-]\d+) to hit/.exec(a.d);
         if (hit) expect(a.hit, `${m.n} ${a.n}`).toBe(Number(hit[1]));
         for (const d of a.dmg ?? []) {
-          const spaced = d.d.replace(/([+-])/, ' $1 ');
-          expect(a.d, `${m.n} ${a.n}`).toContain(`${average(d.d)} (${spaced}) ${d.t} damage`);
+          const dice = d.d.includes('d') ? ` \\(${d.d.replace(/([+-])/, ' ?\\$1 ?')}\\)` : '';
+          expect(a.d, `${m.n} ${a.n}`).toMatch(new RegExp(`\\b${average(d.d)}${dice} (magical )?${d.t} damage`));
         }
       }
     }
@@ -136,6 +144,13 @@ describe('the monster data', () => {
     expect([mon('dire-wolf').ac, mon('dire-wolf').hp, mon('dire-wolf').cr]).toEqual([14, 37, 1]);
     expect([mon('wight').ac, mon('wight').hp, mon('wight').cr]).toEqual([14, 45, 3]);
     expect(mon('cult-fanatic').hp).toBe(33);
+    const hit = (id: string, n: string) => mon(id).actions.find(a => a.n === n)!.hit;
+    expect([hit('purple-worm', 'Bite'), hit('gynosphinx', 'Claw'), hit('brown-bear', 'Claws')]).toEqual([14, 8, 6]);
+    expect([mon('azer').ac, mon('azer').acNote]).toEqual([17, 'natural armor, shield']);
+    expect(mon('air-elemental').speed).toBe('fly 90 ft. (hover)');
+    expect(mon('cat').actions[0].dmg).toEqual([{ d: '1', t: 'slashing' }]);
+    expect([mon('tarrasque').hp, mon('tarrasque').cr, mon('tarrasque').legendary!.length]).toEqual([676, 30, 3]);
+    expect(mon('adult-gold-dragon').actions.at(-1)!.n).toBe('Change Shape');
     expect(mon('wight').actions.map(a => a.n)).toEqual(['Multiattack', 'Life Drain', 'Longsword', 'Longbow']);
     expect(mon('giant-spider').actions[0].dmg).toEqual([
       { d: '1d8+3', t: 'piercing' },
@@ -147,12 +162,42 @@ describe('the monster data', () => {
 describe('finding monsters', () => {
   const names = (q: string, type = '', cr = '') => findMonsters(MONSTERS, q, type, cr).map(m => m.n);
   it('by name, type and challenge rating, fractions included', () => {
-    expect(names('wolf')).toEqual(['Dire Wolf']);
-    expect(names('undead')).toEqual(['Ghoul', 'Skeleton', 'Wight', 'Zombie']);
-    expect(names('', 'dragon')).toEqual(['Young Red Dragon']);
-    expect(names('', '', '1/4')).toEqual(['Goblin', 'Skeleton', 'Zombie']);
-    expect(names('', 'undead', '1-3')).toEqual(['Ghoul', 'Wight']);
-    expect(names('tarrasque')).toEqual([]);
+    // What begins with the word first, then the rest.
+    expect(names('wolf')).toEqual([
+      'Wolf',
+      'Dire Wolf',
+      'Giant Wolf Spider',
+      'Werewolf, Human Form',
+      'Werewolf, Hybrid Form',
+      'Werewolf, Wolf Form',
+      'Winter Wolf',
+    ]);
+    expect(names('undead', '', '3-4')).toEqual(['Ghost', 'Mummy', 'Wight']);
+    expect(names('wyrmling', 'dragon').length).toBe(10);
+    expect(names('swarm').every(n => n.startsWith('Swarm of'))).toBe(true);
+    expect(names('', 'giant', '0-2')).toEqual(['Ogre']);
+    expect(findMonsters(MONSTERS, '', '', '1/4').every(m => m.cr === 0.25)).toBe(true);
+    expect(names('beholder')).toEqual([]);
+  });
+  it('keeps the DM’s favourites first, alone when asked, and through a reload', () => {
+    toggleFav('wight');
+    toggleFav('zombie');
+    toggleFav('ogre');
+    toggleFav('ogre'); // and off again
+    const favs = new Set(LIB.favs);
+    const found = (q: string, only = false) => findMonsters(MONSTERS, q, '', '', favs, only).map(m => m.n);
+    expect(found('').slice(0, 3)).toEqual(['Wight', 'Zombie', 'Aboleth']);
+    expect(found('', true)).toEqual(['Wight', 'Zombie']);
+    expect(found('zom')).toEqual(['Zombie', 'Ogre Zombie']);
+    expect(found('ogre', true)).toEqual([]);
+    saveDm();
+    expect(parseLib(localStorage.getItem(LIB_KEY)!).favs).toEqual(['wight', 'zombie']);
+    // One's own monster, deleted, is no favourite any more.
+    const own = { ...cloneMonster(mon('goblin')), n: 'Gate goblin' };
+    saveMonster(own);
+    toggleFav(own.id);
+    deleteMonster(own.id);
+    expect(LIB.favs).toEqual(['wight', 'zombie']);
   });
   it('reads challenge ratings as typed', () => {
     expect(['1/8', '0.5', 'CR 2', '1/2 - 3', '3–1'].map(readCr)).toEqual([

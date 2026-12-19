@@ -13,7 +13,7 @@ Preserve the existing theme, keyboard access, wide mode, mobile support, charact
 | 01 Enter and leave the DM workspace | Done |
 | 02 Run an improvised fight and recover it | Done |
 | 03 Connect the party and read shared stats | Done. Saves, darkvision, defenses and stress need the new database rules (below) |
-| 04 Find monsters and prepare reusable encounters | Done, with 20 built-in monsters |
+| 04 Find monsters and prepare reusable encounters | Done, with all 334 monsters of the SRD 5.1 |
 | 05 Track effects and finish the first release | Done |
 | 08 Share initiative safely | Started, on request: players see the round and the effects on them. The turn order is not shared |
 | 06, 07, 09–11 | Backlog |
@@ -31,11 +31,15 @@ Preserve the existing theme, keyboard access, wide mode, mobile support, charact
 - **Ending a fight:** asks first. Players and guests stay listed for the next one with their HP and notes; everyone else
   and the log are cleared.
 - **No initiative yet:** they act last, marked, until a total is typed or rolled. Players are never rolled for.
-- **Monsters:** 20 from the SRD 5.1 (CC BY 4.0), checked against a second source. One HP typo shared by the sources (Cult
-  Fanatic) was corrected to 33. More can be added with one line in `tools/monsters/build.mjs`. The DM can also copy one, make
-  their own, or change a single creature for one fight.
-- **Pictures** for the 20 come from dnd5eapi.co, shrunk and shipped with the app (636 KB in all). The project does not state
-  who made them or under what licence.
+- **Monsters:** all 334 of the SRD 5.1 (CC BY 4.0). Every number was compared with a second copy of the SRD; where the two
+  differed, with a third and with the game's arithmetic. Eleven records were corrected (`tools/monsters/fixes.mjs` says why for
+  each). Monsters outside the SRD, such as the beholder or the mind flayer, can't be shipped; the DM can make them, copy one,
+  or change a single creature for one fight.
+- **Favorites:** a star on every monster keeps it at the top of the list; "Favorites" shows only those. Kept on this device.
+- **Controls:** one crimson button per view for the next thing to do, solid brass for what commits something, quiet plates
+  for the rest; fields are one consistent recessed style.
+- **Pictures** come from dnd5eapi.co, shrunk and shipped with the app (7 MB in all, downloaded only as they are seen). The
+  project does not state who made them or under what licence. Players' devices never download them.
 - **Hidden creatures** take their turns as usual and are only marked for the DM. Nothing shared with players mentions them.
 - **Linked players** are read only. Their HP comes from their own sheet, never from here, and an HP drop only asks about
   concentration. "Track them here instead" unlinks one.
@@ -62,7 +66,7 @@ the table can take. Until then the table works as before, the extra stats show a
 
 ### Checks
 
-- `npm run check`, `npm run i18n` and `npm run build` pass. Unit tests: 234, of which 79 are for the DM Screen.
+- `npm run check`, `npm run i18n` and `npm run build` pass. Unit tests: 235, of which 80 are for the DM Screen.
 - `npm run e2e` passes: 34 tests, of which 18 are for the DM Screen. `e2e/dm-release.spec.ts` runs the P0 release test below
   with four player tabs, reads everything sent over the table to make sure no hidden creature is in it, and checks a 1366×768
   laptop and a 390 px phone (nothing off the screen, every control named).

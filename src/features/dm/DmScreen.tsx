@@ -663,7 +663,7 @@ export const DmScreen = observer(() => {
     <div className={`dm${f.started ? ' live' : ''}`} id="dmScreen">
       <div className="dm-scene" aria-hidden="true" />
       <div className="dm-top">
-        <button type="button" className="dm-btn" id="dmBack" onClick={closeDm}>
+        <button type="button" className="dm-btn quiet" id="dmBack" onClick={closeDm}>
           <span className="dm-back-ic">
             <LineIcon d="M14.5 6L8.5 12l6 6" size={16} />
           </span>

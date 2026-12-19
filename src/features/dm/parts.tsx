@@ -27,6 +27,8 @@ export const view = observable({
   mq: '',
   mtype: '',
   mcr: '',
+  /** Only the starred monsters. */
+  mfav: false,
   hidden: false,
   /** The monster being read before it is added. */
   preview: null as Monster | null,
@@ -170,7 +172,7 @@ export function Face({ art, name }: { art?: string; name: string }) {
   return (
     <span className="dm-pic" aria-hidden="true">
       {art && !failed ? (
-        <img src={asset(`monster-art/${art}-face.webp`)} alt="" onError={() => setFailed(true)} />
+        <img src={asset(`monster-art/${art}-face.webp`)} alt="" loading="lazy" onError={() => setFailed(true)} />
       ) : (
         <Initial name={name} />
       )}
@@ -192,6 +194,7 @@ export function MonsterArt({ m, banner }: { m: Monster; banner?: boolean }) {
           className={open ? 'open' : ''}
           src={asset(`monster-art/${m.art}.webp`)}
           alt={m.n}
+          translate="no"
           style={{ objectPosition: `50% ${m.artY ?? 0}%` }}
           width={512}
           height={512}

@@ -131,8 +131,8 @@ const AskCard = observer(({ f, a }: { f: Fight; a: Ask }) => {
         ) : a.kind === 'note' ? (
           btn('Done', () => answerNote(a.id), 'gold')
         ) : null}
-        {btn('Ask next turn', () => laterAsk(a.id))}
-        {btn('Dismiss', () => dismissAsk(a.id))}
+        {btn('Ask next turn', () => laterAsk(a.id), 'quiet')}
+        {btn('Dismiss', () => dismissAsk(a.id), 'quiet')}
       </div>
     </li>
   );
@@ -646,7 +646,7 @@ const FxForm = observer(({ f, kind, who }: { f: Fight; kind: 'effect' | 'reminde
         </p>
       ) : null}
       <div className="dm-formfoot">
-        <button type="button" className="dm-btn" onClick={close}>
+        <button type="button" className="dm-btn quiet" onClick={close}>
           Cancel
         </button>
         <button type="submit" className="dm-btn gold" id="dmFxSave">

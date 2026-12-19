@@ -1,7 +1,7 @@
 import { runInAction, toJS } from 'mobx';
 import { MEDIA } from '../../store/media';
 import type { Monster } from '../../types';
-import { genId } from '../../util';
+import { asset, genId } from '../../util';
 import {
   addCombatants,
   blank,
@@ -33,20 +33,38 @@ export function readCr(q: string): [number, number] | null {
   const b = parts.length === 2 ? one(parts[1]) : a;
   return a == null || b == null ? null : [Math.min(a, b), Math.max(a, b)];
 }
-/** Words match the name, type or subtype, in any order. */
-export function findMonsters(list: Found[], q: string, type: string, cr: string): Found[] {
+/**
+ * Words match the name, type or subtype, in any order. Names that begin with what was typed come first, then the DM's
+ * favourites, then the rest by name. `only` leaves just the favourites.
+ */
+export function findMonsters(
+  list: Found[],
+  q: string,
+  type: string,
+  cr: string,
+  favs: ReadonlySet<string> = new Set(),
+  only = false,
+): Found[] {
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const range = cr ? readCr(cr) : null;
+  const typed = words.join(' ');
+  const starts = (m: Found) => !!typed && m.n.toLowerCase().startsWith(typed);
   return list
     .filter(m => {
       const hay = `${m.n} ${m.type} ${m.sub ?? ''}`.toLowerCase();
       return (
+        (!only || favs.has(m.id)) &&
         words.every(w => hay.includes(w)) &&
         (!type || m.type === type) &&
         (!range || (m.cr >= range[0] && m.cr <= range[1]))
       );
     })
-    .sort((a, b) => a.n.localeCompare(b.n));
+    .sort(
+      (a, b) =>
+        Number(starts(b)) - Number(starts(a)) ||
+        Number(favs.has(b.id)) - Number(favs.has(a.id)) ||
+        a.n.localeCompare(b.n),
+    );
 }
 let loaded: Promise<Monster[]> | null = null;
 /** Their own file, fetched the first time the list is opened. A failure is not remembered, so trying again can work. */
@@ -59,6 +77,30 @@ export function loadMonsters(): Promise<Monster[]> {
     },
   );
   return loaded;
+}
+
+let kept = false;
+/**
+ * Has the service worker keep every face, so the list looks right at a table without internet. Once per visit, a few at a
+ * time, when the browser is idle; the pictures themselves are kept as they are opened.
+ */
+export function keepFaces(list: Monster[]) {
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+  if (kept || !nav.serviceWorker?.controller || !nav.onLine || nav.connection?.saveData) return;
+  kept = true;
+  const todo = list.flatMap(m => (m.art ? [asset(`monster-art/${m.art}-face.webp`)] : []));
+  const some = async () => {
+    const urls = todo.splice(0, 12);
+    if (!urls.length) return;
+    try {
+      await Promise.all(urls.map(u => fetch(u)));
+    } catch {
+      kept = false; // offline after all: the next visit to the list goes on
+      return;
+    }
+    (window.requestIdleCallback ?? setTimeout)(some);
+  };
+  setTimeout(some, 1500);
 }
 
 const kindOf = (c: Combatant) => c.stat.split('#')[0];
@@ -101,6 +143,13 @@ export function saveMonster(m: Monster) {
 export function deleteMonster(id: string) {
   runInAction(() => {
     LIB.monsters = LIB.monsters.filter(m => m.id !== id);
+    LIB.favs = LIB.favs.filter(x => x !== id);
+  });
+}
+export const isFav = (id: string) => LIB.favs.includes(id);
+export function toggleFav(id: string) {
+  runInAction(() => {
+    LIB.favs = isFav(id) ? LIB.favs.filter(x => x !== id) : [...LIB.favs, id];
   });
 }
 

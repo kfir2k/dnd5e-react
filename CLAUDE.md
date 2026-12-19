@@ -232,12 +232,13 @@ that changed. Undo never moves the turn unless that edit did. At 0 HP players an
 everyone else is `out` (skipped). Unknown AC/HP is `null`, not 0. Whom the DM is looking at is `view.sel` (`parts.tsx`),
 separate from `fight.active`. Names go through `<Name>`/`<Nm>` (isolated, `translate="no"`). What is built and what is next:
 `plans/dm-combat-brief.md`.
-- **Monsters** (`src/data/monsters.ts`, its own lazy chunk) are **generated**: add a slug to `LIST` in
-  `tools/monsters/build.mjs` and run `node tools/monsters/build.mjs --check`. It checks every stat block against itself and
-  against a second copy of the SRD; a known mistake in the source goes in `FIXES` with its reason. Only SRD 5.1 (CC BY 4.0,
-  credited under the list); other published monsters can't be shipped. Pictures come from dnd5eapi.co through
-  `tools/monsters/art.mjs`, shrunk into `public/monster-art` (`Monster.art`); the `-face` files are precached. A fight keeps its own copy of each stat block
-  (`Fight.stats`, keyed by `Combatant.stat`), so library edits never reach a running fight.
+- **Monsters** (`src/data/monsters.ts`, its own lazy chunk) are **generated** by `tools/monsters/build.mjs` from the SRD 5.1
+  records in `srd-5.1.json`: all 334. Never edit the output. `--check` compares every number with a second copy of the SRD; a
+  difference stops the build until it is looked up and put in `fixes.mjs`, as a correction (`FIXES`, with its reason) or as
+  right as it is (`KNOWN`). Only SRD content (CC BY 4.0, credited under the list) can be shipped. A fight keeps its own copy of
+  each stat block (`Fight.stats`, keyed by `Combatant.stat`), so library edits never reach a running fight.
+- **Monster pictures**: `art.mjs` shrinks the originals from dnd5eapi.co into `public/monster-art`; where the head is, is in
+  `faces.mjs`. They are not precached: `keepFaces()` fills the `binder-monsters` cache when a DM opens the list.
 - **Effects and questions** (`effects.ts`): the turn passing is a list of keyed moments (`"3/<id>/end"`). An effect stores the
   keys that counted (`seen`) and "ran out" is derived, so Previous/Next over the same moment can't count twice; `Fight.back`
   remembers what a moment gone back over had *not* counted for. `Ask`s are keyed the same way. Moments only ask; HP change
@@ -254,7 +255,12 @@ separate from `fight.active`. Names go through `<Name>`/`<Nm>` (isolated, `trans
   rules together with a test in `dm-party.test.ts`.
 - **Dragging the order** is `dragRow.ts` (transforms only; one `moveTo()` on drop). The Reorder arrows stay: they are the
   keyboard's way.
-- **Saved encounters** and the DM's own monsters are `LIB`, under their own key. Saving and loading copy everything.
+- **Controls** (top of `styles/dm.css`): three ranks of button. `.dm-btn.go` is the crimson seal, the one next thing to
+  press, one per view and the only control in Cinzel capitals; `.gold` is solid brass for what commits something (Add, Save);
+  a plain `.dm-btn` is a quiet plate and `.quiet` is text only. `.hurt`/`.heal` are the filled damage and healing keys.
+  Fields are "wells" styled once for every `input[type=text|search]`, `textarea` and `select` under `.dm`; tick boxes go in
+  `.dm-check`. New controls should use these, not new one-off styles. Crimson Pro exists at 400/600 and Cinzel at 500/700 only.
+- **Saved encounters**, the DM's own monsters and the starred favourites (`LIB.favs`) are `LIB`, under their own key. Saving and loading copy everything.
 
 **Printable sheet**: `features/print/PrintSheet.tsx` mounts only while printing (Settings → Print): the classic
 three-page sheet as fixed A4 pages. `styles/print.css` lays it out out of sight at A4 size on screen, so the component

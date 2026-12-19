@@ -78,16 +78,20 @@ test('monsters: search, preview, add, change, and the way out when the list will
   await ctx.unroute(/assets\/monsters/);
   await page.reload();
   await page.click('#dmByMonster');
-  await expect(page.locator('#dmMons li')).toHaveCount(20);
+  await expect(page.locator('#dmMons li')).toHaveCount(334);
+  await expect(page.locator('#dmFound')).toHaveText('334 monsters');
   const loaded = (sel: string) =>
     page.locator(sel).evaluateAll(a => a.map(e => (e as HTMLImageElement).naturalWidth).filter(w => w > 0).length);
-  await expect.poll(() => loaded('#dmMons .dm-pic img')).toBe(20);
+  // The faces on screen, not all of them at once.
+  await expect.poll(() => loaded('#dmMons .dm-pic img')).toBeGreaterThan(4);
+  expect(await loaded('#dmMons .dm-pic img')).toBeLessThan(200);
 
   await page.fill('#dmMcr', '1/4');
-  await expect(page.locator('#dmMons .dm-nm')).toHaveText(['Goblin', 'Skeleton', 'Zombie']);
+  await expect(page.locator('#dmFound')).toHaveText('32 monsters');
+  await expect(page.locator('#dmMons [data-mon=goblin]')).toContainText('CR 1/4');
   await page.fill('#dmMcr', '');
   await page.fill('#dmMq', 'undead');
-  await expect(page.locator('#dmMons li')).toHaveCount(4);
+  await expect(page.locator('#dmMons li').first()).toContainText('Ghast');
   await page.click('[data-mon=wight]');
   await expect(page.locator('#dmPreview')).toContainText('Life Drain');
   await expect.poll(() => loaded('#dmPreview .dm-art img')).toBe(1);
@@ -98,8 +102,17 @@ test('monsters: search, preview, add, change, and the way out when the list will
   await expect(page.locator('#dmMq')).toHaveValue('undead');
   await expect(page.locator('#dmPreview')).toContainText('×2');
   expect(await names(page)).toEqual(['Wight A', 'Wight B']);
-  await page.fill('#dmMq', 'tarrasque');
+  await page.fill('#dmMq', 'beholder');
   await expect(page.locator('#dmNoMons')).toBeVisible();
+
+  // Favourites: starred from the list, shown alone, and still there after the reload below.
+  await page.fill('#dmMq', '');
+  await page.click('[data-fav=owlbear]');
+  await page.click('#dmFavOnly');
+  await expect(page.locator('#dmFound')).toHaveText('1 monster');
+  await expect(page.locator('[data-fav=owlbear]')).toHaveAttribute('aria-pressed', 'true');
+  await page.click('#dmFavOnly');
+  await expect(page.locator('#dmMons li').first()).toContainText('Owlbear');
 
   // A copy of one's own, kept after a reload.
   await page.click('#dmClone');
@@ -109,6 +122,7 @@ test('monsters: search, preview, add, change, and the way out when the list will
   await expect(page.locator('#dmPreview')).toContainText('Mill Wight');
   await page.reload();
   await page.click('#dmByMonster');
+  await expect(page.locator('#dmFavOnly')).toHaveText('Favorites: 1');
   await page.fill('#dmMq', 'mill');
   await expect(page.locator('#dmMons li')).toHaveCount(1);
   await expect(page.locator('#dmMons')).toContainText('HP 60');

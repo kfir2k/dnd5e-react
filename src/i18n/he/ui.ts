@@ -2162,6 +2162,10 @@ Object.assign(I18N_HE,{
   'Show the whole picture':'הצגת התמונה המלאה',
   'Fold the picture':'קיפול התמונה',
   '. Pictures:':'. תמונות:',
+  'Favorites':'מועדפים',
+  'Add to favorites':'הוספה למועדפים',
+  'Remove from favorites':'הסרה מהמועדפים',
+  'No favorites yet. Tap the star beside a monster to keep it here.':'אין עדיין מועדפים. הקישו על הכוכב שליד מפלצת כדי לשמור אותה כאן.',
   'Search monsters':'חיפוש מפלצות',
   'Name or type':'שם או סוג',
   'Challenge rating: 1/4, 2 or 1-3':'דרגת אתגר: 1/4, 2 או 1-3',
@@ -2363,6 +2367,10 @@ Object.assign(I18N_HE,{
 });
 I18N_HE_RX.push(
   [/^(\d+) without initiative$/,m=>`${m[1]} בלי יוזמה`],
+  [/^Favorites: (\d+)$/,m=>`מועדפים: ${m[1]}`],
+  [/^Favorite: (.+)$/,m=>`מועדף: ${m[1]}`],
+  [/^(\d+) monsters$/,m=>`${m[1]} מפלצות`],
+  [/^1 monster$/,()=>'מפלצת אחת'],
   [/^(\d+) enemies$/,m=>`${m[1]} אויבים`],
   [/^(\d+) others$/,m=>`${m[1]} אחרים`],
   [/^(\d+) to add$/,m=>`${m[1]} להוספה`],

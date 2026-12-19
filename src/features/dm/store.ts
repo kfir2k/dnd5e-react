@@ -194,9 +194,14 @@ export interface SavedEncounter {
   list: Combatant[];
   stats: Record<string, Monster>;
 }
-export const LIB = observable({ encounters: [] as SavedEncounter[], monsters: [] as Monster[] });
+export const LIB = observable({
+  encounters: [] as SavedEncounter[],
+  monsters: [] as Monster[],
+  /** Monsters the DM starred, by id: built-in ones and their own. */
+  favs: [] as string[],
+});
 
-export function parseLib(raw: string): { encounters: SavedEncounter[]; monsters: Monster[] } {
+export function parseLib(raw: string): { encounters: SavedEncounter[]; monsters: Monster[]; favs: string[] } {
   const d = JSON.parse(raw);
   if (!isObj(d) || d.v !== VERSION || !Array.isArray(d.encounters) || !Array.isArray(d.monsters))
     throw new Error('not a DM library');
@@ -214,6 +219,7 @@ export function parseLib(raw: string): { encounters: SavedEncounter[]; monsters:
         stats: readStats(e.stats),
       })),
     monsters: d.monsters.map(readMonster).filter(m => !!m),
+    favs: strs(d.favs) ? [...new Set(d.favs as string[])] : [],
   };
 }
 
@@ -244,10 +250,10 @@ const fightBox: Box = {
 };
 const libBox: Box = {
   key: LIB_KEY,
-  json: () => JSON.stringify({ v: VERSION, encounters: LIB.encounters, monsters: LIB.monsters }),
-  empty: () => !LIB.encounters.length && !LIB.monsters.length,
+  json: () => JSON.stringify({ v: VERSION, encounters: LIB.encounters, monsters: LIB.monsters, favs: LIB.favs }),
+  empty: () => !LIB.encounters.length && !LIB.monsters.length && !LIB.favs.length,
   adopt(raw) {
-    Object.assign(LIB, raw ? parseLib(raw) : { encounters: [], monsters: [] });
+    Object.assign(LIB, raw ? parseLib(raw) : { encounters: [], monsters: [], favs: [] });
   },
   stored: null,
   failed: false,
