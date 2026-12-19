@@ -212,8 +212,11 @@ test('release: Old Mill Ambush with the party at the table', async ({ page, cont
   // Chrome draws a tab in the background once a second; the DM's is the one being used.
   await page.bringToFront();
   await expect(page.locator('#dmMembers li')).toHaveCount(4);
+  await page.click('#dmParty .close-x'); // the players themselves are on the page, not in the invite window
   await page.click('#dmAddParty');
-  await page.click('#dmParty .close-x');
+  // Each of them on the page: connected, in the fight, with the HP of their own sheet.
+  await expect(page.locator('#dmMembers li.in .dm-dot.live')).toHaveCount(4);
+  await expect(page.locator('#dmMembers li', { hasText: 'Cassian' })).toContainText('HP 50 / 50');
   expect((await names(page)).sort()).toEqual([
     'Cassian',
     'Dante',
@@ -359,8 +362,8 @@ test('nothing said at the table mentions what the DM hides', async ({ page, cont
   }, code);
   await player(context, code, { name: 'Mira', classId: 'ranger', level: 3, hpMax: 20, hpCurrent: 20 });
   await page.bringToFront();
+  await page.click('#dmParty .close-x'); // the players themselves are on the page, not in the invite window
   await page.click('#dmAddParty');
-  await page.click('#dmParty .close-x');
   await page.click('#dmByMonster');
   await page.click('#dmHiddenAdd');
   await page.click('[data-plus=wight]');
@@ -488,8 +491,8 @@ test('a player sees the DM’s round and the effects on them, and not the secret
   await expect(mira.locator('#dmStrip')).toHaveCount(0); // no fight yet
 
   await page.bringToFront();
+  await page.click('#dmParty .close-x'); // the players themselves are on the page, not in the invite window
   await page.click('#dmAddParty');
-  await page.click('#dmParty .close-x');
   await page.click('#dmByMonster');
   await page.click('[data-plus=wight]');
   await page.getByRole('textbox', { name: 'Initiative for Mira', exact: true }).fill('18');
@@ -513,6 +516,8 @@ test('a player sees the DM’s round and the effects on them, and not the secret
   const strip = mira.locator('#dmStrip');
   await expect(strip).toContainText('Poisoned');
   await expect(strip).toContainText('until the end of your next turn');
+  // The DM runs the fight: her sheet doesn't offer to start a clock of its own beside it.
+  await expect(mira.locator('#encGo')).toHaveCount(0);
   await expect(strip).not.toContainText('hag');
   await page.click('#dmNext');
   await page.click('#dmNext');
@@ -531,9 +536,11 @@ test('a player sees the DM’s round and the effects on them, and not the secret
   await expect(strip.locator('b').first()).toHaveText('2');
   await page.reload();
   await expect(strip.locator('b').first()).toHaveText('2');
+  await page.click('#dmOrderMenu');
   await page.click('#dmEnd');
   await page.click('.ui-dlg-ok');
   await expect(strip).toHaveCount(0);
+  await expect(mira.locator('#encGo')).toBeVisible();
   // Her sheet itself was never touched.
   expect(await mira.evaluate(() => JSON.stringify((window as any).binder.S))).not.toMatch(/Poisoned|hag|Wight/);
 });

@@ -260,7 +260,20 @@ separate from `fight.active`. Names go through `<Name>`/`<Nm>` (isolated, `trans
   a plain `.dm-btn` is a quiet plate and `.quiet` is text only. `.hurt`/`.heal` are the filled damage and healing keys.
   Fields are "wells" styled once for every `input[type=text|search]`, `textarea` and `select` under `.dm`; tick boxes go in
   `.dm-check`. New controls should use these, not new one-off styles. Crimson Pro exists at 400/600 and Cinzel at 500/700 only.
-- **Saved encounters**, the DM's own monsters and the starred favourites (`LIB.favs`) are `LIB`, under their own key. Saving and loading copy everything.
+- **Saved encounters**, the DM's own monsters, the starred favourites (`LIB.favs`) and the monsters used lately (`LIB.recent`,
+  the "Quick add" shelf) are `LIB`, under their own key. Saving and loading copy everything.
+- **Layout**: the players are on the page (`Roster` in `Party.tsx`: a tile each, with their own HP and one button to put
+  them in the fight; above the order before the fight, under it once it runs). The window behind the top button
+  (`PartyWindow`) is only the session: code, link, QR, and what the players are shown. A linked player's HP is never changed
+  here; "Track them here instead" is offered only once their device has left the table.
+- **Fewer buttons in view**: what is needed mid-turn stays a button; the rest goes in a `Menu` (`parts.tsx`: the order's
+  "…" holds Reorder, Save, the log, End fight; the details' "…" holds moving, the stat block, the portrait). A new rare action
+  belongs in one of those, not in a new row of buttons. Prefer a button that says what it does over a tick box.
+- **Search** (`Palette.tsx`, Ctrl+K or `/`): one field over the fight, the players waiting, the monsters, saved encounters
+  and the things to do. It only finds and opens; add a new command to `commands()` there. Keys `N`/`P`/`U` (next, previous,
+  undo) are read by position (`e.code`) in `DmScreen.tsx`, never while typing or with a window open.
+- **Players**: while the DM shows a running fight (`PARTY.dm`), the player's Combat tab hides its own "Start encounter"
+  (`EncounterBar.tsx`); a clock already running stays so it can be ended.
 
 **Printable sheet**: `features/print/PrintSheet.tsx` mounts only while printing (Settings → Print): the classic
 three-page sheet as fixed A4 pages. `styles/print.css` lays it out out of sight at A4 size on screen, so the component
@@ -330,7 +343,7 @@ Everything is `localStorage`, no backend:
   for 12 hours. Never in `S` or any export. `dnd5e-binder-table-role` (`sessionStorage`) is this tab's own part, `dm` or `player`.
   (`dnd5e-binder-party-local` = `'1'` switches the table to the
   same-browser transport.)
-- `dnd5e-binder-dm-library-v1` — the DM's saved encounters and own monsters, `{v:1, encounters, monsters}`. Same privacy
+- `dnd5e-binder-dm-library-v1` — the DM's saved encounters and own monsters, `{v:1, encounters, monsters, favs, recent}`. Same privacy
   as the next one.
 - `dnd5e-binder-dm-v1` — the DM Screen's fight, `{v:1, fight, absent, share}`: private to this device, never in `S`, an export, "Back up
   all" or the party card. Portraits are in IndexedDB under `dm:<id>`. One that can't be read is moved to

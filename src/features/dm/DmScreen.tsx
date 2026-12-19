@@ -2,7 +2,7 @@ import { runInAction } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { LineIcon } from '../../components/common';
-import { uiConfirm } from '../../components/dialogs';
+import { dialogOpen, uiConfirm } from '../../components/dialogs';
 import { Field } from '../../components/fields';
 import { downloadBlob } from '../../store/roster';
 import { ui } from '../../store/ui';
@@ -41,8 +41,9 @@ import { Inspector, InspectorSheet } from './Inspector';
 import { isLive } from './link';
 import { EditorWindow, Finder, Preview } from './Monsters';
 import { closeDm } from './open';
-import { PartyStatus, PartyWindow } from './Party';
-import { DmWindow, dropPics, focusSoon, HpBar, HpText, LogText, Name, Nm, Portrait, view } from './parts';
+import { SearchWindow } from './Palette';
+import { PartyStatus, PartyWindow, Roster } from './Party';
+import { DmWindow, dropPics, focusSoon, HpBar, HpText, LogText, Menu, Name, Nm, Portrait, view } from './parts';
 import { DM, saveDm } from './store';
 
 // ---------- DM Screen ----------
@@ -164,10 +165,14 @@ const AddForm = observer(({ started }: { started: boolean }) => {
           {box('mod', 'Initiative modifier', '+0', 'dmMod')}
           {box('count', 'How many', '1', 'dmCount')}
           {n > 1 ? (
-            <label className="dm-check">
-              <input type="checkbox" checked={grouped} onChange={e => setGrouped(e.target.checked)} />
-              <span>One initiative for all of them</span>
-            </label>
+            <div className="dm-seg sm" role="group" aria-label="Their initiative">
+              <button type="button" aria-pressed={grouped} onClick={() => setGrouped(true)}>
+                One initiative for all
+              </button>
+              <button type="button" aria-pressed={!grouped} onClick={() => setGrouped(false)}>
+                Each their own
+              </button>
+            </div>
           ) : null}
         </div>
       ) : null}
@@ -260,7 +265,11 @@ const Row = observer(
     const shown = !narrow && (view.sel ? view.sel === c.id : acting);
     const tie = tiedWith(f, i, -1) || tiedWith(f, i, 1);
     const down = isDown(c);
-    const cls = [acting && 'acting', shown && 'shown', c.out && 'out', down && 'down'].filter(Boolean).join(' ');
+    // Above the one acting: they have had their turn this round.
+    const done = f.started && !acting && i < f.list.findIndex(x => x.id === f.active);
+    const cls = [acting && 'acting', shown && 'shown', c.out && 'out', down && 'down', done && 'done']
+      .filter(Boolean)
+      .join(' ');
     return (
       <li
         className={`dm-row ${cls}`.trim()}
@@ -387,37 +396,48 @@ const Order = observer(({ f, narrow }: { f: Fight; narrow: boolean }) => {
     <section className="panel dm-order" aria-labelledby="dmOrderH">
       <div className="dm-h">
         <h2 id="dmOrderH">{f.started ? 'Initiative order' : 'Who is in the fight'}</h2>
-        {f.list.length > 1 ? (
+        {f.started ? (
           <button
             type="button"
-            className="dm-btn sm"
-            id="dmReorder"
-            aria-pressed={view.reorder}
-            onClick={() => (view.reorder = !view.reorder)}
+            className={`dm-btn sm${view.adding ? ' on' : ''}`}
+            id="dmAddOpen"
+            aria-expanded={view.adding}
+            onClick={() => (view.adding = !view.adding)}
           >
-            Reorder
+            + Add
           </button>
         ) : null}
-        {f.started ? (
-          <>
-            <button
-              type="button"
-              className={`dm-btn sm${view.adding ? ' on' : ''}`}
-              id="dmAddOpen"
-              aria-expanded={view.adding}
-              onClick={() => (view.adding = !view.adding)}
-            >
-              + Add
-            </button>
-            <button type="button" className="dm-btn sm danger" id="dmEnd" onClick={askEnd}>
-              End fight
-            </button>
-          </>
-        ) : f.list.length ? (
-          <button type="button" className="dm-btn sm danger" id="dmClear" onClick={askClear}>
-            Clear
-          </button>
-        ) : null}
+        <Menu
+          id="dmOrderMenu"
+          label="More for this fight"
+          items={[
+            f.list.length > 1 && {
+              id: 'dmReorder',
+              label: view.reorder ? 'Done reordering' : 'Reorder with arrows',
+              on: view.reorder,
+              onPick: () => {
+                view.reorder = !view.reorder;
+              },
+            },
+            !!f.list.length && {
+              id: 'dmSaveEnc',
+              label: 'Save as an encounter',
+              onPick: () => {
+                view.encounters = true;
+              },
+            },
+            !!f.log.length && {
+              id: 'dmLogToggle',
+              label: view.log ? 'Hide the log' : 'Show the log',
+              onPick: () => {
+                view.log = !view.log;
+              },
+            },
+            f.started
+              ? { id: 'dmEnd', label: 'End fight', danger: true, onPick: askEnd }
+              : !!f.list.length && { id: 'dmClear', label: 'Clear the list', danger: true, onPick: askClear },
+          ]}
+        />
       </div>
       {!f.started || view.adding ? <AddBox started={f.started} /> : null}
       {f.list.length ? (
@@ -455,7 +475,7 @@ const UndoButton = observer(({ f }: { f: Fight }) => {
       className="dm-btn"
       id="dmUndo"
       disabled={!f.undo.length}
-      title={e ? `Undo the last change (${e.who})` : 'Nothing to undo'}
+      title={e ? `Undo the last change (${e.who}) (U)` : 'Nothing to undo'}
       onClick={undo}
     >
       Undo
@@ -511,45 +531,73 @@ const PrepBar = observer(({ f }: { f: Fight }) => {
   );
 });
 
+/** Who acts after the one acting now, in order, until the round comes back to them. */
+function upcoming(f: Fight, max: number): { c: Combatant; round: number }[] {
+  const out: { c: Combatant; round: number }[] = [];
+  let t = turnAfter(f, f.active);
+  while (t && t.active !== f.active && out.length < max && !out.some(x => x.c.id === t?.active)) {
+    const c = byId(t.active);
+    if (!c) break;
+    out.push({ c, round: t.round });
+    t = turnAfter({ ...f, round: t.round }, t.active);
+  }
+  return out;
+}
+
 const TurnBar = observer(({ f, narrow }: { f: Fight; narrow: boolean }) => {
   const now = byId(f.active);
   const after = turnAfter(f, f.active);
-  const next = byId(after?.active ?? null);
+  const [next, ...then] = upcoming(f, 5);
+  const look = (id: string | null) => {
+    view.sel = id;
+    view.preview = null;
+    if (narrow) view.sheet = true;
+  };
   return (
-    <section className="dm-bar" aria-label="Turn">
+    <section className="dm-bar turn" aria-label="Turn">
       <div className="dm-round" id="dmRound">
         <small>Round</small>
         <b>{f.round}</b>
       </div>
-      <div className="dm-now" aria-live="polite" aria-atomic="true">
-        <small>Acting now</small>
-        {now ? (
-          <button
-            type="button"
-            id="dmNow"
-            title="Show their details"
-            onClick={() => {
-              view.sel = null;
-              if (narrow) view.sheet = true;
-            }}
-          >
-            <Name c={now} />
-          </button>
-        ) : (
-          <b>Nobody</b>
-        )}
+      <div className="dm-now" data-side={now?.side} aria-live="polite" aria-atomic="true">
+        {now ? <Portrait c={now} /> : null}
+        <div>
+          <small>Acting now</small>
+          {now ? (
+            <button type="button" id="dmNow" title="Show their details" onClick={() => look(null)}>
+              <Name c={now} />
+            </button>
+          ) : (
+            <b>Nobody</b>
+          )}
+        </div>
       </div>
       <div className="dm-upnext" id="dmUpNext">
         <small>Next</small>
         {next && after ? (
           <span>
-            <Name c={next} />
+            <Name c={next.c} />
             {after.round > f.round ? <i>{`round ${after.round}`}</i> : null}
           </span>
         ) : (
           <span>Nobody can act</span>
         )}
       </div>
+      {then.length ? (
+        <ol className="dm-track" aria-label="Then">
+          {then.map(({ c, round }, i) => (
+            <li
+              key={c.id}
+              data-side={c.side}
+              className={round > (then[i - 1]?.round ?? next.round) ? 'newround' : undefined}
+            >
+              <button type="button" aria-label={label(c)} title={label(c)} onClick={() => look(c.id)}>
+                <Portrait c={c} />
+              </button>
+            </li>
+          ))}
+        </ol>
+      ) : null}
       <div className="dm-ctl">
         <UndoButton f={f} />
         <button
@@ -557,12 +605,19 @@ const TurnBar = observer(({ f, narrow }: { f: Fight; narrow: boolean }) => {
           className="dm-btn"
           id="dmPrev"
           disabled={!turnBefore(f, f.active)}
-          title="Go back one turn. Damage and other changes stay; Undo takes those back."
+          title="Go back one turn (P). Damage and other changes stay; Undo takes those back."
           onClick={() => turnTo(prevTurn)}
         >
           Previous
         </button>
-        <button type="button" className="dm-btn go" id="dmNext" disabled={!after} onClick={() => turnTo(nextTurn)}>
+        <button
+          type="button"
+          className="dm-btn go"
+          id="dmNext"
+          disabled={!after}
+          title="Next turn (N)"
+          onClick={() => turnTo(nextTurn)}
+        >
           Next turn
         </button>
       </div>
@@ -573,20 +628,11 @@ const TurnBar = observer(({ f, narrow }: { f: Fight; narrow: boolean }) => {
 // ---------- The log ----------
 const Log = observer(({ f }: { f: Fight }) => {
   const list = [...f.log].reverse();
-  if (!list.length) return null;
+  if (!list.length || !view.log) return null;
   return (
     <section className="panel dm-log" aria-labelledby="dmLogH">
       <div className="dm-h">
         <h2 id="dmLogH">Private log</h2>
-        <button
-          type="button"
-          className="dm-btn sm"
-          id="dmLogToggle"
-          aria-expanded={view.log}
-          onClick={() => (view.log = !view.log)}
-        >
-          {view.log ? 'Hide the log' : 'Show the log'}
-        </button>
       </div>
       {view.log ? (
         <ul id="dmLog">
@@ -657,6 +703,26 @@ export const DmScreen = observer(() => {
     scrollTo(0, 0);
     title.current?.focus({ preventScroll: true });
   }, []);
+  useEffect(() => {
+    // By the key's place on the keyboard, so they work with a Hebrew layout too.
+    const keys: Record<string, string> = { KeyN: '#dmNext', KeyP: '#dmPrev', KeyU: '#dmUndo' };
+    const h = (e: KeyboardEvent) => {
+      const busy = dialogOpen() || !!document.querySelector('.modal-bg.open,.dm-menu-pop');
+      if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') {
+        e.preventDefault();
+        if (view.search || !busy) view.search = !view.search;
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey || busy) return;
+      if ((e.target as HTMLElement).closest?.('input,textarea,select,[contenteditable]')) return;
+      if (e.code === 'Slash') {
+        e.preventDefault();
+        view.search = true;
+      } else if (keys[e.code]) document.querySelector<HTMLButtonElement>(keys[e.code])?.click();
+    };
+    document.addEventListener('keydown', h);
+    return () => document.removeEventListener('keydown', h);
+  }, []);
   const f = DM.fight ?? EMPTY;
   const shown = byId(view.sel) ?? (f.started ? byId(f.active) : null);
   return (
@@ -678,6 +744,20 @@ export const DmScreen = observer(() => {
           </span>
         ) : null}
         <span className="dm-top-btns">
+          <button
+            type="button"
+            className="dm-btn dm-searchbtn"
+            id="dmSearchBtn"
+            aria-label="Search"
+            title="Search everyone, the monsters, your encounters and what to do (Ctrl+K or /)"
+            onClick={() => {
+              view.search = true;
+            }}
+          >
+            <LineIcon d="M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.3 15.3L20 20" size={17} />
+            <span>Search</span>
+            <kbd aria-hidden="true">/</kbd>
+          </button>
           <button
             type="button"
             className="dm-btn"
@@ -713,8 +793,11 @@ export const DmScreen = observer(() => {
         <Asks f={f} />
         <div className="dm-cols">
           <div className="dm-col">
+            {/* First who is playing tonight; once the fight runs, the order comes first. */}
+            {f.started ? null : <Roster narrow={narrow} />}
             <Order f={f} narrow={narrow} />
             <AllEffects f={f} />
+            {f.started ? <Roster narrow={narrow} /> : null}
             <Log f={f} />
           </div>
           {narrow ? null : (
@@ -727,10 +810,20 @@ export const DmScreen = observer(() => {
                 <div className="dm-guide">
                   <h2>How it works</h2>
                   <ol>
-                    <li>Add everyone: connect the players, type a name, or pick from the monsters.</li>
+                    <li>Add everyone: invite the players, type a name, or pick from the monsters.</li>
                     <li>Type the initiative totals, and roll for the monsters with one button.</li>
                     <li>Start the fight. Pick anyone in the order to hurt, heal or put an effect on them.</li>
                   </ol>
+                  <p className="dm-keyshelp">
+                    <kbd>/</kbd>
+                    <span>search</span>
+                    <kbd>N</kbd>
+                    <span>next turn</span>
+                    <kbd>P</kbd>
+                    <span>previous</span>
+                    <kbd>U</kbd>
+                    <span>undo</span>
+                  </p>
                   <p className="dm-hint">
                     The fight is saved on this device after every change. It is not shared with the party and not part
                     of any character backup. Anyone using this device can open it.
@@ -758,6 +851,7 @@ export const DmScreen = observer(() => {
           </DmWindow>
         </>
       ) : null}
+      <SearchWindow narrow={narrow} />
       <PartyWindow />
       <EncountersWindow />
       <FxWindow />

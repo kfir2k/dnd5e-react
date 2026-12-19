@@ -29,7 +29,8 @@ export const Counts = ({ list }: { list: Fight['list'] }) => {
   );
 };
 
-async function load(e: SavedEncounter) {
+/** Starts a fresh copy of a saved encounter, asking first when that would throw something away. */
+export async function loadSaved(e: SavedEncounter) {
   const f = DM.fight;
   if (wouldLose()) {
     const ok = await uiConfirm(
@@ -46,7 +47,15 @@ async function load(e: SavedEncounter) {
     if (!ok) return;
   }
   dropPics(loadEncounter(e.id));
-  Object.assign(view, { sel: null, sheet: false, preview: null, encounters: false, reorder: false, roll: null });
+  Object.assign(view, {
+    sel: null,
+    sheet: false,
+    preview: null,
+    encounters: false,
+    reorder: false,
+    roll: null,
+    adding: false,
+  });
   scrollTo(0, 0);
   focusSoon('#dmTitle');
 }
@@ -90,7 +99,7 @@ const Item = observer(({ e }: { e: SavedEncounter }) => {
         </form>
       )}
       <div className="dm-act-btns">
-        <button type="button" className="dm-btn sm gold" data-load={e.id} onClick={() => load(e)}>
+        <button type="button" className="dm-btn sm gold" data-load={e.id} onClick={() => loadSaved(e)}>
           Load a fresh copy
         </button>
         <button type="button" className="dm-btn sm" data-rename={e.id} onClick={() => setName(e.name)}>

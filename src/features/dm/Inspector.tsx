@@ -31,7 +31,7 @@ import {
 import { blankMonster } from './library';
 import { isLive, unlink } from './link';
 import { PlayerCard } from './Party';
-import { DmWindow, focusSoon, HpBar, HpText, LogText, Name, Portrait, pickPortrait, view } from './parts';
+import { DmWindow, focusSoon, HpBar, HpText, LogText, Menu, Name, Portrait, pickPortrait, view } from './parts';
 import { StatBlock } from './StatBlock';
 
 // ---------- One combatant's details ----------
@@ -154,12 +154,9 @@ const TheirHp = observer(({ c }: { c: Combatant }) => (
     <HpBar c={c} />
     <p className="dm-hint">
       {isLive(c)
-        ? 'They change their HP on their own sheet, and it shows here at once.'
+        ? 'Their HP is theirs: they change it on their own sheet, and it shows here at once.'
         : 'Not connected right now. These are the last numbers they shared.'}
     </p>
-    <button type="button" className="dm-btn sm" id="dmUnlink" onClick={() => unlink(c.id)}>
-      Track them here instead
-    </button>
   </div>
 ));
 
@@ -202,6 +199,7 @@ export const Inspector = observer(({ f, c }: { f: Fight; c: Combatant }) => {
   const acting = byId(f.active);
   const i = f.list.findIndex(x => x.id === c.id);
   const picLabel = c.pic ? 'Change the portrait' : 'Add a portrait';
+  const open = view.details ?? !f.started;
   return (
     <div className="dm-insp" id="dmInspector" data-side={c.side}>
       <div className="dm-insp-head">
@@ -260,6 +258,37 @@ export const Inspector = observer(({ f, c }: { f: Fight; c: Combatant }) => {
             )
           ) : null}
         </div>
+        <Menu
+          id="dmInspMenu"
+          label="More actions"
+          items={[
+            { label: 'Move earlier', disabled: i <= 0, onPick: () => moveCombatant(c.id, -1) },
+            { label: 'Move later', disabled: i >= f.list.length - 1, onPick: () => moveCombatant(c.id, 1) },
+            (kin(f, c).length > 1 || !!c.group) && {
+              id: 'dmGroup',
+              label: c.group ? 'Give them their own initiative' : 'Share one initiative with the others of this name',
+              onPick: () => setGrouped(c.id, !c.group),
+            },
+            !isPlayer(c) && {
+              id: 'dmEditStat',
+              label: f.stats[c.stat] ? 'Change stat block' : 'Add a stat block',
+              onPick: () => {
+                const m = f.stats[c.stat];
+                view.edit = {
+                  m: m
+                    ? toJS(m)
+                    : { ...blankMonster(), id: 'own', n: c.name, ac: c.ac ?? 10, hp: c.hpMax ?? c.hp ?? 10 },
+                  forId: c.id,
+                };
+              },
+            },
+            { label: picLabel, onPick: () => file.current?.click() },
+            c.pic && { label: 'Remove portrait', onPick: () => setPic(c.id, false) },
+            // Only once their device is gone: while they are connected, their HP is theirs alone.
+            !!c.member &&
+              !isLive(c) && { id: 'dmUnlink', label: 'Track them here instead', onPick: () => unlink(c.id) },
+          ]}
+        />
       </div>
       {c.member ? <TheirHp c={c} /> : <HitPoints f={f} c={c} />}
       {isPlayer(c) && !c.member && c.hp === 0 ? <DeathSaves c={c} /> : null}
@@ -271,7 +300,6 @@ export const Inspector = observer(({ f, c }: { f: Fight; c: Combatant }) => {
       ) : (
         <EffectsOf f={f} c={c} />
       )}
-      <Details c={c} />
       <label className="dm-fld dm-notes">
         <span>Private notes</span>
         <Area
@@ -283,33 +311,37 @@ export const Inspector = observer(({ f, c }: { f: Fight; c: Combatant }) => {
           onText={v => setNotes(c.id, v)}
         />
       </label>
-      <fieldset className="dm-sides">
-        <legend className="dm-sr">Side</legend>
-        {SIDES.map(([s, l]) => (
-          <label key={s} data-side={s}>
-            <input type="radio" name="dmInspSide" checked={c.side === s} onChange={() => setSide(c.id, s)} />
-            <span>{l}</span>
-          </label>
-        ))}
-      </fieldset>
-      {kin(f, c).length > 1 || c.group ? (
-        <label className="dm-check">
-          <input type="checkbox" checked={!!c.group} onChange={e => setGrouped(c.id, e.target.checked)} />
-          <span>Share one initiative with the others of this name</span>
-        </label>
-      ) : null}
-      <div className="dm-insp-foot">
-        <button type="button" className="dm-btn sm" disabled={i <= 0} onClick={() => moveCombatant(c.id, -1)}>
-          Move earlier
-        </button>
+      <section className="dm-fold">
         <button
           type="button"
-          className="dm-btn sm"
-          disabled={i >= f.list.length - 1}
-          onClick={() => moveCombatant(c.id, 1)}
+          className="dm-foldbtn"
+          id="dmDetailsBtn"
+          aria-expanded={open}
+          onClick={() => {
+            view.details = !open;
+          }}
         >
-          Move later
+          <span>Numbers and side</span>
+          <small className="dm-ltr">
+            {[c.init != null ? `Init ${c.init}` : '', c.ac != null ? `AC ${c.ac}` : ''].filter(Boolean).join(' · ')}
+          </small>
         </button>
+        {open ? (
+          <div className="dm-fold-in">
+            <Details c={c} />
+            <fieldset className="dm-sides">
+              <legend className="dm-sr">Side</legend>
+              {SIDES.map(([sd, l]) => (
+                <label key={sd} data-side={sd}>
+                  <input type="radio" name="dmInspSide" checked={c.side === sd} onChange={() => setSide(c.id, sd)} />
+                  <span>{l}</span>
+                </label>
+              ))}
+            </fieldset>
+          </div>
+        ) : null}
+      </section>
+      <div className="dm-insp-foot">
         <button type="button" className="dm-btn sm" id="dmOut" onClick={() => setOut(c.id, !c.out)}>
           {c.out ? 'Bring back' : isPlayer(c) ? 'Take out of the order' : 'Mark defeated'}
         </button>
@@ -318,27 +350,6 @@ export const Inspector = observer(({ f, c }: { f: Fight; c: Combatant }) => {
             {c.hidden ? 'Reveal' : 'Hide from players'}
           </button>
         )}
-        {isPlayer(c) ? null : (
-          <button
-            type="button"
-            className="dm-btn sm"
-            id="dmEditStat"
-            onClick={() => {
-              const m = f.stats[c.stat];
-              view.edit = {
-                m: m ? toJS(m) : { ...blankMonster(), id: 'own', n: c.name, ac: c.ac ?? 10, hp: c.hpMax ?? c.hp ?? 10 },
-                forId: c.id,
-              };
-            }}
-          >
-            {f.stats[c.stat] ? 'Change stat block' : 'Add a stat block'}
-          </button>
-        )}
-        {c.pic ? (
-          <button type="button" className="dm-btn sm" onClick={() => setPic(c.id, false)}>
-            Remove portrait
-          </button>
-        ) : null}
         <button
           type="button"
           className="dm-btn sm danger"

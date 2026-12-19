@@ -137,7 +137,7 @@ main.dm-main{padding:14px 20px 0}
 .dm-star:hover path{stroke:var(--gold-lt)}
 .dm-star[aria-pressed=true] path{fill:var(--brass-a);stroke:#f3dc92}
 .dm-star:active{transform:scale(.88)}
-.dm-favonly::before{content:'★';color:var(--gold-lt);font-size:.95em}
+.dm-favonly::before{content:'★';color:var(--gold-lt);font-size:.95em;margin-inline-end:5px}
 .dm-step-n button[data-plus]{background:rgba(227,193,92,.15);border-color:rgba(227,193,92,.7)}
 .dm-x{margin-inline-start:auto;width:32px;height:32px;font-size:1rem;background:none;border-color:transparent;color:var(--soft)}
 
@@ -559,9 +559,32 @@ main.dm-main{padding:14px 20px 0}
 .dm-card dl div{text-align:center;background:rgba(20,15,10,.8);border-radius:5px;padding:3px 2px}
 .dm-card dt{font-size:.78rem;color:var(--muted)}
 .dm-card dd{font-weight:600;font-size:1.06rem}
-.dm-members{list-style:none;margin-bottom:10px}
-.dm-members li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:8px 0;border-bottom:1px solid var(--border)}
-.dm-members .dm-who{flex:1 1 200px}
+/* The party on the page: one tile a player. A green dot is a device at the table; the bar is their own HP, as they change it. */
+.dm-roster .dm-h{margin-bottom:8px}
+.dm-members{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.dm-members li{
+  display:flex;align-items:center;gap:6px;min-width:0;padding-block:6px;padding-inline:10px 6px;
+  background:rgba(12,9,6,.5);border:1px solid rgba(92,76,50,.5);border-radius:6px;
+}
+.dm-members li.in{border-color:rgba(125,184,232,.45);background:rgba(125,184,232,.06)}
+.dm-members li.absent .dm-pl{opacity:.55}
+.dm-pl{
+  flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;padding:0;text-align:start;
+  background:none;border:none;color:var(--text);font-family:'Crimson Pro',serif;font-size:1rem;
+}
+button.dm-pl{cursor:pointer}
+button.dm-pl:hover .dm-nm{color:var(--gold-lt)}
+.dm-pl .dm-who{flex:1 1 auto;display:block}
+.dm-pl .dm-nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-pl .dm-sub{flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+.dm-pl .hp-bar{height:5px;margin-top:4px}
+.dm-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#6b5f4a;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
+.dm-dot.live{background:var(--green);box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 9px var(--green)}
+.dm-flag.in{border-color:rgba(125,184,232,.6);color:#b9d9f2}
+.dm-setting{display:grid;gap:6px;padding-top:12px;border-top:1px solid var(--border)}
+.dm-setting h3{color:var(--gold);font-size:.88rem;letter-spacing:1px}
+.dm-setting>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.dm-setting>div p{flex:1 1 240px}
 .dm-top-btns{display:inline-flex;gap:8px;margin-inline-start:auto}
 .dm-top-btns+.dm-saved{margin-inline-start:0}
 .dm-pstat::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
@@ -688,4 +711,123 @@ main.dm-main{padding:14px 20px 0}
   .dm-seg button{flex:1 1 0;min-height:40px}
   .dm-insp-foot .dm-btn{flex:1 1 auto}
   .dm-insp-foot .danger{margin-inline-start:0}
+}
+
+/* ==========================================================================================
+   The workspace, second pass: fewer things in view, and a way to reach the rest.
+   ========================================================================================== */
+/* ---------- A menu under a button ---------- */
+.dm-menu{position:relative;display:inline-flex;flex:none}
+.dm-menu-pop{
+  position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:45;display:grid;min-width:236px;padding:5px;
+  background:#1d150f;border:1px solid rgba(160,132,82,.7);border-radius:7px;box-shadow:0 22px 40px -14px #000,0 0 0 1px rgba(0,0,0,.5);
+}
+.dm-menu-pop button{
+  display:flex;align-items:center;gap:9px;min-height:40px;padding:0 12px;cursor:pointer;text-align:start;
+  font-family:'Crimson Pro',Georgia,serif;font-size:1.02rem;font-weight:600;color:var(--text);
+  background:none;border:none;border-radius:4px;white-space:nowrap;
+}
+.dm-menu-pop button:hover:not(:disabled),.dm-menu-pop button:focus-visible{background:rgba(227,193,92,.16);color:var(--bright);outline:none}
+.dm-menu-pop button:disabled{opacity:.38;cursor:default}
+.dm-menu-pop button.on{color:var(--gold-lt)}
+.dm-menu-pop button.on::after{content:'✓';margin-inline-start:auto}
+.dm-menu-pop button.danger{color:#f0a196}
+.dm-menu-pop button.danger:hover{background:rgba(190,62,48,.3);color:#ffe6df}
+.dm-menu-pop button.danger:not(:first-child){margin-top:5px;border-top:1px solid var(--edge);border-radius:0 0 4px 4px;padding-top:2px}
+.dm-insp-head .dm-menu{align-self:flex-start}
+
+/* ---------- Keys ---------- */
+.dm kbd{
+  display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;
+  font-family:'Crimson Pro',Georgia,serif;font-size:.84rem;font-weight:600;line-height:1;color:var(--soft);
+  background:rgba(0,0,0,.4);border:1px solid rgba(160,132,82,.5);border-bottom-width:2px;border-radius:4px;
+}
+.dm-keyshelp,.dm-find-keys{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px;color:var(--muted);font-size:.9rem}
+.dm-keyshelp span,.dm-find-keys span{margin-inline-end:10px}
+@media (pointer:coarse){ .dm-keyshelp,.dm-find-keys,.dm-searchbtn kbd{display:none} }
+
+/* ---------- The turn: who acts, on their side's colour, and who follows ---------- */
+.dm-now{display:flex;align-items:center;gap:12px}
+.dm-now>div{min-width:0}
+.dm-now>.dm-pic{width:46px;height:46px;border-width:2px;font-size:1.2rem;box-shadow:0 0 0 3px rgba(0,0,0,.4),0 0 18px -4px var(--side)}
+.dm-track{list-style:none;display:flex;align-items:center;gap:5px;flex:none}
+.dm-track button{display:block;padding:0;background:none;border:none;border-radius:50%;cursor:pointer;opacity:.8;transition:opacity .14s ease,transform .14s ease}
+.dm-track button:hover{opacity:1;transform:translateY(-1px)}
+.dm-track .dm-pic{width:30px;height:30px;font-size:.85rem}
+.dm-track li.newround{margin-inline-start:6px;padding-inline-start:10px;border-inline-start:2px dotted rgba(227,193,92,.6)}
+/* They have had their turn this round: the number goes quiet. */
+.dm-row.done .dm-init b{color:#8f7d58}
+@media (max-width:1180px){ .dm-track{display:none} }
+
+/* ---------- Top line: search ---------- */
+.dm-searchbtn{color:var(--soft)}
+.dm-searchbtn kbd{margin-inline-start:4px}
+
+/* ---------- Search everything ---------- */
+#dmSearch.modal-bg{align-items:flex-start;padding-top:min(12vh,90px)}
+.dm .dm-find input{width:calc(100% - 44px);min-height:50px;font-size:1.2rem;padding-inline:14px}
+.dm-find ul{list-style:none;margin-top:10px;max-height:min(56vh,520px);overflow-y:auto}
+.dm-find h3{margin:10px 0 3px;padding-inline:10px;color:var(--gold);font-size:.8rem;letter-spacing:1px}
+.dm-find li:first-child h3{margin-top:0}
+.dm-find [role=option]{display:flex;align-items:center;gap:11px;min-height:48px;padding:5px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent}
+.dm-find [role=option][aria-selected=true]{background:rgba(227,193,92,.15);border-color:rgba(227,193,92,.6)}
+.dm-find .dm-pic,.dm-find-ic{flex:none;width:34px;height:34px;border-color:var(--border-lt);color:var(--muted)}
+.dm-find-ic{display:inline-flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid rgba(160,132,82,.4);color:var(--gold-lt)}
+.dm-find-ic::before{content:'›';font-size:1.3rem;line-height:1}
+.dm-find .dm-who{flex:1 1 auto;display:block}
+.dm-find .dm-who>.dm-nm,.dm-find .dm-who>span:first-child{display:block;font-weight:600;font-size:1.06rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-find [role=option]>b{color:var(--gold-lt)}
+.dm-find [role=option]>small{flex:none;color:var(--faint);font-size:.86rem}
+.dm-find [role=option][aria-selected=true]>small{color:var(--gold-lt)}
+
+/* ---------- Monsters: which ones, the usual ones, and the numbers that matter ---------- */
+.dm-seg.sm{margin:0}
+.dm-seg.sm button{min-height:30px;padding:0 13px;font-size:.97rem}
+.dm-add-more .dm-seg{grid-column:1/-1;justify-self:start}
+.dm-quickadd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.dm-quickadd small{color:#bda97f;font-size:.88rem;margin-inline-end:4px}
+.dm-quickadd button{
+  display:inline-flex;align-items:center;gap:7px;min-height:36px;padding-block:2px;padding-inline:3px 11px;cursor:pointer;
+  font-family:'Crimson Pro',Georgia,serif;font-size:.98rem;font-weight:600;color:var(--text);
+  background:var(--plate);border:1px solid var(--plate-edge);border-radius:999px;transition:background .14s ease,border-color .14s ease;
+}
+.dm-quickadd button:hover{background:rgba(227,193,92,.16);border-color:var(--gold)}
+.dm-quickadd button.fav{border-color:rgba(227,193,92,.6)}
+.dm-quickadd .dm-pic{width:28px;height:28px;font-size:.8rem;border-color:var(--border-lt);color:var(--muted)}
+.dm-quickadd i{font-style:normal;color:var(--gold-lt);font-size:1.15rem;line-height:1}
+.dm-quickadd b{color:var(--gold-lt)}
+.dm-monstat.dm-cr{min-width:0;padding:1px 7px;text-align:center;color:var(--gold-lt);border:1px solid rgba(227,193,92,.4);border-radius:4px;font-weight:600}
+.dm-mon .dm-monstat.dm-cr{flex:0 0 62px}
+.dm-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.dm-keys div{text-align:center;padding:5px 4px;background:rgba(10,8,5,.5);border:1px solid var(--border);border-radius:5px;min-width:0}
+.dm-keys dt{font-size:.76rem;color:var(--muted)}
+.dm-keys dd{font-family:'Cinzel',serif;font-weight:700;font-size:1.12rem;color:var(--gold-lt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- Details: what is rarely changed mid-fight folds away ---------- */
+.dm-fold{border-top:1px solid var(--edge)}
+.dm-foldbtn{
+  display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:0;cursor:pointer;text-align:start;
+  background:none;border:none;color:var(--gold-lt);font-family:'Crimson Pro',Georgia,serif;font-size:1rem;font-weight:600;
+}
+.dm-foldbtn::before{
+  content:'';flex:none;width:7px;height:7px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(calc(-45deg * var(--flip,1)));transition:transform .14s ease;
+}
+.dm-foldbtn[aria-expanded=true]::before{transform:rotate(45deg)}
+.dm-foldbtn small{margin-inline-start:auto;color:var(--muted);font-weight:400;font-size:.9rem}
+.dm-fold-in{display:grid;gap:10px;padding-bottom:10px}
+.dm-insp-foot{border-top:none;padding-top:0}
+
+@media (max-width:860px){
+  #dmSearch.modal-bg{align-items:flex-end;padding-top:0}
+  .dm-now>.dm-pic{width:38px;height:38px}
+}
+@media (max-width:560px){
+  .dm-searchbtn span,.dm-searchbtn kbd{display:none}
+  .dm-top-btns .dm-btn.dm-searchbtn{flex:0 0 auto;width:var(--h);padding:0}
+  .dm-members{grid-template-columns:minmax(0,1fr)}
+  .dm-now>.dm-pic{display:none}
+  .dm-keys dd{font-size:1rem}
+  .dm-menu-pop button{min-height:46px}
+  .dm-quickadd button{min-height:40px}
 }

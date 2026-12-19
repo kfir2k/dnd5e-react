@@ -192,9 +192,11 @@ test('called-out totals, rolls for monsters, a tie settled by hand, and the end'
 
   await page.click('#dmStart');
   await expect(page.locator('#dmNow')).toHaveText('Dire Wolf A');
+  await page.click('#dmOrderMenu');
   await page.click('#dmEnd');
   await page.click('.ui-dlg-cancel');
   await expect(page.locator('#dmNow')).toBeVisible();
+  await page.click('#dmOrderMenu');
   await page.click('#dmEnd');
   await page.click('.ui-dlg-ok');
   expect(await names(page)).toEqual(['Dante', 'Darcy']);
@@ -337,4 +339,69 @@ test('two tabs on the DM Screen show the same fight', async ({ page }) => {
   await add(page, 'Dog', '5');
   await expect.poll(() => names(other)).toEqual(['Cat', 'Dog', 'Rat']);
   await other.close();
+});
+
+test('search, the keys and the menus reach everything without hunting for it', async ({ page }) => {
+  await page.goto('/');
+  await openFromPicker(page);
+  await add(page, 'Dante', '15', 'Player');
+  await add(page, 'Rat', '9');
+
+  // One field: a monster by name goes straight into the fight, and again for a second one.
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#dmFindQ')).toBeFocused();
+  await page.fill('#dmFindQ', 'dire wolf');
+  await expect(page.locator('#dmFindList [aria-selected=true]')).toContainText('Dire Wolf');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#dmFindList [aria-selected=true]')).toContainText('×2');
+  // Someone already there is only shown; something to do is done.
+  await page.fill('#dmFindQ', 'rat');
+  await expect(page.locator('#dmFindList [data-hit^="c:"]')).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#dmSearch')).not.toHaveClass(/open/);
+  await expect(page.locator('#dmInspName')).toHaveValue('Rat');
+  expect(await names(page)).toEqual(['Dante', 'Rat', 'Dire Wolf A', 'Dire Wolf B']);
+  await page.click('#dmRollAll');
+  await page.click('#dmSearchBtn');
+  await page.fill('#dmFindQ', 'start');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#dmNow')).toBeVisible();
+  // What was used is on the shelf the next time the monsters are opened.
+  await page.click('#dmAddOpen');
+  await page.click('#dmByMonster');
+  await page.click('#dmQuick [data-quick=dire-wolf]');
+  await expect(page.locator('.dm-row')).toHaveCount(5);
+  await page.click('#dmAddOpen');
+
+  // The keys, by their place on the keyboard; never while typing.
+  const first = await page.locator('#dmNow').textContent();
+  await page.locator('#dmTitle').focus();
+  await page.keyboard.press('n');
+  await expect(page.locator('#dmNow')).not.toHaveText(first!);
+  await page.keyboard.press('p');
+  await expect(page.locator('#dmNow')).toHaveText(first!);
+  await row(page, 'Rat').locator('.dm-rowbtn').click();
+  await page.fill('#dmNotes', 'n p u /');
+  await page.press('#dmNotes', 'n');
+  await expect(page.locator('#dmNow')).toHaveText(first!);
+  await page.locator('#dmTitle').focus();
+  await page.keyboard.press('/');
+  await expect(page.locator('#dmFindQ')).toBeFocused();
+  await page.keyboard.press('Escape');
+
+  // The rarer things are one menu away, and it closes on Escape without closing anything else.
+  await page.click('#dmInspMenu');
+  await expect(page.locator('.dm-menu-pop [role=menuitem]:not(:disabled)').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#dmInspMenu')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#dmInspMenu')).toBeFocused();
+  await expect(page.locator('#dmInspName')).toHaveValue('Rat');
+  await page.click('#dmDetailsBtn');
+  await expect(page.locator('#dmDetails')).toBeVisible();
+  await page.click('#dmOrderMenu');
+  await page.click('#dmReorder');
+  await expect(page.locator('#dmEnd')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Move Rat (earlier|later)$/ }).first()).toBeVisible();
+  await expect(page.locator('#dmNow')).toBeVisible();
 });

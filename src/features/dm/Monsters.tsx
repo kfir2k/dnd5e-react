@@ -19,6 +19,7 @@ import {
   isFav,
   keepFaces,
   loadMonsters,
+  quickPicks,
   readCr,
   saveMonster,
   toggleFav,
@@ -111,7 +112,31 @@ export const Finder = observer(() => {
   const types = TYPES.filter(t => all.some(m => m.type === t));
   const badCr = !!view.mcr.trim() && !readCr(view.mcr);
   const favs = new Set(LIB.favs.filter(id => all.some(m => m.id === id)));
-  const list = findMonsters(all, view.mq, view.mtype, view.mcr, favs, view.mfav);
+  const mine = LIB.monsters.length;
+  const list = findMonsters(
+    view.mtab === 'own' ? all.filter(m => m.custom) : all,
+    view.mq,
+    view.mtype,
+    view.mcr,
+    favs,
+    view.mtab === 'fav',
+  );
+  // One tap for the usual suspects, while nothing narrows the list.
+  const quick = srd && view.mtab === 'all' && !view.mq.trim() && !view.mtype && !view.mcr.trim() ? quickPicks(all) : [];
+  const tab = (t: typeof view.mtab, id: string, text: string, cls = '') => (
+    <button
+      type="button"
+      id={id}
+      className={cls || undefined}
+      aria-pressed={view.mtab === t}
+      onClick={() => {
+        // Tapping the one that is on goes back to everything.
+        view.mtab = view.mtab === t ? 'all' : t;
+      }}
+    >
+      {text}
+    </button>
+  );
   return (
     <div className="dm-finder" id="dmFinder">
       <div className="dm-add-main">
@@ -161,39 +186,58 @@ export const Finder = observer(() => {
         </label>
       </div>
       <div className="dm-add-opts">
-        <label className="dm-check">
-          <input
-            type="checkbox"
+        <div className="dm-seg sm" role="group" aria-label="Which monsters">
+          {tab('all', 'dmAllMons', 'All')}
+          {tab('fav', 'dmFavOnly', favs.size ? `Favorites: ${favs.size}` : 'Favorites', 'dm-favonly')}
+          {mine || view.mtab === 'own' ? tab('own', 'dmOwnOnly', mine ? `Yours: ${mine}` : 'Yours') : null}
+        </div>
+        <span className="dm-act-btns">
+          <button
+            type="button"
+            className="dm-btn sm"
             id="dmHiddenAdd"
-            checked={view.hidden}
-            onChange={e => {
-              view.hidden = e.target.checked;
+            aria-pressed={view.hidden}
+            title="Hidden reinforcements take their turns as usual. Nothing shared with the players mentions them."
+            onClick={() => {
+              view.hidden = !view.hidden;
             }}
-          />
-          <span>Add as hidden reinforcements</span>
-        </label>
-        <button
-          type="button"
-          className="dm-btn sm dm-favonly"
-          id="dmFavOnly"
-          aria-pressed={view.mfav}
-          onClick={() => {
-            view.mfav = !view.mfav;
-          }}
-        >
-          {favs.size ? `Favorites: ${favs.size}` : 'Favorites'}
-        </button>
-        <button
-          type="button"
-          className="dm-link"
-          id="dmNewMonster"
-          onClick={() => {
-            view.edit = { m: blankMonster(), forId: '' };
-          }}
-        >
-          Make your own
-        </button>
+          >
+            Add as hidden
+          </button>
+          <button
+            type="button"
+            className="dm-btn sm"
+            id="dmNewMonster"
+            onClick={() => {
+              view.edit = { m: blankMonster(), forId: '' };
+            }}
+          >
+            Make your own
+          </button>
+        </span>
       </div>
+      {quick.length ? (
+        <div className="dm-quickadd" id="dmQuick" role="group" aria-label="Quick add">
+          <small>Quick add</small>
+          {quick.map(m => {
+            const n = countOf(DM.fight, m.id);
+            return (
+              <button
+                key={m.id}
+                type="button"
+                data-quick={m.id}
+                className={favs.has(m.id) ? 'fav' : undefined}
+                aria-label={`Add ${m.n} to the fight`}
+                onClick={() => addMonster(m, 1, view.hidden)}
+              >
+                <Face key={m.art} art={m.art} name={m.n} />
+                <Nm>{m.n}</Nm>
+                {n ? <b className="dm-ltr">{`×${n}`}</b> : <i aria-hidden="true">+</i>}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
       {badCr ? <p className="dm-hint">Write a CR like 1/4, 2 or 1-3.</p> : null}
       {failed ? (
         <p className="dm-hint" role="alert" id="dmMonErr">
@@ -227,11 +271,11 @@ export const Finder = observer(() => {
                 <span className="dm-who">
                   <Nm>{m.n}</Nm>
                   <span className="dm-sub">
-                    <span translate="no">{m.type}</span>
+                    <span translate="no">{`${m.size} ${m.type}`.trim()}</span>
                     {m.custom ? <span className="dm-tie">Yours</span> : null}
                   </span>
                 </span>
-                <span className="dm-monstat dm-ltr">{`CR ${crText(m.cr)}`}</span>
+                <span className="dm-monstat dm-cr dm-ltr">{`CR ${crText(m.cr)}`}</span>
                 <span className="dm-monstat dm-ltr">{`AC ${m.ac}`}</span>
                 <span className="dm-monstat dm-ltr">{`HP ${m.hp}`}</span>
               </button>
@@ -242,9 +286,11 @@ export const Finder = observer(() => {
         </ul>
       ) : srd ? (
         <p className="dm-empty" id="dmNoMons">
-          {view.mfav && !favs.size
+          {view.mtab === 'fav' && !favs.size
             ? 'No favorites yet. Tap the star beside a monster to keep it here.'
-            : 'No monster matches. Try another word, or make your own.'}
+            : view.mtab === 'own' && !mine
+              ? 'You have not made a monster yet. Make your own, or copy one and change it.'
+              : 'No monster matches. Try another word, or make your own.'}
         </p>
       ) : null}
       <p className="dm-credit">
@@ -272,6 +318,23 @@ export const Preview = observer(({ m }: { m: Found }) => (
       <Stepper m={m} />
     </div>
     {m.art ? <MonsterArt key={m.id} m={m} banner /> : null}
+    <dl className="dm-keys">
+      {(
+        [
+          ['AC', String(m.ac)],
+          ['HP', String(m.hp)],
+          ['CR', crText(m.cr)],
+          ['Speed', m.speed.split(',')[0]],
+        ] as const
+      ).map(([l, v]) => (
+        <div key={l}>
+          <dt>{l}</dt>
+          <dd className="dm-ltr" translate="no">
+            {v}
+          </dd>
+        </div>
+      ))}
+    </dl>
     <StatBlock m={m} />
     <div className="dm-insp-foot">
       <button

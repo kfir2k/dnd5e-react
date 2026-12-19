@@ -27,13 +27,18 @@ export const view = observable({
   mq: '',
   mtype: '',
   mcr: '',
-  /** Only the starred monsters. */
-  mfav: false,
+  /** Which monsters are listed: all of them, the starred ones, or the DM's own. */
+  mtab: 'all' as 'all' | 'fav' | 'own',
   hidden: false,
   /** The monster being read before it is added. */
   preview: null as Monster | null,
+  /** The session window: the table's code, link and QR. The players themselves are on the page. */
   party: false,
   encounters: false,
+  /** Search everything. */
+  search: false,
+  /** The numbers and the side of whoever is shown, unfolded. Null: open before the fight, folded during it. */
+  details: null as boolean | null,
   /** The effect / reminder form, and who it starts with. */
   fx: null as { kind: 'effect' | 'reminder'; who: string } | null,
   /** The stat block editor: a creature for the library, or one combatant's own copy. */
@@ -51,7 +56,7 @@ export interface RollState {
 }
 
 /** Something smaller is open on top (a question, a list of options): Escape belongs to it. */
-const covered = () => dialogOpen() || !!document.querySelector('.sel-sheet');
+const covered = () => dialogOpen() || !!document.querySelector('.sel-sheet,.dm-menu-pop');
 /**
  * A window of the DM Screen: centred on a wide screen, a sheet from the bottom on a narrow one. Focus moves in, stays in,
  * and goes back to where it was (or to `back`, when that has been redrawn).
@@ -129,6 +134,117 @@ export function DmWindow({
         {children}
       </div>
     </Modal>
+  );
+}
+
+// ---------- A menu of the things done less often ----------
+export interface MenuItem {
+  id?: string;
+  label: string;
+  onPick: () => void;
+  danger?: boolean;
+  /** A setting that is on. */
+  on?: boolean;
+  disabled?: boolean;
+}
+/**
+ * A button that opens a short list under itself. What is needed in the middle of a turn stays a button of its own; the
+ * rest goes here, one tap away without being in the way.
+ */
+export function Menu({
+  id,
+  label,
+  items,
+  className = 'dm-btn sm sq',
+  children,
+}: {
+  id?: string;
+  /** Read out, and the tooltip. */
+  label: string;
+  items: (MenuItem | null | false | undefined)[];
+  className?: string;
+  children?: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLSpanElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const list = items.filter((x): x is MenuItem => !!x);
+  useEffect(() => {
+    if (!open) return;
+    wrap.current?.querySelector<HTMLElement>('[role=menuitem]:not(:disabled)')?.focus();
+    const away = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      btn.current?.focus();
+    };
+    document.addEventListener('pointerdown', away, true);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('pointerdown', away, true);
+      document.removeEventListener('keydown', key);
+    };
+  }, [open]);
+  if (!list.length) return null;
+  return (
+    <span className="dm-menu" ref={wrap}>
+      <button
+        ref={btn}
+        type="button"
+        id={id}
+        className={className}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={children ? undefined : label}
+        title={label}
+        onClick={() => setOpen(!open)}
+      >
+        {children ?? (
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <circle cx="4" cy="10" r="1.7" />
+            <circle cx="10" cy="10" r="1.7" />
+            <circle cx="16" cy="10" r="1.7" />
+          </svg>
+        )}
+      </button>
+      {open ? (
+        <div
+          className="dm-menu-pop"
+          role="menu"
+          aria-label={label}
+          onKeyDown={e => {
+            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Tab') return;
+            const all = [...e.currentTarget.querySelectorAll<HTMLElement>('[role=menuitem]:not(:disabled)')];
+            const at = all.indexOf(document.activeElement as HTMLElement);
+            e.preventDefault();
+            if (e.key === 'Tab') {
+              setOpen(false);
+              btn.current?.focus();
+            } else all[(at + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]?.focus();
+          }}
+        >
+          {list.map(it => (
+            <button
+              key={it.label}
+              type="button"
+              role="menuitem"
+              id={it.id}
+              className={`${it.danger ? 'danger' : ''}${it.on ? ' on' : ''}`.trim() || undefined}
+              disabled={it.disabled}
+              onClick={() => {
+                setOpen(false);
+                btn.current?.focus();
+                it.onPick();
+              }}
+            >
+              {it.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </span>
   );
 }
 

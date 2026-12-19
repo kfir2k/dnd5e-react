@@ -194,14 +194,22 @@ export interface SavedEncounter {
   list: Combatant[];
   stats: Record<string, Monster>;
 }
+export const MAX_RECENT = 8;
 export const LIB = observable({
   encounters: [] as SavedEncounter[],
   monsters: [] as Monster[],
   /** Monsters the DM starred, by id: built-in ones and their own. */
   favs: [] as string[],
+  /** The monsters last put in a fight, newest first: a shelf to add them from again. */
+  recent: [] as string[],
 });
 
-export function parseLib(raw: string): { encounters: SavedEncounter[]; monsters: Monster[]; favs: string[] } {
+export function parseLib(raw: string): {
+  encounters: SavedEncounter[];
+  monsters: Monster[];
+  favs: string[];
+  recent: string[];
+} {
   const d = JSON.parse(raw);
   if (!isObj(d) || d.v !== VERSION || !Array.isArray(d.encounters) || !Array.isArray(d.monsters))
     throw new Error('not a DM library');
@@ -220,6 +228,7 @@ export function parseLib(raw: string): { encounters: SavedEncounter[]; monsters:
       })),
     monsters: d.monsters.map(readMonster).filter(m => !!m),
     favs: strs(d.favs) ? [...new Set(d.favs as string[])] : [],
+    recent: strs(d.recent) ? [...new Set(d.recent as string[])].slice(0, MAX_RECENT) : [],
   };
 }
 
@@ -250,10 +259,17 @@ const fightBox: Box = {
 };
 const libBox: Box = {
   key: LIB_KEY,
-  json: () => JSON.stringify({ v: VERSION, encounters: LIB.encounters, monsters: LIB.monsters, favs: LIB.favs }),
-  empty: () => !LIB.encounters.length && !LIB.monsters.length && !LIB.favs.length,
+  json: () =>
+    JSON.stringify({
+      v: VERSION,
+      encounters: LIB.encounters,
+      monsters: LIB.monsters,
+      favs: LIB.favs,
+      recent: LIB.recent,
+    }),
+  empty: () => !LIB.encounters.length && !LIB.monsters.length && !LIB.favs.length && !LIB.recent.length,
   adopt(raw) {
-    Object.assign(LIB, raw ? parseLib(raw) : { encounters: [], monsters: [], favs: [] });
+    Object.assign(LIB, raw ? parseLib(raw) : { encounters: [], monsters: [], favs: [], recent: [] });
   },
   stored: null,
   failed: false,

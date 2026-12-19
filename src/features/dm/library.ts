@@ -12,7 +12,7 @@ import {
   newFight,
   removeCombatant,
 } from './fight';
-import { DM, LIB, type SavedEncounter } from './store';
+import { DM, LIB, MAX_RECENT, type SavedEncounter } from './store';
 
 // ---------- Monsters: the built-in ones and the DM's own ----------
 export type Found = Monster & { custom?: boolean };
@@ -105,8 +105,19 @@ export function keepFaces(list: Monster[]) {
 
 const kindOf = (c: Combatant) => c.stat.split('#')[0];
 export const countOf = (f: Fight | null, id: string) => f?.list.filter(c => kindOf(c) === id).length ?? 0;
-export const addMonster = (m: Monster, count = 1, hidden = false) =>
-  addCombatants({ name: m.n, side: 'enemy', monster: m, count, hidden });
+export function addMonster(m: Monster, count = 1, hidden = false) {
+  const ids = addCombatants({ name: m.n, side: 'enemy', monster: m, count, hidden });
+  if (ids.length && LIB.recent[0] !== m.id)
+    runInAction(() => {
+      LIB.recent = [m.id, ...LIB.recent.filter(x => x !== m.id)].slice(0, MAX_RECENT);
+    });
+  return ids;
+}
+/** The shelf above the list: the starred ones in the order they were starred, then the ones used lately. */
+export function quickPicks(all: Found[], max = 10): Found[] {
+  const ids = [...new Set([...LIB.favs, ...LIB.recent])];
+  return ids.flatMap(id => all.find(m => m.id === id) ?? []).slice(0, max);
+}
 /** Takes the last one added back out. */
 export function dropMonster(id: string) {
   const all = DM.fight?.list.filter(c => kindOf(c) === id) ?? [];
@@ -144,6 +155,7 @@ export function deleteMonster(id: string) {
   runInAction(() => {
     LIB.monsters = LIB.monsters.filter(m => m.id !== id);
     LIB.favs = LIB.favs.filter(x => x !== id);
+    LIB.recent = LIB.recent.filter(x => x !== id);
   });
 }
 export const isFav = (id: string) => LIB.favs.includes(id);

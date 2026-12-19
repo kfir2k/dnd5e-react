@@ -48,6 +48,7 @@ import {
   duplicateEncounter,
   findMonsters,
   loadEncounter,
+  quickPicks,
   readCr,
   renameEncounter,
   saveEncounter,
@@ -107,6 +108,7 @@ beforeEach(() => {
     LIB.encounters = [];
     LIB.monsters = [];
     LIB.favs = [];
+    LIB.recent = [];
   });
 });
 
@@ -198,6 +200,21 @@ describe('finding monsters', () => {
     toggleFav(own.id);
     deleteMonster(own.id);
     expect(LIB.favs).toEqual(['wight', 'zombie']);
+  });
+  it('keeps the monsters used lately on the shelf, after the favourites, and through a reload', () => {
+    toggleFav('zombie');
+    addMonster(mon('goblin'));
+    addMonster(mon('wight'));
+    addMonster(mon('goblin')); // again: moves to the front, once
+    addMonster(mon('zombie'));
+    expect(LIB.recent).toEqual(['zombie', 'goblin', 'wight']);
+    expect(quickPicks(MONSTERS).map(m => m.n)).toEqual(['Zombie', 'Goblin', 'Wight']);
+    for (const m of MONSTERS.slice(0, 12)) addMonster(m);
+    expect(LIB.recent.length).toBe(8);
+    saveDm();
+    expect(parseLib(localStorage.getItem(LIB_KEY)!).recent).toEqual(toJS(LIB.recent));
+    // A library saved before the shelf existed reads as an empty one.
+    expect(parseLib(JSON.stringify({ v: 1, encounters: [], monsters: [] })).recent).toEqual([]);
   });
   it('reads challenge ratings as typed', () => {
     expect(['1/8', '0.5', 'CR 2', '1/2 - 3', '3–1'].map(readCr)).toEqual([

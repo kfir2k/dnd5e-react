@@ -50,6 +50,16 @@ Preserve the existing theme, keyboard access, wide mode, mobile support, charact
   on someone else's turn shows its name only, so it can't give a hidden creature away. Nothing changes on their sheet.
 - **The order can be dragged:** a row with the mouse, the dotted grip with a finger. The arrows under Reorder remain.
 - **At 0 HP:** concentration ends, and damage to a downed character counts as one failed death save (correct it by tapping).
+- **The party is on the page, inviting is a window:** each player is a tile (connected or not, their own HP, "Add" / "In the
+  fight", and a menu for absent). The window behind "Invite players" holds only the code, link, QR and what the players see.
+- **A connected player's HP is theirs.** The DM can take over ("Track them here instead") only after their device has left.
+- **Menus for the rarer things:** End fight, Reorder, Save and the log sit under the order's "…"; moving, the stat block and
+  the portrait under the details' "…". Defeated, Hide and Remove stay as buttons. Numbers and side fold away during a fight.
+- **Search and keys:** Ctrl+K or `/` searches the fight, the waiting players, the monsters, saved encounters and actions;
+  Enter on a monster adds one and stays open for the next. `N` next turn, `P` previous, `U` undo.
+- **Monsters:** All / Favorites / Yours, and a "Quick add" shelf of the starred and the lately used ones.
+- **The turn bar** shows who acts with their portrait, and the faces of who follows (a dotted line where the round turns).
+- **Players' own "Start encounter"** is hidden while the DM is showing them a running fight.
 
 ### Setup needed
 
@@ -66,8 +76,8 @@ the table can take. Until then the table works as before, the extra stats show a
 
 ### Checks
 
-- `npm run check`, `npm run i18n` and `npm run build` pass. Unit tests: 235, of which 80 are for the DM Screen.
-- `npm run e2e` passes: 34 tests, of which 18 are for the DM Screen. `e2e/dm-release.spec.ts` runs the P0 release test below
+- `npm run check`, `npm run i18n` and `npm run build` pass. Unit tests: 236, of which 81 are for the DM Screen.
+- `npm run e2e` passes: 35 tests, of which 19 are for the DM Screen. `e2e/dm-release.spec.ts` runs the P0 release test below
   with four player tabs, reads everything sent over the table to make sure no hidden creature is in it, and checks a 1366×768
   laptop and a 390 px phone (nothing off the screen, every control named).
 - The build from before the DM Screen was compared with the new one: with the DM buttons hidden, every tab of the six sample

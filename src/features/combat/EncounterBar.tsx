@@ -1,5 +1,6 @@
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
+import { PARTY } from '../../party/party';
 import { S } from '../../store/state';
 import { fmt, num } from '../../util';
 import {
@@ -14,7 +15,7 @@ import {
 } from './encounter';
 
 // ---------- Encounter bar (top of Combat) ----------
-// Start: roll initiative or type it. Running: the round, "My turn" (tap it as each of your turns starts — the
+// Hidden while the DM runs the fight from the DM Screen. Otherwise — start: roll initiative or type it. Running: the round, "My turn" (tap it as each of your turns starts — the
 // timers count down and whatever ran out ends, with Undo), and every timer with its rounds left.
 
 const roundsLeft = (n: number) => (n === 1 ? '1 round left' : `${Math.max(0, n)} rounds left`);
@@ -61,6 +62,9 @@ export const EncounterBar = observer(() => {
   const [starting, setStarting] = useState(false);
   const [note, setNote] = useState<{ round: number; ended: string[]; undo: TurnUndo } | null>(null);
   const enc = S.encounter;
+  // The DM is running the fight at this table and showing its round (DmStrip, above): starting a second clock of one's
+  // own here would only disagree with it. A clock that is already running stays, so it can be ended.
+  if (!enc && PARTY.status === 'on' && !PARTY.watch && PARTY.dm) return null;
   if (!enc)
     return (
       <div className="enc-bar off" id="encBar">
