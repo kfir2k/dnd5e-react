@@ -1,6 +1,8 @@
 import { observer } from 'mobx-react-lite';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { gi, LineIcon } from '../../components/common';
 import { Pick } from '../../components/fields';
+import { AB_COLOR, AB_ICON } from '../../components/glyphs';
 import type { Monster, MonsterAction } from '../../types';
 import { fmt, mod } from '../../util';
 import { average, d20, roll } from './dice';
@@ -201,20 +203,61 @@ const Section = ({ h, list, f, c }: { h: string; list?: MonsterAction[]; f?: Fig
     </section>
   ) : null;
 
-/** A d20 check or save, rolled on tap when the creature is in a fight. */
-function Check({ l, n, c }: { l: string; n: number; c?: Combatant }) {
-  if (!c) return <span>{`${l} ${fmt(n)}`}</span>;
+/** A bonus or a penalty: the sign says which, and the colour says it again. */
+export const Mod = ({ n }: { n: number }) => (
+  <b className={`dm-mod${n > 0 ? ' pos' : n < 0 ? ' neg' : ''}`}>{fmt(n)}</b>
+);
+/** Line icons for what a number is: the same few shapes wherever it appears. */
+const ICON = {
+  ac: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z',
+  hp: 'M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z',
+  speed: 'M3 12h14M12 6l6 6-6 6M4 7h4M4 17h4',
+  skill: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 15a3 3 0 100-6 3 3 0 000 6z',
+  vuln: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM13 7l-3 5h4l-3 5',
+  resist: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM12 3v18',
+  immune:
+    'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM12 7.5l3.2 1.4v2.3c0 2-1.3 3.7-3.2 4.7-1.9-1-3.2-2.7-3.2-4.7V8.9z',
+  cond: 'M12 21a9 9 0 100-18 9 9 0 000 18zM5.6 5.6l12.8 12.8',
+  senses: 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 14.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z',
+  lang: 'M4 5h16v11H9l-5 4z',
+};
+export type StatIcon = keyof typeof ICON;
+export const Ic = ({ k }: { k: StatIcon }) => (
+  <span className={`dm-ic ${k}`}>
+    <LineIcon d={ICON[k]} size={15} />
+  </span>
+);
+
+/**
+ * A d20 check or save, rolled on tap when the creature is in a fight. `prof`: trained in it, marked with a filled dot
+ * (an empty one otherwise), so it reads without the colour.
+ */
+function Check({ l, n, c, prof }: { l: string; n: number; c?: Combatant; prof?: boolean }) {
+  const body = (
+    <>
+      {prof == null ? null : <i className="dm-pdot" aria-hidden="true" />}
+      <span>{l}</span> <Mod n={n} />
+      {prof ? <span className="dm-sr">proficient</span> : null}
+    </>
+  );
+  const cls = `dm-chk${prof ? ' prof' : ''}`;
+  if (!c)
+    return (
+      <span className={`${cls} still`} title={prof ? 'Proficient' : undefined}>
+        {body}
+      </span>
+    );
   return (
     <button
       type="button"
-      className="dm-chk"
-      title="Roll it: the result goes in the log"
+      className={cls}
+      title={prof ? 'Proficient. Roll it: the result goes in the log' : 'Roll it: the result goes in the log'}
       onClick={() => {
         const die = d20();
         logRoll({ kind: 'attack', who: label(c), what: l, die, mod: n, to: die + n });
       }}
     >
-      {`${l} ${fmt(n)}`}
+      {body}
     </button>
   );
 }
@@ -223,9 +266,10 @@ function Check({ l, n, c }: { l: string; n: number; c?: Combatant }) {
 export const StatBlock = observer(
   ({ m, f, c, children }: { m: Monster; f?: Fight; c?: Combatant; children?: ReactNode }) => {
     const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-    const line = (l: string, v?: string) =>
+    const line = (l: string, v: string | undefined, k: StatIcon) =>
       v ? (
-        <p>
+        <p className={`dm-stline ${k}`}>
+          <Ic k={k} />
           <b>{l}</b>{' '}
           <span translate="no" lang="en">
             {v}
@@ -249,36 +293,45 @@ export const StatBlock = observer(
         {children}
         <div className="dm-ab">
           {m.ab.map((v, i) => (
-            <div key={AB[i]}>
+            <div key={AB[i]} style={{ '--ab': AB_COLOR[AB[i]] } as CSSProperties}>
+              {gi(AB_ICON[AB[i]], 'dm-abic')}
               <small>{AB_NAME[i]}</small>
               <b>{v}</b>
-              <span className="dm-ltr">{fmt(mod(v))}</span>
+              <span className="dm-ltr">
+                <Mod n={mod(v)} />
+              </span>
             </div>
           ))}
         </div>
         <p className="dm-checks">
-          <b>Saves</b>
+          <b>
+            {gi('sp-save.svg', 'dm-hic')}
+            <span>Saves</span>
+          </b>
           {AB.map((a, i) => (
-            <Check key={a} l={AB_NAME[i]} n={m.saves?.[a] ?? mod(m.ab[i])} c={fighting} />
+            <Check key={a} l={AB_NAME[i]} n={m.saves?.[a] ?? mod(m.ab[i])} c={fighting} prof={m.saves?.[a] != null} />
           ))}
         </p>
         {m.skills ? (
           <p className="dm-checks">
-            <b>Skills</b>
+            <b>
+              <Ic k="skill" />
+              <span>Skills</span>
+            </b>
             {Object.entries(m.skills).map(([k, v]) => (
-              <Check key={k} l={cap(k.replace(/-/g, ' '))} n={v} c={fighting} />
+              <Check key={k} l={cap(k.replace(/-/g, ' '))} n={v} c={fighting} prof />
             ))}
           </p>
         ) : null}
-        {line('Armor Class', `${m.ac}${m.acNote ? ` (${m.acNote})` : ''}`)}
-        {line('Hit Points', `${m.hp}${m.hpDice ? ` (${m.hpDice})` : ''}`)}
-        {line('Speed', m.speed)}
-        {line('Weak to', m.vuln)}
-        {line('Resists', m.resist)}
-        {line('Immune to', m.immune)}
-        {line('Immune to conditions', m.condImmune)}
-        {line('Senses', m.senses)}
-        {line('Languages', m.lang)}
+        {line('Armor Class', `${m.ac}${m.acNote ? ` (${m.acNote})` : ''}`, 'ac')}
+        {line('Hit Points', `${m.hp}${m.hpDice ? ` (${m.hpDice})` : ''}`, 'hp')}
+        {line('Speed', m.speed, 'speed')}
+        {line('Weak to', m.vuln, 'vuln')}
+        {line('Resists', m.resist, 'resist')}
+        {line('Immune to', m.immune, 'immune')}
+        {line('Immune to conditions', m.condImmune, 'cond')}
+        {line('Senses', m.senses, 'senses')}
+        {line('Languages', m.lang, 'lang')}
         <Section h="Traits" list={m.traits} />
       </div>
     );

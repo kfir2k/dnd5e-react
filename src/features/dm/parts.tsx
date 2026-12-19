@@ -17,6 +17,8 @@ export const view = observable({
   sel: null as string | null,
   /** Narrow screens: the details are raised as a sheet. */
   sheet: false,
+  /** Past the first question (load one, or make a new one): putting a fight together. */
+  building: false,
   adding: false,
   more: false,
   reorder: false,

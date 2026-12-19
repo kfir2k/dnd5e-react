@@ -37,6 +37,8 @@ const openFromPicker = async (page: Page) => {
   await page.click('#charsBtn');
   await page.click('#dmOpen');
   await expect(page.locator('#dmScreen')).toBeVisible();
+  // With no fight waiting, the screen first asks: load one, or make a new one.
+  if (await page.locator('#dmNew').count()) await page.click('#dmNew');
 };
 
 test('opens from an untouched character list and comes back, changing no save', async ({ page }) => {
@@ -70,6 +72,7 @@ test('with several heroes the chosen one and every sheet stay as they were', asy
   const before = await sheets(page);
   await page.click('#dmBtn');
   await expect(page.locator('#dmScreen')).toBeVisible();
+  await page.click('#dmNew');
   const strays = await page.evaluate(() =>
     [...document.querySelectorAll('body > *:not(#root), body > *:not(#root) *')]
       .filter(e => e.checkVisibility() && e.getBoundingClientRect().width > 0)
@@ -192,11 +195,9 @@ test('called-out totals, rolls for monsters, a tie settled by hand, and the end'
 
   await page.click('#dmStart');
   await expect(page.locator('#dmNow')).toHaveText('Dire Wolf A');
-  await page.click('#dmOrderMenu');
   await page.click('#dmEnd');
   await page.click('.ui-dlg-cancel');
   await expect(page.locator('#dmNow')).toBeVisible();
-  await page.click('#dmOrderMenu');
   await page.click('#dmEnd');
   await page.click('.ui-dlg-ok');
   expect(await names(page)).toEqual(['Dante', 'Darcy']);
@@ -291,7 +292,9 @@ test('works offline, and by keyboard alone', async ({ page, context }) => {
   await page.click('#charsBtn');
   await page.locator('#dmOpen').focus();
   await page.keyboard.press('Enter');
-  await page.locator('#dmName').focus();
+  await page.locator('#dmNew').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#dmName')).toBeFocused(); // straight to typing
   await page.keyboard.type('Wight');
   await page.keyboard.press('Tab');
   await page.keyboard.type('15');
@@ -339,6 +342,52 @@ test('two tabs on the DM Screen show the same fight', async ({ page }) => {
   await add(page, 'Dog', '5');
   await expect.poll(() => names(other)).toEqual(['Cat', 'Dog', 'Rat']);
   await other.close();
+});
+
+test('the screen asks first: load a saved encounter or make a new one; a row leaves the list by its own button', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.click('#charsBtn');
+  await page.click('#dmOpen');
+  // Nothing is being built yet, and nothing is saved to load.
+  await expect(page.locator('#dmNew')).toBeVisible();
+  await expect(page.locator('#dmLoad')).toBeDisabled();
+  await expect(page.locator('#dmName')).toBeHidden();
+  await page.click('#dmNew');
+  await add(page, 'Rat', '9');
+  await add(page, 'Bat', '7');
+  await add(page, 'Cat', '5');
+  await page.getByRole('button', { name: 'Take Bat off the list' }).click();
+  expect(await names(page)).toEqual(['Rat', 'Cat']);
+  await page.click('#dmUndo');
+  expect(await names(page)).toEqual(['Rat', 'Bat', 'Cat']);
+  await page.fill('#dmFightName', 'Cellar');
+  await page.click('#dmEncBtn');
+  await page.click('#dmSaveNew');
+  await page.click('#dmEncs .close-x');
+  // With a list waiting, coming back goes straight to it.
+  await page.click('#dmBack');
+  await page.click('#dmOpen');
+  await expect(page.locator('#dmName')).toBeVisible();
+  await page.click('#dmOrderMenu');
+  await page.click('#dmClear');
+  await page.click('.ui-dlg-ok');
+  await page.click('#dmBack');
+  await page.click('#dmOpen');
+  // Empty again: the question, and this time there is something to load.
+  await expect(page.locator('#dmLoad')).toContainText('1 saved encounter');
+  await page.click('#dmLoad');
+  await page.click('#dmEncList [data-load]');
+  expect(await names(page)).toEqual(['Rat', 'Bat', 'Cat']);
+  // Once it runs, the rows keep to the turn: no remove buttons, and End fight is in view and asks first.
+  await page.click('#dmRollAll');
+  await page.click('#dmStart');
+  await expect(page.locator('[data-remove]')).toHaveCount(0);
+  await page.click('#dmEnd');
+  await expect(page.locator('.ui-dlg-ok')).toBeVisible();
+  await page.click('.ui-dlg-cancel');
+  await expect(page.locator('#dmNow')).toBeVisible();
 });
 
 test('search, the keys and the menus reach everything without hunting for it', async ({ page }) => {
@@ -401,7 +450,7 @@ test('search, the keys and the menus reach everything without hunting for it', a
   await expect(page.locator('#dmDetails')).toBeVisible();
   await page.click('#dmOrderMenu');
   await page.click('#dmReorder');
-  await expect(page.locator('#dmEnd')).toHaveCount(0);
+  await expect(page.locator('#dmEnd')).toBeVisible(); // in plain view, not in the menu
   await expect(page.getByRole('button', { name: /^Move Rat (earlier|later)$/ }).first()).toBeVisible();
   await expect(page.locator('#dmNow')).toBeVisible();
 });

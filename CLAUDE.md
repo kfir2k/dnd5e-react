@@ -235,7 +235,9 @@ separate from `fight.active`. Names go through `<Name>`/`<Nm>` (isolated, `trans
 - **Monsters** (`src/data/monsters.ts`, its own lazy chunk) are **generated** by `tools/monsters/build.mjs` from the SRD 5.1
   records in `srd-5.1.json`: all 334. Never edit the output. `--check` compares every number with a second copy of the SRD; a
   difference stops the build until it is looked up and put in `fixes.mjs`, as a correction (`FIXES`, with its reason) or as
-  right as it is (`KNOWN`). Only SRD content (CC BY 4.0, credited under the list) can be shipped. A fight keeps its own copy of
+  right as it is (`KNOWN`). Only SRD content (CC BY 4.0) can be shipped. **Its credit line was taken off the DM Screen on request and is not shown
+  anywhere yet**: CC BY 4.0 requires it, so a credits section (SRD 5.1 by Wizards of the Coast LLC, CC BY 4.0; pictures from
+  dnd5eapi.co) has to exist before this is published. A fight keeps its own copy of
   each stat block (`Fight.stats`, keyed by `Combatant.stat`), so library edits never reach a running fight.
 - **Monster pictures**: `art.mjs` shrinks the originals from dnd5eapi.co into `public/monster-art`; where the head is, is in
   `faces.mjs`. They are not precached: `keepFaces()` fills the `binder-monsters` cache when a DM opens the list.
@@ -266,8 +268,14 @@ separate from `fight.active`. Names go through `<Name>`/`<Nm>` (isolated, `trans
   them in the fight; above the order before the fight, under it once it runs). The window behind the top button
   (`PartyWindow`) is only the session: code, link, QR, and what the players are shown. A linked player's HP is never changed
   here; "Track them here instead" is offered only once their device has left the table.
+- **The first question**: with no fight and an empty list the screen shows only two choices, load a saved encounter or make
+  a new one (`Start` in `DmScreen.tsx`, `view.building`); a list or a fight already there skips it. Before the fight every
+  row has its own remove button; End fight is a button in view and always asks first.
+- **Numbers say what they are** (`StatBlock.tsx`): abilities use the sheet's own glyphs and colours (`AB_ICON`/`AB_COLOR`),
+  `Mod` colours a bonus or penalty beside its sign, a filled dot marks proficiency, `Ic` gives defences and the other lines
+  their icon. Never colour alone: each comes with a sign, a shape or a word.
 - **Fewer buttons in view**: what is needed mid-turn stays a button; the rest goes in a `Menu` (`parts.tsx`: the order's
-  "…" holds Reorder, Save, the log, End fight; the details' "…" holds moving, the stat block, the portrait). A new rare action
+  "…" holds Reorder, Save, the log; the details' "…" holds moving, the stat block, the portrait). A new rare action
   belongs in one of those, not in a new row of buttons. Prefer a button that says what it does over a tick box.
 - **Search** (`Palette.tsx`, Ctrl+K or `/`): one field over the fight, the players waiting, the monsters, saved encounters
   and the things to do. It only finds and opens; add a new command to `commands()` there. Keys `N`/`P`/`U` (next, previous,

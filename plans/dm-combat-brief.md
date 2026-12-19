@@ -53,7 +53,13 @@ Preserve the existing theme, keyboard access, wide mode, mobile support, charact
 - **The party is on the page, inviting is a window:** each player is a tile (connected or not, their own HP, "Add" / "In the
   fight", and a menu for absent). The window behind "Invite players" holds only the code, link, QR and what the players see.
 - **A connected player's HP is theirs.** The DM can take over ("Track them here instead") only after their device has left.
-- **Menus for the rarer things:** End fight, Reorder, Save and the log sit under the order's "…"; moving, the stat block and
+- **Opening the screen** with nothing waiting asks first: load a saved encounter, or create a new one.
+- **End fight** is a button in view and asks before it ends anything. Before the fight, each row has its own remove button.
+- **Signs on the numbers:** ability glyphs and colours from the sheet, green plus / red minus, a filled dot for proficiency,
+  shields for weak / resists / immune.
+- **The SRD credit line is off the DM Screen**, to move to a credits section. Until that exists the licence's attribution is
+  not shown anywhere: it must be there before publishing.
+- **Menus for the rarer things:** Reorder, Save and the log sit under the order's "…"; moving, the stat block and
   the portrait under the details' "…". Defeated, Hide and Remove stay as buttons. Numbers and side fold away during a fight.
 - **Search and keys:** Ctrl+K or `/` searches the fight, the waiting players, the monsters, saved encounters and actions;
   Enter on a monster adds one and stays open for the next. `N` next turn, `P` previous, `U` undo.
@@ -77,7 +83,7 @@ the table can take. Until then the table works as before, the extra stats show a
 ### Checks
 
 - `npm run check`, `npm run i18n` and `npm run build` pass. Unit tests: 236, of which 81 are for the DM Screen.
-- `npm run e2e` passes: 35 tests, of which 19 are for the DM Screen. `e2e/dm-release.spec.ts` runs the P0 release test below
+- `npm run e2e` passes: 36 tests, of which 20 are for the DM Screen. `e2e/dm-release.spec.ts` runs the P0 release test below
   with four player tabs, reads everything sent over the table to make sure no hidden creature is in it, and checks a 1366×768
   laptop and a 390 px phone (nothing off the screen, every control named).
 - The build from before the DM Screen was compared with the new one: with the DM buttons hidden, every tab of the six sample

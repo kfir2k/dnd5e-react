@@ -1,12 +1,13 @@
 import { observer } from 'mobx-react-lite';
+import { gi } from '../../components/common';
 import { type PartyCard, showCode } from '../../party/card';
 import { Invite, TableStart } from '../../party/PartyPanel';
 import { joinTable, PARTY, partyAvailable, retryTable } from '../../party/party';
 import { S } from '../../store/state';
-import { fmt } from '../../util';
 import { type Combatant, removeCombatant } from './fight';
 import { addMember, isLive, memberMore, setAbsent, waiting } from './link';
 import { DmWindow, Menu, Nm, view } from './parts';
+import { Ic, Mod, type StatIcon } from './StatBlock';
 import { DM } from './store';
 
 // ---------- The party, as the DM sees it ----------
@@ -17,9 +18,12 @@ export const PlayerCard = observer(({ c }: { c: Combatant }) => {
   const card = c.card;
   if (!card) return null;
   const more = memberMore(c);
-  const stat = (l: string, v: string | number | null) => (
+  const stat = (l: string, v: string | number | null, k?: StatIcon) => (
     <div>
-      <dt>{l}</dt>
+      <dt>
+        {k ? <Ic k={k} /> : null}
+        <span>{l}</span>
+      </dt>
       <dd className={v === '' || v == null ? 'dm-unk' : 'dm-ltr'}>{v === '' || v == null ? '?' : v}</dd>
     </div>
   );
@@ -30,10 +34,10 @@ export const PlayerCard = observer(({ c }: { c: Combatant }) => {
         {c.member && !isLive(c) ? <span className="dm-flag bad">Out of date</span> : null}
       </p>
       <dl>
-        {stat('AC', card.ac || null)}
+        {stat('AC', card.ac || null, 'ac')}
         {stat('Initiative', card.init)}
-        {stat('Speed', card.speed)}
-        {stat('Perception', card.pp || null)}
+        {stat('Speed', card.speed, 'speed')}
+        {stat('Perception', card.pp || null, 'senses')}
         {stat('Insight', card.pi || null)}
         {stat('Investigation', card.pv || null)}
         {stat('Darkvision', more ? more.dv || '—' : null)}
@@ -41,15 +45,23 @@ export const PlayerCard = observer(({ c }: { c: Combatant }) => {
         {more?.stress ? stat('Stress', more.stress) : null}
       </dl>
       <p className="dm-checks">
-        <b>Saves</b>
+        <b>
+          {gi('sp-save.svg', 'dm-hic')}
+          <span>Saves</span>
+        </b>
         {more?.saves.length ? (
-          AB.map((a, i) => <span key={a}>{`${a} ${fmt(more.saves[i])}`}</span>)
+          AB.map((a, i) => (
+            <span key={a} className="dm-chk still">
+              <span>{a}</span> <Mod n={more.saves[i]} />
+            </span>
+          ))
         ) : (
           <span className="dm-unk">not shared</span>
         )}
       </p>
       {more?.resist ? (
-        <p className="dm-checks">
+        <p className="dm-checks dm-stline resist">
+          <Ic k="resist" />
           <b>Resists</b>
           <span translate="no">{more.resist}</span>
         </p>

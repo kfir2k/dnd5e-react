@@ -293,16 +293,6 @@ export const Finder = observer(() => {
               : 'No monster matches. Try another word, or make your own.'}
         </p>
       ) : null}
-      <p className="dm-credit">
-        {'From the System Reference Document 5.1 by Wizards of the Coast LLC, '}
-        <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">
-          CC BY 4.0
-        </a>
-        {'. Pictures: '}
-        <a href="https://www.dnd5eapi.co" target="_blank" rel="noopener">
-          D&D 5e API
-        </a>
-      </p>
     </div>
   );
 });

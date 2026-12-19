@@ -27,6 +27,7 @@ import {
   nextTurn,
   parseNum,
   prevTurn,
+  removeCombatant,
   rollMissing,
   SIDES,
   setInit,
@@ -44,7 +45,7 @@ import { closeDm } from './open';
 import { SearchWindow } from './Palette';
 import { PartyStatus, PartyWindow, Roster } from './Party';
 import { DmWindow, dropPics, focusSoon, HpBar, HpText, LogText, Menu, Name, Nm, Portrait, view } from './parts';
-import { DM, saveDm } from './store';
+import { DM, LIB, saveDm } from './store';
 
 // ---------- DM Screen ----------
 // One page for the whole of a fight. Before it starts: names and initiative. While it runs: the turn bar (who is
@@ -351,6 +352,22 @@ const Row = observer(
             🎲
           </button>
         ) : null}
+        {f.started ? null : (
+          <button
+            type="button"
+            className="dm-x dm-rm"
+            data-remove={c.id}
+            aria-label={`Take ${label(c)} off the list`}
+            title="Undo brings them back"
+            onClick={() => {
+              if (view.sel === c.id) view.sel = null;
+              removeCombatant(c.id);
+              focusSoon('#dmName', '#dmUndo');
+            }}
+          >
+            <LineIcon d="M6 6l12 12M18 6L6 18" size={15} />
+          </button>
+        )}
         {f.list.length > 1 ? (
           <span className="dm-grip" title="Drag to change the order" aria-hidden="true">
             <svg viewBox="0 0 10 18" width="10" height="18" fill="currentColor" aria-hidden="true">
@@ -407,6 +424,12 @@ const Order = observer(({ f, narrow }: { f: Fight; narrow: boolean }) => {
             + Add
           </button>
         ) : null}
+        {f.started ? (
+          // In plain view, and it asks before it ends anything.
+          <button type="button" className="dm-btn sm danger" id="dmEnd" onClick={askEnd}>
+            End fight
+          </button>
+        ) : null}
         <Menu
           id="dmOrderMenu"
           label="More for this fight"
@@ -433,9 +456,7 @@ const Order = observer(({ f, narrow }: { f: Fight; narrow: boolean }) => {
                 view.log = !view.log;
               },
             },
-            f.started
-              ? { id: 'dmEnd', label: 'End fight', danger: true, onPick: askEnd }
-              : !!f.list.length && { id: 'dmClear', label: 'Clear the list', danger: true, onPick: askClear },
+            !f.started && !!f.list.length && { id: 'dmClear', label: 'Clear the list', danger: true, onPick: askClear },
           ]}
         />
       </div>
@@ -692,6 +713,53 @@ const Notices = observer(() => (
   </>
 ));
 
+/** The first thing on the screen: nothing is being built until the DM says which way to go. */
+const Start = observer(() => {
+  const n = LIB.encounters.length;
+  return (
+    <section className="dm-start" id="dmStartScreen" aria-labelledby="dmStartH">
+      <h2 id="dmStartH">What are you running?</h2>
+      <div className="dm-choices">
+        <button
+          type="button"
+          className="dm-choice"
+          id="dmLoad"
+          disabled={!n}
+          onClick={() => {
+            view.encounters = true;
+          }}
+        >
+          <LineIcon
+            d="M4 7a2 2 0 012-2h4l2 2.5h6a2 2 0 012 2V17a2 2 0 01-2 2H6a2 2 0 01-2-2zM12 10.5v5M9.5 13.5L12 16l2.5-2.5"
+            size={34}
+          />
+          <b>Load a saved encounter</b>
+          <small>
+            {n === 0
+              ? 'Nothing saved yet. Put a fight together, then save it to use again.'
+              : n === 1
+                ? '1 saved encounter, ready to run again'
+                : `${n} saved encounters, ready to run again`}
+          </small>
+        </button>
+        <button
+          type="button"
+          className="dm-choice"
+          id="dmNew"
+          onClick={() => {
+            view.building = true;
+            if (matchMedia('(pointer:fine)').matches) focusSoon('#dmName');
+          }}
+        >
+          <LineIcon d="M12 5v14M5 12h14M12 21a9 9 0 100-18 9 9 0 000 18z" size={34} />
+          <b>Create a new encounter</b>
+          <small>Add the party and the monsters, then roll initiative.</small>
+        </button>
+      </div>
+    </section>
+  );
+});
+
 /** Shown until the first name is added, so just opening the workspace stores nothing. */
 const EMPTY = newFight();
 
@@ -702,6 +770,7 @@ export const DmScreen = observer(() => {
     document.title = "DM Screen — Hero's Codex";
     scrollTo(0, 0);
     title.current?.focus({ preventScroll: true });
+    view.building = false; // every visit starts with the question, unless a fight is already there
   }, []);
   useEffect(() => {
     // By the key's place on the keyboard, so they work with a Hebrew layout too.
@@ -725,6 +794,7 @@ export const DmScreen = observer(() => {
   }, []);
   const f = DM.fight ?? EMPTY;
   const shown = byId(view.sel) ?? (f.started ? byId(f.active) : null);
+  const asking = !f.started && !f.list.length && !view.building;
   return (
     <div className={`dm${f.started ? ' live' : ''}`} id="dmScreen">
       <div className="dm-scene" aria-hidden="true" />
@@ -791,7 +861,8 @@ export const DmScreen = observer(() => {
         <Notices />
         {f.started ? <TurnBar f={f} narrow={narrow} /> : f.list.length ? <PrepBar f={f} /> : null}
         <Asks f={f} />
-        <div className="dm-cols">
+        {asking ? <Start /> : null}
+        <div className="dm-cols" hidden={asking}>
           <div className="dm-col">
             {/* First who is playing tonight; once the fight runs, the order comes first. */}
             {f.started ? null : <Roster narrow={narrow} />}

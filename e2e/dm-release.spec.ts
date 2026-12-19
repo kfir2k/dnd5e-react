@@ -23,6 +23,9 @@ const openDm = async (page: Page) => {
   await page.goto('/');
   await page.click('#charsBtn');
   await page.click('#dmOpen');
+  await expect(page.locator('#dmScreen')).toBeVisible();
+  // With no fight waiting, the screen first asks: load one, or make a new one.
+  if (await page.locator('#dmNew').count()) await page.click('#dmNew');
 };
 const local = (ctx: BrowserContext) =>
   ctx.addInitScript(() => {
@@ -77,6 +80,7 @@ test('monsters: search, preview, add, change, and the way out when the list will
   await expect(page.locator('#dmMonErr')).toBeVisible();
   await ctx.unroute(/assets\/monsters/);
   await page.reload();
+  await page.click('#dmNew'); // still nothing on the list: the question again
   await page.click('#dmByMonster');
   await expect(page.locator('#dmMons li')).toHaveCount(334);
   await expect(page.locator('#dmFound')).toHaveText('334 monsters');
@@ -536,7 +540,6 @@ test('a player sees the DM’s round and the effects on them, and not the secret
   await expect(strip.locator('b').first()).toHaveText('2');
   await page.reload();
   await expect(strip.locator('b').first()).toHaveText('2');
-  await page.click('#dmOrderMenu');
   await page.click('#dmEnd');
   await page.click('.ui-dlg-ok');
   await expect(strip).toHaveCount(0);

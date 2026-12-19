@@ -2491,3 +2491,20 @@ I18N_HE_RX.push(
   [/^Table (\S+): code, link and QR$/,m=>`שולחן ${m[1]}: קוד, קישור ו-QR`],
   [/^Yours: (\d+)$/,m=>`שלך: ${m[1]}`],
 );
+
+// ---------- DM Screen: the first question, a row's own remove button, signs on the numbers ----------
+Object.assign(I18N_HE,{
+  'What are you running?':'מה מריצים?',
+  'Load a saved encounter':'טעינת מפגש שמור',
+  'Create a new encounter':'יצירת מפגש חדש',
+  'Nothing saved yet. Put a fight together, then save it to use again.':'עוד לא נשמר דבר. מרכיבים קרב, ואז שומרים אותו לשימוש חוזר.',
+  '1 saved encounter, ready to run again':'מפגש שמור אחד, מוכן להרצה חוזרת',
+  'Add the party and the monsters, then roll initiative.':'מוסיפים את החבורה ואת המפלצות, ואז מטילים יוזמה.',
+  'Undo brings them back':'הכפתור "ביטול" מחזיר אותם',
+  'proficient':'מיומן',
+  'Proficient. Roll it: the result goes in the log':'מיומן. הטלה: התוצאה נכנסת ליומן',
+});
+I18N_HE_RX.push(
+  [/^(\d+) saved encounters, ready to run again$/,m=>`${m[1]} מפגשים שמורים, מוכנים להרצה חוזרת`],
+  [/^Take (.+) off the list$/,m=>`הסרת ${m[1]} מהרשימה`],
+);

@@ -66,6 +66,7 @@ function commands(f: Fight | null): Hit[] {
     runInAction(() => {
       view.finder = finder;
       view.adding = true;
+      view.building = true;
       focusSoon(finder ? '#dmMq' : '#dmName');
     });
   add('Add someone by name', adding(false));
