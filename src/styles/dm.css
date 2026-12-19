@@ -782,7 +782,11 @@ button.dm-pl:hover .dm-nm{color:var(--gold-lt)}
 .dm-seg.sm{margin:0}
 .dm-seg.sm button{min-height:30px;padding:0 13px;font-size:.97rem}
 .dm-add-more .dm-seg{grid-column:1/-1;justify-self:start}
-.dm-quickadd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+/* One line, always, and only whole chips: one that does not fit wraps to a second row, which is out of sight. The rest are in
+   the list below, favourites first. */
+.dm-quickadd{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:8px 6px;margin-top:8px;padding-block:2px;height:40px;overflow:hidden}
+.dm-quickadd>*{flex:none}
+.dm-quickadd button{white-space:nowrap}
 .dm-quickadd small{color:#bda97f;font-size:.88rem;margin-inline-end:4px}
 .dm-quickadd button{
   display:inline-flex;align-items:center;gap:7px;min-height:36px;padding-block:2px;padding-inline:3px 11px;cursor:pointer;
@@ -827,6 +831,7 @@ button.dm-pl:hover .dm-nm{color:var(--gold-lt)}
   .dm-now>.dm-pic{display:none}
   .dm-keys dd{font-size:1rem}
   .dm-menu-pop button{min-height:46px}
+  .dm-quickadd{height:44px}
   .dm-quickadd button{min-height:40px}
 }
 
