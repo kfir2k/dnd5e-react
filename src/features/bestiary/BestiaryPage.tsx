@@ -2,7 +2,8 @@ import { observable, runInAction, toJS } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useEscape } from '../../components/common';
+import { pick } from '../../app/look';
+import { LineIcon, useEscape } from '../../components/common';
 import { dialogOpen, uiAlert, uiConfirm } from '../../components/dialogs';
 import { Area, Field } from '../../components/fields';
 import { MEDIA, readImage } from '../../store/media';
@@ -119,6 +120,12 @@ function useBeastImage(b: Beast): string {
 }
 
 // ---- The gallery ----
+// A clawed print and a head-and-shoulders, for entries without a picture.
+const KIND_ICON = {
+  monster:
+    'M12 11c-3 0-5.5 2.6-5.5 5.4 0 2 1.4 3.1 3 3.1 1 0 1.6-.5 2.5-.5s1.5.5 2.5.5c1.6 0 3-1.1 3-3.1C17.5 13.6 15 11 12 11zM5.5 12.5C4 11.5 3.5 9.5 4 7.5c1.5 1 2.3 3 1.5 5zM9 9C7.8 7.5 7.8 5 9 3c1.3 2 1.4 4.5 0 6zM15 9c1.2-1.5 1.2-4 0-6-1.3 2-1.4 4.5 0 6zM18.5 12.5c1.5-1 2-3 1.5-5-1.5 1-2.3 3-1.5 5z',
+  person: 'M12 12a4.2 4.2 0 100-8.4 4.2 4.2 0 000 8.4zM4 21c0-4.2 3.8-6.3 8-6.3s8 2.1 8 6.3',
+};
 const statText = (b: Beast, k: string) => {
   const v = String(b.stats[k] || '').trim();
   return v ? (b.sure[k] ? '' : '≈') + v : '';
@@ -144,7 +151,10 @@ const Card = observer(({ b }: { b: Beast }) => {
         style={url ? { backgroundImage: cssUrl(url) } : undefined}
       >
         <span className="bs-card-glyph" aria-hidden="true">
-          {b.kind === 'person' ? '👤' : '🐉'}
+          {pick(
+            <LineIcon size={72} d={KIND_ICON[b.kind === 'person' ? 'person' : 'monster']} />,
+            b.kind === 'person' ? '👤' : '🐉',
+          )}
         </span>
       </span>
       {b.defeated ? <span className="bs-card-flag">Defeated</span> : null}
@@ -276,7 +286,15 @@ export const BestiaryPage = observer(() => {
           rows.map(b => <Card key={b.id} b={b} />)
         ) : (
           <div className="bs-none">
-            <span className="bs-none-mark">{n ? '🔍' : '🐉'}</span>
+            <span className="bs-none-mark">
+              {pick(
+                <LineIcon
+                  size={48}
+                  d={n ? 'M10.5 4a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM15.5 15.5L20.5 20.5' : KIND_ICON.monster}
+                />,
+                n ? '🔍' : '🐉',
+              )}
+            </span>
             <p>
               {n
                 ? 'Nothing here matches your search.'

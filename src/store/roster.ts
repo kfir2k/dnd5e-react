@@ -152,6 +152,8 @@ export function load() {
 export function resetView() {
   ui.ckUndo = null;
   ui.ckOpenKey = null;
+  ui.spentTurn.clear();
+  ui.laneAt = {};
   ui.ckPlanRename = false;
   ui.ckPlanOpen.clear();
   ui.ckStateOpen.clear();

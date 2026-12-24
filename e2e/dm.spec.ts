@@ -34,6 +34,9 @@ const sheets = (page: Page) =>
       .map(k => `${k}=${localStorage.getItem(k)}`),
   );
 const openFromPicker = async (page: Page) => {
+  await page.waitForSelector('#charsBtn', { state: 'attached' });
+  // On a phone or an upright tablet the tools are behind the hero bar's chevron.
+  if (await page.locator('#heroMore').isVisible()) await page.click('#heroMore');
   await page.click('#charsBtn');
   await page.click('#dmOpen');
   await expect(page.locator('#dmScreen')).toBeVisible();
@@ -43,6 +46,9 @@ const openFromPicker = async (page: Page) => {
 
 test('opens from an untouched character list and comes back, changing no save', async ({ page }) => {
   await page.goto('/');
+  await page.waitForSelector('#charsBtn', { state: 'attached' });
+  // On a phone or an upright tablet the tools are behind the hero bar's chevron.
+  if (await page.locator('#heroMore').isVisible()) await page.click('#heroMore');
   await page.click('#charsBtn');
   const before = await sheets(page);
   await page.click('#dmOpen');
@@ -64,6 +70,9 @@ test('opens from an untouched character list and comes back, changing no save', 
 test('with several heroes the chosen one and every sheet stay as they were', async ({ page }) => {
   await page.goto('/');
   await page.fill('#charNameHeader', 'First');
+  await page.waitForSelector('#charsBtn', { state: 'attached' });
+  // On a phone or an upright tablet the tools are behind the hero bar's chevron.
+  if (await page.locator('#heroMore').isVisible()) await page.click('#heroMore');
   await page.click('#charsBtn');
   await page.click('.cs-new >> nth=0');
   await page.fill('#charNameHeader', 'Second');
@@ -289,6 +298,9 @@ test('works offline, and by keyboard alone', async ({ page, context }) => {
   await page.reload();
   await context.setOffline(true);
   await page.reload();
+  await page.waitForSelector('#charsBtn', { state: 'attached' });
+  // On a phone or an upright tablet the tools are behind the hero bar's chevron.
+  if (await page.locator('#heroMore').isVisible()) await page.click('#heroMore');
   await page.click('#charsBtn');
   await page.locator('#dmOpen').focus();
   await page.keyboard.press('Enter');
@@ -348,6 +360,9 @@ test('the screen asks first: load a saved encounter or make a new one; a row lea
   page,
 }) => {
   await page.goto('/');
+  await page.waitForSelector('#charsBtn', { state: 'attached' });
+  // On a phone or an upright tablet the tools are behind the hero bar's chevron.
+  if (await page.locator('#heroMore').isVisible()) await page.click('#heroMore');
   await page.click('#charsBtn');
   await page.click('#dmOpen');
   // Nothing is being built yet, and nothing is saved to load.

@@ -1,0 +1,1800 @@
+/* Combat in the new design: the battle board, the turn plan above it and the card drawn from it. Loads after redesign.css.
+   - A lane is one part of the turn. The stone over it is whole while that part is still yours; what is lit can be used.
+   - A row says three things in three fixed places: name, how it lands, what it does. Rows are ruled, never boxed.
+   - Everything set rather than used (pins, lanes, conditions, plans) stays on the card or behind a button.
+   - --ec is the lane's colour for words and lines, --st the stone's own, --el a thing's element. */
+
+.ln-action {
+  --ec: var(--green);
+  --ec-lt: var(--green-lt);
+  --st: var(--st-action);
+}
+.ln-bonus {
+  --ec: var(--amber);
+  --ec-lt: color-mix(in oklab, var(--amber) 72%, var(--bright));
+  --st: var(--st-bonus);
+}
+.ln-reaction {
+  --ec: var(--red);
+  --ec-lt: var(--red-lt);
+  --st: var(--st-reaction);
+}
+.ln-item {
+  --ec: var(--teal);
+  --ec-lt: var(--teal-lt);
+  --st: var(--teal);
+}
+.ln-other,
+.ln-more {
+  --ec: var(--blue);
+  --ec-lt: var(--blue-lt);
+  --st: var(--blue);
+}
+:is(.lane, .dcard) {
+  --el: var(--ec-lt);
+}
+:is(.lane, .dcard) [data-el],
+.dcard[data-el] {
+  --el: color-mix(in srgb, var(--el-data), var(--text) var(--tint));
+}
+
+/* ==================== the stones ==================== */
+.stone {
+  position: relative;
+  display: grid;
+  width: 64px;
+  height: 64px;
+}
+.stone svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* the glow it stands in */
+.stone::before {
+  content: '';
+  position: absolute;
+  inset: -34%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--st) 62%, transparent), transparent);
+  transition: opacity 0.5s ease;
+}
+/* the setting, which stays when the stone is gone */
+.st-rim {
+  fill: color-mix(in srgb, var(--gem-lo) 62%, var(--panel));
+  stroke: var(--gold);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.st-f {
+  fill: color-mix(in oklab, var(--st), var(--gem-lo) var(--l));
+  stroke: color-mix(in oklab, var(--st), var(--gem-hi) 34%);
+  stroke-width: 0.5;
+  transition:
+    transform 0.55s cubic-bezier(0.2, 0.85, 0.3, 1),
+    opacity 0.35s ease-out;
+}
+.st-f.up {
+  fill: color-mix(in oklab, var(--st), var(--gem-hi) var(--l));
+}
+.stone.spent::before {
+  opacity: 0;
+}
+.stone.spent .st-rim {
+  stroke: var(--faint);
+}
+.stone.spent .st-f {
+  opacity: 0;
+  transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.5);
+}
+/* a new turn: they come back one after another */
+.st-bonus .st-f {
+  transition-delay: 0.09s;
+}
+.st-reaction .st-f {
+  transition-delay: 0.18s;
+}
+.stone.spent .st-f {
+  transition-delay: 0s;
+}
+
+/* the same shapes, flat */
+.bmark {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.bmark svg {
+  width: 100%;
+  height: 100%;
+}
+.bmark path {
+  fill: var(--ec);
+}
+.bmark b {
+  position: absolute;
+  color: var(--panel);
+  font: 800 0.95rem/1 var(--f-ui);
+}
+
+/* ==================== keys ==================== */
+.bkey {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--border-lt);
+  border-radius: 12px;
+  background: var(--panel2);
+  color: var(--text);
+  font: 700 1.05rem/1.1 var(--f-ui);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.bkey:hover {
+  border-color: var(--gold);
+}
+.bkey:active {
+  transform: scale(0.97);
+}
+.bkey.go {
+  border-color: var(--gold-lt);
+  background: var(--gold);
+  color: var(--ink);
+}
+.bkey.go:hover {
+  background: var(--gold-lt);
+}
+.bkey small {
+  font: 500 0.9rem/1 var(--f-ui);
+}
+.bkey:disabled {
+  border-color: var(--border);
+  background: var(--panel2);
+  color: var(--faint);
+  cursor: default;
+}
+
+#page-combat {
+  background-image: none;
+
+  & .cbt {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    min-width: 0;
+  }
+  & .mut-station:empty {
+    display: none;
+  }
+
+  /* ==================== the fight ==================== */
+  & .bb-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  & .enc-bar {
+    flex: 0 1 auto;
+    margin: 0;
+  }
+  & .enc-bar.on {
+    display: flex;
+    flex: 1 1 520px;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  & .enc-bar.on .enc-row {
+    display: contents;
+  }
+  & .enc-bar.off .enc-row {
+    gap: 8px 12px;
+  }
+  & .enc-round {
+    padding: 0 4px;
+    color: var(--title);
+    font: 600 1.8rem/1 var(--f-display);
+    text-shadow: 0 1px 10px var(--bg);
+  }
+  & .enc-init {
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--panel-fill);
+    color: var(--soft);
+    font-size: 0.95rem;
+  }
+  & :is(.enc-bar .ck-tbtn, .bnew, .bsearch) {
+    min-height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--border-lt);
+    color: var(--text);
+    font: 700 1.05rem/1 var(--f-ui);
+  }
+  & :is(.enc-bar .ck-tbtn, .bnew):hover {
+    background: var(--panel2);
+  }
+  & :is(.enc-bar .enc-turn, .enc-bar .enc-go, .bnew) {
+    background: var(--gold);
+    box-shadow: 0 6px 20px -8px var(--gold);
+    color: var(--ink);
+  }
+  & :is(.enc-bar .enc-turn, .enc-bar .enc-go, .bnew):hover {
+    background: var(--gold-lt);
+    color: var(--ink);
+  }
+  & .enc-typed {
+    height: 44px;
+    border-radius: 12px;
+  }
+  & :is(.enc-or, .enc-note) {
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--panel-fill);
+    font-size: 0.95rem;
+  }
+  /* the round is already called and written large; what is left to say is what ended, and Undo */
+  & .enc-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+  }
+  & .enc-note:not(:has(.enc-undo)),
+  & .enc-note > span:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  & .enc-undo {
+    min-height: 32px;
+    font: 700 0.95rem/1 var(--f-ui);
+  }
+  & .enc-timers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+  }
+  & .enc-timer {
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--panel);
+    font-size: 0.95rem;
+  }
+  & .bsearch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 1 230px;
+    min-width: 0;
+    margin-inline-start: auto;
+    padding: 0 14px;
+    color: var(--muted);
+    cursor: text;
+  }
+  & .bsearch input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--text);
+    font: 500 1rem/1 var(--f-ui);
+  }
+  & .bsearch:focus-within {
+    box-shadow: inset 0 0 0 2px var(--gold);
+  }
+
+  /* what is switched on, spelled out */
+  & .ck-onlist {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 8px;
+    margin: 0;
+  }
+  & .ck-on-item {
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--ember) 24%, var(--panel)), var(--panel));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ember) 45%, transparent);
+  }
+  & .ck-on-name {
+    font: 700 1.05rem/1.2 var(--f-ui);
+  }
+  & .ck-on-off {
+    min-height: 36px;
+    padding: 0 14px;
+  }
+  & .ck-on-off {
+    margin-inline-start: auto;
+  }
+  /* one line that wraps, not a column of bullets */
+  & .ck-on-fx {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+    margin: 4px 0 0;
+    padding: 0;
+    font-size: 1rem;
+    list-style: none;
+  }
+  & .ck-on-fx li {
+    position: relative;
+    padding-inline-start: 14px;
+  }
+  & .ck-on-fx li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0.5em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ember);
+  }
+  & .ck-on-fx li.side::before {
+    background: var(--red-lt);
+  }
+
+  /* ==================== the plan: a chain ==================== */
+  & .plan {
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--panel-fill);
+    box-shadow: var(--panel-edge);
+  }
+  & .plan.making {
+    position: sticky;
+    top: calc(var(--nav-h, 0px) + 8px);
+    z-index: 6;
+    background: var(--panel);
+    box-shadow:
+      inset 0 0 0 2px var(--gold),
+      0 18px 40px -18px var(--shadow);
+  }
+  & .pl-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  & .pl-top h2 {
+    margin: 0;
+    color: var(--title);
+    font: 600 1.35rem/1.1 var(--f-display);
+  }
+  & .pl-say {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+  & .pl-say .thin {
+    display: none;
+  }
+  & .making > .pl-say {
+    margin-top: 8px;
+  }
+  & :is(.pl-sel, .pl-name) {
+    width: auto;
+    max-width: 210px;
+    min-height: 40px;
+    border: 1px solid var(--border-lt);
+    border-radius: 10px;
+    background-color: transparent;
+    color: var(--text);
+    font: 600 1rem/1.2 var(--f-ui);
+  }
+  & .pl-name {
+    padding: 0 12px;
+  }
+  & .pl-tools {
+    display: flex;
+    gap: 2px;
+  }
+  & .pl-tools button {
+    display: grid;
+    place-items: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--soft);
+    font: 600 1rem/1 var(--f-ui);
+    cursor: pointer;
+  }
+  & .pl-tools button:is(:hover, .on) {
+    background: var(--panel3);
+    color: var(--text);
+  }
+  & .pl-do {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-inline-start: auto;
+  }
+  & .pl-do .bkey {
+    min-height: 40px;
+    font-size: 1rem;
+  }
+  & .pl-chain {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin: 10px 0 2px;
+    padding: 0;
+    list-style: none;
+  }
+  & .pl-chain li {
+    position: relative;
+    display: flex;
+    max-width: 100%;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--ec) 13%, var(--panel2));
+  }
+  /* the link to the next one */
+  & .pl-chain li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(100% + 3px);
+    top: calc(50% - 1px);
+    width: 16px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--border-lt);
+  }
+  & .making .pl-chain li {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  & .pl-chain li.held {
+    z-index: 2;
+    cursor: grabbing;
+    pointer-events: none;
+    box-shadow: 0 14px 30px -10px var(--shadow);
+  }
+  & .pl-chain li.held::after {
+    content: none;
+  }
+  & .pl-chain li.drop {
+    outline: 2px dashed var(--gold);
+    outline-offset: 3px;
+  }
+  & .pl-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 6px 14px 6px 8px;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: var(--text);
+    font: 600 1.05rem/1.2 var(--f-ui);
+    text-align: start;
+    cursor: inherit;
+  }
+  &:dir(rtl) .pl-step {
+    padding: 6px 8px 6px 14px;
+  }
+  & .plan:not(.making) .pl-step {
+    cursor: pointer;
+  }
+  & .plan:not(.making) .pl-step:hover {
+    background: color-mix(in srgb, var(--ec) 16%, transparent);
+  }
+  & .pl-step .bmark {
+    width: 34px;
+    height: 34px;
+  }
+  /* a triangle's middle is below the middle of its box */
+  & .pl-step .m-bonus b {
+    top: 14px;
+  }
+  & .pl-t {
+    display: grid;
+    min-width: 0;
+  }
+  & .pl-t small {
+    overflow: hidden;
+    max-width: 240px;
+    color: var(--muted);
+    font: 400 0.9rem/1.25 var(--f-ui);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .gone .pl-n {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+  & .pl-x {
+    width: 40px;
+    margin-inline-start: -8px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  & .pl-x:hover {
+    color: var(--red-lt);
+  }
+
+  /* ==================== the board ==================== */
+  & .bb {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    margin-top: 14px;
+  }
+  & .btabs {
+    display: none;
+  }
+  & .bside {
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+    min-width: 0;
+  }
+  & .lane {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    padding: 0 16px 10px;
+    border-radius: var(--panel-r);
+    background: var(--rivets), var(--panel-fill);
+    box-shadow: var(--panel-edge);
+  }
+  /* the light of its stone, and the edge it catches */
+  & .lane::before,
+  & .lane::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    transition: opacity 0.7s ease;
+  }
+  & .lane::before {
+    inset: 0;
+    background: radial-gradient(
+      ellipse min(560px, 130%) 340px at var(--gx) 0,
+      color-mix(in srgb, var(--st) 34%, transparent),
+      color-mix(in srgb, var(--st) 9%, transparent) 55%,
+      transparent
+    );
+  }
+  & .lane::after {
+    inset: 0;
+    padding: 1.5px;
+    background: radial-gradient(ellipse 420px 300px at var(--gx) 0, var(--st), transparent);
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  & .lane {
+    --gx: 48px;
+  }
+  &:dir(rtl) .lane {
+    --gx: calc(100% - 48px);
+  }
+  & .lane.spent::before,
+  & .lane.spent::after,
+  & .ln-more::before,
+  & .ln-more::after {
+    opacity: 0;
+  }
+  & .lane > h2 {
+    margin: 0;
+  }
+  & .lane-h {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: 14px;
+    width: 100%;
+    min-height: 66px;
+    padding: 6px 0 2px;
+    border: 0;
+    background: none;
+    color: var(--title);
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  & .lane-h .stone {
+    grid-row: 1 / 3;
+    margin-top: -24px;
+  }
+  & .lane-n {
+    font: 600 1.75rem/1 var(--f-display);
+  }
+  & .lane-s {
+    color: var(--ec-lt);
+    font: 500 0.95rem/1.3 var(--f-ui);
+  }
+  & .spent :is(.lane-n, .lane-s) {
+    color: var(--muted);
+  }
+  & .lane-b {
+    container: lane / inline-size;
+  }
+  & .lane-sm {
+    margin: 0 0 2px;
+    padding-top: 14px;
+    color: var(--title);
+    font: 600 1.35rem/1.1 var(--f-display);
+  }
+
+  /* ---------- the index of a crowded lane ---------- */
+  & .bindex span {
+    display: flex;
+    flex-wrap: inherit;
+    gap: 2px;
+  }
+  & .bindex {
+    position: sticky;
+    top: var(--nav-h, 0px);
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin: 10px -8px 0;
+    padding: 6px 4px;
+    border-radius: 12px;
+    background: var(--panel);
+  }
+  & .bindex button {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--soft);
+    font: 700 1rem/1 var(--f-ui);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  & .bindex button:hover {
+    background: color-mix(in srgb, var(--ec) 18%, transparent);
+    color: var(--text);
+  }
+  & .bindex button.none {
+    color: var(--faint);
+  }
+  & .bindex button.on {
+    background: color-mix(in srgb, var(--ec) 24%, var(--panel));
+    box-shadow: inset 0 0 0 1.5px var(--ec);
+    color: var(--ec-lt);
+  }
+  & .spent .bindex button.on {
+    box-shadow: inset 0 0 0 1.5px var(--faint);
+    color: var(--muted);
+  }
+
+  /* ---------- groups and rows ---------- */
+  & .bgroup {
+    margin-top: 14px;
+  }
+  & .ln-more .bgroup:first-of-type {
+    margin-top: 6px;
+  }
+  & .bgroup h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    min-height: 28px;
+    margin: 0;
+    color: var(--ec-lt);
+    font: 700 1rem/1.2 var(--f-ui);
+  }
+  & .spent .bgroup h3 {
+    color: var(--muted);
+  }
+  & .bslots {
+    gap: 12px;
+    padding-inline: 4px;
+  }
+  /* a slot is a diamond wherever it is; the finger gets more room than the eye */
+  & .bslots .pip {
+    width: 14px;
+    height: 14px;
+    min-width: 0;
+    border: 1.5px solid var(--blue);
+    border-radius: 2px;
+    background: var(--blue);
+    transform: rotate(45deg);
+  }
+  & .bslots .pip::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    transform: rotate(-45deg);
+  }
+  & .bslots .pip.used {
+    border-color: var(--faint);
+    background: none;
+  }
+  & .bslots .pip.pact:not(.used) {
+    border-color: var(--violet-lt);
+    background: var(--violet-lt);
+  }
+  & .brows {
+    display: grid;
+    column-gap: 28px;
+  }
+  @container lane (min-width: 530px) {
+    & .brows {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container lane (min-width: 900px) {
+    & .brows {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  & .brow {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 56px;
+    padding: 6px 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: none;
+    color: var(--text);
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  & .bic {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--el) 16%, transparent);
+    color: var(--el);
+    transition:
+      background 0.15s ease,
+      transform 0.15s ease;
+  }
+  & .bic .gi {
+    width: 22px;
+    height: 22px;
+  }
+  & .bic svg {
+    width: 21px;
+    height: 21px;
+  }
+  & .brow:hover .bic {
+    background: color-mix(in srgb, var(--el) 34%, transparent);
+    transform: scale(1.08);
+  }
+  & .brow:hover .bn {
+    color: var(--bright);
+  }
+  & .btx {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+  & .bn {
+    display: -webkit-box;
+    overflow: hidden;
+    font: 700 1.08rem/1.2 var(--f-ui);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  & .bn i {
+    margin-inline-start: 6px;
+    color: var(--ec-lt);
+    font-style: normal;
+  }
+  & .bhow {
+    color: var(--muted);
+    font: 400 0.95rem/1.25 var(--f-ui);
+  }
+  & .bhow b {
+    color: var(--soft);
+    font-weight: 700;
+  }
+  & .bh + .bh::before {
+    content: '·';
+    margin-inline: 5px;
+  }
+  /* words from the sheet, cut to one line; the card has all of them */
+  & :is(.k-ft, .k-it, .k-cc) .bhow {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .bconc {
+    display: inline-block;
+    color: var(--violet-lt);
+    vertical-align: -2px;
+  }
+  & .bdoes {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    color: var(--el);
+    font: 800 1.2rem/1 var(--f-ui);
+  }
+  & .bdoes > b {
+    direction: ltr;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  & .bpips {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 5px;
+  }
+  & .bpips i {
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  & .bpips i.used {
+    border-color: var(--faint);
+    background: none;
+  }
+  & .bstate {
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--panel3);
+    color: var(--muted);
+    font: 700 0.9rem/1 var(--f-ui);
+  }
+  & .bstate.on {
+    background: var(--ember);
+    color: var(--ink);
+  }
+  & .lit .bic {
+    background: var(--ember);
+    color: var(--ink);
+  }
+  /* nothing left to do it with */
+  & .dry :is(.bn, .bdoes, .bhow b) {
+    color: var(--faint);
+  }
+  & .dry .bic {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--border-lt);
+    color: var(--faint);
+  }
+  /* its stone is gone: still there to read, no longer lit */
+  & .spent :is(.bn, .bdoes, .bn i, .bhow b) {
+    color: var(--muted);
+  }
+  & .spent .brow:not(.lit) .bic {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--border-lt);
+    color: var(--muted);
+  }
+  /* making a plan: every row is something to add */
+  & .bb .brow .bic.add {
+    background: var(--gold);
+    box-shadow: none;
+    color: var(--ink);
+  }
+  & .adding .brow:active .bic.add {
+    transform: scale(1.25);
+  }
+
+  /* ---------- the quiet words at a lane's foot ---------- */
+  & .bnone {
+    margin: 8px 0 4px;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+  & :is(.moves, .btools, .bchips) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 0;
+  }
+  & .moves {
+    margin-top: 12px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  & .moves > span {
+    margin-inline-end: 6px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  & .btools {
+    margin-top: 2px;
+  }
+  & :is(.moves, .btools, .bchips) button {
+    min-height: 40px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--soft);
+    font: 600 1rem/1.15 var(--f-ui);
+    text-align: start;
+    cursor: pointer;
+  }
+  & .btools button {
+    color: var(--gold-lt);
+  }
+  & .bchips {
+    margin-inline: -10px;
+  }
+  & .btools button:first-child {
+    margin-inline-start: -10px;
+  }
+  & :is(.moves, .btools, .bchips) button:hover {
+    background: color-mix(in srgb, var(--ec) 18%, transparent);
+    color: var(--text);
+  }
+
+  /* ==================== under the board ==================== */
+  & .bb-under {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--s2);
+  }
+  & .bb-under > .ck-atk-panel {
+    grid-column: 1 / -1;
+  }
+  & .cb-hd .hd-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 var(--s1);
+  }
+  & .cb-hd .hd-row .big {
+    font-size: 1.35rem;
+  }
+  & .cb-hd .hp-btns {
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  & .cb-hd .hp-btn {
+    min-width: 0;
+    width: var(--ctl);
+    height: var(--ctl);
+    padding: 0;
+    border-color: var(--line-2);
+    background: var(--lift);
+  }
+  & .cb-hd .prep-note {
+    margin: 6px 0 0;
+  }
+}
+
+/* The shorter column stays while the longer one scrolls past it; --h is its height (Lanes.tsx). */
+@container page (min-width: 700px) {
+  #page-combat .bb > :is(.bside, .lane) {
+    position: sticky;
+    top: min(calc(var(--nav-h, 0px) + 32px), calc(100dvh - var(--h, 100dvh) - var(--foot, 16px)));
+  }
+}
+html:not(.docked) #page-combat {
+  --foot: calc(var(--dock) + 16px);
+}
+#page-combat .lane {
+  scroll-margin-top: calc(var(--nav-h, 0px) + 32px);
+}
+@container page (min-width: 1180px) {
+  #page-combat .bb {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.25fr);
+  }
+  #page-combat .bside {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 34px 16px;
+  }
+  #page-combat .bside > .ln-bonus {
+    grid-row: 1 / 3;
+  }
+}
+@container page (max-width: 899px) {
+  #page-combat .bb {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 14px;
+  }
+  #page-combat .lane {
+    padding-inline: 14px;
+  }
+  #page-combat .bb-under {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #page-combat .bb-under > .panel:last-child {
+    grid-column: 1 / -1;
+  }
+}
+/* One lane at a time; the stones on the tabs still say what is left. */
+@container page (max-width: 699px) {
+  #page-combat .bb {
+    display: block;
+    margin-top: 0;
+  }
+  #page-combat .btabs {
+    position: sticky;
+    top: calc(var(--nav-h, 0px) + 6px);
+    z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+    margin-bottom: 30px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow:
+      inset 0 0 0 1px var(--border-lt),
+      0 12px 26px -16px var(--shadow);
+  }
+  #page-combat .btab {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    min-height: 60px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 11px;
+    background: none;
+    color: var(--muted);
+    font: 600 0.9rem/1.1 var(--f-ui);
+    text-align: center;
+  }
+  #page-combat .btab .stone {
+    width: 28px;
+    height: 28px;
+  }
+  #page-combat .btab i {
+    position: absolute;
+    top: 6px;
+    inset-inline-end: 10px;
+    font: 600 0.85rem/1 var(--f-ui);
+  }
+  #page-combat .t-more i {
+    position: static;
+    order: -1;
+    font: 800 1.3rem/28px var(--f-ui);
+  }
+  #page-combat .btab.on {
+    background: var(--panel3);
+    color: var(--bright);
+  }
+  #page-combat .at-action .bside,
+  #page-combat :is(.at-bonus, .at-reaction, .at-more) > .ln-action,
+  #page-combat .at-bonus .bside > :not(.ln-bonus),
+  #page-combat .at-reaction .bside > :not(.ln-reaction),
+  #page-combat .at-more .bside > :not(.ln-more) {
+    display: none;
+  }
+  #page-combat .bb-under {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* the tabs above are what stays in reach here */
+  #page-combat .bindex {
+    position: static;
+    flex-wrap: nowrap;
+    margin-inline: -14px;
+    padding-inline: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #page-combat .bindex button {
+    flex: none;
+  }
+  #page-combat .bsearch {
+    flex: 1 1 100%;
+  }
+  #page-combat .pl-do {
+    flex: 1 1 100%;
+  }
+  #page-combat .pl-do .bkey {
+    flex: 1;
+  }
+  #page-combat .pl-chain {
+    flex-wrap: nowrap;
+    margin-inline: -14px;
+    padding: 0 14px 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #page-combat .pl-chain li {
+    flex: none;
+  }
+  /* the chain is one line that slides, so what can be added stays in sight under it */
+  #page-combat .making .pl-chain li {
+    touch-action: pan-x;
+  }
+  #page-combat .making .pl-do,
+  #page-combat .making .pl-do .bkey {
+    flex: 0 0 auto;
+  }
+  #page-combat .pl-say .wide {
+    display: none;
+  }
+  #page-combat .pl-say .thin {
+    display: inline;
+  }
+}
+
+/* ==================== the drawn card ==================== */
+.dc-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
+  animation: fadein 0.18s ease;
+  transition: background 0.5s ease;
+}
+.dc-veil.burning {
+  background: transparent;
+}
+.dcard {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: 100%;
+  border-radius: 22px;
+  background: var(--panel);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--el) 60%, var(--border)),
+    0 0 90px -18px color-mix(in srgb, var(--el) 70%, transparent),
+    0 40px 90px -20px var(--shadow);
+  color: var(--text);
+  font-family: var(--f-ui);
+  outline: 0;
+  overflow: hidden;
+  display: grid;
+}
+/* the inner line of a playing card */
+.dcard::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  z-index: 2;
+  border: 1px solid color-mix(in srgb, var(--el) 38%, transparent);
+  border-radius: 16px;
+  pointer-events: none;
+}
+.dc-in {
+  min-height: 0;
+  padding: 0 24px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.dcard header {
+  text-align: center;
+}
+.dc-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 172px;
+  margin: 0 -24px;
+  overflow: hidden;
+  background: radial-gradient(ellipse 70% 90% at 50% 46%, color-mix(in srgb, var(--el) 34%, var(--panel)), var(--panel) 96%);
+  color: var(--el);
+  mask: linear-gradient(#000 66%, transparent);
+}
+.seal {
+  position: absolute;
+  width: 390px;
+  height: 390px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+  stroke-opacity: 0.62;
+}
+.seal g {
+  animation: seal-turn 90s linear infinite;
+}
+.seal .back {
+  animation-direction: reverse;
+  animation-duration: 60s;
+}
+@keyframes seal-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.dc-ic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--panel) 52%, transparent);
+}
+.dc-ic .gi {
+  width: 58px;
+  height: 58px;
+}
+.dc-ic svg {
+  width: 56px;
+  height: 56px;
+  stroke-width: 1.2;
+}
+.dc-x {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+.dc-x:hover {
+  background: color-mix(in srgb, var(--hi) 14%, transparent);
+}
+.dcard h2 {
+  position: relative;
+  margin: -14px 0 0;
+  color: var(--bright);
+  font: 600 2.1rem/1.05 var(--f-display);
+  text-wrap: balance;
+}
+.dc-kind {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+.dc-as {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ec-lt);
+  font-weight: 700;
+}
+.dc-pick {
+  display: flex;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 4px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--deep) 46%, var(--panel));
+}
+.dc-pick button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--soft);
+  font: 600 1rem/1.1 var(--f-ui);
+  cursor: pointer;
+}
+.dc-pick button.on {
+  background: var(--panel3);
+  color: var(--ec-lt);
+  font-weight: 800;
+}
+.dc-in > * {
+  margin-top: 16px;
+}
+.dc-in > header {
+  margin-top: 0;
+}
+.dc-in > :is(.dc-more, .dc-hint) {
+  margin-top: 10px;
+}
+.dc-nums {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  border-block: 1px solid var(--border);
+}
+.dc-nums.big:empty {
+  display: none;
+}
+.dc-nums.big + .dc-nums {
+  margin-top: 0;
+  border-top: 0;
+}
+.dc-num {
+  flex: 1 1 auto;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  min-width: 96px;
+  padding: 10px 8px;
+  text-align: center;
+}
+.dc-num > span {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.dc-num > b {
+  color: var(--el);
+  font: 800 1.9rem/1.05 var(--f-ui);
+  direction: ltr;
+}
+.dc-num:not([data-el]) > b {
+  color: var(--bright);
+}
+.dc-num.word > b {
+  color: var(--text);
+  font: 600 1.1rem/1.35 var(--f-ui);
+  direction: inherit;
+}
+.dc-num small {
+  display: grid;
+  color: var(--muted);
+  font: 400 0.9rem/1.3 var(--f-ui);
+}
+.dc-num small i {
+  color: var(--el);
+  font-style: normal;
+  font-weight: 600;
+}
+.dc-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 8px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+.dc-hint {
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-align: center;
+}
+.dc-warn {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--violet) 20%, var(--panel));
+  color: var(--text);
+  text-align: center;
+}
+.dc-when {
+  text-align: center;
+}
+.dc-when > span {
+  color: var(--muted);
+}
+.dc-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.dc-keys .bkey {
+  flex: 1 1 64px;
+  min-height: 48px;
+  padding: 0 12px;
+}
+.dc-keys .bkey.go {
+  flex: 1 1 100%;
+  min-height: 56px;
+  border-radius: 14px;
+  font-size: 1.25rem;
+}
+.dc-keys .bkey:not(.go) {
+  font-size: 1.15rem;
+}
+.dc-keys .slot:not(.go) {
+  flex-direction: column;
+  gap: 3px;
+  min-width: 64px;
+  min-height: 52px;
+  padding: 0 6px;
+}
+.dc-keys .slot small {
+  white-space: nowrap;
+}
+.dc-keys .pact:not(.go) {
+  border-color: var(--violet);
+}
+.dc-lv {
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+  font-size: 1.05rem;
+}
+.dc-feat {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  color: var(--soft);
+  font-size: 1rem;
+}
+.dc-feat .ck-quickuse {
+  flex: 1 1 100%;
+  min-height: 56px;
+  border: 1px solid var(--gold-lt);
+  border-radius: 14px;
+  background: var(--gold);
+  color: var(--ink);
+  font: 700 1.25rem/1 var(--f-ui);
+}
+.dc-feat .ck-counter button {
+  width: 40px;
+  height: 40px;
+}
+.dc-feat :is(.cf-count, .cf-tag, .ck-cost, .ck-die, .ck-live) {
+  font-size: 1.05rem;
+}
+.dc-side {
+  display: block;
+  min-height: 44px;
+  margin-inline: auto;
+  padding: 0 16px;
+  border: 1px solid var(--red);
+  border-radius: 12px;
+  background: none;
+  color: var(--red-lt);
+  font: 600 1rem/1 var(--f-ui);
+}
+.dc-side[aria-checked='false'] {
+  border-color: var(--border-lt);
+  color: var(--muted);
+}
+.dc-buffs {
+  display: grid;
+  gap: 6px;
+}
+.dc-buffs button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-lt);
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font: 600 1rem/1.2 var(--f-ui);
+  text-align: start;
+  cursor: pointer;
+}
+.dc-buffs button.on {
+  border-color: var(--ember);
+  background: color-mix(in srgb, var(--ember) 18%, var(--panel));
+  color: var(--text);
+}
+.dc-text {
+  color: var(--soft);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.dc-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+.dc-facts .sd-facts {
+  gap: 6px 18px;
+}
+.dc-facts .sd-fact {
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+.dc-facts .sd-fact b {
+  color: var(--muted);
+  font: 400 0.875rem/1.3 var(--f-ui);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.dc-facts .sd-link {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font: 600 0.95rem/38px var(--f-ui);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.dc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.dc-foot button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--soft);
+  font: 600 1rem/1.1 var(--f-ui);
+  cursor: pointer;
+}
+.dc-foot button:is(:hover, .on) {
+  background: var(--panel3);
+  color: var(--text);
+}
+.dc-foot button:disabled {
+  color: var(--faint);
+  background: none;
+  cursor: default;
+}
+.dc-set,
+.dc-step {
+  display: grid;
+  gap: 10px;
+}
+.dc-step {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--panel2);
+}
+.dc-step h3 {
+  margin: 0;
+  color: var(--title);
+  font: 600 1.3rem/1.1 var(--f-display);
+}
+.dcard :is(input, textarea) {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-lt);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--deep) 46%, var(--panel));
+  color: var(--text);
+  font: 500 1rem/1.35 var(--f-ui);
+}
+.dcard textarea {
+  min-height: 84px;
+}
+.dc-types {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.dc-types > span,
+.dc-uses > span {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.dc-types button {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border-lt);
+  border-radius: 10px;
+  background: none;
+  color: var(--soft);
+  font: 600 0.95rem/1 var(--f-ui);
+  cursor: pointer;
+}
+.dc-types button.on {
+  border-color: var(--ec);
+  background: color-mix(in srgb, var(--ec) 20%, transparent);
+  color: var(--ec-lt);
+  font-weight: 800;
+}
+.dc-uses {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dcard .dc-uses input {
+  width: 92px;
+}
+.dc-uses b {
+  font-size: 1.3rem;
+}
+.dc-del {
+  color: var(--red-lt);
+}
+
+/* used: it burns away from the hand that played it */
+@property --burn {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: -20%;
+}
+.dcard.burn {
+  animation: dc-burn 0.62s cubic-bezier(0.45, 0, 0.8, 0.6) forwards;
+  mask: radial-gradient(150% 120% at 50% 104%, transparent var(--burn), #000 calc(var(--burn) + 9%));
+}
+.dcard.burn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(
+    150% 120% at 50% 104%,
+    transparent calc(var(--burn) + 2%),
+    var(--gem-hi) calc(var(--burn) + 6%),
+    var(--ember) calc(var(--burn) + 10%),
+    color-mix(in srgb, var(--ember) 30%, transparent) calc(var(--burn) + 17%),
+    transparent calc(var(--burn) + 27%)
+  );
+}
+@keyframes dc-burn {
+  to {
+    --burn: 112%;
+    transform: translateY(-26px) scale(1.03);
+  }
+}
+
+@media (max-width: 640px) {
+  .dc-veil {
+    place-items: end stretch;
+    padding: 0;
+  }
+  .dcard {
+    width: 100%;
+    max-height: 90dvh;
+    border-radius: 22px 22px 0 0;
+  }
+  .dc-art {
+    height: 136px;
+  }
+  .dc-in {
+    padding: 0 20px 24px;
+  }
+  .dc-art {
+    margin-inline: -20px;
+  }
+}
+
+/* ==================== a new round is called ==================== */
+.fx-round {
+  position: fixed;
+  inset: 0;
+  z-index: 33;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fx-round::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% - 90px);
+  height: 180px;
+  background: linear-gradient(90deg, transparent, var(--bg) 26% 74%, transparent);
+  animation: fx-band 1.25s ease-in-out both;
+}
+.fx-round span {
+  position: relative;
+  color: var(--title);
+  font: 700 clamp(3.4rem, 11vw, 7.5rem) / 1 var(--f-display);
+  animation: fx-call 1.25s cubic-bezier(0.15, 0.85, 0.25, 1) both;
+}
+@keyframes fx-band {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+  22%,
+  66% {
+    opacity: 0.9;
+    transform: none;
+  }
+}
+@keyframes fx-call {
+  0% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+  24%,
+  66% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+/* A part of the lane that has just come to stand here is dealt in, not swapped. */
+@media (prefers-reduced-motion: no-preference) {
+  #page-combat .bgroup {
+    transition:
+      opacity 0.22s ease-out,
+      transform 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  #page-combat .bgroup:nth-child(2) {
+    transition-delay: 0.04s;
+  }
+  #page-combat .bgroup:nth-child(3) {
+    transition-delay: 0.08s;
+  }
+  #page-combat .bgroup:nth-child(n + 4) {
+    transition-delay: 0.12s;
+  }
+  @starting-style {
+    #page-combat .bgroup {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-f,
+  .stone::before,
+  #page-combat .lane::before,
+  #page-combat .lane::after {
+    transition: none;
+  }
+  .seal g,
+  .dc-veil {
+    animation: none;
+  }
+}
+/* Between the lanes only slivers of the place behind are seen: a bright moon cut into one reads as a fault. */
+body:has(#page-combat.active) .scenery .sc-far :is(circle, .lit) {
+  opacity: 0.22;
+}
+/* a phone on its side: the numbers and the key before the picture */
+@media (max-height: 560px) {
+  .dc-art {
+    height: 92px;
+  }
+  .dcard h2 {
+    margin-top: 0;
+  }
+}

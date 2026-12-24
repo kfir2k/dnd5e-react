@@ -1,6 +1,8 @@
 import { observer } from 'mobx-react-lite';
 import { createPortal } from 'react-dom';
+import { CLASSIC } from '../../app/look';
 import { BindInput } from '../../components/fields';
+import { coinsInGold } from '../../rules/build';
 import { S } from '../../store/state';
 import { ArmorModal } from './ArmorModal';
 import { Bag, Doll, DollFoot } from './Doll';
@@ -33,6 +35,12 @@ export const InventoryPage = observer(() => {
           <BindInput path="money.pp" type="number" />
           <i>PP</i>
         </span>
+        {CLASSIC ? null : (
+          <span className="coin-total">
+            <b>{coinsInGold().toLocaleString()}</b>
+            <i>{' gp equiv.'}</i>
+          </span>
+        )}
       </div>
       <div className={`panel${S.invEqOpen === false ? ' closed' : ''}`} id="invEqPanel">
         {/* Folds too — on a tablet you set it once and want it out of the way. */}

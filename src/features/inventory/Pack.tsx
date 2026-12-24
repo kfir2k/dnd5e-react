@@ -2,6 +2,7 @@ import { observable, runInAction } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { pick } from '../../app/look';
 import { CloseX, Modal, useFocusOnOpen } from '../../components/common';
 import { Area, BindArea, Field } from '../../components/fields';
 import { eqIcon } from '../../components/glyphs';
@@ -57,11 +58,8 @@ export const PackPanel = observer(() => {
           </button>
         ))}
       </div>
-      <div
-        className="fx-addrow"
-        style={{ margin: '0 0 12px', position: 'relative', display: treasure ? 'none' : undefined }}
-      >
-        <div style={{ position: 'relative', flex: '1 1 220px', maxWidth: '300px' }}>
+      <div className="fx-addrow pack-bar" style={treasure ? { display: 'none' } : undefined}>
+        <div className="pack-find">
           <Field
             type="text"
             id="packSearch"
@@ -83,7 +81,7 @@ export const PackPanel = observer(() => {
             ui.itemIndex = true;
           }}
         >
-          📖 Gear Index
+          {pick('Gear Index', '📖 Gear Index')}
         </button>
         <button
           className="eq-newbtn eq-packbtn"
@@ -93,7 +91,7 @@ export const PackPanel = observer(() => {
             ui.packModal = true;
           }}
         >
-          🎒 Starting Pack
+          {pick('Starting Pack', '🎒 Starting Pack')}
         </button>
         <button
           className={`eq-newbtn eq-packbtn${ui.eqSelectMode ? ' on' : ''}`}
@@ -101,7 +99,7 @@ export const PackPanel = observer(() => {
           type="button"
           onClick={toggleSelectMode}
         >
-          {ui.eqSelectMode ? '✕ Cancel select' : '☑ Select'}
+          {ui.eqSelectMode ? pick('Cancel select', '✕ Cancel select') : pick('Select', '☑ Select')}
         </button>
         <button
           className="eq-newbtn"

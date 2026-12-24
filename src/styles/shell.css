@@ -1,0 +1,1577 @@
+/* The shell: everything around a page. Two shapes, chosen in app/layout.ts.
+   docked   [ tabs | page | hero ]   a wide screen. Both side columns stay put and only the page scrolls, so on a tablet
+            held sideways each thumb has its own column: places on one side, hit points on the other.
+   bar      the hero is a bar on top (its chevron drops the rest), the tabs a dock along the bottom edge.
+   The page itself asks how wide *it* is (container "page"), never how wide the screen is. */
+
+:root {
+  --art-side: right;
+  --rail: 84px;
+  --hero: clamp(276px, 23vw, 332px);
+  --dock: calc(60px + env(safe-area-inset-bottom, 0px));
+  --seam: color-mix(in srgb, var(--seam-c) 20%, transparent);
+  /* what a page that fills the screen exactly (Notes) has to work with */
+  --page-h: calc(100dvh - var(--nav-h, 0px) - var(--dock) - 48px);
+}
+.docked {
+  --page-h: calc(100dvh - 40px);
+}
+[dir='rtl'] {
+  --art-side: left;
+}
+body {
+  font-weight: 500;
+}
+/* Every `font` shorthand resets the figures to the face's old-style ones, so this has to outrank them all. */
+@media screen {
+  :not(.print-sheet, .print-sheet *) {
+    font-variant-numeric: lining-nums tabular-nums !important;
+  }
+}
+#pages {
+  container: page / inline-size;
+  max-width: 1480px;
+  padding: 16px 16px 96px;
+}
+.docked {
+  /* what shows in the scrollbar's gutter, beside the hero panel */
+  background: var(--panel);
+}
+/* Once <html> has a background of its own, the body's would be painted over the scenery instead of under it. */
+.docked body {
+  background: none;
+}
+.docked .shell {
+  padding-inline: calc(var(--rail) + env(safe-area-inset-left, 0px)) calc(var(--hero) + env(safe-area-inset-right, 0px));
+}
+.docked .shell.slim {
+  --hero: 84px;
+}
+.docked #pages {
+  padding: 20px 20px 48px;
+}
+.docked #pages:has(> #page-notes.active) {
+  padding-bottom: 20px;
+}
+html:not(.docked) #pages {
+  padding-bottom: calc(var(--dock) + 32px);
+}
+
+/* ---------- the place behind the page ---------- */
+/* The class art is sharp and only at the top, where a page begins, then gives way to plain slate: nothing moves or
+   shines behind text, and a tablet has no full-screen blur to repaint while scrolling. */
+.scene-art {
+  inset: 0 0 auto;
+  height: 46vh;
+  filter: var(--art-filter);
+  -webkit-mask-image: linear-gradient(#000, transparent);
+  mask-image: linear-gradient(#000, transparent);
+}
+.scene-art.on {
+  opacity: var(--art-op);
+}
+.scene-shade,
+.scene.has-art .scene-shade {
+  background: none;
+}
+body::before {
+  content: none;
+}
+/* components/scenery.tsx: three flat layers, further ones moving more as the page scrolls */
+.scenery {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* beside the docked panels the picture is framed by the page, so its castle isn't behind the hero */
+.docked .scenery {
+  inset-inline: var(--rail) var(--hero);
+}
+.docked:has(.shell.slim) .scenery {
+  inset-inline-end: 84px;
+}
+.docked .backdrop .scenery {
+  inset: 0;
+}
+.scenery svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scenery .far {
+  fill: var(--sc-far);
+}
+.scenery .mid {
+  fill: var(--sc-mid);
+}
+.scenery .near {
+  fill: var(--sc-near);
+}
+.scenery .lit {
+  fill: var(--sc-lit);
+}
+.scenery .lit.dim {
+  opacity: 0.5;
+}
+.scenery .snow {
+  fill: color-mix(in srgb, var(--sc-lit) 78%, var(--sc-far));
+}
+.scenery .halo {
+  fill: var(--sc-halo);
+  filter: blur(46px);
+}
+.scenery :is(.ink, .flow, .line, .pipe, .ring, .band) {
+  fill: none;
+  stroke: var(--sc-mid);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scenery .ink {
+  opacity: 0.42;
+}
+.scenery .ink.soft {
+  opacity: 0.2;
+}
+.scenery .ink.route {
+  stroke: var(--sc-lit);
+  stroke-width: 3;
+  stroke-dasharray: 12 11;
+  opacity: 0.5;
+}
+.scenery .ink-x {
+  fill: none;
+  stroke: var(--sc-lit);
+  stroke-width: 5;
+  opacity: 0.6;
+}
+.scenery .flow {
+  stroke: var(--sc-lit);
+  stroke-width: 5;
+  filter: drop-shadow(0 0 9px var(--sc-lit));
+}
+.scenery .flow.thin {
+  stroke-width: 2.5;
+  opacity: 0.8;
+}
+.scenery .moon {
+  fill: var(--sc-disc);
+  opacity: 0.75;
+}
+.scenery .planet {
+  fill: var(--sc-disc);
+}
+.scenery .band {
+  stroke: color-mix(in srgb, var(--sc-lit) 24%, var(--sc-disc));
+  stroke-width: 12;
+  opacity: 0.6;
+}
+.scenery .ring {
+  stroke: var(--gold);
+  stroke-width: 9;
+  opacity: 0.75;
+}
+.scenery .ring.back {
+  opacity: 0.4;
+}
+.scenery .line {
+  stroke: var(--sc-lit);
+  opacity: 0.6;
+}
+.scenery .face {
+  fill: var(--sc-disc);
+  stroke: var(--sc-lit);
+  stroke-width: 3;
+  opacity: 0.8;
+}
+.scenery .pipe {
+  stroke: var(--sc-far);
+  stroke-width: 22;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scenery .sc-far,
+    .scenery .sc-mid {
+      animation: drift linear both;
+      animation-timeline: scroll(root);
+    }
+    .scenery .sc-far {
+      --drift: 70px;
+    }
+    .scenery .sc-mid {
+      --drift: 34px;
+    }
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateY(var(--drift));
+  }
+}
+/* the same place, for a screen that covers the sheet */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--sky), var(--bg);
+}
+.backdrop > * {
+  z-index: 0;
+}
+.dm {
+  isolation: isolate;
+}
+.dm > .backdrop {
+  z-index: -1;
+}
+/* components/atmosphere.tsx */
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ==================== the rail / the dock ==================== */
+.rail {
+  position: fixed;
+  z-index: 30;
+  background: var(--bg);
+}
+.rail.docked {
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--rail) + env(safe-area-inset-left, 0px));
+  padding: 8px 6px;
+  padding-inline-start: calc(6px + env(safe-area-inset-left, 0px));
+  border-inline-end: 1px solid var(--seam);
+}
+#tabs {
+  scrollbar-width: none;
+}
+#tabs::-webkit-scrollbar {
+  display: none;
+}
+.rail.docked #tabs {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 720px;
+  overflow-y: auto;
+}
+.tab-btn,
+.rail-find {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  font: 500 0.82rem/1.1 var(--f-ui);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.15s ease;
+}
+.rail.docked .tab-btn {
+  flex: 1 1 60px;
+  min-height: 40px;
+}
+.tab-ic {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 28px;
+  border-radius: 14px;
+  transition: background 0.18s ease;
+}
+.tab-btn:hover,
+.rail-find:hover {
+  color: var(--text);
+}
+.tab-btn.active {
+  color: var(--text);
+  font-weight: 700;
+}
+.tab-btn.active .tab-ic {
+  background: color-mix(in oklab, var(--class) 62%, #12171b);
+  color: #fff;
+}
+.tab-btn:active .tab-ic {
+  background: var(--panel3);
+}
+.tab-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+.rail-find {
+  flex: none;
+  height: 52px;
+  margin-bottom: 6px;
+  background: var(--panel);
+  color: var(--text);
+}
+/* The number key that opens each tab: shown to whoever has a mouse, and so a keyboard. */
+.tab-key {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 6px;
+  color: var(--faint);
+  font-size: 0.72rem;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rail:hover .tab-key {
+    opacity: 1;
+  }
+}
+.tools {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--seam);
+}
+.tools .icon-btn.hdr-ic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+}
+.tools .icon-btn.hdr-ic:hover {
+  background: var(--panel2);
+  color: var(--text);
+}
+.rail .tools > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+@media (max-height: 700px) {
+  .rail.docked {
+    padding-block: 4px;
+  }
+  .rail-find {
+    height: 44px;
+  }
+  .tab-ic {
+    height: 24px;
+  }
+  .tools .icon-btn.hdr-ic {
+    height: 32px;
+  }
+}
+
+.rail.bar {
+  inset-inline: 0;
+  bottom: 0;
+  border-top: 1px solid var(--seam);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.rail.bar #tabs {
+  display: flex;
+  overflow-x: auto;
+  height: 60px;
+  padding: 0 6px;
+}
+.rail.bar .tab-btn {
+  flex: 1 0 68px;
+}
+#tabs.can-r {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+}
+#tabs.can-l {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px);
+  mask-image: linear-gradient(90deg, transparent, #000 40px);
+}
+#tabs.can-l.can-r {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+}
+
+/* ==================== the hero ==================== */
+.hero {
+  z-index: 31;
+  background: var(--panel);
+}
+.hero.docked {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--hero) + env(safe-area-inset-right, 0px));
+  padding-inline-end: env(safe-area-inset-right, 0px);
+  border-inline-start: 1px solid var(--seam);
+}
+.hero.docked > section {
+  padding: 12px 16px;
+}
+.hero.docked > section + section {
+  border-top: 1px solid var(--seam);
+}
+
+/* The theme's drawing: only in space nothing else needs. */
+.hero-art {
+  flex: 1 1 0;
+  min-height: 0;
+  background: var(--panel-art) var(--art-side) bottom / auto min(210px, 100%) no-repeat;
+}
+
+/* The portrait is the gauge: alive below the waterline, drained above it. */
+.hero-pic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--panel3);
+  color:color-mix(in srgb,var(--class),var(--text) var(--tint));
+  font-size: 1.7rem;
+}
+.hero-pic i[class^='hero-pic'] {
+  position: absolute;
+  inset: 0;
+  background: center 3% / cover no-repeat;
+}
+.hero-pic.art i[class^='hero-pic'] {
+  background-position: center;
+}
+.hero-pic-gone {
+  filter: grayscale(1) brightness(0.42) contrast(1.05);
+}
+.hero-pic-live {
+  clip-path: inset(calc(100% - var(--life)) 0 0 0);
+  transition: clip-path 0.6s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.hero-pic.hurt::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--life) - 1px);
+  height: 2px;
+  background: #e2553f;
+  box-shadow: 0 0 10px 1px var(--red);
+  transition: bottom 0.6s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.hero.docked:not(.slim) .hero-top {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  height: clamp(116px, 25vh, 250px);
+  padding: 0 16px 10px;
+}
+.hero.docked:not(.slim) .hero-pic {
+  position: absolute;
+  inset: 0;
+}
+.hero.docked:not(.slim) .hero-top::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(0deg, var(--panel) 0%, color-mix(in srgb, var(--panel) 72%, transparent) 26%, transparent 62%);
+  pointer-events: none;
+}
+.hero-id {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-width: 0;
+}
+#charNameHeader {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--bright);
+  font: 600 2.05rem/1.05 var(--f-display);
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 8px color-mix(in srgb, var(--tsh) 75%, transparent);
+}
+#charNameHeader:focus {
+  box-shadow: 0 2px 0 var(--gold);
+}
+.hero-line {
+  display: block;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 0.98rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 4px color-mix(in srgb,var(--tsh) 80%,transparent);
+  white-space: nowrap;
+}
+.hero-line > span + span::before {
+  content: '·';
+  margin-inline: 6px;
+  color: var(--muted);
+}
+.hero #saveStatus {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  inset-inline-start: 14px;
+  gap: 0;
+  font-size: 0;
+}
+.hero #saveStatus::before {
+  width: 9px;
+  height: 9px;
+  box-shadow: 0 0 0 3px color-mix(in srgb,var(--shadow) 45%,transparent);
+}
+.hero-fold {
+  position: absolute;
+  z-index: 3;
+  top: 6px;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(10, 14, 17, 0.5);
+  color: #fff;
+  cursor: pointer;
+}
+[dir='rtl'] .hero-fold svg {
+  transform: scaleX(-1);
+}
+
+/* ---------- hit points ---------- */
+.hero-hp-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.hero-hp-lbl {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.hero .chud-nums {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.hero .chud-nums .chud-in {
+  width: auto;
+  min-width: 1ch;
+  max-width: 4.5ch;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  field-sizing: content;
+  text-align: start;
+  font: 800 2.9rem/1 var(--f-ui);
+  color: var(--text);
+  text-shadow: none;
+}
+.hero .chud-nums .hero-hp-max {
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.hero .chud-slash {
+  color: var(--faint);
+  font-size: 1.35rem;
+}
+.hero .chud-nums .chud-in:focus {
+  box-shadow: 0 2px 0 var(--gold);
+}
+.hero-temp {
+  margin-inline-start: auto;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 16px;
+  background: color-mix(in srgb,var(--blue) 20%,transparent);
+  color: var(--blue-lt);
+  font: 700 0.95rem/1 var(--f-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.hero .hp-bar {
+  height: 10px;
+  margin: 8px 0 12px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--deep);
+  box-shadow: none;
+}
+.hero .hp-bar::after {
+  content: none;
+}
+.hero-hp-keys {
+  display: grid;
+  grid-template-columns: 42px 1fr 1fr 42px;
+  gap: 6px;
+}
+.hp-key {
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  font: 700 1.05rem/1 var(--f-ui);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.12s ease, transform 0.08s ease;
+}
+.hp-key.dmg {
+  background: #a83a2c;
+  color: #fff2ec;
+}
+.hp-key.heal {
+  background: #3b7a4a;
+  color: #f0fff2;
+}
+.hp-key.one {
+  background: var(--panel2);
+}
+.hp-key.dmg.one {
+  color: var(--red-lt);
+}
+.hp-key.heal.one {
+  color: var(--green-lt);
+}
+.hp-key:hover {
+  filter: brightness(1.15);
+}
+.hp-key:active {
+  transform: scale(0.96);
+}
+
+/* ---------- the four numbers ---------- */
+.hero-stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.hero-stat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-height: 56px;
+  justify-content: center;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.hero-stat:hover,
+.hero-stat.on {
+  background: var(--panel3);
+}
+.hero-stat b {
+  font: 800 1.55rem/1 var(--f-ui);
+  direction: ltr;
+}
+.hero-stat > span:last-child {
+  color: var(--muted);
+  font: 500 0.82rem/1 var(--f-ui);
+}
+.hero-stat .ckv-mod {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 2px;
+  color: var(--gold-lt);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+/* The shield is the one number everyone asks for: it wears the shape. */
+.hs-ac b {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  margin-top: -6px;
+  background: var(--panel3);
+  clip-path: polygon(0 0, 100% 0, 100% 58%, 50% 100%, 0 58%);
+  padding-bottom: 6px;
+}
+.hs-ac:hover b,
+.hs-ac.on b {
+  background: var(--border-lt);
+}
+.hero-why {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--panel3);
+}
+.hero-why .ckv-formula {
+  color: var(--text);
+  font-size: 0.95rem;
+  font-style: normal;
+  line-height: 1.4;
+  text-align: start;
+}
+.hero-why .ckv-formula:empty::before {
+  content: '—';
+}
+
+.hero-set {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+.hero-set input {
+  width: 88px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: 700 1.1rem/1 var(--f-ui);
+  text-align: center;
+}
+.hero .ck-qr-toggles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 6px;
+}
+.hero .ck-qr-toggles button {
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--panel3);
+  color: var(--text);
+  font: 500 0.95rem/1 var(--f-ui);
+}
+.hero .ck-qr-toggles button.on {
+  background: var(--border-lt);
+  font-weight: 700;
+}
+.hero #quickRefBody {
+  margin-top: 10px;
+}
+.hero .ck-qr-sec {
+  padding: 0;
+  background: none;
+}
+.hero .ck-qr-sec-title {
+  color: var(--muted);
+  font: 500 0.92rem/1.2 var(--f-ui);
+}
+.hero .ck-qr-saves,
+.hero .qr-saves .ck-qr-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* ---------- what can run out ---------- */
+.hero.docked .hero-more {
+  display: flex;
+  flex-direction: column;
+}
+.hero.docked .hero-sec {
+  flex: none;
+}
+.hero-more {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--seam);
+}
+.hero-sec {
+  padding: 12px 16px;
+}
+.hero-sec + .hero-sec {
+  border-top: 1px solid var(--seam);
+}
+.hero-sec h2 {
+  margin: 0;
+  color: var(--text);
+  font: 700 1rem/1.3 var(--f-ui);
+}
+.hero-sec-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+}
+.hero-add {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--panel3);
+  color: var(--text);
+  font: 700 1.2rem/1 var(--f-ui);
+  cursor: pointer;
+}
+.hero-dc {
+  display: flex;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.hero-conds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hero-conds .prep-note {
+  margin: 0;
+  color: var(--faint);
+  font-size: 0.95rem;
+  font-style: normal;
+}
+.hero-conds .ck-cond-chip {
+  min-height: 40px;
+  border-radius: 10px;
+}
+.hero-conds .ck-cond-chip:not(.open) .ck-cond-blurb {
+  display: none;
+}
+.hero .cslot-row {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  gap: 12px;
+}
+.hero .cslot-lvl {
+  min-width: 26px;
+}
+.hero .pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hero .pip {
+  width: 20px;
+  height: 20px;
+}
+.hero-use {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+}
+.hero-use-n {
+  min-width: 0;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.hero-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.hero-count b {
+  min-width: 3.2ch;
+  direction: ltr;
+  text-align: center;
+}
+.hero-count button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--panel3);
+  color: var(--text);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.hero-note {
+  padding: 0 16px 12px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.hero-turn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.hero-go {
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--gold-lt), var(--gold));
+  color: var(--ink);
+  font: 700 1.05rem/1 var(--f-ui);
+  cursor: pointer;
+}
+.hero-death {
+  background: #3a1715;
+}
+.hero-death .ds-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.hero-death .ds-row > div {
+  display: flex;
+  gap: 12px;
+}
+.hero-death .ds-dot {
+  width: 30px;
+  height: 30px;
+}
+.hero-acts {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--seam);
+}
+.hero-act {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--panel3);
+  color: var(--text);
+  font: 500 0.92rem/1 var(--f-ui);
+  cursor: pointer;
+}
+.hero-act:hover {
+  background: var(--border);
+}
+.hero-act.lit {
+  background: linear-gradient(180deg, var(--gold-lt), var(--gold));
+  color: var(--ink);
+}
+@media (max-height: 760px) {
+  .hero.docked:not(.slim) .hero-top {
+    height: 108px;
+  }
+  .hero.docked > section,
+  .hero-sec {
+    padding-block: 9px;
+  }
+  .hero .chud-nums .chud-in {
+    font-size: 2.4rem;
+  }
+  .hp-key {
+    height: 44px;
+  }
+  .hero-act {
+    flex-direction: row;
+    gap: 6px;
+    height: 42px;
+  }
+}
+
+/* ---------- folded: a strip with the numbers still on it ---------- */
+.hero.slim {
+  width: calc(84px + env(safe-area-inset-right, 0px));
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.hero.slim .hero-top {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 6px;
+}
+.hero.slim .hero-fold {
+  position: static;
+  order: -1;
+  background: var(--panel3);
+}
+.hero.slim .hero-pic {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+}
+.hero.slim :is(.hero-id, .hero-more, .hero-why, .hero-temp, .btn-lbl, .hp-bar) {
+  display: none;
+}
+.hero.slim #saveStatus {
+  top: 56px;
+}
+.hero.slim > section {
+  padding: 8px;
+}
+.hero.slim .chud-nums {
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 0;
+}
+.hero.slim .chud-nums .chud-in {
+  text-align: center;
+  font-size: 2.1rem;
+}
+.hero.slim .chud-nums .hero-hp-max {
+  font-size: 1.1rem;
+}
+.hero.slim .chud-slash {
+  display: none;
+}
+.hero.slim .hero-hp-keys,
+.hero.slim .hero-stat-row,
+.hero.slim .hero-acts {
+  grid-template-columns: minmax(0, 1fr);
+}
+.hero.slim .hero-hp-keys {
+  margin-top: 8px;
+}
+.hero.slim .hp-key {
+  font-size: 0.95rem;
+}
+.hero.slim .hp-key.one {
+  display: none;
+}
+.hero.slim .hero-acts {
+  margin-top: auto;
+  padding: 8px;
+}
+
+.hero-use .pips {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 7px;
+}
+
+/* ---------- a narrower screen: the hero is a bar ---------- */
+.hero.bar {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) auto auto auto;
+  align-items: center;
+  gap: 8px 20px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px;
+  border-bottom: 1px solid var(--seam);
+}
+.hero.bar .hero-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.hero.bar .hero-pic {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+}
+.hero.bar #charNameHeader {
+  font-size: 1.6rem;
+}
+/* carved capitals run wider than the blackletter */
+:is([data-theme="rime"], [data-theme="astral"], [data-theme="clockwork"]) .hero.bar #charNameHeader {
+  font-size: 1.25rem;
+}
+.hero.bar #saveStatus {
+  top: -2px;
+  inset-inline-start: 50px;
+}
+.hero.bar .hero-hp {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 2px 14px;
+}
+.hero.bar .hero-hp .hp-bar {
+  grid-column: 1;
+  width: 100%;
+  min-width: 104px;
+  height: 7px;
+  margin: 0;
+}
+.hero.bar .hero-hp-keys {
+  grid-area: 1 / 2 / span 2 / auto;
+  grid-template-columns: auto auto;
+}
+.hero.bar .hp-key {
+  padding: 0 14px;
+}
+.hero.bar .hp-key.one {
+  display: none;
+}
+.hero.bar .chud-nums .chud-in {
+  font-size: 2rem;
+}
+.hero.bar .chud-nums .hero-hp-max {
+  font-size: 1.1rem;
+}
+.hero.bar .hero-temp {
+  min-height: 24px;
+  padding: 0 7px;
+  font-size: 0.85rem;
+}
+.hero.bar .hero-stats {
+  position: relative;
+}
+.hero.bar .hero-stat {
+  min-width: 58px;
+}
+.hero.bar .hero-why {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 12px);
+  inset-inline-end: 0;
+  width: 260px;
+  box-shadow: 0 12px 32px color-mix(in srgb,var(--shadow) 50%,transparent);
+}
+.hero-barbtns {
+  display: flex;
+  gap: 6px;
+}
+.hero-tool {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--panel3);
+  color: var(--text);
+  cursor: pointer;
+}
+#heroMore svg {
+  transition: transform 0.2s ease;
+}
+#heroMore.on svg {
+  transform: rotate(180deg);
+}
+.hero-flag {
+  position: absolute;
+  top: -5px;
+  inset-inline-end: -5px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--red);
+  color: var(--panel);
+  font: 800 0.8rem/20px var(--f-ui);
+}
+.hero-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  background: color-mix(in srgb,var(--deep) 60%,transparent);
+}
+.hero-drop {
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--nav-h) - var(--dock));
+  background: var(--panel);
+  border-bottom: 1px solid var(--seam);
+  box-shadow: 0 24px 40px color-mix(in srgb,var(--shadow) 45%,transparent);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+}
+.hero.open .hero-drop {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+.hero-drop .hero-more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  flex: 0 1 auto;
+}
+.hero-drop .hero-sec + .hero-sec {
+  border-top: 0;
+}
+.hero-drop .tools {
+  display: flex;
+  margin: 0;
+  padding: 8px 12px 12px;
+}
+.hero-drop .tools .icon-btn.hdr-ic {
+  flex: 1;
+  height: 48px;
+}
+.hero-bar-death {
+  order: 1;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 32px;
+  margin: 0 -16px -8px;
+  padding-block: 4px;
+}
+@media (max-width: 940px) {
+  .hero.bar {
+    column-gap: 12px;
+    padding-inline: 12px;
+  }
+  .hero.bar .hp-key {
+    padding: 0 11px;
+  }
+  .hero.bar .hero-stat {
+    min-width: 50px;
+  }
+  .hero.bar .hero-stat .ckv-mod {
+    top: -5px;
+    inset-inline-end: -2px;
+  }
+  .hero.bar .hs-passive {
+    display: none;
+  }
+  .hero.bar .hero-stat-row {
+    grid-template-columns: repeat(3, auto);
+  }
+}
+@media (max-width: 760px) {
+  .hero.bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding-inline: 12px;
+  }
+  .hero.bar .hero-pic {
+    width: 44px;
+    height: 44px;
+  }
+  .hero.bar #saveStatus {
+    inset-inline-start: 38px;
+  }
+  .hero.bar #charNameHeader {
+    font-size: 1.4rem;
+  }
+  .hero-barbtns {
+    grid-area: 1 / 2;
+  }
+  .hero-tool {
+    width: 44px;
+    height: 44px;
+  }
+  .hero.bar .hero-hp {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr auto;
+  }
+  .hero.bar .hero-stats {
+    display: none;
+  }
+  .hero.bar.open .hero-stats {
+    display: block;
+    grid-column: 1 / -1;
+  }
+}
+
+/* ==================== the damage pad ==================== */
+.pad-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: end center;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: rgba(8, 11, 13, 0.55);
+  animation: veil 0.14s ease;
+}
+/* Beside the panel it was opened from, under the same thumb. */
+.docked .pad-bg {
+  place-items: center end;
+  padding-inline-end: calc(var(--hero) + 16px);
+}
+.docked:has(.shell.slim) .pad-bg {
+  padding-inline-end: 100px;
+}
+@keyframes veil {
+  from {
+    opacity: 0;
+  }
+}
+.pad {
+  --go: #a83a2c;
+  width: min(340px, 100%);
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--panel2);
+  box-shadow: 0 24px 64px color-mix(in srgb,var(--shadow) 60%,transparent);
+  animation: padIn 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes padIn {
+  from {
+    transform: translateY(16px);
+  }
+}
+.pad:focus-visible {
+  outline: none;
+}
+.pad.heal {
+  --go: #3b7a4a;
+}
+.pad.temp {
+  --go: #2f6d9c;
+}
+.pad button {
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pad-modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+.pad-modes button {
+  height: 40px;
+  border-radius: 9px;
+  background: none;
+  color: var(--muted);
+  font: 700 1rem/1 var(--f-ui);
+}
+.pad-modes button.on {
+  background: var(--go);
+  color: #fff;
+}
+.pad-out {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14px 8px 10px;
+  direction: ltr;
+}
+.pad-out b {
+  font: 800 3.4rem/1 var(--f-ui);
+}
+.pad-out b.none {
+  color: var(--faint);
+}
+.pad-after {
+  color: var(--muted);
+  font-size: 1.35rem;
+}
+.pad-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  direction: ltr;
+}
+.pad-keys button {
+  display: grid;
+  place-items: center;
+  height: 58px;
+  border-radius: 12px;
+  background: var(--panel3);
+  font: 700 1.6rem/1 var(--f-ui);
+}
+.pad-keys button:hover {
+  background: var(--border);
+}
+.pad-keys button:active {
+  background: var(--border-lt);
+}
+.pad .pad-half {
+  width: 100%;
+  height: 44px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: var(--panel3);
+  font: 700 1rem/1 var(--f-ui);
+}
+.pad .pad-half.on {
+  background: var(--gold);
+  color: var(--ink);
+}
+.pad .pad-go {
+  width: 100%;
+  height: 58px;
+  margin-top: 8px;
+  border-radius: 12px;
+  background: var(--go);
+  color: #fff;
+  font: 700 1.2rem/1 var(--f-ui);
+}
+.pad .pad-go:disabled {
+  background: var(--panel3);
+  color: var(--faint);
+  cursor: default;
+}
+@media (max-height: 600px) {
+  .pad-keys button,
+  .pad .pad-go {
+    height: 46px;
+  }
+}
+
+/* ==================== the search ==================== */
+.finder-bg.open {
+  align-items: flex-start;
+  padding-top: min(10vh, 88px);
+}
+.finder-bg .modal.finder {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: min(680px, 78dvh);
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--panel2);
+}
+.find-field {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 0 18px;
+  border-bottom: 1px solid var(--seam);
+}
+[dir='rtl'] .find-field {
+  padding: 0 18px 0 8px;
+}
+.finder #findQ {
+  flex: 1;
+  min-width: 0;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: 500 1.3rem/1 var(--f-ui);
+}
+.finder #findQ::-webkit-search-cancel-button {
+  display: none;
+}
+.find-x {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.find-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 8px 12px;
+  overflow-y: auto;
+  list-style: none;
+}
+.find-list h3 {
+  padding: 12px 10px 4px;
+  color: var(--muted);
+  font: 500 0.92rem/1.2 var(--f-ui);
+}
+.find-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.find-row[aria-selected='true'] {
+  background: var(--panel3);
+}
+.find-row svg {
+  flex: none;
+  color: var(--muted);
+}
+.find-txt {
+  flex: 1;
+  min-width: 0;
+}
+.find-n {
+  display: block;
+  font-size: 1.1rem;
+  line-height: 1.25;
+}
+.find-sub {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A rule is the answer, so it is shown whole. */
+.g-Rules {
+  cursor: default;
+}
+.g-Rules .find-sub {
+  white-space: normal;
+}
+.find-v {
+  flex: none;
+  color: var(--gold-lt);
+  font-size: 1.2rem;
+  direction: ltr;
+}
+.find-none {
+  padding: 24px;
+  color: var(--muted);
+}
+
+/* ==================== what floats over a page keeps clear of the shell ==================== */
+/* With nobody at a table there is nothing for the pill to show; opening one is a button among the tools. */
+.pdr-pill:not(.at) {
+  display: none;
+}
+.docked .pdr-pill {
+  inset-inline-start: calc(var(--rail) + 12px);
+}
+html:not(.docked) .pdr-pill {
+  bottom: calc(var(--dock) + 10px);
+}
+html:not(.docked) .eq-toast {
+  bottom: calc(var(--dock) + 12px);
+}

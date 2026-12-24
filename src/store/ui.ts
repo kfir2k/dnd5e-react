@@ -12,6 +12,10 @@ export interface CkUndo {
   prevConc?: { name: string; endsAt?: number } | null;
   itemIdx?: number | null;
   noop?: boolean;
+  /** What of the turn it took (action, bonus, reaction): given back with it. */
+  spent?: string;
+  /** Nothing was spent; only the concentration it took over is put back. */
+  concOnly?: boolean;
   /** A feature switched on / used that spent uses: whose uses (index), how many, which one to switch back off. */
   featSrc?: number;
   featN?: number;
@@ -40,6 +44,16 @@ export const ui = observable({
   /** The DM Screen is open (in place of the character sheet). */
   dm: false,
   settings: false,
+  /** The Appearance window: the two designs and the themes. */
+  look: false,
+  /** The search over the whole sheet. */
+  finder: false,
+  /** The damage pad, and what it will do with the number. */
+  keypad: null as 'dmg' | 'heal' | 'temp' | null,
+  /** On a narrow screen: the hero bar is pulled down to show the rest. */
+  heroOpen: false,
+  /** The hero panel's number whose breakdown is open. */
+  heroStat: '',
   map: false,
   /** The Party Table panel. */
   party: false,
@@ -53,7 +67,12 @@ export const ui = observable({
   rosterTick: 0,
   storagePersisted: null as boolean | null,
   // combat
+  /** Combat: which kind of action is shown. On the new design's board, the lane on a narrow screen. */
   ckFilter: 'all',
+  /** What of this turn is already spent (action, bonus, reaction). A reminder only; cleared as the next turn starts. */
+  spentTurn: new Set<string>(),
+  /** The board: the one group a crowded lane is narrowed to, by lane ('' or missing = all of it). */
+  laneAt: {} as Record<string, string>,
   ckSearch: '',
   ckUndo: null as CkUndo | null,
   ckOpenKey: null as string | null,
@@ -62,10 +81,13 @@ export const ui = observable({
   ckStateOpen: new Set<string>(),
   ckPlanOpen: new Set<number>(),
   conditions: false,
+  /** The old design's two side panels on Combat. */
   customStats: false,
   quickRef: false,
   atkOpen: new Set<number>(),
   atkLegend: false,
+  /** The new design's list of weapons to edit stands open (the old one keeps this on the sheet). */
+  atkPanel: false,
   wpnModal: null as number | null,
   /** Feature index whose mode / beast form is being picked before it switches on. */
   modePick: null as number | null,
@@ -109,6 +131,7 @@ export const ui = observable({
   libScopeMine: true,
   mutBookOpen: false,
   featCollapsed: new Set<string>(),
+  featQ: '',
   // notes
   noteSel: null as number | null,
   noteReading: false,

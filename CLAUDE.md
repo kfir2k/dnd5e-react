@@ -15,13 +15,18 @@ Node 22+ is required.
 - `npm install`, then `npm run dev` (hot reload), `npm run build` (type-check + production build into `dist/`),
   `npm run preview` (serve that build).
 - `npm run check` = types, lint and format (Biome), unit tests (Vitest). Run it before calling a change done.
-- `npm run e2e` = Playwright smoke tests against the production build.
+- `npm run e2e` = Playwright smoke tests against the production build, in both designs (projects `old`, the default, and `new`).
+  `--project=new` runs one; what only one design has is tested in `shell.spec.ts`, `board.spec.ts` (new) and `look.spec.ts` (the switch, themes, effects).
 - `npm run i18n` = the Hebrew translation accuracy gate.
+- `node tools/contrast.mjs [themes]` (after a build, with `npx vite preview --port 4173` running) = can every word be read in
+  every theme; exits 1 below WCAG AA. Run it after any colour change. `VIEWS=` and `SIZE=820x1180` narrow it.
 - `npm run parity` (after a build) = same DOM, geometry and behaviour as `legacy/`, for every character in
   `Characters/`. It is the safety net of the port: a *deliberate* change of behaviour will show up as a difference —
   confirm it is the one you meant. `PARITY_LANG=he` and `PARITY_SIZE=390x844` run it in Hebrew / at another screen size;
   `node tools/parity/flows.mjs "<part of a scenario name>"` runs one scenario (`TRACE=1` for step detail). A step that runs
-  in neither app is reported too: fix the scenario, it is no longer testing anything. Once the app has moved on far enough, retire it together with `legacy/`.
+  in neither app is reported too: fix the scenario, it is no longer testing anything. **Since the redesign every screen differs
+  by design**, so run `SAVED_ONLY=1 node tools/parity/flows.mjs`: it compares only the saved character (`hp and header` and `cockpit`
+  drive controls that have moved; compare with an earlier build to tell new differences from old ones). Once the app has moved on far enough, retire it together with `legacy/`.
 - After `npm install <pkg>` on Windows, check `git diff package-lock.json` for removed entries: npm can drop
   Linux-only optional packages (it dropped `@emnapi/core`/`@emnapi/runtime`, needed by Rolldown's wasm fallback),
   and then CI's `npm ci` fails at once. Put such entries back from the previous lockfile.
@@ -41,12 +46,14 @@ Node 22+ is required.
 | `src/store/media.ts` | Map/bestiary pictures (IndexedDB). |
 | `src/components/` | Shared UI: fields, modal, dialogs, select sheet, suggest sheet, glyphs, ambience. |
 | `src/features/<tab>/` | One folder per tab, plus `levelup`, `map`, `print`, `roster`, `wizard`. |
+| `src/features/combat/board/` | Combat in the new design: `board.ts` (what stands where, using, the plan; no React), `Lanes`, `Drawn` (the card), `Plan`, `face.tsx` (what a row says), `art.tsx` (stones, seals). |
 | `src/features/dm/` | DM Screen. Logic without React: `fight.ts`, `effects.ts`, `link.ts` (party), `library.ts`, `dice.ts`, `store.ts`. The rest is views. |
 | `tools/monsters/` | Generator of `src/data/monsters.ts` from SRD records. |
 | `src/party/` | Party Table: the shared card (`card.ts`), the session (`party.ts`), transports, the panel. |
-| `src/app/` | Shell: header, tab strip, `App`. |
+| `src/app/` | The shell: `layout.ts` (which shape), `Tabs`, `Header` (the hero panel), `Keypad` (damage pad), `Finder` (search), `tools.tsx`, `App`; `look.ts` (which design, which theme), `themes.ts`, `LookWindow` (Appearance), `design.tsx` (the new design as one module). |
+| `src/classic/` | The old design as one module: its shell, Combat and Overview. |
 | `src/i18n/` | Language switch, the Hebrew overlay engine, `he/` dictionaries. |
-| `src/styles/` | `styles.css` + `immersive.css` (theme; loads second and only overrides). |
+| `src/styles/` | New design: `themes.css` (every colour token, one block per theme) + `styles.css` + `immersive.css` + `redesign.css` (the ten pages and their windows) + `battle.css` (Combat) + `shell.css` (everything around a page) + `spectacle.css` (movement, character select) + `dm.css`, `print.css`, loaded in that order. `classic/`: the old design's own copies. `look.css`: the Appearance window, in both. |
 | `public/` | Art and icons, served as is. |
 
 ## Verifying game data against dnd5e.wikidot.com
@@ -168,7 +175,7 @@ single text node. The Hebrew overlay matches whole nodes.
 **Multi-character roster**: `ROSTER` (`{list, active, meta}`) tracks all characters, each under its own localStorage key.
 
 **Tabs**: `App.tsx` renders each page inside React's `<Activity>`: hidden tabs keep their state but have their effects
-torn down until shown. Modals, drawers and edge panels are rendered through portals into `<body>`, outside the pages
+torn down until shown. Modals, drawers are rendered through portals into `<body>`, outside the pages
 (a fixed element inside an animated page would be positioned against that page). `ErrorBoundary` keeps one broken panel
 from blanking the sheet.
 
@@ -203,9 +210,74 @@ pickers in `combat/FormCard.tsx`.
 Hunter (`hasMutagencraft()`). A known formula is an ordinary feature with `brewed`/`on` flags; a rest clears both.
 Caps (`MUT_BREW`, Mutagencraft's `pickCap`) are shown, never enforced.
 
-**Combat cockpit**: the "Do Something" cards (`cockpitCards()` in `rules/cockpit.ts`, rendered by `combat/cards.tsx`),
+**The shell** (`src/app/`, `styles/shell.css`): around every page, in one of two shapes chosen only in `layout.ts`
+(`useDocked()`, class `docked` on `<html>`):
+- *docked* (wide, or a tablet held sideways): `[tab rail | page | hero panel]`, both side columns fixed, only the page scrolls.
+  The hero panel folds to a strip (`ui.wide`, which also widens the DM Screen).
+- *bar* (upright tablet, phone): the hero is a sticky bar whose chevron (`#heroMore`, `ui.heroOpen`) drops the rest and the
+  tools (`#charsBtn`, `#settingsBtn`… are hidden until then); the tabs are a dock along the bottom.
+
+The hero panel (`Header.tsx`) is the only place for hit points, AC/initiative/speed/passive (tap one for its breakdown),
+death saves, conditions, slots, limited uses, Quick View and custom stats, on every tab. A page repeats one of them only when
+`useHeroPanel()` says the panel is not open beside it. The portrait is the health gauge (`--life`). HP changes go through
+`changeHp()` (Undo toast). **Pips: lit = still yours, hollow = spent; one tap changes one.** Keys, read by `e.code` in
+`Tabs.tsx`: 1–9 and 0 tabs, `H` damage pad, `/` or Ctrl+K search; `keyIsTaken()` keeps them off while typing or with a window
+open (a closed window may stay in the document: ask `windowOpen()`). `Finder.tsx` only finds and opens; add a command to
+`commands()`. `ui.spentTurn` (action/bonus/reaction used) only dims cards, and is never saved.
+
+**Two designs** (`src/app/look.ts`): `LOOK.design` is `'old'` (**the default, for now**: `stored()` is the one place that says so)
+or `'new'`, read before React renders. `main.tsx` loads one of two lazy
+modules (`app/design.tsx`, `classic/index.tsx`), each with its own stylesheets, so neither's CSS reaches the other; switching saves the
+sheet, reloads and reopens the Appearance window. Both run over the same pages, rules and saved character. **The old design is frozen: it
+looks as it did at commit de042ec, plus the Appearance row in Settings.** Where a shared page differs, it asks `pick(newValue, oldValue)` or `CLASSIC`; so a
+change to a shared page must leave the old branch as it is. Never import a stylesheet from a shared component (except `look.css`,
+`themes.css` in `LookWindow`). Don't write `cond ? import(a) : import(b)`: the bundler then loads both designs' CSS.
+
+**Themes** (`themes.ts`, `styles/themes.css`): a theme is one block of custom properties on `[data-theme=…]`, which sits on `<html>` and on
+each swatch card (so a swatch is the theme itself, small). To add one: a row in `THEMES`, a block in `themes.css`, its two strings in
+`he/ui.ts`, then `tools/contrast.mjs`. **No page may write a colour: only tokens.** Light themes (`data-tone=light`) turn `--gold-lt`,
+`--red-lt`… *darker*, so "lighter text on a dull fill of the same hue" fails there: a chosen state is `--gold` with `--ink`, or a 20%
+tint with `--gold-lt`/`--bright`. Don't dim text with `opacity`; use `--muted`/`--faint`. Anything standing on a picture stays dark in a light theme (the
+"islands" list at the end of `themes.css`). Colours that come from data go through `var(--tint)`. A theme can be one hero's own
+(`LOOK.heroes`). `components/atmosphere.tsx` is the living backdrop: one canvas, 30 fps at most, stopped while hidden, a still picture with
+reduced motion; Slate has none.
+
+**The place behind the page** (new design): `components/scenery.tsx` draws each theme's landscape as three flat SVG layers from a fixed
+seed, in the `--sc-*` colours of `themes.css` (a new theme needs a scene in `SCENES` and those colours); the layers drift by a
+scroll-driven CSS animation, no script. `<Backdrop/>` is the same place for a screen that covers the sheet (character select, DM Screen).
+Panels let it glimmer through (`--panel-fill`), so run `tools/contrast.mjs` after touching either. While docked, `<html>` has a background
+(the scrollbar's gutter), so `body` must have none: otherwise it covers everything with a negative z-index.
+
+**Moments** (new design, `components/spectacle.tsx` + `styles/spectacle.css`): a blow or cure over the portrait (`HIT`, set by
+`screenFlash(kind, amount)`), a seal when exactly one slot is spent (one ring per spell level), the heartbeat at a quarter of the hit points
+(`data-wound` on `<html>`), the marker that slides between tabs, panels rising in, the hall of heroes. Transform and opacity only,
+`pointer-events: none`, `aria-hidden`, and nothing at all with reduced motion: they repeat what the numbers say, never say it alone.
+
+**Look** (the default theme, Slate): slate, bone, brass, blood; every surface leans a little to `--class`, the hero's class
+colour. `--f-display` (Grenze Gotisch) is for names and panel titles at 1.4rem and up, `--f-ui` (Alegreya Sans) for everything
+else; sentence case, nothing under 13px. The rules for pages are at the top of `redesign.css`: one 8px scale (`--s1`…`--s4`), `--ctl`
+40px controls, frameless 16px panels, ruled cells instead of boxes in boxes, colour only where it means something. **A page
+asks how wide it is itself (`@container page`), never `@media` width**: the same tablet gives it very different room docked and
+upright. On Overview each save sits under its own ability, so
+`.save-name` is hidden from sight only while the columns line up (above 680px). Spells is a sticky rail beside the book
+from 900px. A tab's lock is `EditSwitch` (`components/common.tsx`: Edit / Done). The feature filter is `ui.featQ` and overrides
+collapsed groups. `coinsInGold()` (`rules/build.ts`) is the purse in gp.
+
+**The battle board** (Combat, new design): ordered by what a turn asks, never by where a thing comes from. Three lanes (action, bonus action,
+reaction), each under a stone that is whole while that part of the turn is yours and shatters when it is used (`ui.spentTurn`; the stones are
+`--st-*` in `themes.css`). A row is one button that says three things in three fixed places: name, how it lands, what it does (`face()`), and has
+no controls of its own; a slot is shown once, beside its level. What isn't an action has its own place: items, "Always on" (`isPassive`), the
+standard moves at each lane's foot. Identical weapons are one row (`twinKey`); over 12 rows a lane gets an index (`ui.laneAt`). Tapping a row
+draws its card (`draw()` → `DrawnCard`, `ui.ckOpenKey` + `HAND`): **one gold key, and everything that is set rather than used behind the foot**.
+Whatever is used goes through `using(lane, fn)`, which marks the lane (once a picker it opened is answered) and lets Undo give it back
+(`ckUndo.spent`). While a plan is being made (`HAND.planning`) tapping a row adds a step. Under 700px the stones are tabs and one lane shows.
+How a spell lands is `spellLanding()` (`rules/spells.ts`): a save from its text, a roll to hit from `SPELL_ATTACK` or its text; unknown = nothing said.
+Shared with the old design: `cockpitCards()`, the actions in `cards.tsx`, `Attacks`, `EncounterBar`, `TurnWizard`, `FormCard`; its windows are in
+`combat/overlays.tsx`.
+
+**Combat cockpit** (old design; the same cards): the "Do Something" cards (`cockpitCards()` in `rules/cockpit.ts`, rendered by `combat/cards.tsx`),
 turn plans (`S.turnPlans`) and zone filters are a view over attacks/spells/features/items plus custom cards. Conditions,
-reminders, edge panels: `combat/extras.tsx`. Roll helper: `combat/TurnWizard.tsx` (never writes to the sheet).
+reminders, Quick View: `combat/extras.tsx`. Roll helper: `combat/TurnWizard.tsx` (never writes to the sheet).
 
 **Encounter Clock**: `combat/encounter.ts` + `EncounterBar.tsx`. `S.encounter = {round, init}` (optional, written
 only while a fight runs; a rest or End clears it). "My turn" advances the round and ends what ran out: a switched-on
@@ -219,10 +291,10 @@ Transport: Firebase Realtime Database (`firebaseConfig.ts`, rules in `database.r
 `docs/party-table.md`) or, with `localStorage['dnd5e-binder-party-local']='1'`, a `BroadcastChannel` between tabs
 (e2e tests, development). Invite links are `#table=CODE`. With no Firebase config the Table button is hidden.
 On Combat, `PartyDrawer.tsx` (a portal under `<body>`) shows every player in a small floating pill (ring + HP);
-a tap or swipe up raises a sheet with the full cards (`ui.partyDrawer`); the header's Table panel keeps opening, joining and the invite link/QR.
+a tap or swipe up raises a sheet with the full cards (`ui.partyDrawer`); the Table button among the tools keeps opening, joining and the invite link/QR.
 The last player to leave deletes the room's `created` stamp (the rules allow it only once no members are left).
 
-**DM Screen**: `src/features/dm/`, opened from character select (`DmEntry`), the header and the Party Table window. It takes
+**DM Screen**: `src/features/dm/`, opened from character select (`DmEntry`), the tools and the Party Table window. It takes
 the whole page: while `ui.dm` is on, `SheetLayer` in `App.tsx` hides the sheet and its windows in an `<Activity>`, so a new
 overlay that must work over both belongs outside that layer. It never reads or writes `S`, the roster or the party card.
 `DM.fight` (`store.ts`) is one MobX object written to its own key synchronously on every change. `Fight.list` *is* the turn
@@ -258,10 +330,10 @@ separate from `fight.active`. Names go through `<Name>`/`<Nm>` (isolated, `trans
 - **Dragging the order** is `dragRow.ts` (transforms only; one `moveTo()` on drop). The Reorder arrows stay: they are the
   keyboard's way.
 - **Controls** (top of `styles/dm.css`): three ranks of button. `.dm-btn.go` is the crimson seal, the one next thing to
-  press, one per view and the only control in Cinzel capitals; `.gold` is solid brass for what commits something (Add, Save);
+  press, one per view; `.gold` is solid brass for what commits something (Add, Save);
   a plain `.dm-btn` is a quiet plate and `.quiet` is text only. `.hurt`/`.heal` are the filled damage and healing keys.
   Fields are "wells" styled once for every `input[type=text|search]`, `textarea` and `select` under `.dm`; tick boxes go in
-  `.dm-check`. New controls should use these, not new one-off styles. Crimson Pro exists at 400/600 and Cinzel at 500/700 only.
+  `.dm-check`. New controls should use these, not new one-off styles. Alegreya Sans exists at 400/500/700/800 only.
 - **Saved encounters**, the DM's own monsters, the starred favourites (`LIB.favs`) and the monsters used lately (`LIB.recent`,
   the "Quick add" shelf) are `LIB`, under their own key. Saving and loading copy everything.
 - **Layout**: the players are on the page (`Roster` in `Party.tsx`: a tile each, with their own HP and one button to put
@@ -345,7 +417,7 @@ Everything is `localStorage`, no backend:
   moved across once by `migrate()` in `MapModal.tsx` and then removed.
 - `dnd5e-binder-bestiary-v1` — the bestiary entries (`{list:[…]}`, text only); pictures in IndexedDB under `beast:<id>`.
   **Neither the maps nor the bestiary are part of `S`, a character export, or "Back up all".**
-- `dnd5e-binder-wide-v1` — UI-only wide-layout preference, independent of character/roster
+- `dnd5e-binder-wide-v1` — UI-only: hero panel folded / DM Screen widened, independent of character/roster
 - `dnd5e-binder-tab-v1` — UI-only last-open tab (restored at boot by `restoreView()`), independent of character/roster
 - `dnd5e-binder-table-v1` — UI-only `{code, t, watch?}`: the Party Table this device last joined, quietly rejoined on reload
   for 12 hours. Never in `S` or any export. `dnd5e-binder-table-role` (`sessionStorage`) is this tab's own part, `dm` or `player`.
@@ -357,6 +429,8 @@ Everything is `localStorage`, no backend:
   all" or the party card. Portraits are in IndexedDB under `dm:<id>`. One that can't be read is moved to
   `dnd5e-binder-dm-rescue-<ts>`. (`dnd5e-binder-dm-open` in `sessionStorage` = this tab was on the DM Screen, so a reload
   returns to it.)
+- `dnd5e-binder-look-v1` — UI-only `{design, theme, heroes:{<character id>:<theme>}, motion}`: this device's design and themes. Never in `S`
+  or any export. (`dnd5e-binder-look-reload` in `sessionStorage` = reopen the Appearance window after the switch's reload.)
 - `dnd5e-binder-lang-v1` — UI-only language, `'en'` (default) or `'he'`; read by `src/i18n/i18n.ts` before
   React renders, written only by the language controls (Settings → Language, and the corner of the character-select
   screen). Never in `S` or any export. (`dnd5e-binder-lang-reload` in `sessionStorage` is a one-shot flag
@@ -430,7 +504,7 @@ are NOT translated. Read
   only) — and then the Hebrew text is theirs, which is safe for features because grants are tracked by
   `source.grantKey`, not the title. **Only extend this to a field whose text the app never looks up or
   parses.** Spell rows are excluded on purpose: `SPELL_DB` is keyed by the English name and
-  `spellRulesCallout()` reads the English description. `BindInput` fields are out too: some (the header's class/race line) are parsed as English.
+  `spellRulesCallout()` reads the English description. `BindInput` fields are out too: some (Overview's class line) are parsed as English.
 
 **Adding or changing UI text:**
 - A new static label/placeholder/tooltip: add `'English exactly as rendered': 'עברית'` to `I18N_HE`
@@ -475,14 +549,14 @@ lines). Arrows are not mirrored by bidi: in Hebrew text "forward/next" is `←` 
 mirrored automatically). Keep invisible bidi characters out of source: write them as
 `\u2066` escapes.
 
-**Fonts:** Cinzel and Crimson Pro have no Hebrew. `src/assets/fonts/david-libre-hebrew-{400,500,700}.woff2` (David Libre) are aliased to both
-family names in `src/styles/styles.css` with `unicode-range` limited to the Hebrew block. **Those `@font-face` weight/
-style descriptors must mirror the `@fontsource` imports in `src/main.tsx`** (Cinzel 500/700; Crimson Pro 400,
-600, 400 italic): the browser picks a weight/style set first and only then looks glyphs up inside it, so a
-Hebrew face with different descriptors gets chosen for Latin text too and strips it of glyphs. If you change
-those imports, change those rules to match.
+**Fonts:** none of the Latin faces has Hebrew. `styles.css` aliases bundled Hebrew files (`src/assets/fonts`) to the same family names
+with `unicode-range` limited to the Hebrew block: Assistant to Alegreya Sans, David Libre to Grenze Gotisch, and David Libre to
+Cinzel and Crimson Pro (the printed sheet and the wizard's portrait card only). **Those `@font-face` weight/style descriptors must mirror the
+`@fontsource` imports in `src/main.tsx`**: the browser picks a weight/style set first and only then looks glyphs up inside it,
+so a Hebrew face with different descriptors gets chosen for Latin text too and strips it of glyphs. If you change those
+imports, change those rules to match. Any `font:` shorthand resets the figures, so `shell.css` sets lining figures for all.
 
-**Verifying:** run `npm run parity` (it covers Hebrew too), and check in a browser: English must look exactly as before (the only
+**Verifying:** check in a browser: English must look exactly as before (the only
 intended difference is that Hebrew text already in the app now uses the bundled font) — after any CSS change,
 screenshot the tabs and overlays in English before and after and diff them pixel for pixel; a logical-property
 slip shows up there at once. In Hebrew, click every tab/modal and check `I18N.missing()`, check both drawers

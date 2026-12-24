@@ -1,5 +1,5 @@
 import { DMG_COLOR, DMG_TYPES } from '../data/equipment';
-import { spellDescDefault, spellMetaDefault, spellRulesCallout, spellTagsDefault } from '../data/spells';
+import { SPELL_ATTACK, spellDescDefault, spellMetaDefault, spellRulesCallout, spellTagsDefault } from '../data/spells';
 // Spell damage/healing icon set — same tintable glyph system as AB_ICON/CLASS_ICON above, standing
 // in for what used to be a single 🔥/✨ emoji pair on the heal-toggle. Reuses the same 13 damage
 // types and colors the Attacks tab's damage-buff pills already use (DMG_TYPES/DMG_COLOR, defined
@@ -37,6 +37,18 @@ export function toRoman(n: number) {
 // move-to-level select.
 export function ordinalLevel(L: number) {
   return L === 0 ? 'Cantrip' : L + (L === 1 ? 'st' : L === 2 ? 'nd' : L === 3 ? 'rd' : 'th');
+}
+
+/** How a spell lands: the save it asks for, a roll to hit, both (Ice Knife), or neither. Never a guess: a spell of one's own
+ *  has to say it in its text. */
+export function spellLanding(sp: { name: string; desc: string }) {
+  const m = /\((str|dex|con|int|wis|cha)\s+(save|half)\b/i.exec(sp.desc || '');
+  return {
+    save: m ? { label: `${m[1].toUpperCase()} Save`, half: m[2].toLowerCase() === 'half' } : null,
+    attack:
+      SPELL_ATTACK.has((sp.name || '').trim().toLowerCase()) ||
+      /\b(spell attack|make an? (ranged|melee) attack)\b/i.test(sp.desc || ''),
+  };
 }
 
 /** A spell row's editable fields, filled from the spell index (by name). */

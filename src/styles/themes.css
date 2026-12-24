@@ -1,0 +1,446 @@
+/* The themes. Every colour in the new design comes from the names below; a theme is one block that gives them values, on
+   whatever element carries data-theme (<html>, and each card in the Appearance window, which so shows itself).
+   Adding one: a block here, a row in app/themes.ts, two Hebrew lines in he/ui.ts. Then run tools/contrast.mjs.
+   - bg, panel … border-lt   surfaces, each leaning a little towards the hero's class colour (--class)
+   - text, soft, muted, faint, bright   words, from the loudest names (bright) to fine print (faint)
+   - gold                    the accent, whatever its hue here; -lt is the more prominent one, -dim the quieter
+   - ink                     words on a fill of gold
+   - red … ember             meanings: damage, healing, magic. -lt is always the easier one to read
+   - deep, shade, hi, shadow, tsh   a sunk well, a darkening, a lift, a cast shadow, a shadow behind words
+   - amber                   Constitution, a warning: yellow whatever the accent is
+   - panel-art, rivets       what is drawn on a panel, in its far bottom corner; panel-fill lets the backdrop glimmer through
+   - st-action, st-bonus, st-reaction   the three stones over Combat's lanes; gem-hi, gem-lo the light and dark of a facet.
+                             Things, not words: they stay themselves in every theme
+   - tint                    how far a colour that comes from data (class, ability, damage type) is pulled towards the ink
+   A light theme gives dark values to all of the word colours; what sits on artwork keeps the dark set (end of file). */
+
+[data-theme],
+[data-tone='light'] :is(.bArt, .cs-card.has-art, .bs-card, .bs-art, .wiz-shell, .asc-shell, .rest-veil, .hero.docked:not(.slim) .hero-top) {
+  --bg: color-mix(in oklab, #12171b 93%, var(--class));
+  --panel: color-mix(in oklab, #1d2429 93%, var(--class));
+  --panel2: color-mix(in oklab, #262f35 93%, var(--class));
+  --panel3: color-mix(in oklab, #303b43 92%, var(--class));
+  --border: color-mix(in oklab, #36424b 90%, var(--class));
+  --border-lt: color-mix(in oklab, #4c5b66 88%, var(--class));
+  --seam-c: #a8c0ce;
+  --text: #f1ece0;
+  --bright: #fff6e2;
+  --soft: #c6cdcc;
+  --muted: #b3bcbc;
+  --faint: #99a6aa;
+  --gold: #d9ae4f;
+  --gold-lt: #f2d288;
+  --gold-dim: #a28d58;
+  --ink: #101518;
+  --red: #f08672;
+  --red-lt: #f5aa9d;
+  --green: #86c791;
+  --green-lt: #a9dcb1;
+  --teal: #6fd0c4;
+  --teal-lt: #a3e5dc;
+  --blue: #68b0e6;
+  --blue-lt: #a4d0f2;
+  --violet: #ad95e6;
+  --violet-lt: #c9b7f3;
+  --pink: #e57bb9;
+  --pink-lt: #f3abd3;
+  --ember: #ff8a3d;
+  --ember-lt: #ffd08a;
+  --amber: #e8b45a;
+  --st-action: #1fa463;
+  --st-bonus: #f0a01c;
+  --st-reaction: #dd3a3f;
+  --gem-hi: #fff;
+  --gem-lo: #0b0610;
+  --deep: #06090a;
+  --shade: #000;
+  --shadow: #000;
+  --tsh: #000;
+  --hi: #deecf4;
+  --tint: 20%;
+  --title: var(--text);
+  --f-display: 'Grenze Gotisch Variable', 'Cinzel', Georgia, serif;
+  --panel-r: 16px;
+  --panel-edge: none;
+  --panel-fill: var(--panel);
+  --panel-art: none;
+  --rivets: none;
+  --sc-far: #26313a;
+  --sc-mid: #1d262e;
+  --sc-near: #12181d;
+  --sc-lit: #cfdde6;
+  --sc-halo: rgb(170 196 214 / 0.16);
+  --sky: radial-gradient(ellipse at 50% -10%, color-mix(in oklab, var(--bg) 88%, #fff) 0%, var(--bg) 60%);
+  --art-op: 0.34;
+  --art-filter: saturate(0.75);
+  color-scheme: dark;
+}
+
+/* Gold leaf, oak-gall ink and red titles, as a scribe would rubricate them. */
+[data-theme='vellum'] {
+  --bg: color-mix(in oklab, #cdbb92 95%, var(--class));
+  --panel: color-mix(in oklab, #f3e9cf 97%, var(--class));
+  --panel2: color-mix(in oklab, #e8dbb9 97%, var(--class));
+  --panel3: color-mix(in oklab, #dccca3 96%, var(--class));
+  --border: #c4b083;
+  --border-lt: #a08a58;
+  --seam-c: #6d5528;
+  --text: #2c2010;
+  --bright: #1b1207;
+  --soft: #453620;
+  --muted: #514127;
+  --faint: #5f4f33;
+  --gold: #775006;
+  --gold-lt: #654203;
+  --gold-dim: #67531f;
+  --ink: #fff6df;
+  --red: #982616;
+  --red-lt: #8b1f11;
+  --green: #2f5b1b;
+  --green-lt: #254b14;
+  --teal: #14635a;
+  --teal-lt: #0f524a;
+  --blue: #1f5a8c;
+  --blue-lt: #174a75;
+  --violet: #5f3f9b;
+  --violet-lt: #4e3185;
+  --pink: #97296a;
+  --pink-lt: #7f1e57;
+  --amber: #85530a;
+  --ember: #a34304;
+  --ember-lt: #863500;
+  --deep: #dfcfa6;
+  --shade: #7a6230;
+  --shadow: rgb(74 52 16 / 0.42);
+  --tsh: transparent;
+  --hi: #3a2808;
+  --tint: 58%;
+  --title: #9c2415;
+  --panel-r: 6px;
+  --panel-edge: inset 0 0 0 1px #d9c698, 0 1px 0 #fff8e4, 0 6px 16px -10px rgb(74 52 16 / 0.6);
+  --sc-far: #8a6a34;
+  --sc-mid: #7a5a26;
+  --sc-near: #6d4c1c;
+  --sc-lit: #9c2415;
+  --sc-halo: transparent;
+  --sky:
+    radial-gradient(ellipse 75% 60% at 50% 40%, rgb(255 246 218 / 0.5), transparent 70%),
+    radial-gradient(ellipse at 0% 100%, rgb(110 72 22 / 0.4), transparent 45%),
+    radial-gradient(ellipse at 100% 0%, rgb(110 72 22 / 0.32), transparent 42%), linear-gradient(var(--bg), var(--bg));
+  --panel-fill: color-mix(in srgb, var(--panel) 90%, transparent);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%239c2415' stroke-opacity='0.2' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M118 26C96 30 84 44 88 60s22 14 20 0-24-8-32 8-22 34-50 32'/%3E%3Cpath transform='translate(78 64) rotate(200) scale(1)' d='M0 0C5-9 16-10 24-3 16 4 6 5 0 0zM0 0L19-3'/%3E%3Cpath transform='translate(66 82) rotate(250) scale(0.9)' d='M0 0C5-9 16-10 24-3 16 4 6 5 0 0zM0 0L19-3'/%3E%3Cpath transform='translate(52 94) rotate(200) scale(0.9)' d='M0 0C5-9 16-10 24-3 16 4 6 5 0 0zM0 0L19-3'/%3E%3Cpath transform='translate(92 38) rotate(235) scale(0.9)' d='M0 0C5-9 16-10 24-3 16 4 6 5 0 0zM0 0L19-3'/%3E%3Ccircle cx='22' cy='100' r='3'/%3E%3Ccircle cx='14' cy='94' r='2'/%3E%3Ccircle cx='14' cy='105' r='2'/%3E%3C/svg%3E");
+  --art-op: 0.42;
+  --art-filter: sepia(0.85) contrast(0.9) brightness(1.25);
+  color-scheme: light;
+}
+
+/* A high pass at noon: glacier blues, carved capitals. */
+[data-theme='rime'] {
+  --bg: color-mix(in oklab, #bfd2de 95%, var(--class));
+  --panel: color-mix(in oklab, #eff5f8 97%, var(--class));
+  --panel2: color-mix(in oklab, #dfeaf0 97%, var(--class));
+  --panel3: color-mix(in oklab, #ccdde7 96%, var(--class));
+  --border: #b2c8d5;
+  --border-lt: #809eb0;
+  --seam-c: #2f5871;
+  --text: #11242f;
+  --bright: #061219;
+  --soft: #28404e;
+  --muted: #3c5564;
+  --faint: #4b6473;
+  --gold: #15597d;
+  --gold-lt: #0b4564;
+  --gold-dim: #41687e;
+  --ink: #f2fbff;
+  --red: #9e2333;
+  --red-lt: #8d1c2b;
+  --green: #1c5a41;
+  --green-lt: #18543c;
+  --teal: #0d626b;
+  --teal-lt: #085159;
+  --blue: #1b5a94;
+  --blue-lt: #124a7d;
+  --violet: #56449b;
+  --violet-lt: #453486;
+  --pink: #953073;
+  --pink-lt: #7e235f;
+  --amber: #7d520c;
+  --ember: #a04812;
+  --ember-lt: #84390b;
+  --deep: #d2e1ea;
+  --shade: #45677b;
+  --shadow: rgb(20 52 74 / 0.38);
+  --tsh: transparent;
+  --hi: #0c3246;
+  --tint: 58%;
+  --title: #0b4564;
+  --f-display: 'Binder Capitals', Georgia, serif;
+  --panel-r: 3px 18px 3px 18px;
+  --panel-edge: inset 0 1px 0 #fff, 0 8px 20px -14px rgb(20 52 74 / 0.7);
+  --sc-far: #8fb0c4;
+  --sc-mid: #6f97af;
+  --sc-near: #3f6980;
+  --sc-lit: #f7fcff;
+  --sc-halo: transparent;
+  --sky:
+    linear-gradient(168deg, rgb(255 255 255 / 0.75) 0%, transparent 38%),
+    conic-gradient(from 210deg at 78% 0%, rgb(255 255 255 / 0.5), transparent 16% 84%, rgb(255 255 255 / 0.4)),
+    linear-gradient(var(--bg), var(--bg));
+  --panel-fill: color-mix(in srgb, var(--panel) 86%, transparent);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%233f7fa3' stroke-opacity='0.26' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M88 86L128.0 86.0M106.0 86.0L112.0 78.5M106.0 86.0L112.0 93.5M116.0 86.0L122.0 78.5M116.0 86.0L122.0 93.5M88 86L108.0 120.6M97.0 101.6L106.5 103.0M97.0 101.6L93.5 110.5M102.0 110.2L111.5 111.7M102.0 110.2L98.5 119.2M88 86L68.0 120.6M79.0 101.6L82.5 110.5M79.0 101.6L69.5 103.0M74.0 110.2L77.5 119.2M74.0 110.2L64.5 111.7M88 86L48.0 86.0M70.0 86.0L64.0 93.5M70.0 86.0L64.0 78.5M60.0 86.0L54.0 93.5M60.0 86.0L54.0 78.5M88 86L68.0 51.4M79.0 70.4L69.5 69.0M79.0 70.4L82.5 61.5M74.0 61.8L64.5 60.3M74.0 61.8L77.5 52.8M88 86L108.0 51.4M97.0 70.4L93.5 61.5M97.0 70.4L106.5 69.0M102.0 61.8L98.5 52.8M102.0 61.8L111.5 60.3'/%3E%3Cpath d='M28 104L42.0 104.0M34.3 104.0L36.4 101.4M34.3 104.0L36.4 106.6M37.8 104.0L39.9 101.4M37.8 104.0L39.9 106.6M28 104L35.0 116.1M31.2 109.5L34.5 109.9M31.2 109.5L29.9 112.6M32.9 112.5L36.2 113.0M32.9 112.5L31.7 115.6M28 104L21.0 116.1M24.9 109.5L26.1 112.6M24.9 109.5L21.5 109.9M23.1 112.5L24.3 115.6M23.1 112.5L19.8 113.0M28 104L14.0 104.0M21.7 104.0L19.6 106.6M21.7 104.0L19.6 101.4M18.2 104.0L16.1 106.6M18.2 104.0L16.1 101.4M28 104L21.0 91.9M24.8 98.5L21.5 98.1M24.8 98.5L26.1 95.4M23.1 95.5L19.8 95.0M23.1 95.5L24.3 92.4M28 104L35.0 91.9M31.2 98.5L29.9 95.4M31.2 98.5L34.5 98.1M32.9 95.5L31.7 92.4M32.9 95.5L36.2 95.0'/%3E%3Cpath d='M104 20L115.0 20.0M109.0 20.0L110.6 17.9M109.0 20.0L110.6 22.1M111.7 20.0L113.3 17.9M111.7 20.0L113.3 22.1M104 20L109.5 29.5M106.5 24.3L109.1 24.7M106.5 24.3L105.5 26.7M107.8 26.7L110.5 27.1M107.8 26.7L106.9 29.1M104 20L98.5 29.5M101.5 24.3L102.5 26.7M101.5 24.3L98.9 24.7M100.2 26.7L101.1 29.1M100.2 26.7L97.5 27.1M104 20L93.0 20.0M99.0 20.0L97.4 22.1M99.0 20.0L97.4 17.9M96.3 20.0L94.7 22.1M96.3 20.0L94.7 17.9M104 20L98.5 10.5M101.5 15.7L98.9 15.3M101.5 15.7L102.5 13.3M100.1 13.3L97.5 12.9M100.1 13.3L101.1 10.9M104 20L109.5 10.5M106.5 15.7L105.5 13.3M106.5 15.7L109.1 15.3M107.8 13.3L106.9 10.9M107.8 13.3L110.5 12.9'/%3E%3C/svg%3E");
+  --art-op: 0.5;
+  --art-filter: grayscale(0.7) brightness(1.5) contrast(0.8);
+  color-scheme: light;
+}
+
+/* Basalt over a lake of fire: the light comes from below. */
+[data-theme='hellfire'] {
+  --bg: color-mix(in oklab, #140b09 95%, var(--class));
+  --panel: color-mix(in oklab, #221411 95%, var(--class));
+  --panel2: color-mix(in oklab, #301c17 95%, var(--class));
+  --panel3: color-mix(in oklab, #40251d 94%, var(--class));
+  --border: color-mix(in oklab, #4b2a20 94%, var(--class));
+  --border-lt: color-mix(in oklab, #714132 94%, var(--class));
+  --seam-c: #e89a78;
+  --text: #f7e9de;
+  --bright: #fff3e4;
+  --soft: #dcc4b7;
+  --muted: #c9aa9b;
+  --faint: #a98a7c;
+  --gold: #ff9a3c;
+  --gold-lt: #ffc27a;
+  --gold-dim: #c07a45;
+  --ink: #1c0a03;
+  --red: #ff7f66;
+  --red-lt: #ffab99;
+  --deep: #0a0403;
+  --hi: #ffd9c2;
+  --title: #ffb266;
+  --panel-r: 4px;
+  --panel-edge: inset 0 -1px 0 color-mix(in srgb, #ff7a2a 55%, transparent), inset 0 -26px 34px -34px #ff6a1f;
+  --sc-far: #2a120c;
+  --sc-mid: #1d0b07;
+  --sc-near: #0d0403;
+  --sc-lit: #ff7a2a;
+  --sc-halo: rgb(255 96 24 / 0.3);
+  --sky:
+    radial-gradient(ellipse 90% 42% at 50% 108%, rgb(255 98 20 / 0.5), rgb(170 34 6 / 0.24) 52%, transparent 78%),
+    linear-gradient(180deg, #0c0605, var(--bg) 60%);
+  --panel-fill: color-mix(in srgb, var(--panel) 86%, transparent);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23ff7a2a' stroke-opacity='0.36' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M120 58L98 66 90 84 70 88 62 104 40 108 30 120M90 84L98 102 88 120M70 88L58 76 46 80M98 66L92 48 104 34'/%3E%3C/svg%3E");
+  --art-op: 0.3;
+  --art-filter: saturate(0.5) sepia(0.5) hue-rotate(-22deg);
+}
+
+/* Between dusk and the first firefly. */
+[data-theme='fey'] {
+  --bg: color-mix(in oklab, #0b1a17 94%, var(--class));
+  --panel: color-mix(in oklab, #142923 95%, var(--class));
+  --panel2: color-mix(in oklab, #1c372f 95%, var(--class));
+  --panel3: color-mix(in oklab, #26463b 94%, var(--class));
+  --border: color-mix(in oklab, #2d5144 94%, var(--class));
+  --border-lt: color-mix(in oklab, #467463 94%, var(--class));
+  --seam-c: #9fdcb8;
+  --text: #ecf4e4;
+  --bright: #fbffe9;
+  --soft: #c9dacb;
+  --muted: #afc6b7;
+  --faint: #8dab9b;
+  --gold: #d5e06a;
+  --gold-lt: #ebf3a2;
+  --gold-dim: #94a354;
+  --ink: #0d1708;
+  --violet: #d59be8;
+  --violet-lt: #e8c3f4;
+  --deep: #040d0a;
+  --hi: #d9ffe6;
+  --title: #f2b8da;
+  --panel-r: 26px 8px 26px 8px;
+  --panel-edge: inset 0 1px 0 rgb(190 255 214 / 0.12);
+  --sc-far: #12302a;
+  --sc-mid: #0c231f;
+  --sc-near: #061411;
+  --sc-lit: #e6b0dc;
+  --sc-halo: rgb(236 180 220 / 0.2);
+  --sky:
+    radial-gradient(ellipse 50% 40% at 12% 8%, rgb(214 130 190 / 0.2), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 92% 88%, rgb(120 190 90 / 0.2), transparent 70%),
+    linear-gradient(180deg, #0c221f, var(--bg) 70%);
+  --panel-fill: color-mix(in srgb, var(--panel) 84%, transparent);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23d5e06a' stroke-opacity='0.26' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M122 40C96 48 80 70 74 122'/%3E%3Cpath transform='translate(103 48) rotate(215) scale(1)' d='M0 0C5-9 16-10 24-3 16 4 6 5 0 0zM0 0L19-3'/%3E%3Cpath transform='translate(92 58) rotate(20) scale(0.9)' d='M0 0C5-9 16-10 24-3 16 4 6 5 0 0zM0 0L19-3'/%3E%3Cpath transform='translate(86 68) rotate(205) scale(1)' d='M0 0C5-9 16-10 24-3 16 4 6 5 0 0zM0 0L19-3'/%3E%3Cpath transform='translate(80 84) rotate(10) scale(1)' d='M0 0C5-9 16-10 24-3 16 4 6 5 0 0zM0 0L19-3'/%3E%3Cpath transform='translate(77 96) rotate(195) scale(1)' d='M0 0C5-9 16-10 24-3 16 4 6 5 0 0zM0 0L19-3'/%3E%3Ccircle cx='56' cy='72' r='2.6'/%3E%3Ccircle cx='110' cy='26' r='2.2'/%3E%3C/svg%3E");
+  --art-filter: saturate(0.8) hue-rotate(12deg);
+}
+
+/* The silver sea between the worlds. */
+[data-theme='astral'] {
+  --bg: color-mix(in oklab, #0c0d22 95%, var(--class));
+  --panel: color-mix(in oklab, #171a36 95%, var(--class));
+  --panel2: color-mix(in oklab, #212547 95%, var(--class));
+  --panel3: color-mix(in oklab, #2d325a 94%, var(--class));
+  --border: color-mix(in oklab, #353b68 94%, var(--class));
+  --border-lt: color-mix(in oklab, #535a91 94%, var(--class));
+  --seam-c: #b9bff5;
+  --text: #eeeefa;
+  --bright: #ffffff;
+  --soft: #cfd0e8;
+  --muted: #b4b6d6;
+  --faint: #9093b8;
+  --gold: #c3b6ff;
+  --gold-lt: #e2daff;
+  --gold-dim: #8f86c4;
+  --ink: #11102a;
+  --violet: #e59cf0;
+  --violet-lt: #f3c6f9;
+  --deep: #05061a;
+  --hi: #dfe2ff;
+  --title: #e6e0ff;
+  --f-display: 'Binder Capitals', Georgia, serif;
+  --panel-r: 14px;
+  --panel-edge: inset 0 0 0 1px rgb(185 191 245 / 0.14), 0 0 34px -18px #8f7bff;
+  --sc-far: #24244e;
+  --sc-mid: #191a3c;
+  --sc-near: #0b0c22;
+  --sc-lit: #efe6ff;
+  --sc-halo: rgb(168 130 255 / 0.24);
+  --sc-disc: #4a3a86;
+  --sky:
+    radial-gradient(ellipse 60% 46% at 82% 12%, rgb(150 82 200 / 0.4), transparent 72%),
+    radial-gradient(ellipse 70% 50% at 8% 78%, rgb(44 104 190 / 0.36), transparent 70%), linear-gradient(#0a0b1e, var(--bg));
+  --panel-fill: color-mix(in srgb, var(--panel) 85%, transparent);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23c3b6ff' stroke-opacity='0.34' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 104L40 82 62 92 86 62 74 34 108 18M86 62L112 74'/%3E%3Ccircle cx='14' cy='104' r='2.4' fill='%23c3b6ff' fill-opacity='.4'/%3E%3Ccircle cx='40' cy='82' r='3.2' fill='%23c3b6ff' fill-opacity='.4'/%3E%3Ccircle cx='62' cy='92' r='2' fill='%23c3b6ff' fill-opacity='.4'/%3E%3Ccircle cx='86' cy='62' r='4' fill='%23c3b6ff' fill-opacity='.4'/%3E%3Ccircle cx='74' cy='34' r='2.6' fill='%23c3b6ff' fill-opacity='.4'/%3E%3Ccircle cx='108' cy='18' r='3.2' fill='%23c3b6ff' fill-opacity='.4'/%3E%3Ccircle cx='112' cy='74' r='2.2' fill='%23c3b6ff' fill-opacity='.4'/%3E%3C/svg%3E");
+  --art-op: 0.22;
+  --art-filter: saturate(0.5) hue-rotate(35deg);
+}
+
+/* No sun has ever been here. What glows is alive. */
+[data-theme='hollow'] {
+  --bg: color-mix(in oklab, #08090d 95%, var(--class));
+  --panel: color-mix(in oklab, #12151c 95%, var(--class));
+  --panel2: color-mix(in oklab, #1a1f29 95%, var(--class));
+  --panel3: color-mix(in oklab, #242b38 94%, var(--class));
+  --border: color-mix(in oklab, #27323f 94%, var(--class));
+  --border-lt: color-mix(in oklab, #3f5263 94%, var(--class));
+  --seam-c: #74e0cf;
+  --text: #e2efee;
+  --bright: #f3fffd;
+  --soft: #bfd0d1;
+  --muted: #a3b8ba;
+  --faint: #7d9396;
+  --gold: #54e0c3;
+  --gold-lt: #a0f5e2;
+  --gold-dim: #4d9f90;
+  --ink: #03130f;
+  --violet: #bb90ff;
+  --violet-lt: #d9c0ff;
+  --teal: #7fd4ff;
+  --teal-lt: #b5e6ff;
+  --deep: #020305;
+  --hi: #c8fff5;
+  --title: #a0f5e2;
+  --panel-r: 18px;
+  --panel-edge: inset 0 0 0 1px rgb(84 224 195 / 0.12), inset 0 1px 18px -8px rgb(84 224 195 / 0.35);
+  --sc-far: #12232a;
+  --sc-mid: #0c171d;
+  --sc-near: #05090c;
+  --sc-lit: #54e0c3;
+  --sc-halo: rgb(84 224 195 / 0.2);
+  --sky:
+    radial-gradient(ellipse 46% 34% at 6% 96%, rgb(40 220 190 / 0.26), transparent 72%),
+    radial-gradient(ellipse 40% 34% at 96% 74%, rgb(140 70 230 / 0.28), transparent 72%), linear-gradient(#050609, var(--bg));
+  --panel-fill: color-mix(in srgb, var(--panel) 80%, transparent);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%2354e0c3' stroke-opacity='0.32' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M88 120V84M62 90C64 66 76 56 88 56s24 10 26 34c-14 6-38 6-52 0zM76 71h.1M92 66h.1M102 78h.1M44 120V100M28 102c1-14 8-20 16-20s15 6 16 20c-9 4-23 4-32 0zM112 120v-10'/%3E%3Cpath d='M66 91c12 7 32 7 44 0' stroke-dasharray='1 5'/%3E%3C/svg%3E");
+  --art-op: 0.2;
+  --art-filter: saturate(0.35) brightness(0.8) hue-rotate(20deg);
+}
+
+/* Velvet, bone and garnet, in a house that never opens its curtains. */
+[data-theme='crimson'] {
+  --bg: color-mix(in oklab, #160a10 95%, var(--class));
+  --panel: color-mix(in oklab, #27131c 95%, var(--class));
+  --panel2: color-mix(in oklab, #351a27 95%, var(--class));
+  --panel3: color-mix(in oklab, #462333 94%, var(--class));
+  --border: color-mix(in oklab, #502a3b 94%, var(--class));
+  --border-lt: color-mix(in oklab, #7a4259 94%, var(--class));
+  --seam-c: #eaa9bf;
+  --text: #f6e9e6;
+  --bright: #fff5f0;
+  --soft: #dcc3c7;
+  --muted: #c9a9b0;
+  --faint: #a98891;
+  --gold: #eab296;
+  --gold-lt: #f8d6c4;
+  --gold-dim: #b5826f;
+  --ink: #240c10;
+  --red: #ff7d86;
+  --red-lt: #ffa9af;
+  --deep: #0b0307;
+  --hi: #ffdbe4;
+  --title: #f8d6c4;
+  --panel-r: 12px;
+  --panel-edge: inset 0 0 0 1px rgb(234 178 150 / 0.2), inset 0 0 0 4px rgb(11 3 7 / 0.28), inset 0 0 0 5px rgb(234 178 150 / 0.1);
+  --sc-far: #33121f;
+  --sc-mid: #1f0a13;
+  --sc-near: #0d0408;
+  --sc-lit: #ffc58a;
+  --sc-halo: rgb(220 40 70 / 0.3);
+  --sc-disc: #b3263f;
+  --sky:
+    radial-gradient(ellipse 80% 50% at 50% -8%, rgb(180 24 60 / 0.42), transparent 70%),
+    repeating-linear-gradient(90deg, rgb(255 90 130 / 0.035) 0 2px, transparent 2px 46px), linear-gradient(#12070c, var(--bg));
+  --panel-fill: color-mix(in srgb, var(--panel) 86%, transparent);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23eab296' stroke-opacity='0.26' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M118 118C84 118 70 104 74 88s26-12 22 2-20 6-14-4M118 118C118 84 104 70 88 74M118 118C92 100 60 104 42 118M118 118C100 92 104 60 118 42M42 118c-8-8-18-4-18 4M118 42c-8-8-4-18 4-18'/%3E%3C/svg%3E");
+  --art-op: 0.28;
+  --art-filter: saturate(0.4) sepia(0.4) hue-rotate(-50deg);
+}
+
+/* Copper, verdigris and patience. */
+[data-theme='clockwork'] {
+  --bg: color-mix(in oklab, #17130f 95%, var(--class));
+  --panel: color-mix(in oklab, #261f18 95%, var(--class));
+  --panel2: color-mix(in oklab, #342a20 95%, var(--class));
+  --panel3: color-mix(in oklab, #44372a 94%, var(--class));
+  --border: color-mix(in oklab, #51412f 94%, var(--class));
+  --border-lt: color-mix(in oklab, #7a624a 94%, var(--class));
+  --seam-c: #e0ab7c;
+  --text: #f3e9db;
+  --bright: #fff6e8;
+  --soft: #d8c8b4;
+  --muted: #c2af98;
+  --faint: #ae9b85;
+  --gold: #e79a62;
+  --gold-lt: #f7c39a;
+  --gold-dim: #ae7c55;
+  --ink: #1d0f05;
+  --teal: #6fd3b8;
+  --teal-lt: #a6e9d6;
+  --green: #7fcfa8;
+  --green-lt: #abe3c8;
+  --deep: #0b0805;
+  --hi: #ffe5c9;
+  --title: #7fdcc2;
+  --f-display: 'Binder Capitals', Georgia, serif;
+  --panel-r: 3px;
+  /* a plate: bevelled, and held by a rivet in each corner */
+  --panel-edge: inset 0 1px 0 rgb(255 214 170 / 0.24), inset 0 -1px 0 rgb(0 0 0 / 0.6), 0 4px 10px -6px #000;
+  --rivets:
+    radial-gradient(circle at 9px 9px, #e8ab7d 0 1px, #8a5836 3px, transparent 3.6px),
+    radial-gradient(circle at calc(100% - 9px) 9px, #e8ab7d 0 1px, #8a5836 3px, transparent 3.6px),
+    radial-gradient(circle at 9px calc(100% - 9px), #e8ab7d 0 1px, #8a5836 3px, transparent 3.6px),
+    radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), #e8ab7d 0 1px, #8a5836 3px, transparent 3.6px);
+  --sc-far: #33281c;
+  --sc-mid: #231a12;
+  --sc-near: #100b07;
+  --sc-lit: #7fdcc2;
+  --sc-halo: rgb(231 154 98 / 0.2);
+  --sc-disc: #0e1c18;
+  --sky: radial-gradient(ellipse 70% 60% at 100% 100%, rgb(60 150 125 / 0.22), transparent 70%), linear-gradient(#120e0b, var(--bg));
+  --panel-fill: color-mix(in srgb, var(--panel) 88%, transparent);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23e79a62' stroke-opacity='0.2' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M130.3 92.0A38.3 38.3 0 0 1 129.8 98.3L135.0 101.3A44 44 0 0 1 133.4 106.9L127.4 106.6A38.3 38.3 0 0 1 124.5 112.3L128.2 117.0A44 44 0 0 1 124.5 121.6L119.1 119.1A38.3 38.3 0 0 1 114.3 123.1L115.9 129.0A44 44 0 0 1 110.7 131.8L106.6 127.4A38.3 38.3 0 0 1 100.6 129.3L99.9 135.3A44 44 0 0 1 94.1 136.0L92.0 130.3A38.3 38.3 0 0 1 85.7 129.8L82.7 135.0A44 44 0 0 1 77.1 133.4L77.4 127.4A38.3 38.3 0 0 1 71.7 124.5L67.0 128.2A44 44 0 0 1 62.4 124.5L64.9 119.1A38.3 38.3 0 0 1 60.9 114.3L55.0 115.9A44 44 0 0 1 52.2 110.7L56.6 106.6A38.3 38.3 0 0 1 54.7 100.6L48.7 99.9A44 44 0 0 1 48.0 94.1L53.7 92.0A38.3 38.3 0 0 1 54.2 85.7L49.0 82.7A44 44 0 0 1 50.6 77.1L56.6 77.4A38.3 38.3 0 0 1 59.5 71.7L55.8 67.0A44 44 0 0 1 59.5 62.4L64.9 64.9A38.3 38.3 0 0 1 69.7 60.9L68.1 55.0A44 44 0 0 1 73.3 52.2L77.4 56.6A38.3 38.3 0 0 1 83.4 54.7L84.1 48.7A44 44 0 0 1 89.9 48.0L92.0 53.7A38.3 38.3 0 0 1 98.3 54.2L101.3 49.0A44 44 0 0 1 106.9 50.6L106.6 56.6A38.3 38.3 0 0 1 112.3 59.5L117.0 55.8A44 44 0 0 1 121.6 59.5L119.1 64.9A38.3 38.3 0 0 1 123.1 69.7L129.0 68.1A44 44 0 0 1 131.8 73.3L127.4 77.4A38.3 38.3 0 0 1 129.3 83.4L135.3 84.1A44 44 0 0 1 136.0 89.9zM100.6 93.7L118.7 97.4M94.8 100.3L100.7 117.9M86.2 98.6L73.9 112.4M83.4 90.3L65.3 86.6M89.2 83.7L83.3 66.1M97.8 85.4L110.1 71.6'/%3E%3Ccircle cx='92' cy='92' r='27.3'/%3E%3Ccircle cx='92' cy='92' r='8.8'/%3E%3Cpath d='M49.8 107.0A14.8 14.8 0 0 1 49.0 111.8L50.5 114.0A17 17 0 0 1 48.1 117.8L45.5 117.5A14.8 14.8 0 0 1 41.5 120.3L41.0 122.9A17 17 0 0 1 36.6 123.9L35.0 121.8A14.8 14.8 0 0 1 30.2 121.0L28.0 122.5A17 17 0 0 1 24.2 120.1L24.5 117.5A14.8 14.8 0 0 1 21.7 113.5L19.1 113.0A17 17 0 0 1 18.1 108.6L20.2 107.0A14.8 14.8 0 0 1 21.0 102.2L19.5 100.0A17 17 0 0 1 21.9 96.2L24.5 96.5A14.8 14.8 0 0 1 28.5 93.7L29.0 91.1A17 17 0 0 1 33.4 90.1L35.0 92.2A14.8 14.8 0 0 1 39.8 93.0L42.0 91.5A17 17 0 0 1 45.8 93.9L45.5 96.5A14.8 14.8 0 0 1 48.3 100.5L50.9 101.0A17 17 0 0 1 51.9 105.4zM38.3 107.7L45.3 109.1M36.1 110.2L38.4 117.0M32.7 109.5L28.0 114.9M31.7 106.3L24.7 104.9M33.9 103.8L31.6 97.0M37.3 104.5L42.0 99.1'/%3E%3Ccircle cx='35' cy='107' r='10.5'/%3E%3Ccircle cx='35' cy='107' r='3.4'/%3E%3C/svg%3E");
+  --art-op: 0.24;
+  --art-filter: sepia(0.6) saturate(0.8);
+}
+
+/* ---------- on artwork a light theme keeps light words ---------- */
+[data-tone='light'] :is(.bArt, .cs-card.has-art, .bs-card, .bs-art, .wiz-shell, .asc-shell, .rest-veil) {
+  color: var(--text);
+}

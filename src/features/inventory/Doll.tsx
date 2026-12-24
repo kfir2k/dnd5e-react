@@ -1,4 +1,5 @@
 import { observer } from 'mobx-react-lite';
+import { pick } from '../../app/look';
 import { useEscape } from '../../components/common';
 import { Field } from '../../components/fields';
 import { eqIcon } from '../../components/glyphs';
@@ -331,7 +332,7 @@ export const DollFoot = observer(() => (
           S.equip.acAuto = e.currentTarget.checked;
         }}
       />
-      <span>COMPUTE AC FROM ARMOR</span>
+      <span>{pick('Compute AC from armor', 'COMPUTE AC FROM ARMOR')}</span>
     </label>
     <span className="prep-note" id="hudACnote">
       <AcNote />

@@ -1,5 +1,6 @@
 import { configure } from 'mobx';
 import { App, restoreView } from './app/App';
+import { backFromSwitch, CLASSIC, startLook } from './app/look';
 import { startLink } from './features/dm/link';
 import { dmWasOpen } from './features/dm/open';
 import { initDm } from './features/dm/store';
@@ -22,10 +23,6 @@ import '@fontsource/cinzel/700.css';
 import '@fontsource/crimson-pro/400.css';
 import '@fontsource/crimson-pro/600.css';
 import '@fontsource/crimson-pro/400-italic.css';
-import './styles/styles.css';
-import './styles/immersive.css';
-import './styles/dm.css';
-import './styles/print.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -33,10 +30,18 @@ import { createRoot } from 'react-dom/client';
 // The sheet is a mutable store by design: rules and handlers write fields directly.
 configure({ enforceActions: 'never' });
 
+// Each design brings its own stylesheets, so only the one in use may load. Two separate functions, not one `a ? import() :
+// import()`: the bundler would preload the styles of both.
+const DESIGNS = {
+  new: () => import('./app/design'),
+  old: () => import('./classic'),
+};
+
 async function boot() {
-  await initI18n();
+  const [{ design }] = await Promise.all([DESIGNS[CLASSIC ? 'old' : 'new'](), initI18n()]);
   initRoster();
   load();
+  startLook();
   startDerived();
   watchSheet();
   initBackupStore();
@@ -48,15 +53,17 @@ async function boot() {
   // With a real choice to make (2+ heroes), boot lands on the roster; with one, straight to play. The one exception is
   // the reload that follows a language switch: that returns to the screen it was made on.
   const back = I18N.consumeReload();
+  const switched = backFromSwitch();
   // A reload in the middle of a fight lands back in it.
-  if (!back && dmWasOpen()) ui.dm = true;
+  if (!back && !switched && dmWasOpen()) ui.dm = true;
   else if (back === 'settings') ui.settings = true;
+  else if (switched) ui.look = true;
   else if (back === 'chars' || ROSTER.list.length > 1) ui.charSelect = true;
   initParty();
   startLink();
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App />
+      <App design={design} />
     </StrictMode>,
   );
   // A pending debounced save must not be lost with the page.

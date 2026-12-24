@@ -1,7 +1,7 @@
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
-import { Children, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useRef, useState } from 'react';
+import { pick } from '../../app/look';
 import { CloseX, gi, Modal } from '../../components/common';
 import { Field } from '../../components/fields';
 import { AB_COLOR, AB_ICON } from '../../components/glyphs';
@@ -401,8 +401,8 @@ export const ConcentrationChip = observer(() =>
     </>
   ) : null,
 );
-/** Temporary ability changes and conditions, woven into the HUD strip. (Switched-on features: ActiveFeatures.) */
-export const TopStates = observer(() => {
+/** Temporary ability changes, as chips beside the conditions. */
+export const TempAbilities = observer(() => {
   const abChips = ABILITIES.filter(([k]) => tempAbilityDelta(k)).map(([k]) => (
     <span
       key={k}
@@ -413,16 +413,7 @@ export const TopStates = observer(() => {
       {` ${k.toUpperCase()} ${fmt(tempAbilityDelta(k))}`}
     </span>
   ));
-  const all = [
-    ...abChips,
-    ...S.states.map(s => {
-      const p = s.key ? statePresetFor(s.key) : null;
-      const durTag = s.dur != null ? ` ${s.dur}` : '';
-      return <span key={s.id} className={`ck-state ${p ? (p.bad ? 'bad' : 'buff') : ''}`}>{`${s.name}${durTag}`}</span>;
-    }),
-  ];
-
-  return <>{Children.toArray(all)}</>;
+  return <>{abChips}</>;
 });
 // ---------- Active now: switched-on features, spelled out ----------
 // Each switched-on feature (Rage, Reckless Attack, a mutagen, Starry Form…) gets its own line under the HP
@@ -530,7 +521,7 @@ export const StatesList = observer(() => (
           margin: '0',
         }}
       >
-        Nothing active — tap + Add to pick a condition.
+        {pick('No conditions active', 'Nothing active — tap + Add to pick a condition.')}
       </p>
     )}
   </>
@@ -676,91 +667,35 @@ export const ConditionsModal = observer(() => {
 });
 
 // ----- Edge panels -----
-// Slim handles fixed to the viewport edges rather than overlays: on a wide window that is empty margin
-// outside the centered column. No dimming backdrop — closing is the handle or the ✕ only.
-export const EdgePanels = observer(() => {
-  const onCombat = ui.tab === 'combat';
-  useEffect(() => {
-    if (onCombat) return;
-    ui.customStats = false;
-    ui.quickRef = false;
-  }, [onCombat]);
-  const hasStats = fxStatFormulas().length > 0 || csFeatures().length > 0;
+const PINS: [string, string][] = [
+  ['saves', 'Saves'],
+  ['skills', 'Skills'],
+  ['attacks', 'Attacks'],
+  ['items', 'Items'],
+];
+/** In the hero panel, so on every tab: whichever of these four lists the player wants beside them, chosen once and kept. */
+export const QuickView = observer(() => {
   const qr = ck().quickRef;
-  const o = (on: boolean) => (on ? ' open' : '');
-  return createPortal(
+  return (
     <>
-      <button
-        className={`ck-customstats-handle${o(ui.customStats)}`}
-        id="customStatsHandle"
-        title="Custom stats"
-        hidden={!onCombat || !hasStats}
-        onClick={() => {
-          ui.customStats = !ui.customStats;
-        }}
-      >
-        <span>Custom Stats</span>
-      </button>
-      <div className={`ck-customstats-panel${o(ui.customStats)}`} id="customStatsPanel">
-        <div className="ck-cust-head">
-          <h2>Custom Stats</h2>
-          <CloseX
+      <div className="ck-qr-toggles" id="quickRefToggles" role="group" aria-label="Quick View">
+        {PINS.map(([k, l]) => (
+          <button
+            key={k}
+            type="button"
+            className={qr[k] ? 'on' : ''}
+            aria-pressed={!!qr[k]}
             onClick={() => {
-              ui.customStats = false;
+              qr[k] = !qr[k];
             }}
-          />
-        </div>
-        <p className="prep-note" style={{ margin: '0 0 4px' }}>
-          Any formula you add on the Features tab (e.g. 8+PROF+STR, or 4+LVL) shows up here as its own tile — or flag a
-          whole feature with its "Stats" button to park its full text here too.
-        </p>
-        <div id="customStatsBody">{ui.customStats ? customStatsPanelView() : null}</div>
+          >
+            {l}
+          </button>
+        ))}
       </div>
-      <button
-        className={`ck-quickref-handle${o(ui.quickRef)}`}
-        id="quickRefHandle"
-        title="Quick view"
-        hidden={!onCombat}
-        onClick={() => {
-          ui.quickRef = !ui.quickRef;
-        }}
-      >
-        <span>Quick View</span>
-      </button>
-      <div className={`ck-quickref-panel${o(ui.quickRef)}`} id="quickRefPanel">
-        <div className="ck-cust-head">
-          <h2>Quick View</h2>
-          <CloseX
-            onClick={() => {
-              ui.quickRef = false;
-            }}
-          />
-        </div>
-        <p className="prep-note" style={{ margin: '0 0 4px' }}>
-          Pick what to keep in view while you fight.
-        </p>
-        <div className="ck-qr-toggles" id="quickRefToggles">
-          {[
-            ['items', 'Items'],
-            ['attacks', 'Attacks'],
-            ['saves', 'Saves'],
-            ['skills', 'Skills'],
-          ].map(([k, l]) => (
-            <button
-              key={k}
-              type="button"
-              className={qr[k] ? 'on' : ''}
-              onClick={() => {
-                qr[k] = !qr[k];
-              }}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
-        <div id="quickRefBody">{ui.quickRef ? quickRefPanelView() : null}</div>
-      </div>
-    </>,
-    document.body,
+      {PINS.some(([k]) => qr[k]) ? <div id="quickRefBody">{quickRefPanelView()}</div> : null}
+    </>
   );
 });
+export const hasCustomStats = () => fxStatFormulas().length > 0 || csFeatures().length > 0;
+export const CustomStats = observer(() => <div id="customStatsBody">{customStatsPanelView()}</div>);

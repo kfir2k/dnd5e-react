@@ -10,14 +10,13 @@ import { TABS } from '../data/classes-races';
 import { BestiaryModal, BestiaryPage } from '../features/bestiary/BestiaryPage';
 import { BuildPage } from '../features/build/BuildPage';
 import { CharacterPage } from '../features/character/CharacterPage';
-import { CombatOverlays, CombatPage } from '../features/combat/CombatPage';
+import { CombatOverlays } from '../features/combat/overlays';
 import { DmScreen } from '../features/dm/DmScreen';
 import { FeaturesPage } from '../features/features/FeaturesPage';
 import { InventoryOverlays, InventoryPage } from '../features/inventory/InventoryPage';
 import { LevelUp } from '../features/levelup/LevelUp';
 import { MapModal } from '../features/map/MapModal';
 import { NotesPage } from '../features/notes/NotesPage';
-import { OverviewPage } from '../features/overview/OverviewPage';
 import { PrintSheet } from '../features/print/PrintSheet';
 import { CharSelect, SafetyBar, Settings } from '../features/roster/Roster';
 import { SkillsPage } from '../features/skills/SkillsPage';
@@ -28,13 +27,19 @@ import { PartyDrawer } from '../party/PartyDrawer';
 import { PartyPanel } from '../party/PartyPanel';
 import { ROSTER } from '../store/roster';
 import { ui } from '../store/ui';
-import { Header } from './Header';
-import { Tabs } from './Tabs';
+
+import { LookWindow } from './LookWindow';
+
+/** What the two designs do not share: what stands around the page, and the two pages the old vitals strip was part of. */
+export interface Design {
+  Frame: React.ComponentType<{ notice: React.ReactNode; pages: React.ReactNode }>;
+  OverviewPage: React.ComponentType;
+  CombatPage: React.ComponentType;
+  Windows: React.ComponentType;
+}
 
 const PAGES: Record<string, React.ComponentType> = {
-  overview: OverviewPage,
   build: BuildPage,
-  combat: CombatPage,
   skills: SkillsPage,
   spells: SpellsPage,
   inventory: InventoryPage,
@@ -46,10 +51,10 @@ const PAGES: Record<string, React.ComponentType> = {
 
 // Pages stay mounted once rendered: <Activity> keeps a hidden tab's state and prepares it in idle time, but tears its
 // effects (listeners, observers) down until it is shown again.
-const Pages = observer(() => (
+const Pages = observer(({ design }: { design: Design }) => (
   <main id="pages">
     {TABS.map(([id]) => {
-      const Page = PAGES[id];
+      const Page = id === 'overview' ? design.OverviewPage : id === 'combat' ? design.CombatPage : PAGES[id];
       const on = ui.tab === id;
       return (
         <section
@@ -101,18 +106,17 @@ const DmLayer = observer(() =>
   ) : null,
 );
 
-export function App() {
+export function App({ design }: { design: Design }) {
   useTapTips();
+  const { Frame, Windows } = design;
   return (
     <>
       <SheetLayer>
         <ClassAmbience />
-        <Header />
-        <SafetyBar />
-        <Tabs />
-        <Pages />
+        <Frame notice={<SafetyBar />} pages={<Pages design={design} />} />
         <ErrorBoundary what="A window">
           <CombatOverlays />
+          <Windows />
           <InventoryOverlays />
           <SpellModal />
           <SpellEditModal />
@@ -132,6 +136,7 @@ export function App() {
         <CharSelect />
         <Wizard />
         <Settings />
+        <LookWindow />
         <SelectSheet />
         <SuggestSheet />
       </ErrorBoundary>

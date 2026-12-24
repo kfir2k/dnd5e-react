@@ -2,6 +2,7 @@ import { observable } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import { Children, Fragment, useRef, useState } from 'react';
+import { pick } from '../../app/look';
 import { CloseX, gi, intersperse, Modal } from '../../components/common';
 import { Field, Pick } from '../../components/fields';
 import { AB_COLOR, AB_ICON } from '../../components/glyphs';
@@ -458,7 +459,7 @@ export const SkillGroups = observer(() => {
         </span>
       ) : null;
       return (
-        <div key={k} className="skill-item">
+        <div key={k} className="skill-item" style={{ '--n': Math.max(0, Math.min(15, skillTotal(k))) }}>
           <div className="skill-row">
             <button className={`dot ${dotCls}`} onClick={() => cycleSkill(k)} title={dotTitle} />
             <span className={`bonus${tmTone2}`}>{fmt(skillTotal(k))}</span>
@@ -840,7 +841,7 @@ export function addConditionByName(raw: string) {
 const TempModsPanel = observer(() => {
   const chips = tempModChips();
   return (
-    <div className="panel tm-panel" id="tmPanel">
+    <div className={`panel tm-panel${chips.length || ui.tmCompose ? '' : pick(' tm-idle', '')}`} id="tmPanel">
       <h2>
         {'Temporary Effects '}
         <span className="tm-count" id="tmCount" hidden={!chips.length}>
@@ -883,19 +884,23 @@ export const SkillsPage = observer(() => (
       <div className="sense-row">
         <span className="sense-chips-line">
           <span className="sense-chip" title="10 + your Perception bonus (±5 for advantage/disadvantage)">
-            👁<span>Passive Perception</span>
+            {pick(null, '👁')}
+            <span>Passive Perception</span>
             <b>{calc('passive')}</b>
           </span>
           <span className="sense-chip" title="10 + your Investigation bonus (±5 for advantage/disadvantage)">
-            🔍<span>Passive Investigation</span>
+            {pick(null, '🔍')}
+            <span>Passive Investigation</span>
             <b>{calc('passiveInv')}</b>
           </span>
           <span className="sense-chip" title="10 + your Insight bonus (±5 for advantage/disadvantage)">
-            💭<span>Passive Insight</span>
+            {pick(null, '💭')}
+            <span>Passive Insight</span>
             <b>{calc('passiveIns')}</b>
           </span>
           <span className="sense-chip">
-            📖<span>Proficiency</span>
+            {pick(null, '📖')}
+            <span>Proficiency</span>
             <b>{calc('prof')}</b>
           </span>
         </span>

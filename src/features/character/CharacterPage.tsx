@@ -1,7 +1,8 @@
 import { toJS } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { intersperse } from '../../components/common';
+import { pick } from '../../app/look';
+import { intersperse, LineIcon } from '../../components/common';
 import { uiAlert } from '../../components/dialogs';
 import { BindArea, BindInput, Pick } from '../../components/fields';
 import { BACKGROUND_ORDER, BACKGROUNDS } from '../../data/backgrounds';
@@ -166,7 +167,15 @@ export const CharacterPage = observer(() => {
               id="cpPortraitImg"
               style={{ backgroundImage: S.portrait ? `url("${S.portrait}")` : 'none' }}
             >
-              {S.portrait ? '' : '🎭'}
+              {S.portrait
+                ? null
+                : pick(
+                    <LineIcon
+                      size={56}
+                      d="M12 12a4.2 4.2 0 100-8.4 4.2 4.2 0 000 8.4zM4 21c0-4.2 3.8-6.3 8-6.3s8 2.1 8 6.3"
+                    />,
+                    '🎭',
+                  )}
             </div>
           </div>
           <input
@@ -232,7 +241,7 @@ export const CharacterPage = observer(() => {
           </div>
         </div>
       </div>
-      <div className="panel">
+      <div className="panel cp-bg">
         <h2>Background</h2>
         <label className="fld">
           <span>Background</span>{' '}

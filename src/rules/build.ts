@@ -79,6 +79,9 @@ export interface BuildField {
 // a ↺ rather than silently deleted.
 export const bovBlank = (v: any) => v === '' || v == null || (Array.isArray(v) && (!v.length || v.every(x => !x)));
 // ---------- Overview wealth + attunement ----------
+/** Every coin carried, in whole gold pieces. */
+export const coinsInGold = () =>
+  S.money.gp + S.money.pp * 10 + Math.floor((S.money.sp + S.money.ep * 5) / 10 + S.money.cp / 100);
 // The 3-item limit, raised by the Artificer's Magic Item Adept/Savant/Master (4 at 10th, 5 at 14th, 6 at 18th).
 export function attuneLimit() {
   const l = classLevel('artificer');

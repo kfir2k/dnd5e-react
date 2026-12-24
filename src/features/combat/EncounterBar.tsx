@@ -2,6 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { PARTY } from '../../party/party';
 import { S } from '../../store/state';
+import { ui } from '../../store/ui';
 import { fmt, num } from '../../util';
 import {
   endEncounter,
@@ -102,6 +103,7 @@ export const EncounterBar = observer(() => {
           onClick={() => {
             const r = nextTurn();
             if (r) setNote({ round: num(S.encounter?.round), ended: r.ended, undo: r.undo });
+            ui.spentTurn.clear();
           }}
           title="Tap as your turn starts"
         >

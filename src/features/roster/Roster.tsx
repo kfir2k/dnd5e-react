@@ -2,8 +2,10 @@ import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { CLASSIC, LOOK, themeOf } from '../../app/look';
 import { CloseX, gi, Modal, useEscape } from '../../components/common';
 import { dialogOpen } from '../../components/dialogs';
+import { Backdrop } from '../../components/scenery';
 import { CLASS_COLOR, CLASS_ICON, CLASSES, RACE_IMG, RACE_LOOKS } from '../../data/classes-races';
 import { I18N } from '../../i18n/i18n';
 import { raceArtSrc } from '../../rules/build';
@@ -74,6 +76,22 @@ export function charSummary(id: string) {
     };
   }
 }
+/** A hero with a (dark) theme of their own wears it on their card too. */
+const worn = (id: string) => {
+  const t = CLASSIC ? undefined : LOOK.heroes[id];
+  return t && !themeOf(t).light ? t : undefined;
+};
+/** The card leans to the pointer, and its foil catches the light there. */
+function tilt(e: React.PointerEvent<HTMLElement>) {
+  if (e.pointerType !== 'mouse') return;
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const [x, y] = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  el.style.setProperty('--mx', `${x * 100}%`);
+  el.style.setProperty('--my', `${y * 100}%`);
+  el.style.setProperty('--ry', `${(x - 0.5) * 9}deg`);
+  el.style.setProperty('--rx', `${(0.5 - y) * 7}deg`);
+}
 export const CharSelect = observer(() => {
   const fileRef = useRef<HTMLInputElement>(null);
   const isOpen = ui.charSelect;
@@ -89,8 +107,33 @@ export const CharSelect = observer(() => {
     ui.charSelect = false;
     openWizard();
   };
+  const acts = (
+    <>
+      <button className="cs-card cs-new" onClick={() => createChar()}>
+        <span className="cs-icon">+</span>
+        <span className="cs-name">New Character</span>
+        <span className="cs-line">Start a blank sheet</span>
+      </button>
+      <button className="cs-card cs-new wiz-entry" onClick={startWizard}>
+        <span className="cs-icon">🧙</span>
+        <span className="cs-name">Smart Wizard</span>
+        <span className="cs-line">Guided creation, step by step</span>
+      </button>
+      <button className="cs-card cs-new" onClick={pickFile}>
+        <span className="cs-icon">⬆</span>
+        <span className="cs-name">Import</span>
+        <span className="cs-line">A character or a full backup file</span>
+      </button>
+      <button className="cs-card cs-new" onClick={exportAllChars}>
+        <span className="cs-icon">⬇</span>
+        <span className="cs-name">Back Up All</span>
+        <span className="cs-line">Every hero here in one file</span>
+      </button>
+    </>
+  );
   return createPortal(
     <div className={`char-select${isOpen ? ' open' : ''}`} id="charSelect">
+      {isOpen && !CLASSIC ? <Backdrop /> : null}
       <LangSwitch className="cs-lang" from="chars" />
       <div className="cs-inner">
         <h1 className="cs-title">Choose Your Adventurer</h1>
@@ -99,7 +142,7 @@ export const CharSelect = observer(() => {
         <div className="cs-grid" id="csGrid">
           {isOpen ? (
             <>
-              {ids.map(id => {
+              {ids.map((id, i) => {
                 const c = charSummary(id),
                   active = id === ROSTER.active;
                 const hpPct = c.hpMax > 0 ? Math.max(0, Math.min(100, Math.round((c.hp / c.hpMax) * 100))) : 0;
@@ -111,8 +154,11 @@ export const CharSelect = observer(() => {
                     key={id}
                     className={`cs-card ${active ? 'active' : ''} ${c.art ? 'has-art' : ''}`}
                     onClick={() => switchChar(id)}
+                    data-theme={worn(id)}
+                    onPointerMove={CLASSIC ? undefined : tilt}
                     style={{
                       '--cs-accent': c.color,
+                      ...(CLASSIC ? null : { '--i': i }),
                     }}
                   >
                     {c.art ? (
@@ -180,29 +226,11 @@ export const CharSelect = observer(() => {
                   </div>
                 );
               })}
-              <button className="cs-card cs-new" onClick={() => createChar()}>
-                <span className="cs-icon">+</span>
-                <span className="cs-name">New Character</span>
-                <span className="cs-line">Start a blank sheet</span>
-              </button>
-              <button className="cs-card cs-new wiz-entry" onClick={startWizard}>
-                <span className="cs-icon">🧙</span>
-                <span className="cs-name">Smart Wizard</span>
-                <span className="cs-line">Guided creation, step by step</span>
-              </button>
-              <button className="cs-card cs-new" onClick={pickFile}>
-                <span className="cs-icon">⬆</span>
-                <span className="cs-name">Import</span>
-                <span className="cs-line">A character or a full backup file</span>
-              </button>
-              <button className="cs-card cs-new" onClick={exportAllChars}>
-                <span className="cs-icon">⬇</span>
-                <span className="cs-name">Back Up All</span>
-                <span className="cs-line">Every hero here in one file</span>
-              </button>
+              {CLASSIC ? acts : null}
             </>
           ) : null}
         </div>
+        {isOpen && !CLASSIC ? <div className="cs-acts">{acts}</div> : null}
         <button
           className="cs-back"
           id="csBack"
@@ -376,6 +404,22 @@ export const Settings = observer(() => {
           </span>
           <LangSwitch from="settings" />
         </div>
+      </div>
+      <div className="settings-group">
+        <button
+          className="icon-btn settings-row"
+          id="openLookBtn"
+          onClick={() => {
+            close();
+            ui.look = true;
+          }}
+        >
+          <span className="settings-ico">◐</span>
+          <span className="settings-txt">
+            <b>Appearance</b>
+            <small>Themes, and the switch between the new design and the old one</small>
+          </span>
+        </button>
       </div>
       <div className="settings-group">
         <button className="icon-btn settings-row" id="exportBtn" onClick={exportActive}>

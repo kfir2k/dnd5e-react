@@ -1,12 +1,14 @@
 import { observer } from 'mobx-react-lite';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { LineIcon } from '../components/common';
 import { TABS } from '../data/classes-races';
 import { showTab } from '../store/roster';
 import { ui } from '../store/ui';
+import { keyIsTaken, useDocked, windowOpen } from './layout';
+import { ICON, Tools } from './tools';
 
-// One small line-drawn glyph per tab (24×24, stroke only) — the strip reads as a row of chapter marks. Purely
-// decorative: the label is still the name.
-const TAB_ICON: Record<string, string> = {
+// One small line-drawn glyph per tab (24×24, stroke only). Purely decorative: the label is still the name.
+export const TAB_ICON: Record<string, string> = {
   overview: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
   build: 'M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4-2.4 7.1-2.4-7.1L2.5 12l7.1-2.4z',
   combat: 'M4 4l11 11M20 4L9 15M6.5 13.5l4 4M17.5 13.5l-4 4M4 20l3.5-3.5M20 20l-3.5-3.5',
@@ -20,13 +22,20 @@ const TAB_ICON: Record<string, string> = {
     'M4 5c2.5-1.2 5.5-1.2 8 .4 2.5-1.6 5.5-1.6 8-.4v13.5c-2.5-1.2-5.5-1.2-8 .4-2.5-1.6-5.5-1.6-8-.4zM12 5.4v13.5M15 9.5l1.2 1.6L18 10M6.5 9.5h3M6.5 12.5h3',
 };
 
+function pick(id: string) {
+  ui.heroOpen = false;
+  showTab(id);
+  // A tap on a tab while scrolled deep into a long page opens the new page at its start.
+  if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
 /**
- * The tab strip: edge fades only while there is more strip to scroll to, a "stuck" state once it has pinned to the
- * top, its live height exposed as --nav-h (so sticky heads park underneath it), and arrow-key movement.
+ * The tabs: a rail down the side of a docked layout, with the search above them and the tools below; a dock along the
+ * bottom edge otherwise, scrolling (with a fade at the end that has more) only where ten names cannot fit.
  */
 export const Tabs = observer(() => {
+  const docked = useDocked();
   const nav = useRef<HTMLElement>(null);
-  const sentinel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = nav.current!;
     // In Hebrew the strip runs right-to-left and scrollLeft goes negative, so "away from the start" is the right edge.
@@ -36,21 +45,33 @@ export const Tabs = observer(() => {
       el.classList.toggle(r ? 'can-r' : 'can-l', s > 4);
       el.classList.toggle(r ? 'can-l' : 'can-r', s < el.scrollWidth - el.clientWidth - 4);
     };
-    const ro = new ResizeObserver(() => {
-      document.documentElement.style.setProperty('--nav-h', `${el.offsetHeight}px`);
-      edges();
-    });
+    const ro = new ResizeObserver(edges);
     ro.observe(el);
-    const io = new IntersectionObserver(([e]) => el.classList.toggle('stuck', !e.isIntersecting), { threshold: 0 });
-    io.observe(sentinel.current!);
     el.addEventListener('scroll', edges, { passive: true });
-    window.addEventListener('resize', edges);
     return () => {
       ro.disconnect();
-      io.disconnect();
       el.removeEventListener('scroll', edges);
-      window.removeEventListener('resize', edges);
     };
+  }, []);
+  // Laptop keys, by position so a Hebrew keyboard works too: 1–9 and 0 for the tabs, H for the damage pad, "/" or
+  // Ctrl+K for the search.
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK' && !windowOpen('.finder')) {
+        e.preventDefault();
+        ui.finder = !ui.finder;
+        return;
+      }
+      if (keyIsTaken(e) || ui.charSelect || ui.wizard || ui.levelUp || ui.map) return;
+      const digit = /^Digit(\d)$/.exec(e.code);
+      if (digit && !e.shiftKey) pick(TABS[(Number(digit[1]) + 9) % 10][0]);
+      else if (e.code === 'KeyH' && !e.shiftKey) ui.keypad = 'dmg';
+      else if (e.code === 'Slash' && !e.shiftKey) ui.finder = true;
+      else return;
+      e.preventDefault();
+    };
+    document.addEventListener('keydown', h);
+    return () => document.removeEventListener('keydown', h);
   }, []);
   const tab = ui.tab;
   const opened = useRef(false);
@@ -81,31 +102,65 @@ export const Tabs = observer(() => {
       live = false;
     };
   }, [tab]);
-  const pick = (id: string) => {
-    showTab(id);
-    // A tap on a tab while scrolled deep into a long page opens the new page at its start.
-    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'auto' });
-  };
+  // The marker belongs to the chosen tab; it only looks as if it slides there from the last one.
+  const pillAt = useRef<DOMRect | null>(null);
+  useLayoutEffect(() => {
+    const pill = nav.current?.querySelector<HTMLElement>('.tab-pill');
+    if (!pill) return;
+    const now = pill.getBoundingClientRect();
+    const was = pillAt.current;
+    if (was && was.width && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const [x, y] = [was.left - now.left, was.top - now.top];
+      if ((x || y) && (Math.abs(x) < 4 || Math.abs(y) < 4))
+        pill.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], {
+          duration: 320,
+          easing: 'cubic-bezier(.3, 1.25, .5, 1)',
+        });
+    }
+    return () => {
+      pillAt.current = pill.getBoundingClientRect();
+    };
+  }, [tab]);
   const onKey = (e: React.KeyboardEvent) => {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
     const rtl = getComputedStyle(nav.current!).direction === 'rtl';
     const n = TABS.length;
     let i = Math.max(
       0,
       TABS.findIndex(([id]) => id === ui.tab),
     );
-    if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) i = (i - 1 + n) % n;
-    else if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) i = (i + 1) % n;
+    if (e.key === 'ArrowUp' || e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) i = (i - 1 + n) % n;
+    else if (e.key === 'ArrowDown' || e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) i = (i + 1) % n;
     else i = e.key === 'Home' ? 0 : n - 1;
     e.preventDefault();
     showTab(TABS[i][0]);
     document.getElementById(`tab-${TABS[i][0]}`)?.focus();
   };
   return (
-    <>
-      <div className="nav-sentinel" aria-hidden="true" ref={sentinel} />
-      <nav id="tabs" role="tablist" aria-label="Character sheet sections" ref={nav} onKeyDown={onKey}>
-        {TABS.map(([id, label]) => (
+    <div className={`rail ${docked ? 'docked' : 'bar'}`}>
+      {docked ? (
+        <button
+          type="button"
+          className="rail-find"
+          id="findBtn"
+          title="Search this hero (Ctrl+K)"
+          onClick={() => {
+            ui.finder = true;
+          }}
+        >
+          <LineIcon d={ICON.search} />
+          <span>Search</span>
+        </button>
+      ) : null}
+      <nav
+        id="tabs"
+        role="tablist"
+        aria-label="Character sheet sections"
+        aria-orientation={docked ? 'vertical' : 'horizontal'}
+        ref={nav}
+        onKeyDown={onKey}
+      >
+        {TABS.map(([id, label], i) => (
           <button
             key={id}
             className={`tab-btn${id === tab ? ' active' : ''}`}
@@ -117,24 +172,20 @@ export const Tabs = observer(() => {
             tabIndex={id === tab ? 0 : -1}
             onClick={() => pick(id)}
           >
-            <svg
-              className="tab-ic"
-              viewBox="0 0 24 24"
-              width="18"
-              height="18"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d={TAB_ICON[id]} />
-            </svg>
+            <span className="tab-ic">
+              {id === tab ? <i className="tab-pill" /> : null}
+              <LineIcon d={TAB_ICON[id]} size={22} />
+            </span>
             <span className="tab-lbl">{label}</span>
+            {docked ? (
+              <kbd className="tab-key" aria-hidden="true">
+                {(i + 1) % 10}
+              </kbd>
+            ) : null}
           </button>
         ))}
       </nav>
-    </>
+      {docked ? <Tools /> : null}
+    </div>
   );
 });

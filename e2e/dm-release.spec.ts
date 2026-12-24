@@ -21,6 +21,9 @@ const row = (page: Page, name: string) => page.locator('.dm-row', { hasText: nam
 const names = (page: Page) => page.locator('#dmList .dm-line .dm-nm').allTextContents();
 const openDm = async (page: Page) => {
   await page.goto('/');
+  await page.waitForSelector('#charsBtn', { state: 'attached' });
+  // On a phone or an upright tablet the tools are behind the hero bar's chevron.
+  if (await page.locator('#heroMore').isVisible()) await page.click('#heroMore');
   await page.click('#charsBtn');
   await page.click('#dmOpen');
   await expect(page.locator('#dmScreen')).toBeVisible();
@@ -390,6 +393,9 @@ test('a DM tab stays the DM after a reload, even with a player in another tab of
   await local(context);
   await page.goto('/');
   await page.fill('#charNameHeader', 'Aria');
+  await page.waitForSelector('#charsBtn', { state: 'attached' });
+  // On a phone or an upright tablet the tools are behind the hero bar's chevron.
+  if (await page.locator('#heroMore').isVisible()) await page.click('#heroMore');
   await page.click('#charsBtn');
   await page.click('#dmOpen');
   await page.click('#dmPartyBtn');

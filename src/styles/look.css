@@ -1,0 +1,205 @@
+/* The Appearance window. It opens in both designs, so it leans only on names both of them have. */
+.modal.look-modal {
+  width: min(880px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 20px 24px 24px;
+  text-align: start;
+}
+.look-modal h3 {
+  margin: 22px 0 10px;
+  color: var(--text);
+  font: 700 1.05rem/1.2 var(--f-ui, inherit);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.look-modal .lk-hint {
+  margin: -4px 0 12px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.lk-designs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.lk-themes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.lk-design,
+.lk-theme {
+  display: flex;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--border-lt);
+  border-radius: 14px;
+  background: var(--panel2);
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.lk-design {
+  align-items: center;
+  gap: 14px;
+}
+.lk-theme {
+  flex-direction: column;
+  gap: 8px;
+}
+.lk-design:hover,
+.lk-theme:hover {
+  border-color: var(--gold-dim);
+}
+.lk-design.on,
+.lk-theme.on {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.lk-design:focus-visible,
+.lk-theme:focus-visible {
+  outline: 3px solid var(--gold-lt);
+  outline-offset: 3px;
+}
+.lk-txt {
+  display: block;
+  min-width: 0;
+  padding: 0 4px 2px;
+}
+.lk-txt b {
+  display: block;
+  font: 700 1.05rem/1.25 var(--f-ui, inherit);
+}
+.lk-txt small {
+  display: block;
+  color: var(--muted);
+  font: 400 0.9rem/1.3 var(--f-ui, inherit);
+}
+.lk-plan {
+  flex: none;
+  width: 108px;
+  border-radius: 6px;
+}
+[dir='rtl'] .lk-plan {
+  transform: scaleX(-1);
+}
+.lk-plan .bg {
+  fill: var(--bg);
+}
+.lk-plan .p {
+  fill: var(--panel3);
+}
+.lk-plan .a {
+  fill: color-mix(in srgb, var(--class) 60%, var(--panel3));
+}
+.lk-plan .b {
+  fill: var(--border-lt);
+}
+.lk-plan .hp {
+  fill: var(--red);
+}
+
+/* ---------- a theme, small ---------- */
+.lk-sw {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--sky), var(--bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--seam-c) 22%, transparent);
+}
+.lk-sw-panel {
+  display: grid;
+  gap: 7px;
+  padding: 9px 12px 10px;
+  border-radius: var(--panel-r);
+  background: var(--panel);
+  box-shadow: var(--panel-edge);
+}
+.lk-sw-name {
+  overflow: hidden;
+  color: var(--title);
+  font: 600 1.2rem/1.2 var(--f-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lk-sw-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--deep);
+}
+.lk-sw-bar i {
+  display: block;
+  width: 68%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--red);
+}
+.lk-sw-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lk-sw-row b {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--blue);
+  background: var(--blue);
+  transform: rotate(45deg);
+}
+.lk-sw-row b.off {
+  background: none;
+}
+.lk-sw-row em {
+  margin-inline-start: auto;
+  color: var(--text);
+  font: 700 0.95rem/1 var(--f-ui, inherit);
+}
+.lk-sw-row u {
+  width: 26px;
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--gold-lt), var(--gold));
+}
+
+.lk-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-top: 16px;
+}
+.lk-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  color: var(--text);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.lk-opt input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--gold);
+}
+@media (max-width: 720px) {
+  .modal.look-modal {
+    padding: 16px 14px 20px;
+  }
+  .lk-designs {
+    grid-template-columns: 1fr;
+  }
+  .lk-themes {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+}
+
+/* The change of theme (LookWindow wear()): the old picture stays put, the new one opens over it. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

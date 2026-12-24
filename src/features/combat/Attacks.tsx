@@ -1,5 +1,6 @@
 import { observer } from 'mobx-react-lite';
 import { Fragment, useEffect, useState } from 'react';
+import { CLASSIC, pick } from '../../app/look';
 import { CloseX, gi, Modal, useFocusOnOpen } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
 import { Area, BindArea, Field, Pick } from '../../components/fields';
@@ -517,14 +518,15 @@ const AttackRow = observer(({ a, i }: { a: Attack; i: number }) => {
 
 /** The Attacks panel: one card per weapon, collapsed to a glance-only strip until opened. */
 export const AttacksPanel = observer(() => (
-  <div className={`panel ck-atk-panel ck-collapsible${ck().atkOpen ? ' open' : ''}`} id="ckAtkPanel">
+  <div className={`panel ck-atk-panel ck-collapsible${pick(ui.atkPanel, ck().atkOpen) ? ' open' : ''}`} id="ckAtkPanel">
     <h2
       id="ckAtkHead"
       onClick={() => {
-        ck().atkOpen = !ck().atkOpen;
+        if (CLASSIC) ck().atkOpen = !ck().atkOpen;
+        else ui.atkPanel = !ui.atkPanel;
       }}
     >
-      ⚔ Attacks
+      {pick('Edit weapons', '⚔ Attacks')}
     </h2>
     <div className="ck-atk-body ck-collapsible-body">
       <button
@@ -601,7 +603,7 @@ function deleteAttack(i: number) {
     ui.atkOpen = new Set([...ui.atkOpen].filter(x => x !== i).map(x => (x > i ? x - 1 : x)));
   });
 }
-function addAttack() {
+export function addAttack() {
   S.attacks.push(ADD_TEMPLATES.attacks());
   requestAnimationFrame(() =>
     document.querySelector<HTMLInputElement>('#attackList .atk-card:last-child .atk-combo')?.focus(),
@@ -707,3 +709,13 @@ export const WeaponModal = observer(() => {
     </Modal>
   );
 });
+/** The new design: from a weapon's card to the place where it is set up. */
+export function editAttack(i: number) {
+  ui.atkPanel = true;
+  ui.atkOpen.add(i);
+  requestAnimationFrame(() => {
+    const card = document.querySelectorAll('#attackList > .atk-card')[i];
+    card?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    card?.querySelector<HTMLInputElement>('.atk-combo')?.focus({ preventScroll: true });
+  });
+}

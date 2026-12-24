@@ -1,6 +1,7 @@
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { CLASSIC, pick } from '../../app/look';
 import { intersperse, replay } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
 import { Field, Pick } from '../../components/fields';
@@ -865,7 +866,7 @@ const MulticlassPanel = observer(() => {
     ? charClasses().flatMap(cc => prereqUnmet(cc.classId, score).map(u => `${className(cc.classId)}: ${u}`))
     : [];
   return (
-    <div className="panel" id="mcPanel">
+    <div className={`panel${pick(extras.length ? '' : ' mc-empty', '')}`} id="mcPanel">
       <h2>
         <span>
           {'Multiclass '}
@@ -1012,7 +1013,11 @@ export const BuildPage = observer(() => {
     : 'Pick a class first';
   return (
     <>
-      <div className="panel build-panel" id="buildPanel" style={{ '--accent': accent, '--accent-dim': `${accent}30` }}>
+      <div
+        className={pick('build-panel', 'panel build-panel')}
+        id="buildPanel"
+        style={{ '--accent': accent, '--accent-dim': `${accent}30` }}
+      >
         <div className="bCards">
           <section className={`bCard${c ? '' : ' empty'}`} id="bHero">
             <div className="bArt">
@@ -1051,9 +1056,11 @@ export const BuildPage = observer(() => {
             </div>
             <div className="bBody">
               <div className="bMeta">
-                <div className="bLevelStars" id="bLevelStars">
-                  {c ? `Lv ${lvl} ${'★'.repeat(tier)}${'☆'.repeat(5 - tier)}` : ''}
-                </div>
+                {CLASSIC ? (
+                  <div className="bLevelStars" id="bLevelStars">
+                    {c ? `Lv ${lvl} ${'★'.repeat(tier)}${'☆'.repeat(5 - tier)}` : ''}
+                  </div>
+                ) : null}
                 <div className="bStatBars" id="bStatBars">
                   {bars?.map(b => (
                     <div key={b.label} className="bStatBar">
@@ -1219,10 +1226,17 @@ export const BuildPage = observer(() => {
             </div>
           </div>
         </div>
-        <p className="prep-note" id="buildNote">
-          <BuildNote />
-        </p>
-        <div className="bCustom">
+        {CLASSIC ? (
+          <p className="prep-note" id="buildNote">
+            <BuildNote />
+          </p>
+        ) : null}
+        <div className={pick('panel bSummary', 'bCustom')}>
+          {CLASSIC ? null : (
+            <p className="prep-note" id="buildNote">
+              <BuildNote />
+            </p>
+          )}
           <button
             type="button"
             className={`bCustomBtn${S.buildCustomOpen ? ' on' : ''}`}
@@ -1239,8 +1253,10 @@ export const BuildPage = observer(() => {
           </div>
         </div>
       </div>
-      <MulticlassPanel />
+      {CLASSIC ? <MulticlassPanel /> : null}
+      {/* Choices still owed come before the optional extra class. */}
       <AsiPanel />
+      {CLASSIC ? null : <MulticlassPanel />}
     </>
   );
 });

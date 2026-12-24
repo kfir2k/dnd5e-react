@@ -1,0 +1,891 @@
+/* ==========================================================================================
+   DM Screen
+   The same binder, from the other side of the screen: the plates, brackets and gold of the sheet, lit by the crimson
+   of the app's own seal instead of a hero's class colour. Crimson means one thing here: whose turn it is. Gold marks
+   what the DM is looking at. Logical properties throughout, so it mirrors in Hebrew.
+   ========================================================================================== */
+.dm{--class:#d04a3c;--class-dim:#d04a3c30;--side:var(--gold)}
+.dm [data-side=pc]{--side:#7db8e8}
+.dm [data-side=guest]{--side:#b6a1ea}
+.dm [data-side=ally]{--side:#86c97a}
+.dm [data-side=neutral]{--side:#d8c08a}
+.dm [data-side=enemy]{--side:#ea8573}
+.dm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dm-ltr,.dm-step{direction:ltr;unicode-bidi:isolate}
+[dir="rtl"] .dm-to{display:inline-block;transform:scaleX(-1)}
+
+.dm-scene{
+  position:fixed;top:0;inset-inline:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 45%,transparent 45%,rgba(4,3,2,.8) 100%),
+    radial-gradient(ellipse 85% 50% at 50% -10%,rgba(208,74,60,.26) 0%,transparent 72%),
+    radial-gradient(ellipse 60% 45% at 8% 104%,rgba(227,193,92,.1) 0%,transparent 70%),
+    linear-gradient(180deg,#17100c 0%,#0f0b08 45%,#090705 100%);
+}
+
+/* ---------- Top line ---------- */
+.dm-top{
+  display:flex;align-items:center;gap:14px;padding:9px 20px;
+  border-bottom:1px solid var(--edge);box-shadow:inset 0 2px 0 var(--class);
+  background:linear-gradient(180deg,rgba(18,13,9,.55),rgba(12,9,6,.9));
+}
+.dm-top h1{color:var(--gold-lt);font-size:1.2rem;letter-spacing:2.5px;outline:none;white-space:nowrap}
+.dm-top .dm-btn{--h:38px}
+.dm-fight-name{color:var(--muted);font-style:italic;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-saved{margin-inline-start:auto;display:inline-flex;align-items:center;gap:7px;color:var(--faint);font-size:.82rem;font-style:italic;white-space:nowrap}
+.dm-saved::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green)}
+.dm-saved.bad{color:var(--red);font-style:normal;font-weight:600}
+.dm-saved.bad::before{background:var(--red)}
+main.dm-main{padding:14px 20px 0}
+.dm-back-ic{display:inline-flex;transform:scaleX(var(--flip))}
+
+.dm-hint{color:#b3a07a;font-size:.92rem;font-style:italic;margin:8px 0 0}
+.dm-alert{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;padding:10px 14px;
+  background:rgba(120,30,22,.35);border:1px solid var(--red);border-radius:6px;color:#f6d9d3;
+}
+.dm-alert>span{flex:1 1 320px}
+
+
+/* ==========================================================================================
+   Controls
+   Three ranks of button, so the eye finds the one that matters while the DM is talking:
+     seal   (.go)    crimson, Cinzel capitals: the one thing to press next. One per view.
+     brass  (.gold)  solid, dark lettering: commits something (Add, Save, Apply).
+     plate  (plain)  a quiet raised plate; .quiet drops even that.
+   Only the seal speaks in capitals. Everything else is Crimson Pro in sentence case, at reading size.
+   Fields are wells: recessed, dark, lit with a gold ring when typed in.
+   Crimson Pro is loaded at 400 and 600 only, Cinzel at 500 and 700: other weights would be faked.
+   ========================================================================================== */
+.dm{
+  --well:#0a0705;--well-edge:rgba(128,104,62,.6);--well-in:inset 0 2px 5px rgba(0,0,0,.65);
+  --plate:rgba(255,236,190,.055);--plate-edge:rgba(160,132,82,.45);
+  --brass-a:#e9c96e;--brass-b:#b68e2c;--brass-ink:#1d1406;
+  --ring:0 0 0 3px rgba(227,193,92,.34);
+  --soft:#cbbd9f;--bright:#fff6e2;
+}
+.dm-btn{
+  --h:42px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--h);padding:0 16px;
+  font-family:'Crimson Pro',Georgia,serif;font-size:1.02rem;font-weight:600;line-height:1.1;letter-spacing:.01em;
+  color:var(--text);background:var(--plate);border:1px solid var(--plate-edge);border-radius:5px;
+  box-shadow:inset 0 1px 0 rgba(255,236,190,.07);cursor:pointer;white-space:nowrap;
+  transition:background .14s ease,border-color .14s ease,color .14s ease,box-shadow .14s ease,transform .06s ease;
+}
+.dm-btn:hover:not(:disabled){background:rgba(255,236,190,.11);border-color:rgba(227,193,92,.65);color:var(--bright)}
+.dm-btn:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(0,0,0,.5)}
+.dm-btn:disabled{opacity:.38;cursor:default;box-shadow:none}
+.dm-btn.sm{--h:36px;padding:0 12px;font-size:.97rem}
+.dm-btn.sq{padding:0;width:var(--h)}
+.dm-btn.on,.dm-btn[aria-pressed=true],.dm-btn[aria-expanded=true]{
+  background:rgba(227,193,92,.17);border-color:var(--gold);color:var(--gold-lt);
+}
+.dm-btn.quiet{background:none;border-color:transparent;box-shadow:none;color:var(--soft);padding-inline:10px}
+.dm-btn.quiet:hover:not(:disabled){background:rgba(255,236,190,.08);border-color:transparent;color:var(--bright)}
+.dm-btn.danger{color:#f0a196}
+.dm-btn.danger:hover:not(:disabled){background:rgba(190,62,48,.3);border-color:#e37966;color:#ffe6df}
+.dm-btn.gold{
+  background:linear-gradient(180deg,var(--brass-a),var(--brass-b));border-color:#f3dc92;color:var(--brass-ink);
+  text-shadow:0 1px 0 rgba(255,240,190,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(90,62,10,.35),0 8px 14px -10px #000;
+}
+.dm-btn.gold:hover:not(:disabled){background:linear-gradient(180deg,#f4d985,#c79d38);border-color:#fff0b8;color:#120c02}
+.dm-btn.gold:disabled{background:rgba(227,193,92,.2);border-color:rgba(227,193,92,.35);color:var(--soft);text-shadow:none}
+.dm-btn.go{
+  --h:46px;padding:0 26px;font-family:'Cinzel',Georgia,serif;font-size:.92rem;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:#fff1e4;background:linear-gradient(180deg,#c5473a,#8a271c);border-color:#e37966;
+  box-shadow:inset 0 1px 0 rgba(255,200,180,.35),inset 0 -3px 0 rgba(60,10,6,.45),0 0 22px -8px var(--class);
+}
+.dm-btn:is(.hurt,.heal,.go):disabled{opacity:.5}
+.dm-btn.go:hover:not(:disabled){background:linear-gradient(180deg,#d65446,#9c2f22);border-color:#f59f8e;color:#fff}
+[dir="rtl"] .dm-btn.go{letter-spacing:0;font-size:1rem}
+.dm-btn.hurt{
+  background:linear-gradient(180deg,#a23a2f,#74231b);border-color:#cf6a5b;color:#ffe6df;
+  box-shadow:inset 0 1px 0 rgba(255,190,170,.25),inset 0 -2px 0 rgba(50,8,4,.4);
+}
+.dm-btn.hurt:hover:not(:disabled){background:linear-gradient(180deg,#b9463a,#872a20);border-color:#f08c7b;color:#fff}
+.dm-btn.heal{
+  background:linear-gradient(180deg,#4f7f48,#35592f);border-color:#86b97c;color:#ecf8e6;
+  box-shadow:inset 0 1px 0 rgba(210,255,200,.22),inset 0 -2px 0 rgba(10,30,8,.4);
+}
+.dm-btn.heal:hover:not(:disabled){background:linear-gradient(180deg,#5d9155,#3f6938);border-color:#a8d79e;color:#fff}
+.dm-link{
+  background:none;border:none;padding:6px 2px;cursor:pointer;color:var(--gold-lt);
+  font-family:'Crimson Pro',Georgia,serif;font-size:.98rem;font-weight:600;
+  text-decoration:underline;text-decoration-color:rgba(227,193,92,.45);text-decoration-thickness:1px;text-underline-offset:4px;
+}
+.dm-link:hover{color:var(--bright);text-decoration-color:var(--gold-lt)}
+/* Small square keys: move, roll, add one, close. */
+.dm-moves button,.dm-roll,.dm-step-n button,.dm-x{
+  flex:none;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  font-family:'Crimson Pro',Georgia,serif;font-size:1.3rem;line-height:1;color:var(--gold-lt);
+  background:var(--plate);border:1px solid var(--plate-edge);border-radius:5px;
+  transition:background .14s ease,border-color .14s ease,transform .06s ease;
+}
+.dm-moves button:hover:not(:disabled),.dm-roll:hover,.dm-step-n button:hover,.dm-x:hover{
+  background:rgba(227,193,92,.2);border-color:var(--gold);
+}
+.dm-moves button:active:not(:disabled),.dm-roll:active,.dm-step-n button:active{transform:translateY(1px)}
+.dm-moves button:disabled{opacity:.3;cursor:default}
+/* The star: an outline until the monster is a favourite, then brass. */
+.dm-star{
+  flex:none;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  background:none;border:1px solid transparent;border-radius:5px;transition:background .14s ease,transform .12s ease;
+}
+.dm-star path{fill:none;stroke:#8f7d58;stroke-width:1.6;stroke-linejoin:round;transition:fill .14s ease,stroke .14s ease}
+.dm-star:hover{background:rgba(227,193,92,.14)}
+.dm-star:hover path{stroke:var(--gold-lt)}
+.dm-star[aria-pressed=true] path{fill:var(--brass-a);stroke:#f3dc92}
+.dm-star:active{transform:scale(.88)}
+.dm-favonly::before{content:'★';color:var(--gold-lt);font-size:.95em;margin-inline-end:5px}
+.dm-step-n button[data-plus]{background:rgba(227,193,92,.15);border-color:rgba(227,193,92,.7)}
+.dm-x{margin-inline-start:auto;width:32px;height:32px;font-size:1rem;background:none;border-color:transparent;color:var(--soft)}
+
+/* ---------- Fields ---------- */
+.dm input[type=text],.dm input[type=search],.dm textarea,.dm select{
+  width:100%;min-width:0;min-height:42px;padding:8px 12px;
+  font-family:'Crimson Pro',Georgia,serif;font-size:1.06rem;color:#f4ead6;font-variant-numeric:lining-nums tabular-nums;
+  background-color:var(--well);border:1px solid var(--well-edge);border-radius:5px;
+  box-shadow:var(--well-in),0 1px 0 rgba(255,236,190,.05);
+  transition:border-color .14s ease,box-shadow .14s ease;
+}
+.dm input[type=text]:hover,.dm input[type=search]:hover,.dm textarea:hover,.dm select:hover{border-color:rgba(227,193,92,.6)}
+.dm input[type=text]:focus,.dm input[type=search]:focus,.dm textarea:focus,.dm select:focus{
+  outline:none;border-color:var(--gold-lt);box-shadow:var(--well-in),var(--ring);
+}
+.dm input::placeholder,.dm textarea::placeholder{color:#857657;font-style:italic;font-weight:400}
+.dm input[inputmode=numeric]{text-align:center;font-weight:600}
+.dm input[aria-invalid=true]{border-color:#e37966}
+.dm input[readonly]{border-style:dashed;color:var(--soft)}
+.dm textarea{resize:vertical;line-height:1.4;min-height:0}
+.dm select{
+  -webkit-appearance:none;appearance:none;cursor:pointer;padding-inline-end:36px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23e3c15c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;
+}
+[dir="rtl"] .dm select{background-position:left 13px center}
+.dm select option{background:#17110c;color:var(--text)}
+.dm-fld,.dm label.dm-fld{display:flex;flex-direction:column;gap:4px;min-width:0;margin:0}
+.dm-fld>span,.dm label.dm-fld>span{
+  display:block;margin:0;line-height:1.3;
+  font-family:'Crimson Pro',Georgia,serif;font-size:.88rem;font-weight:400;letter-spacing:0;text-transform:none;color:#bda97f;
+}
+/* A field that is part of a heading: no box until it is typed in. */
+.dm input.dm-nameinput,.dm .dm-bar.prep .dm-fname{min-height:0;background-color:transparent;box-shadow:none}
+/* The tick box, drawn: brass when ticked. */
+.dm-check{display:flex;align-items:center;gap:9px;min-height:38px;color:var(--text);font-size:1rem;cursor:pointer}
+.dm-check input{
+  -webkit-appearance:none;appearance:none;flex:none;width:20px;height:20px;margin:0;display:grid;place-content:center;cursor:pointer;
+  background:var(--well);border:1px solid var(--well-edge);border-radius:4px;box-shadow:var(--well-in);
+  transition:background .14s ease,border-color .14s ease,box-shadow .14s ease;
+}
+.dm-check input::after{
+  content:'';width:10px;height:5px;margin-top:-2px;border-left:2px solid var(--brass-ink);border-bottom:2px solid var(--brass-ink);
+  transform:rotate(-45deg) scale(0);transition:transform .12s ease;
+}
+.dm-check:hover input{border-color:rgba(227,193,92,.7)}
+.dm-check input:checked{background:linear-gradient(180deg,var(--brass-a),var(--brass-b));border-color:#f3dc92;box-shadow:none}
+.dm-check input:checked::after{transform:rotate(-45deg) scale(1)}
+.dm-check input:focus-visible{outline:none;box-shadow:var(--ring)}
+.dm-check input:disabled{opacity:.4;cursor:default}
+.dm-check:has(input:disabled){color:var(--soft);cursor:default}
+/* Whose side: a token of the side's colour and always the word. Real radio buttons underneath. */
+.dm-sides{display:flex;flex-wrap:wrap;gap:6px;border:none;min-width:0}
+.dm-sides label{position:relative;cursor:pointer}
+.dm-sides input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;width:100%;height:100%}
+.dm-sides span{
+  display:inline-flex;align-items:center;gap:7px;min-height:34px;padding-inline:10px 13px;
+  font-size:.97rem;font-weight:600;color:var(--soft);
+  background:var(--plate);border:1px solid var(--plate-edge);border-radius:999px;
+  transition:background .14s ease,border-color .14s ease,color .14s ease;
+}
+.dm-sides span::before{
+  content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--side);opacity:.55;
+  box-shadow:0 0 0 2px rgba(0,0,0,.45);transition:opacity .14s ease,box-shadow .14s ease;
+}
+.dm-sides label:hover span{color:var(--bright);border-color:color-mix(in srgb,var(--side) 60%,transparent)}
+.dm-sides input:checked+span{
+  color:var(--bright);border-color:var(--side);background:color-mix(in srgb,var(--side) 20%,transparent);
+}
+.dm-sides input:checked+span::before{opacity:1;box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 9px var(--side)}
+.dm-sides input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+/* Words to pick from, and a check to roll. */
+.dm-presets button,.dm-chk{
+  min-height:32px;padding:0 12px;cursor:pointer;font-family:'Crimson Pro',Georgia,serif;font-size:.97rem;color:var(--soft);
+  background:var(--plate);border:1px solid var(--plate-edge);border-radius:999px;
+  transition:background .14s ease,border-color .14s ease,color .14s ease;
+}
+.dm-presets button:hover,.dm-chk:hover{border-color:rgba(227,193,92,.65);color:var(--bright)}
+.dm-presets button[aria-pressed=true]{background:rgba(227,193,92,.2);border-color:var(--gold);color:var(--gold-lt);font-weight:600}
+.dm-chk{color:var(--text);font-variant-numeric:lining-nums tabular-nums}
+/* One of two: a track with the chosen one raised on it. */
+.dm-seg{
+  display:inline-flex;gap:3px;padding:3px;margin-bottom:12px;
+  background:var(--well);border:1px solid var(--well-edge);border-radius:7px;box-shadow:var(--well-in);
+}
+.dm-seg button{
+  min-height:34px;padding:0 20px;cursor:pointer;font-family:'Crimson Pro',Georgia,serif;font-size:1rem;font-weight:600;
+  color:#b9a680;background:none;border:1px solid transparent;border-radius:4px;
+  transition:background .14s ease,color .14s ease,border-color .14s ease;
+}
+.dm-seg button:hover{color:var(--bright)}
+.dm-seg button[aria-pressed=true]{
+  color:#fff3d6;border-color:rgba(227,193,92,.6);box-shadow:inset 0 1px 0 rgba(255,236,190,.18);
+  background:linear-gradient(180deg,rgba(233,201,110,.28),rgba(182,142,44,.16));
+}
+/* A tray of fields set into the plate. */
+.dm-add,.dm-finder{margin-bottom:12px;padding:12px 14px;background:rgba(0,0,0,.26);border-radius:6px;box-shadow:inset 0 1px 0 rgba(0,0,0,.5),inset 0 0 0 1px rgba(92,76,50,.3)}
+.dm input.dm-initbox{
+  width:46px;min-height:42px;padding:2px;font-family:'Cinzel',Georgia,serif;font-size:1.12rem;font-weight:700;color:var(--gold-lt);
+}
+.dm input.dm-initbox[data-missing]{border-style:dashed;border-color:rgba(227,193,92,.75);background-color:rgba(227,193,92,.07)}
+.dm .dm-ask-btns input[type=text]{width:88px;min-height:36px;padding:4px 8px}
+.dm .dm-abedit input{padding:6px 2px}
+
+/* ---------- Hit points: one instrument ----------
+   The amount, and the two things done with it, are one piece. Under it a rail of the small steps: harm on one side, healing
+   on the other. */
+.dm-amount{display:flex;flex-wrap:wrap;align-items:stretch;margin-top:12px}
+.dm .dm-amount input{
+  flex:1 1 84px;width:auto;min-height:48px;padding:4px 8px;position:relative;
+  font-family:'Cinzel',Georgia,serif;font-size:1.5rem;font-weight:700;color:#fff3e0;
+  border-start-end-radius:0;border-end-end-radius:0;
+}
+.dm .dm-amount input::placeholder{font-family:'Crimson Pro',Georgia,serif;font-size:1.05rem}
+.dm-amount .dm-btn{--h:48px;position:relative}
+.dm-amount .hurt{border-radius:0;margin-inline-start:-1px;padding-inline:20px}
+.dm-amount .heal{border-start-start-radius:0;border-end-start-radius:0;margin-inline-start:-1px;padding-inline:20px}
+.dm-amount .dm-btn:not(.hurt):not(.heal){margin-inline-start:8px}
+.dm-amount :is(input,.dm-btn):is(:focus,:focus-visible,:hover){z-index:1}
+.dm-quick{
+  display:grid;grid-template-columns:repeat(6,1fr);margin-top:8px;direction:ltr;overflow:hidden;
+  background:var(--plate);border:1px solid var(--plate-edge);border-radius:5px;
+}
+.dm-quick button{
+  min-height:36px;cursor:pointer;background:none;border:none;border-left:1px solid rgba(160,132,82,.28);
+  font-family:'Crimson Pro',Georgia,serif;font-size:1.04rem;font-weight:600;font-variant-numeric:lining-nums tabular-nums;
+  color:#f3b5a8;transition:background .14s ease,color .14s ease;
+}
+.dm-quick button:first-child{border-left:none}
+.dm-quick button:nth-child(n+4){color:#b9dfad}
+.dm-quick button:nth-child(4){border-left:2px solid rgba(160,132,82,.6)}
+.dm-quick button:hover{background:rgba(190,62,48,.28);color:#fff}
+.dm-quick button:nth-child(n+4):hover{background:rgba(95,145,85,.3)}
+.dm-quick button:active{background:rgba(255,236,190,.16)}
+.dm-quick button:focus-visible{outline-offset:-3px}
+/* What changes the creature, then what removes it, apart. */
+.dm-insp-foot{display:flex;flex-wrap:wrap;gap:6px;padding-top:12px;border-top:1px solid var(--edge)}
+.dm-insp-foot .danger{margin-inline-start:auto}
+/* The shared Party Table pieces, in this screen's dress. */
+.dm-party .icon-btn{
+  min-height:42px;padding:0 16px;font-family:'Crimson Pro',Georgia,serif;font-size:1.02rem;font-weight:600;letter-spacing:.01em;
+  color:var(--text);background:var(--plate);border:1px solid var(--plate-edge);border-radius:5px;
+}
+.dm-party .icon-btn:hover{background:rgba(255,236,190,.11);border-color:rgba(227,193,92,.65);color:var(--bright)}
+.dm-party .icon-btn.sm{min-height:36px;padding:0 12px;font-size:.97rem}
+.dm-party .icon-btn.pt-primary{
+  background:linear-gradient(180deg,var(--brass-a),var(--brass-b));border-color:#f3dc92;color:var(--brass-ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(90,62,10,.35);
+}
+.dm-party .icon-btn.pt-primary:hover{background:linear-gradient(180deg,#f4d985,#c79d38);color:#120c02}
+.dm-party .icon-btn.danger{color:#f0a196}
+.dm-party .icon-btn.danger:hover{background:rgba(190,62,48,.3);border-color:#e37966;color:#ffe6df}
+.dm-party .pt-join input{background:var(--well);border-color:var(--well-edge);border-radius:5px;box-shadow:var(--well-in)}
+.dm-party .pt-join input:focus{outline:none;border-color:var(--gold-lt);box-shadow:var(--well-in),var(--ring)}
+@media (prefers-reduced-motion:reduce){ .dm-star:active,.dm-btn:active:not(:disabled),.dm-moves button:active,.dm-roll:active,.dm-step-n button:active{transform:none} }
+
+/* ---------- The bar that stays in view ---------- */
+.dm-bar{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;margin-bottom:14px;padding:10px 16px;
+  background:linear-gradient(180deg,#261812,#140e0a);
+  border:1px solid rgba(120,98,60,.7);border-top:2px solid var(--class);border-radius:5px;
+  box-shadow:0 16px 30px -18px #000;
+}
+.dm-bar small,.dm-hpl small,.dm-ac small{font-size:.76rem;color:var(--muted);line-height:1.2}
+.dm-bar small,.dm-ac small{display:block}
+.dm-round{text-align:center;padding-inline-end:18px;border-inline-end:1px solid var(--edge)}
+.dm-round b{font-family:'Cinzel',serif;font-size:1.7rem;line-height:1.1;color:var(--gold-lt)}
+.dm-now{flex:1 1 0;min-width:0}
+.dm-now button,.dm-now b{
+  display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start;
+  background:none;border:none;padding:0;
+  font-family:'Cinzel',serif;font-weight:700;font-size:1.45rem;line-height:1.25;color:#ffe9dd;
+}
+.dm-now button{cursor:pointer}
+.dm-upnext{flex:0 1 200px;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.dm-upnext>span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:1.02rem}
+.dm-upnext i{color:var(--muted);margin-inline-start:8px;font-size:.88rem}
+.dm-ctl{display:flex;gap:8px;align-items:center}
+.dm .dm-bar.prep .dm-fname{flex:1 1 180px;width:auto;background:transparent;border-color:transparent;border-bottom-color:var(--border-lt);border-radius:0}
+.dm-count{color:var(--muted);font-size:.94rem;white-space:nowrap}
+
+/* ---------- Two columns ---------- */
+.dm-cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
+.dm-cols .panel{margin-bottom:14px;padding:14px 16px}
+.dm-aside.panel{position:sticky;top:82px;max-height:calc(100vh - 96px);overflow-y:auto}
+/* The corner brackets of a scrolling plate would scroll with its text. */
+.dm-aside.panel::after{display:none}
+.dm-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.dm .dm-h h2{flex:1 1 auto;margin:0;padding-bottom:8px;display:block}
+.dm-empty{color:var(--muted);text-align:center;padding:26px 12px;font-size:1.02rem}
+.dm-guide ol{padding-inline-start:20px;display:grid;gap:8px;color:var(--text)}
+
+/* ---------- Adding ---------- */
+.dm-add-main{display:flex;gap:8px;align-items:flex-end}
+.dm-fld-name{flex:1 1 auto}
+.dm-add-main .dm-fld:not(.dm-fld-name){flex:0 0 84px}
+.dm-add-opts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-top:8px}
+.dm-add-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:6px;align-items:end}
+.dm-add-more .dm-check{grid-column:1/-1}
+
+/* ---------- The order: a spine of initiative numbers with the turn lit on it ---------- */
+.dm-list{list-style:none;position:relative;display:grid;gap:5px}
+.dm-list::before{
+  content:'';position:absolute;inset-block:12px;inset-inline-start:25px;width:1px;
+  background:linear-gradient(180deg,transparent,var(--edge-strong) 8%,var(--edge-strong) 92%,transparent);
+}
+.dm-row{
+  position:relative;display:flex;align-items:center;gap:8px;min-height:56px;min-width:0;padding-inline-end:8px;
+  border:1px solid transparent;border-radius:6px;background:rgba(12,9,6,.5);
+}
+.dm-init{flex:0 0 50px;display:flex;justify-content:center;position:relative}
+.dm-init b{
+  min-width:38px;text-align:center;padding:2px 0;background:#15100b;border-radius:4px;
+  font-family:'Cinzel',serif;font-size:1.3rem;line-height:1.3;color:var(--gold-lt);
+}
+.dm-rowbtn{
+  flex:1 1 auto;min-width:0;display:grid;grid-template-columns:36px minmax(0,1fr) 40px 150px;align-items:center;gap:10px;
+  background:none;border:none;color:var(--text);text-align:start;padding:7px 0;cursor:pointer;
+  font-family:'Crimson Pro',serif;font-size:1rem;
+}
+.dm-rowbtn:focus-visible{outline-offset:1px;border-radius:4px}
+.dm-row:hover{background:rgba(227,193,92,.06)}
+.dm-pic{
+  width:36px;height:36px;border-radius:50%;border:1px solid var(--side);background:#1a140e center/cover;
+  display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;color:var(--side);flex:none;
+}
+.dm-pic{overflow:hidden}
+.dm-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.dm-mon .dm-pic{width:40px;height:40px;border-color:var(--border-lt);color:var(--muted)}
+.dm-art img{display:block;width:100%;height:170px;object-fit:cover;border:1px solid var(--border-lt);border-radius:6px}
+.dm-art img.open{height:auto;aspect-ratio:1}
+.dm-who{min-width:0}
+.dm-line{display:flex;align-items:center;gap:7px;min-width:0}
+.dm-line .dm-nm{font-weight:600;font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:.86rem;color:var(--muted)}
+.dm-side{color:var(--side)}
+.dm-tie{color:var(--gold-lt)}
+.dm-flag{flex:none;font-size:.76rem;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--border-lt);color:var(--muted);white-space:nowrap}
+.dm-flag.now{background:#b23a2e;border-color:#dc6a58;color:#fff5ee;font-weight:600}
+.dm-flag.bad{border-color:var(--red);color:#f0a196}
+.dm-ac{text-align:center}
+.dm-ac b{font-size:1.1rem;font-weight:600}
+.dm-hpl{display:flex;align-items:baseline;gap:6px}
+.dm-hpt{font-weight:600;font-size:1.04rem;display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 7px}
+.dm-hpt em{font-style:normal;font-size:.86rem;color:#8fc4ee}
+.dm-unk{color:var(--faint)}
+.dm .hp-bar{display:block;animation:none}
+.dm-row .hp-bar{height:9px;margin-top:3px}
+/* Whose turn it is: crimson, lit, with an arrow on the spine. */
+.dm-row.acting{
+  background:linear-gradient(var(--rule-dir),rgba(208,74,60,.42),rgba(208,74,60,.1) 70%);
+  border-color:rgba(228,110,92,.75);box-shadow:0 0 26px -10px var(--class);
+}
+.dm-row.acting .dm-init b{background:#b23a2e;color:#fff5ee;box-shadow:0 0 16px -2px var(--class)}
+.dm-row.acting::before{
+  content:'';position:absolute;inset-inline-start:-9px;top:50%;margin-top:-7px;border-block:7px solid transparent;
+  border-inline-start:9px solid #ee7a66;
+}
+/* Who the DM is looking at: gold. */
+.dm-row.shown{outline:2px solid var(--gold);outline-offset:-1px}
+.dm-row.out .dm-rowbtn,.dm-row.out .dm-init{opacity:.6}
+.dm-row.out .dm-line .dm-nm{text-decoration:line-through}
+.dm-moves{display:flex;gap:4px;flex:none}
+
+/* ---------- Details ---------- */
+.dm-insp{display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
+.dm-insp-head{display:flex;align-items:center;gap:12px}
+.dm-picbtn{background:none;border:none;border-radius:50%;cursor:pointer;flex:none}
+.dm-picbtn .dm-pic{width:52px;height:52px;font-size:1.3rem;border-width:2px}
+.dm-picbtn:hover .dm-pic{box-shadow:0 0 0 3px color-mix(in srgb,var(--side) 30%,transparent)}
+.dm-insp-id{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.dm-namerow{display:flex;align-items:center;gap:6px;width:100%}
+.dm input.dm-nameinput{
+  width:auto;max-width:100%;field-sizing:content; /* the letter that tells twins apart stays beside the name */
+  background:transparent;border-color:transparent;border-bottom-color:var(--edge);border-radius:0;padding:2px 0;
+  font-family:'Cinzel',serif;font-weight:700;font-size:1.22rem;color:var(--gold-lt);
+}
+.dm-tag{font-family:'Cinzel',serif;font-size:1.22rem;color:var(--gold-lt)}
+.dm-insp .dm-link{padding:0}
+.dm-hpbox{padding:10px 12px 8px;background:rgba(10,8,5,.5);border:1px solid var(--border);border-radius:6px}
+.dm-bighp{display:flex;align-items:baseline;gap:9px}
+.dm-bighp small{color:var(--muted);font-size:.9rem}
+.dm-bighp .dm-hpt{font-family:'Cinzel',serif;font-size:1.6rem;line-height:1.2;color:#ffe9dd}
+.dm-bighp .dm-hpt em{font-size:.95rem}
+.dm p.dm-last{min-height:1.5em;margin:6px 0 0;font-size:.92rem;color:var(--muted)}
+.dm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+
+/* ---------- Log ---------- */
+.dm-log ul{list-style:none;max-height:340px;overflow-y:auto}
+.dm-log li{padding:4px 0;border-bottom:1px solid rgba(92,76,50,.35)}
+.dm-log h3{color:var(--gold);font-size:.84rem;letter-spacing:1px;margin:8px 0 4px}
+.dm-log small{color:var(--faint);font-size:.84rem}
+.dm-entry{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px}
+.dm-entry .dm-nm{font-weight:600;color:var(--text)}
+.dm-entry i{color:var(--gold-lt);font-size:.88rem}
+.dm-log .undone .dm-entry>:not(i){text-decoration:line-through;opacity:.6}
+.dm-bad{color:#f0a196}
+.dm-good{color:#a5d39a}
+
+/* ---------- One column, with the details as a sheet ---------- */
+@media (max-width:860px){
+  .dm-cols{grid-template-columns:minmax(0,1fr)}
+  main.dm-main{padding:10px 10px calc(92px + env(safe-area-inset-bottom,0px))}
+  .dm-top{padding:8px 10px;gap:10px}
+  .dm-top h1{font-size:1.02rem;letter-spacing:1.5px}
+  #dmWide{display:none}
+  .dm-bar{gap:12px;padding:8px 12px}
+  .dm-now{flex:1 1 55%}
+  .dm-upnext{flex:1 1 30%}
+  /* Within reach of the thumb. */
+  .dm-ctl{
+    position:fixed;inset-inline:0;bottom:0;z-index:31;
+    flex-wrap:wrap;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));
+    background:rgba(14,10,7,.97);border-top:1px solid var(--edge-strong);
+  }
+  .dm-ctl .dm-btn.go{flex:1 1 auto}
+}
+@media (max-width:560px){
+  header .icon-btn#dmBtn{display:none} /* the Party Table window and the character list both lead here */
+  .dm-saved:not(.bad){font-size:0;gap:0}
+  .dm-fight-name{display:none}
+  .dm-cols .panel{padding:12px 10px}
+  .dm .dm-h h2{flex:1 0 100%}
+  .dm-round{padding-inline-end:12px}
+  .dm-now button,.dm-now b{font-size:1.15rem}
+  .dm-rowbtn{grid-template-columns:34px minmax(0,1fr) 34px;gap:4px 8px}
+  .dm-pic{width:34px;height:34px}
+  .dm-hp{grid-column:2/-1;display:flex;align-items:center;gap:10px}
+  .dm-row .dm-hp .hp-bar{flex:1 1 60px;margin:0}
+  .dm-add-main{flex-wrap:wrap}
+  .dm-fld-name{flex:1 1 100%}
+  .dm-add-main .dm-fld:not(.dm-fld-name),.dm-add-main .dm-btn{flex:1 1 90px}
+  .dm-bar.prep{flex-direction:column;align-items:stretch;gap:4px}
+  .dm .dm-bar.prep .dm-fname{flex:none}
+}
+
+/* ---------- Adding: by name or from the monsters ---------- */
+.dm-finder .dm-add-main .dm-fld.dm-typesel{flex:0 0 140px}
+.dm-mons{list-style:none;max-height:min(340px,48vh);overflow-y:auto;margin-top:8px;border-top:1px solid var(--edge)}
+.dm-mons li{display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(92,76,50,.35)}
+.dm-mons li.on{background:rgba(227,193,92,.1)}
+.dm-mon{
+  flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;padding:7px 4px;background:none;border:none;color:var(--text);
+  text-align:start;cursor:pointer;font-family:'Crimson Pro',serif;font-size:1rem;
+}
+.dm-mon:hover .dm-nm{color:var(--gold-lt)}
+.dm-mon .dm-who{flex:1 1 auto}
+.dm-mon .dm-nm,.dm-members .dm-nm,.dm-encs .dm-nm{font-weight:600;font-size:1.08rem}
+.dm-monstat{flex:0 0 auto;min-width:52px;color:var(--muted);font-size:.92rem;white-space:nowrap}
+.dm-step-n{display:inline-flex;align-items:center;gap:6px;flex:none}
+.dm-step-n b{min-width:26px;text-align:center;color:var(--gold-lt)}
+.dm-found{margin-top:8px;color:var(--muted);font-size:.9rem}
+.dm-order-foot{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px 12px;margin-top:8px}
+.dm-plan{flex:1 1 220px}
+.dm-flag.hid{border-style:dashed;border-color:#b6a1ea;color:#cdbdf3}
+
+/* ---------- Stat block ---------- */
+.dm-sb{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;font-size:1rem}
+.dm-sb-sub{color:var(--muted);font-style:italic}
+.dm-sb h3,.dm-fxs h3,.dm-form h3{color:var(--gold);font-size:.88rem;letter-spacing:1px}
+.dm-sb ul{list-style:none;display:grid;gap:6px}
+.dm-act{padding:6px 0;border-bottom:1px solid rgba(92,76,50,.35)}
+.dm-act>p{color:#cbbd9f;font-size:.95rem;line-height:1.35;white-space:pre-line;margin-top:2px}
+.dm-act-h{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px}
+.dm-act-h>b{font-size:1.06rem;color:var(--text)}
+.dm-tohit{color:var(--gold-lt);font-weight:600}
+.dm-dice{color:#f0b3a6;font-weight:600}
+.dm-act-btns{display:inline-flex;flex-wrap:wrap;gap:6px}
+.dm-act-h .dm-act-btns{margin-inline-start:auto}
+.dm-ab{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;direction:ltr}
+.dm-ab div{display:flex;flex-direction:column;align-items:center;padding:4px 2px;background:rgba(10,8,5,.5);border:1px solid var(--border);border-radius:5px;line-height:1.2}
+.dm-ab small{font-size:.72rem;color:var(--muted)}
+.dm-ab b{font-size:1.1rem}
+.dm-ab span{font-size:.88rem;color:var(--gold-lt)}
+.dm-checks{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px}
+.dm-rollbox{padding:10px 12px;background:rgba(66,28,20,.5);border:1px solid #b8564a;border-radius:6px}
+.dm-rollline{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px}
+.dm-rollline>b{font-family:'Cinzel',serif;color:var(--gold-lt)}
+.dm-rollline em{margin-inline-start:8px;font-style:normal;color:var(--muted)}
+.dm-crit,.dm-crit em{color:var(--ember-lt);font-weight:600}
+.dm-rollgrid{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;margin-top:6px}
+.dm-rollbtns{display:flex;gap:8px;margin-top:8px}
+.dm-rollbtns .hurt{flex:1 1 auto}
+
+/* ---------- Questions for the DM ---------- */
+.dm-asks{margin-bottom:14px}
+.dm-asks ul{list-style:none;display:grid;gap:8px}
+.dm-ask{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px 14px;
+  background:linear-gradient(var(--rule-dir),rgba(227,193,92,.2),rgba(227,193,92,.05));border:1px solid var(--gold-dim);
+  border-inline-start:4px solid var(--gold);border-radius:5px;
+}
+.dm-ask>.dm-entry{flex:1 1 300px;font-size:1.06rem}
+.dm-ask-why,.dm-ask-note{color:var(--muted);font-size:.92rem}
+.dm-ask-note{flex-basis:100%}
+.dm-ask-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+/* ---------- Effects ---------- */
+.dm-fxs ul,.dm-allfx ul{list-style:none;margin-top:4px}
+.dm-fx{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(92,76,50,.35)}
+.dm-fx>div{flex:1 1 auto;min-width:0}
+.dm-fx .dm-line{flex-wrap:wrap}
+.dm-fx .dm-line .dm-nm{white-space:normal}
+.dm-until{color:#cbbd9f}
+.dm-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.dm-chip{font-size:.8rem;line-height:1.45;padding:0 8px;border-radius:999px;border:1px solid #7d4c43;color:#f0b3a6;background:rgba(90,30,22,.3)}
+.dm-chip.conc{border-color:#4f7ea3;color:#a9d2f1;background:rgba(40,70,100,.3)}
+.dm-death{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 12px;border:1px solid #7d3b34;border-radius:6px;background:rgba(60,18,14,.35)}
+.dm-death-row{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.dm-death-row button{width:26px;height:26px;border-radius:50%;background:transparent;border:2px solid var(--border-lt);cursor:pointer}
+.dm-death-row button.ok[aria-pressed=true]{background:var(--green);border-color:#93c784}
+.dm-death-row button.bad[aria-pressed=true]{background:#b23a2e;border-color:#ee7a66}
+
+/* ---------- A linked player ---------- */
+.dm-card{padding:10px 12px;background:rgba(10,8,5,.5);border:1px solid var(--border);border-radius:6px;display:grid;gap:8px}
+.dm-card dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.dm-card dl div{text-align:center;background:rgba(20,15,10,.8);border-radius:5px;padding:3px 2px}
+.dm-card dt{font-size:.78rem;color:var(--muted)}
+.dm-card dd{font-weight:600;font-size:1.06rem}
+/* The party on the page: one tile a player. A green dot is a device at the table; the bar is their own HP, as they change it. */
+.dm-roster .dm-h{margin-bottom:8px}
+.dm-members{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.dm-members li{
+  display:flex;align-items:center;gap:6px;min-width:0;padding-block:6px;padding-inline:10px 6px;
+  background:rgba(12,9,6,.5);border:1px solid rgba(92,76,50,.5);border-radius:6px;
+}
+.dm-members li.in{border-color:rgba(125,184,232,.45);background:rgba(125,184,232,.06)}
+.dm-members li.absent .dm-pl{opacity:.55}
+.dm-pl{
+  flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;padding:0;text-align:start;
+  background:none;border:none;color:var(--text);font-family:'Crimson Pro',serif;font-size:1rem;
+}
+button.dm-pl{cursor:pointer}
+button.dm-pl:hover .dm-nm{color:var(--gold-lt)}
+.dm-pl .dm-who{flex:1 1 auto;display:block}
+.dm-pl .dm-nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-pl .dm-sub{flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+.dm-pl .hp-bar{height:5px;margin-top:4px}
+.dm-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#6b5f4a;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
+.dm-dot.live{background:var(--green);box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 9px var(--green)}
+.dm-flag.in{border-color:rgba(125,184,232,.6);color:#b9d9f2}
+.dm-setting{display:grid;gap:6px;padding-top:12px;border-top:1px solid var(--border)}
+.dm-setting h3{color:var(--gold);font-size:.88rem;letter-spacing:1px}
+.dm-setting>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.dm-setting>div p{flex:1 1 240px}
+.dm-top-btns{display:inline-flex;gap:8px;margin-inline-start:auto}
+.dm-top-btns+.dm-saved{margin-inline-start:0}
+.dm-pstat::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+.dm-pstat.on::before{background:var(--green)}
+.dm-pstat.error::before{background:var(--red)}
+.dm-pstat.connecting::before{background:var(--gold)}
+.dm-party{display:grid;gap:14px}
+.dm-party .pt-start section .icon-btn{width:auto}
+.dm .dm-party .pt-join input{font-size:1.3rem;text-align:center;font-family:'Cinzel',serif}
+.dm-party p.dm-hint{margin:0}
+.dm-party>.dm-btn{justify-self:start}
+.dm-two .dm-check{min-height:42px}
+
+/* ---------- Windows and forms ---------- */
+.modal.dm-sheet{max-width:640px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;padding:0}
+.dm-sheet-bg.over{z-index:52}
+.dm-sheet-in{position:relative;padding:18px 20px 20px;outline:none}
+.dm .dm-sheet .dm-win-h{color:var(--gold-lt);font-size:1.12rem;letter-spacing:1.5px;margin-block:0 14px;margin-inline:0 44px}
+.dm .dm-sheet .close-x{position:absolute;float:none;top:8px;inset-inline-end:8px;min-width:44px;min-height:44px;z-index:1}
+.dm .dm-sheet p{margin-bottom:0;font-size:1rem;color:inherit}
+.dm .dm-sheet p.dm-hint{font-size:.9rem;color:var(--muted)}
+.dm .dm-sheet p.dm-bad{color:#f0a196}
+.dm .dm-sheet .dm-act>p{color:#cbbd9f;font-size:.95rem}
+.dm-form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.dm-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.dm-formfoot{display:flex;justify-content:flex-end;gap:8px}
+.dm-presets{display:flex;flex-wrap:wrap;gap:5px}
+.dm-pickwho{border:1px solid var(--border);border-radius:6px;padding:4px 12px 6px;display:flex;flex-wrap:wrap;gap:0 18px}
+.dm-pickwho legend{font-size:.8rem;color:var(--muted);padding:0 4px}
+.dm-abedit{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.dm-actedit{border:1px solid var(--border);border-radius:6px;padding:8px;display:grid;grid-template-columns:2fr 70px 1fr 1fr;gap:6px}
+.dm-actedit textarea{grid-column:1/-1}
+.dm-savebox{display:grid;gap:8px;padding:10px 12px;margin-bottom:12px;background:rgba(10,8,5,.45);border:1px solid var(--border);border-radius:6px}
+.dm-encs{list-style:none}
+.dm-encs li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 0;border-bottom:1px solid var(--border)}
+.dm-encs .dm-who{flex:1 1 180px}
+.dm-rename{display:flex;gap:6px;flex:1 1 220px}
+.dm-count{display:inline-flex;flex-wrap:wrap;gap:0 12px}
+.dm-preview{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+
+@media (max-width:860px){
+  .dm-sheet-bg.modal-bg{align-items:flex-end;padding:0}
+  .modal.dm-sheet{max-height:88vh;max-height:88dvh;border-radius:12px 12px 0 0}
+  .dm-sheet-in{padding:14px 14px calc(18px + env(safe-area-inset-bottom,0px))}
+  .dm-sheet .dm-insp-head,.dm-sheet .dm-preview .dm-h{padding-inline-end:44px}
+}
+@media (max-width:560px){
+  .dm-top{flex-wrap:wrap}
+  .dm-top-btns{order:5;flex:1 1 100%}
+  .dm-top-btns .dm-btn{flex:1 1 auto}
+  .dm-top .dm-saved{margin-inline-start:auto}
+  .dm-finder .dm-add-main .dm-fld.dm-typesel{flex:1 1 130px}
+  .dm-mon{gap:8px}
+  .dm-mon .dm-monstat:last-child{display:none}
+  .dm-monstat{min-width:44px}
+  .dm-actedit{grid-template-columns:1fr 1fr}
+  .dm-formfoot .gold{flex:1 1 auto}
+}
+
+/* ---------- Dragging a row ---------- */
+.dm-grip{
+  flex:none;width:30px;align-self:stretch;display:inline-flex;align-items:center;justify-content:center;margin-inline-end:-6px;
+  color:var(--faint);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+.dm-row:hover .dm-grip{color:var(--gold)}
+.dm-list.dragging{cursor:grabbing;-webkit-user-select:none;user-select:none}
+.dm-list.dragging .dm-row{transition:transform .16s ease}
+.dm-list.dragging .dm-row *{cursor:grabbing}
+.dm-list .dm-row.lifted{
+  z-index:5;transition:none;background:#2a1d14;border-color:var(--gold);box-shadow:0 16px 30px -10px #000;
+}
+
+/* ---------- On the player's Combat tab: what the DM shows ---------- */
+.dmv{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:10px;padding:8px 14px;
+  background:linear-gradient(180deg,rgba(66,28,20,.75),rgba(28,16,12,.85));
+  border:1px solid rgba(176,84,68,.75);border-inline-start:4px solid #d04a3c;border-radius:5px;
+}
+.dmv-round{display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap}
+.dmv-round small,.dmv-none{color:#d9c4b4;font-size:.92rem}
+.dmv-round b{font-family:'Cinzel',serif;font-size:1.5rem;line-height:1;color:var(--gold-lt)}
+.dmv ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none}
+.dmv li{
+  display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;padding:3px 12px;border-radius:999px;
+  border:1px solid #b8564a;background:rgba(90,30,22,.5);color:#ffe3da;
+}
+.dmv li small{color:#e2b9ad;font-size:.86rem}
+
+/* ---------- The ways in ---------- */
+.cs-dm{
+  position:relative;display:flex;align-items:center;gap:16px;width:100%;max-width:620px;margin:0 auto 28px;padding:13px 20px;
+  text-align:start;cursor:pointer;color:var(--text);border-radius:6px;
+  background:linear-gradient(180deg,rgba(66,28,20,.75),rgba(28,16,12,.85));
+  border:1px solid rgba(176,84,68,.75);border-top:2px solid #d04a3c;
+  transition:border-color .15s ease,box-shadow .2s ease;
+}
+.cs-dm:hover{border-color:#ee7a66;box-shadow:0 0 28px -8px #d04a3c}
+.cs-dm-ic{color:#f0a08e;display:inline-flex;flex:none}
+.cs-dm-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cs-dm b{font-family:'Cinzel',serif;font-size:1.08rem;letter-spacing:1px;color:var(--gold-lt)}
+.cs-dm small{font-family:'Crimson Pro',serif;font-size:.97rem;color:#d9c4b4;letter-spacing:0}
+.cs-dm.live{box-shadow:0 0 26px -8px #d04a3c}
+.cs-sub:has(+.cs-dm){margin-bottom:20px}
+.pt-dm{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:18px;padding-top:12px;border-top:1px solid var(--border)}
+.party-modal .pt-dm p.pt-hint{margin:0;font-size:.88rem;color:var(--muted)}
+
+/* ---------- Controls on small screens: nothing smaller than a fingertip ---------- */
+@media (max-width:860px){
+  .dm-ctl .dm-btn{--h:50px;padding-inline:14px}
+  .dm-ctl .dm-btn.go{padding-inline:16px}
+}
+@media (max-width:560px){
+  .dm-btn.sm,.dm-party .icon-btn.sm{--h:42px;min-height:42px}
+  .dm-btn.go{letter-spacing:.05em}
+  .dm-amount .dm-btn:not(.hurt):not(.heal){flex:1 1 100%;margin:8px 0 0;--h:40px;background:none;box-shadow:none}
+  .dm-amount .hurt,.dm-amount .heal{padding-inline:16px}
+  .dm-quick button{min-height:44px}
+  .dm-ask .dm-ask-btns .dm-btn{flex:1 1 auto}
+  .dm-moves button,.dm-roll,.dm-step-n button{width:42px;height:42px}
+  .dm-star{width:40px;height:42px}
+  .dm-mon .dm-monstat+.dm-monstat{display:none}
+  .dm-presets button,.dm-chk,.dm-sides span{min-height:38px}
+  .dm-seg{display:flex}
+  .dm-seg button{flex:1 1 0;min-height:40px}
+  .dm-insp-foot .dm-btn{flex:1 1 auto}
+  .dm-insp-foot .danger{margin-inline-start:0}
+}
+
+/* ==========================================================================================
+   The workspace, second pass: fewer things in view, and a way to reach the rest.
+   ========================================================================================== */
+/* ---------- A menu under a button ---------- */
+.dm-menu{position:relative;display:inline-flex;flex:none}
+.dm-menu-pop{
+  position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:45;display:grid;min-width:236px;padding:5px;
+  background:#1d150f;border:1px solid rgba(160,132,82,.7);border-radius:7px;box-shadow:0 22px 40px -14px #000,0 0 0 1px rgba(0,0,0,.5);
+}
+.dm-menu-pop button{
+  display:flex;align-items:center;gap:9px;min-height:40px;padding:0 12px;cursor:pointer;text-align:start;
+  font-family:'Crimson Pro',Georgia,serif;font-size:1.02rem;font-weight:600;color:var(--text);
+  background:none;border:none;border-radius:4px;white-space:nowrap;
+}
+.dm-menu-pop button:hover:not(:disabled),.dm-menu-pop button:focus-visible{background:rgba(227,193,92,.16);color:var(--bright);outline:none}
+.dm-menu-pop button:disabled{opacity:.38;cursor:default}
+.dm-menu-pop button.on{color:var(--gold-lt)}
+.dm-menu-pop button.on::after{content:'✓';margin-inline-start:auto}
+.dm-menu-pop button.danger{color:#f0a196}
+.dm-menu-pop button.danger:hover{background:rgba(190,62,48,.3);color:#ffe6df}
+.dm-menu-pop button.danger:not(:first-child){margin-top:5px;border-top:1px solid var(--edge);border-radius:0 0 4px 4px;padding-top:2px}
+.dm-insp-head .dm-menu{align-self:flex-start}
+
+/* ---------- Keys ---------- */
+.dm kbd{
+  display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;
+  font-family:'Crimson Pro',Georgia,serif;font-size:.84rem;font-weight:600;line-height:1;color:var(--soft);
+  background:rgba(0,0,0,.4);border:1px solid rgba(160,132,82,.5);border-bottom-width:2px;border-radius:4px;
+}
+.dm-keyshelp,.dm-find-keys{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px;color:var(--muted);font-size:.9rem}
+.dm-keyshelp span,.dm-find-keys span{margin-inline-end:10px}
+@media (pointer:coarse){ .dm-keyshelp,.dm-find-keys,.dm-searchbtn kbd{display:none} }
+
+/* ---------- The turn: who acts, on their side's colour, and who follows ---------- */
+.dm-now{display:flex;align-items:center;gap:12px}
+.dm-now>div{min-width:0}
+.dm-now>.dm-pic{width:46px;height:46px;border-width:2px;font-size:1.2rem;box-shadow:0 0 0 3px rgba(0,0,0,.4),0 0 18px -4px var(--side)}
+.dm-track{list-style:none;display:flex;align-items:center;gap:5px;flex:none}
+.dm-track button{display:block;padding:0;background:none;border:none;border-radius:50%;cursor:pointer;opacity:.8;transition:opacity .14s ease,transform .14s ease}
+.dm-track button:hover{opacity:1;transform:translateY(-1px)}
+.dm-track .dm-pic{width:30px;height:30px;font-size:.85rem}
+.dm-track li.newround{margin-inline-start:6px;padding-inline-start:10px;border-inline-start:2px dotted rgba(227,193,92,.6)}
+/* They have had their turn this round: the number goes quiet. */
+.dm-row.done .dm-init b{color:#8f7d58}
+@media (max-width:1180px){ .dm-track{display:none} }
+
+/* ---------- Top line: search ---------- */
+.dm-searchbtn{color:var(--soft)}
+.dm-searchbtn kbd{margin-inline-start:4px}
+
+/* ---------- Search everything ---------- */
+#dmSearch.modal-bg{align-items:flex-start;padding-top:min(12vh,90px)}
+.dm .dm-find input{width:calc(100% - 44px);min-height:50px;font-size:1.2rem;padding-inline:14px}
+.dm-find ul{list-style:none;margin-top:10px;max-height:min(56vh,520px);overflow-y:auto}
+.dm-find h3{margin:10px 0 3px;padding-inline:10px;color:var(--gold);font-size:.8rem;letter-spacing:1px}
+.dm-find li:first-child h3{margin-top:0}
+.dm-find [role=option]{display:flex;align-items:center;gap:11px;min-height:48px;padding:5px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent}
+.dm-find [role=option][aria-selected=true]{background:rgba(227,193,92,.15);border-color:rgba(227,193,92,.6)}
+.dm-find .dm-pic,.dm-find-ic{flex:none;width:34px;height:34px;border-color:var(--border-lt);color:var(--muted)}
+.dm-find-ic{display:inline-flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid rgba(160,132,82,.4);color:var(--gold-lt)}
+.dm-find-ic::before{content:'›';font-size:1.3rem;line-height:1}
+.dm-find .dm-who{flex:1 1 auto;display:block}
+.dm-find .dm-who>.dm-nm,.dm-find .dm-who>span:first-child{display:block;font-weight:600;font-size:1.06rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-find [role=option]>b{color:var(--gold-lt)}
+.dm-find [role=option]>small{flex:none;color:var(--faint);font-size:.86rem}
+.dm-find [role=option][aria-selected=true]>small{color:var(--gold-lt)}
+
+/* ---------- Monsters: which ones, the usual ones, and the numbers that matter ---------- */
+.dm-seg.sm{margin:0}
+.dm-seg.sm button{min-height:30px;padding:0 13px;font-size:.97rem}
+.dm-add-more .dm-seg{grid-column:1/-1;justify-self:start}
+/* One line, always, and only whole chips: one that does not fit wraps to a second row, which is out of sight. The rest are in
+   the list below, favourites first. */
+.dm-quickadd{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:8px 6px;margin-top:8px;padding-block:2px;height:40px;overflow:hidden}
+.dm-quickadd>*{flex:none}
+.dm-quickadd button{white-space:nowrap}
+.dm-quickadd small{color:#bda97f;font-size:.88rem;margin-inline-end:4px}
+.dm-quickadd button{
+  display:inline-flex;align-items:center;gap:7px;min-height:36px;padding-block:2px;padding-inline:3px 11px;cursor:pointer;
+  font-family:'Crimson Pro',Georgia,serif;font-size:.98rem;font-weight:600;color:var(--text);
+  background:var(--plate);border:1px solid var(--plate-edge);border-radius:999px;transition:background .14s ease,border-color .14s ease;
+}
+.dm-quickadd button:hover{background:rgba(227,193,92,.16);border-color:var(--gold)}
+.dm-quickadd button.fav{border-color:rgba(227,193,92,.6)}
+.dm-quickadd .dm-pic{width:28px;height:28px;font-size:.8rem;border-color:var(--border-lt);color:var(--muted)}
+.dm-quickadd i{font-style:normal;color:var(--gold-lt);font-size:1.15rem;line-height:1}
+.dm-quickadd b{color:var(--gold-lt)}
+.dm-monstat.dm-cr{min-width:0;padding:1px 7px;text-align:center;color:var(--gold-lt);border:1px solid rgba(227,193,92,.4);border-radius:4px;font-weight:600}
+.dm-mon .dm-monstat.dm-cr{flex:0 0 62px}
+.dm-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.dm-keys div{text-align:center;padding:5px 4px;background:rgba(10,8,5,.5);border:1px solid var(--border);border-radius:5px;min-width:0}
+.dm-keys dt{font-size:.76rem;color:var(--muted)}
+.dm-keys dd{font-family:'Cinzel',serif;font-weight:700;font-size:1.12rem;color:var(--gold-lt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- Details: what is rarely changed mid-fight folds away ---------- */
+.dm-fold{border-top:1px solid var(--edge)}
+.dm-foldbtn{
+  display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:0;cursor:pointer;text-align:start;
+  background:none;border:none;color:var(--gold-lt);font-family:'Crimson Pro',Georgia,serif;font-size:1rem;font-weight:600;
+}
+.dm-foldbtn::before{
+  content:'';flex:none;width:7px;height:7px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(calc(-45deg * var(--flip,1)));transition:transform .14s ease;
+}
+.dm-foldbtn[aria-expanded=true]::before{transform:rotate(45deg)}
+.dm-foldbtn small{margin-inline-start:auto;color:var(--muted);font-weight:400;font-size:.9rem}
+.dm-fold-in{display:grid;gap:10px;padding-bottom:10px}
+.dm-insp-foot{border-top:none;padding-top:0}
+
+@media (max-width:860px){
+  #dmSearch.modal-bg{align-items:flex-end;padding-top:0}
+  .dm-now>.dm-pic{width:38px;height:38px}
+}
+@media (max-width:560px){
+  .dm-searchbtn span,.dm-searchbtn kbd{display:none}
+  .dm-top-btns .dm-btn.dm-searchbtn{flex:0 0 auto;width:var(--h);padding:0}
+  .dm-members{grid-template-columns:minmax(0,1fr)}
+  .dm-now>.dm-pic{display:none}
+  .dm-keys dd{font-size:1rem}
+  .dm-menu-pop button{min-height:46px}
+  .dm-quickadd{height:44px}
+  .dm-quickadd button{min-height:40px}
+}
+
+/* ---------- The first question: load one, or make a new one ---------- */
+.dm-cols[hidden]{display:none}
+.dm-start{max-width:820px;margin:min(9vh,70px) auto 40px;text-align:center}
+.dm .dm-start h2{display:block;margin:0 0 22px;padding:0;color:var(--gold-lt);font-size:1.35rem;letter-spacing:2.5px}
+.dm .dm-start h2::before,.dm .dm-start h2::after{display:none}
+.dm-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dm-choice{
+  display:flex;flex-direction:column;align-items:center;gap:8px;min-height:190px;padding:30px 22px 26px;cursor:pointer;
+  color:var(--text);background:linear-gradient(180deg,rgba(38,24,18,.9),rgba(20,14,10,.92));
+  border:1px solid rgba(160,132,82,.6);border-top:2px solid var(--gold);border-radius:8px;
+  box-shadow:0 22px 40px -24px #000;transition:border-color .16s ease,box-shadow .2s ease,transform .12s ease;
+}
+.dm-choice svg{color:var(--gold-lt);margin-bottom:4px}
+.dm-choice b{font-family:'Cinzel',Georgia,serif;font-size:1.14rem;letter-spacing:1px;color:var(--gold-lt)}
+.dm-choice small{font-family:'Crimson Pro',Georgia,serif;font-size:1rem;color:var(--soft);max-width:30ch;line-height:1.35}
+.dm-choice:hover:not(:disabled){border-color:var(--gold-lt);box-shadow:0 0 30px -10px var(--gold),0 22px 40px -24px #000;transform:translateY(-2px)}
+.dm-choice:disabled{cursor:default;opacity:.55;border-top-color:rgba(160,132,82,.6)}
+[dir="rtl"] .dm-choice b{letter-spacing:0}
+@media (max-width:560px){ .dm-choices{grid-template-columns:minmax(0,1fr)} .dm-choice{min-height:0;padding:22px 16px} }
+@media (prefers-reduced-motion:reduce){ .dm-choice:hover:not(:disabled){transform:none} }
+
+/* ---------- Off the list, from its own row ---------- */
+.dm-x.dm-rm{margin:0;width:36px;height:36px;color:#b9a680;border-radius:5px}
+.dm-x.dm-rm:hover{background:rgba(190,62,48,.3);border-color:#e37966;color:#ffe6df}
+@media (max-width:560px){ .dm-x.dm-rm{width:42px;height:42px} }
+
+/* ---------- Numbers that say what they are ----------
+   One small set of signs, the same everywhere: an ability keeps its own glyph and colour (those of the character sheet);
+   a bonus is green with its plus, a penalty red with its minus; a filled dot is "trained in this", an empty one is not;
+   weaknesses, resistances and immunities each have their shield. Every colour comes with a sign, a shape or a word. */
+.dm-mod{font-weight:600;font-variant-numeric:lining-nums tabular-nums;direction:ltr;unicode-bidi:isolate}
+.dm-mod.pos{color:#a5d39a}
+.dm-mod.neg{color:#f0a196}
+.dm-ab div{border-top:2px solid var(--ab,var(--border))}
+.dm-ab .dm-abic{width:17px;height:17px;margin:1px 0 2px;color:var(--ab)}
+.dm-ab span{color:inherit}
+.dm-chk{display:inline-flex;align-items:center;gap:5px}
+.dm-chk.still{cursor:default;background:none}
+.dm-chk.still:hover{border-color:var(--plate-edge);color:var(--text)}
+.dm-pdot{flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid #8f7d58}
+.dm-chk.prof{border-color:rgba(227,193,92,.6)}
+.dm-chk.prof .dm-pdot{background:var(--brass-a);border-color:#f3dc92}
+.dm-checks>b{display:inline-flex;align-items:center}
+.dm-hic{width:15px;height:15px;margin-inline-end:5px;color:var(--gold-lt)}
+.dm-ic{display:inline-flex;vertical-align:-2px;margin-inline-end:6px;color:#b9a680}
+.dm-ic.ac{color:#cbbd9f}
+.dm-ic.hp{color:#ea8573}
+.dm-ic.skill{color:var(--gold-lt)}
+.dm-ic.vuln,.dm-stline.vuln>b{color:#f0a196}
+.dm-ic.resist,.dm-stline.resist>b{color:var(--gold-lt)}
+.dm-ic.immune,.dm-stline.immune>b{color:#a9d2f1}
+.dm-ic.cond,.dm-stline.cond>b{color:#cdbdf3}
+.dm-card dt{display:flex;align-items:center;justify-content:center}
+.dm-card dt .dm-ic{margin-inline-end:4px}

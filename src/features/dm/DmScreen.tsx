@@ -1,9 +1,11 @@
 import { runInAction } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { CLASSIC } from '../../app/look';
 import { LineIcon } from '../../components/common';
 import { dialogOpen, uiConfirm } from '../../components/dialogs';
 import { Field } from '../../components/fields';
+import { Backdrop } from '../../components/scenery';
 import { downloadBlob } from '../../store/roster';
 import { ui } from '../../store/ui';
 import { dateStamp, fmt } from '../../util';
@@ -797,7 +799,7 @@ export const DmScreen = observer(() => {
   const asking = !f.started && !f.list.length && !view.building;
   return (
     <div className={`dm${f.started ? ' live' : ''}`} id="dmScreen">
-      <div className="dm-scene" aria-hidden="true" />
+      {CLASSIC ? <div className="dm-scene" aria-hidden="true" /> : <Backdrop />}
       <div className="dm-top">
         <button type="button" className="dm-btn quiet" id="dmBack" onClick={closeDm}>
           <span className="dm-back-ic">

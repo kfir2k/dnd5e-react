@@ -1127,4 +1127,10 @@ SPELL_DESC_RAW.split('\n').forEach(line=>{
   if(e) e.d=line.slice(i+1);
 });
 
-
+// ---------- Spells whose own text says "make a ranged/melee spell attack" ----------
+// Checked word for word against each spell's page (wikidot-cache/spells/<name>.md). The one-line summaries above don't say it.
+// Booming Blade and Green-Flame Blade are not here: they are an attack with the weapon, at the weapon's own bonus.
+export const SPELL_ATTACK=new Set(`Chill Touch|Eldritch Blast|Fire Bolt|Magic Stone|Primal Savagery|Produce Flame|Ray of Frost|Shocking Grasp|Thorn Whip
+Chaos Bolt|Chromatic Orb|Guiding Bolt|Ice Knife|Inflict Wounds|Jim's Magic Missile|Ray of Sickness|Witch Bolt
+Flame Blade|Melf's Acid Arrow|Scorching Ray|Spiritual Weapon|Vampiric Touch|Storm Sphere|Bigby's Hand|Contagion|Steel Wind Strike|Wall of Light
+Crown of Stars|Mordenkainen's Sword|Plane Shift|Blade of Disaster`.toLowerCase().split(/[|\n]/));

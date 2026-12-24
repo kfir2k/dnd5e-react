@@ -2,6 +2,7 @@ import { observable, runInAction } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { CLASSIC, theme } from '../app/look';
 import { CLASS_COLOR, CLASSES } from '../data/classes-races';
 import { maxHp } from '../features/combat/CombatHud';
 import { endEncounter } from '../features/combat/encounter';
@@ -20,22 +21,27 @@ import { replay } from './common';
 /** Tints the page, header and browser chrome with the hero's class colour. */
 export const ClassAmbience = observer(() => {
   const accent = CLASS_COLOR[S.classId] || '#c9a227';
+  const look = theme().id;
   const src = S.classId && CLASSES[S.classId] ? classArtSrc(S.classId) : '';
   const dying = maxHp() > 0 && Math.max(0, num(S.hpCurrent)) <= 0;
   useEffect(() => {
     const root = document.documentElement.style;
     root.setProperty('--class', accent);
     root.setProperty('--class-dim', `${accent}30`);
-    // theme-color wants a flat colour: blend ~22% of the accent into the page background.
+    // theme-color wants a flat colour: the page background's own mix (see --bg).
     const h = accent.replace('#', '');
-    const mix = (i: number, b: number) =>
-      Math.round(parseInt(h.slice(i, i + 2), 16) * 0.22 + b * 0.78)
+    const [k, base] = CLASSIC ? [0.22, [0x14, 0x10, 0x0b]] : [0.07, [0x12, 0x17, 0x1b]];
+    const mix = (i: number) =>
+      Math.round(parseInt(h.slice(i * 2, i * 2 + 2), 16) * k + base[i] * (1 - k))
         .toString(16)
         .padStart(2, '0');
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', `#${mix(0, 0x14)}${mix(2, 0x10)}${mix(4, 0x0b)}`);
-  }, [accent]);
+    // A theme has a background of its own; the browser has already mixed it.
+    const own =
+      CLASSIC || look === 'slate'
+        ? ''
+        : getComputedStyle(document.getElementById('scene') || document.body).backgroundColor;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', own || `#${mix(0)}${mix(1)}${mix(2)}`);
+  }, [accent, look]);
   useEffect(() => {
     // At 0 HP the whole binder dims under a slow red vignette, on every tab.
     document.body.classList.toggle('hp-zero', dying);
@@ -95,7 +101,11 @@ export const Vignette = () =>
     />,
     document.body,
   );
-export function screenFlash(kind: 'hit' | 'heal') {
+/** The last blow or cure, for the design that draws them (spectacle.tsx). */
+export const HIT = observable.box<{ id: number; kind: 'hit' | 'heal'; n: number } | null>(null, { deep: false });
+let hits = 0;
+export function screenFlash(kind: 'hit' | 'heal', n = 0) {
+  HIT.set({ id: ++hits, kind, n });
   vignette?.classList.remove('hit', 'heal');
   replay(vignette, kind);
   clearTimeout(flashTimer);

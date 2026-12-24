@@ -1,0 +1,454 @@
+/* Movement and moments of the new design: how a page comes in, the marker on the tabs, a blow, a cure, a cast, and the hall
+   of heroes. Everything animates transform and opacity only. `reduced motion` turns all of it off (end of file). */
+
+/* ---------- a page comes in: its panels rise one after another ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+#pages > .tab-page.active .panel {
+  animation: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+#pages > .tab-page.active .panel:nth-child(2) {
+  animation-delay: 45ms;
+}
+#pages > .tab-page.active .panel:nth-child(3) {
+  animation-delay: 90ms;
+}
+#pages > .tab-page.active .panel:nth-child(n + 4) {
+  animation-delay: 135ms;
+}
+
+/* ---------- the marker that slides to the chosen tab (moved by Tabs.tsx) ---------- */
+.tab-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: inherit;
+  box-shadow: 0 0 18px -2px color-mix(in srgb, var(--class) 60%, transparent);
+}
+.tab-btn.active .tab-ic {
+  position: relative;
+  isolation: isolate;
+}
+
+/* the scenery glimmers behind this number too */
+#page-overview .ab-temp-val {
+  color: var(--soft);
+}
+
+/* ---------- a pip gives its light away ---------- */
+.pip {
+  position: relative;
+}
+.pip::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 2px solid;
+  border-color: inherit;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.pip.used::before {
+  opacity: 0;
+  transform: scale(2.7);
+  transition:
+    transform 0.55s cubic-bezier(0.1, 0.7, 0.2, 1),
+    opacity 0.55s ease-out,
+    border-color 0.55s step-end; /* keeps the light it had */
+}
+
+/* ---------- a blow, a cure ---------- */
+.fx-blow {
+  position: fixed;
+  z-index: 36;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.fx-blow svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: fx-out 0.75s 0.2s ease-in both;
+}
+.fx-blow path {
+  fill: none;
+  stroke: var(--red-lt);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 110;
+  filter: drop-shadow(0 0 5px var(--red));
+  animation: fx-slash 0.2s ease-out both;
+}
+.fx-blow path:nth-child(2) {
+  animation-delay: 55ms;
+}
+.fx-blow path:nth-child(3) {
+  animation-delay: 110ms;
+}
+.fx-blow b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  direction: ltr;
+  color: #fff;
+  font: 800 4rem/1 var(--f-ui);
+  text-shadow:
+    0 2px 0 #000,
+    0 0 22px #000,
+    0 0 34px var(--fx, #c5281b);
+  animation: fx-number 1.15s cubic-bezier(0.15, 0.9, 0.3, 1) both;
+}
+.fx-blow.heal b {
+  --fx: #2f9a55;
+}
+.fx-blow i {
+  position: absolute;
+  bottom: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b8f5c8;
+  box-shadow: 0 0 14px 3px #46c978;
+  animation: fx-mote 1s ease-out both;
+}
+@keyframes fx-slash {
+  from {
+    stroke-dashoffset: 110;
+  }
+}
+@keyframes fx-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fx-number {
+  0% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-44px);
+  }
+}
+@keyframes fx-mote {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.4);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-130px) scale(1);
+  }
+}
+
+/* ---------- a spell leaves the hand ---------- */
+.fx-seal {
+  --size: min(78vh, 74vw);
+  position: fixed;
+  z-index: 34;
+  top: calc(50% - var(--size) / 2);
+  left: calc(50% - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.6;
+  animation: fx-seal 1.25s cubic-bezier(0.15, 0.8, 0.25, 1) both;
+}
+.fx-seal .runes {
+  stroke-width: 11;
+  stroke-dasharray: 2 5 8 4 1 6 4 9;
+  opacity: 0.6;
+}
+.fx-seal .turn {
+  animation: fx-turn 1.25s cubic-bezier(0.15, 0.8, 0.25, 1) both;
+}
+.fx-seal .back {
+  animation-direction: reverse;
+}
+@keyframes fx-seal {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  30% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+@keyframes fx-turn {
+  from {
+    transform: rotate(-70deg);
+  }
+}
+
+/* ---------- close to death: the portrait beats ---------- */
+[data-wound] .hero-pic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse at 50% 45%, transparent 38%, rgb(190 20 20 / 0.6));
+  animation: heart 1.5s ease-in-out infinite;
+}
+@keyframes heart {
+  0%,
+  42%,
+  100% {
+    opacity: 0.35;
+  }
+  12%,
+  32% {
+    opacity: 1;
+  }
+}
+
+/* ==================== the hall of heroes (character select) ==================== */
+.char-select::before {
+  content: none;
+}
+.char-select > .backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 42%, color-mix(in srgb, var(--bg) 55%, transparent), transparent);
+}
+.char-select .cs-inner {
+  z-index: 1;
+  max-width: 1240px;
+  padding-top: max(40px, 6vh);
+}
+.char-select .cs-title {
+  color: var(--title);
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  line-height: 1.1;
+}
+.char-select .cs-sub {
+  margin: 10px 0 24px;
+  color: var(--soft);
+  font-size: 1.05rem;
+  font-style: normal;
+}
+.char-select .cs-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 22px;
+}
+.char-select .cs-card:not(.cs-new) {
+  flex: 0 1 300px;
+  align-items: stretch;
+  justify-content: flex-end;
+  min-height: 400px;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--cs-accent) 45%, var(--border));
+  border-radius: 16px;
+  text-align: start;
+  overflow: hidden;
+  animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.2s ease;
+}
+.char-select .cs-card.active {
+  border-color: var(--cs-accent);
+  box-shadow:
+    0 0 0 2px var(--cs-accent),
+    0 24px 60px -20px color-mix(in srgb, var(--cs-accent) 70%, transparent);
+}
+.char-select .cs-card.has-art::before {
+  /* measured from the bottom, where the words are, however tall the card */
+  background: linear-gradient(
+    0deg,
+    var(--deep) 60px,
+    color-mix(in srgb, var(--deep) 84%, transparent) 190px,
+    color-mix(in srgb, var(--deep) 62%, transparent) 240px,
+    transparent 330px
+  );
+}
+/* a foil that follows the pointer */
+.char-select .cs-card:not(.cs-new)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.3), transparent 42%);
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .char-select .cs-card:not(.cs-new):hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px);
+  }
+  .char-select .cs-card:not(.cs-new):hover::after {
+    opacity: 1;
+  }
+}
+.char-select .cs-card:not(.cs-new) .cs-icon {
+  margin-bottom: 2px;
+  font-size: 1.7rem;
+}
+.char-select .cs-card:not(.cs-new) .cs-name {
+  color: var(--bright);
+  font: 600 1.85rem/1.1 var(--f-display);
+}
+.char-select .cs-card:not(.cs-new) .cs-line {
+  font-size: 1rem;
+  font-style: normal;
+}
+.char-select .cs-hp {
+  width: 100%;
+  height: 8px;
+  margin-top: 12px;
+}
+.char-select :is(.cs-hpnum, .cs-backup) {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-style: normal;
+}
+/* the engine sets a line of figures left to right; it still belongs on the side the others start from */
+[dir="rtl"] .char-select .cs-hpnum {
+  text-align: right;
+}
+.char-select .cs-backup.due {
+  color: var(--ember-lt);
+}
+.char-select .cs-badge {
+  top: 14px;
+  padding: 4px 12px;
+  color: var(--bright);
+  font-size: 0.85rem;
+}
+.char-select .cs-actions {
+  justify-content: flex-start;
+  gap: 4px;
+  border-color: color-mix(in srgb, var(--hi) 16%, transparent);
+}
+.char-select .cs-actions button {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--soft);
+  font: 600 0.95rem/1 var(--f-ui);
+}
+.char-select .cs-actions button:hover {
+  background: color-mix(in srgb, var(--hi) 12%, transparent);
+}
+.char-select .cs-actions .cs-del {
+  min-width: 40px;
+  margin-inline-start: auto;
+}
+/* what else can be done here: four plain keys, not four empty seats */
+.cs-acts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+  max-width: 1040px;
+  margin: 28px auto 0;
+}
+.cs-acts .cs-card.cs-new {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  justify-content: start;
+  column-gap: 12px;
+  min-height: 68px;
+  padding: 10px 16px;
+  border: 1px solid var(--border-lt);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  color: var(--text);
+  text-align: start;
+}
+.cs-acts .cs-card.cs-new:hover {
+  transform: none;
+  border-color: var(--gold);
+}
+.cs-acts .cs-card.cs-new .cs-icon {
+  grid-row: 1 / 3;
+  margin: 0;
+  color: var(--gold);
+  font-size: 1.6rem;
+  text-align: center;
+}
+.cs-acts .cs-card.cs-new .cs-name {
+  color: var(--text);
+  font-size: 1.05rem;
+}
+.cs-acts .cs-card.cs-new .cs-line {
+  font-size: 0.92rem;
+  font-style: normal;
+}
+.char-select .cs-dm {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--red) 24%, var(--panel)), var(--panel));
+  border-radius: 14px;
+}
+.char-select .cs-back {
+  min-height: 44px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  color: var(--text);
+  font-size: 1rem;
+}
+@media (max-width: 620px) {
+  .char-select .cs-card:not(.cs-new) {
+    flex-basis: 100%;
+    min-height: 330px;
+  }
+  .cs-acts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cs-acts .cs-card.cs-new .cs-line {
+    display: none;
+  }
+  .cs-acts .cs-card.cs-new .cs-icon {
+    grid-row: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #pages > .tab-page.active .panel,
+  .char-select .cs-card:not(.cs-new),
+  [data-wound] .hero-pic::before {
+    animation: none;
+  }
+  [data-wound] .hero-pic::before {
+    opacity: 0.6;
+  }
+  .pip.used::before {
+    transition: none;
+  }
+  .char-select .cs-card:not(.cs-new):hover {
+    transform: none;
+  }
+}

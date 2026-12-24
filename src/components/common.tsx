@@ -1,5 +1,6 @@
 import { type CSSProperties, Fragment, type ReactNode, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { CLASSIC, pick } from '../app/look';
 import { asset } from '../util';
 
 /** A small line-drawn icon (24×24, stroke only, current text colour): a path `d`, or shapes as children. */
@@ -22,12 +23,32 @@ export function LineIcon({ d, size = 20, children }: { d?: string; size?: number
   );
 }
 
+/** The switch between reading a page and editing it: says what a tap will do, not which state it is in. */
+export const EditSwitch = ({
+  locked,
+  id,
+  title,
+  onClick,
+}: Record<'id' | 'title', string> & { locked: boolean; onClick: () => void }) => (
+  <button type="button" className={`lock-toggle${locked ? ' locked' : ''}`} id={id} title={title} onClick={onClick}>
+    {pick(
+      <>
+        <LineIcon size={16} d={locked ? 'M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14 6.5l3.5 3.5' : 'M4.5 12.5l5 5 10-11'} />
+        <span>{locked ? 'Edit' : 'Done'}</span>
+      </>,
+      locked ? '🔒' : '🔓',
+    )}
+  </button>
+);
+
 /**
  * A CSS-masked glyph icon (see .gi in the stylesheet): paints in the current text color, or in `color`.
  * `file` is a name under public/icons/glyphs (monochrome game-icons.net silhouettes, CC BY 3.0).
  */
 export function gi(file?: string, extraCls?: string, color?: string): ReactNode {
   if (!file) return null;
+  // Colours from the data are made for dark paper; a light theme pulls them towards its ink (--tint).
+  if (color && !CLASSIC) color = `color-mix(in srgb,${color},var(--text) var(--tint))`;
   return (
     <i
       className={`gi${extraCls ? ` ${extraCls}` : ''}`}

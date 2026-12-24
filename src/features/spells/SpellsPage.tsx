@@ -1,7 +1,8 @@
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import { Children, useLayoutEffect, useRef, useState } from 'react';
-import { CloseX, gi, Modal } from '../../components/common';
+import { CLASSIC, pick } from '../../app/look';
+import { CloseX, EditSwitch, gi, Modal } from '../../components/common';
 import { Area, Field, Pick } from '../../components/fields';
 import { dmgIconView, resolveIconView } from '../../components/glyphs';
 import { spellDetailView } from '../../components/spellDetail';
@@ -702,8 +703,9 @@ const PactLevel = observer(() => {
     </div>
   );
 });
+// One tap, one slot: a lit one is spent, a hollow one comes back, whichever of them was hit.
 function tapPip(lv: { total: number; used: number }, i: number) {
-  lv.used = i < lv.used ? i : i + 1;
+  lv.used = i < lv.used ? pick(lv.used - 1, i) : pick(lv.used + 1, i + 1);
 }
 function setSlotTotal(L: number, v: string) {
   const lv = S.spellLevels[L];
@@ -792,6 +794,10 @@ const JumpChips = observer(() => (
     {JUMPS.map((label, L) => {
       const lv = S.spellLevels[L];
       const has = lv.total > 0 || lv.spells.length > 0;
+      // What is left at this level, so the row of levels doubles as the slot tracker's summary.
+      const pact = L > 0 && S.pact && num(S.pact.lv) === L ? S.pact : null;
+      const total = L > 0 ? lv.total + num(pact?.total) : 0;
+      const left = total - lv.used - num(pact?.used);
       return (
         <button
           key={L}
@@ -801,6 +807,17 @@ const JumpChips = observer(() => (
           title={L === 0 ? 'Cantrips' : `${ordinalLevel(L)} Level`}
         >
           {label}
+          {L || CLASSIC ? null : <span className="jump-name">Cantrips</span>}
+          {total && !CLASSIC ? (
+            <span className="jump-left" aria-hidden="true">
+              <span className="jump-bar">
+                {Array.from({ length: total }, (_, i) => (
+                  <i key={i} className={i < left ? 'on' : undefined} />
+                ))}
+              </span>
+              <b>{`${left}/${total}`}</b>
+            </span>
+          ) : null}
         </button>
       );
     })}
@@ -1005,8 +1022,8 @@ export const SpellsPage = observer(() => {
       <div className="ledger-head" ref={head}>
         <CasterRows />
         <div className="toolbar-row">
-          <button
-            className={`lock-toggle${S.spellsLocked ? ' locked' : ''}`}
+          <EditSwitch
+            locked={S.spellsLocked}
             id="spellsLockBtn"
             title={
               S.spellsLocked ? 'Locked — tap to unlock editing' : 'Unlocked — tap to lock into a compact reading view'
@@ -1014,9 +1031,7 @@ export const SpellsPage = observer(() => {
             onClick={() => {
               S.spellsLocked = !S.spellsLocked;
             }}
-          >
-            {S.spellsLocked ? '🔒' : '🔓'}
-          </button>
+          />
           <div className="spell-jumprow">
             <JumpChips />
           </div>
@@ -1031,15 +1046,16 @@ export const SpellsPage = observer(() => {
           </div>
         )}
       </div>
-      <p
-        className="prep-note"
-        style={{
-          margin: '8px 4px 0',
-        }}
-      >
+      <p className={pick('prep-note grim-hint', 'prep-note')} style={pick(undefined, { margin: '8px 4px 0' })}>
         {S.spellsLocked
-          ? 'Tap a spell to read its full text · ◆ = slots remaining · 🔓 to add spells or change abilities and bonuses'
-          : 'Tap a spell to edit it · ◆ = slots remaining · 🔒 when you are done'}
+          ? pick(
+              'Tap a spell to read its full text · ◆ = slots remaining · Edit to add spells or change abilities and bonuses',
+              'Tap a spell to read its full text · ◆ = slots remaining · 🔓 to add spells or change abilities and bonuses',
+            )
+          : pick(
+              'Tap a spell to edit it · ◆ = slots remaining · Done when you are finished',
+              'Tap a spell to edit it · ◆ = slots remaining · 🔒 when you are done',
+            )}
       </p>
       <div id="spellLevels">
         <SpellLevels />

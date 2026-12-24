@@ -3,6 +3,7 @@ import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import { Fragment, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { pick } from '../../app/look';
 import { intersperse, useEscape } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
 import { Area, Field, Pick } from '../../components/fields';
@@ -876,7 +877,7 @@ function castNote(sp: Spell, level: number, undo: Omit<CkUndo, 'msg'>, pact = fa
   };
 }
 /** Cast a racial / feat / item spell without a slot: one of its uses, concentration as usual, with Undo. */
-function castFree(card: CockpitCard) {
+export function castFree(card: CockpitCard) {
   const sp: Spell = ckRef(card.key);
   if (!sp?.free) return;
   const free = sp.free;
@@ -919,7 +920,7 @@ function tapSlot(ref: number, k: number, spellKey?: string) {
   if (!lv) return;
   const prevUsed = lv.used;
   const spending = k >= lv.used;
-  lv.used = spending ? k + 1 : k;
+  lv.used = pick(lv.used + (spending ? 1 : -1), spending ? k + 1 : k);
   const sp = spending && spellKey ? ckRef(spellKey) : null;
   if (!sp || !spellIsConc(sp)) return;
   const prevConc = S.concentration;
@@ -927,7 +928,7 @@ function tapSlot(ref: number, k: number, spellKey?: string) {
   concStarted();
   castNote(sp, slotLevelOf(ref), { slot: ref, prevUsed, prevConc }, ref === PACT_SLOT);
 }
-function castWithSlot(card: CockpitCard, k: number) {
+export function castWithSlot(card: CockpitCard, k: number) {
   const sp: Spell = ckRef(card.key);
   if (!sp) return;
   const lv = slotPool(k);
@@ -940,141 +941,144 @@ function castWithSlot(card: CockpitCard, k: number) {
   }
   castNote(sp, slotLevelOf(k), { slot: k, prevConc }, k === PACT_SLOT);
 }
-function tapUse(o: { usesUsed?: number }, k: number) {
-  o.usesUsed = k < num(o.usesUsed) ? k : k + 1;
+export function tapUse(o: { usesUsed?: number }, k: number) {
+  const used = num(o.usesUsed);
+  o.usesUsed = k < used ? pick(used - 1, k) : pick(used + 1, k + 1);
 }
 // A feature card's second line, built from the feature's own data — no class-specific code:
 //   uses    — pips (∞ when a level table says unlimited; a −/+ counter for big pools like Ki);
 //   cost    — what switching it on / using it spends, and from whose uses ("1 Wild Shape · 1 left");
 //   step    — a climbing number (Relentless Rage: DC 10, 15, 20 …) with its own "Used" tap;
 //   active  — what it does right now, in one line ("+2 melee dmg · Resist B/P/S · Adv STR saves").
-const FeatSub = observer(({ f, gi }: { f: Feature; gi: number }) => {
-  if (!f) return null;
-  const unl = usesUnlimited(f);
-  const max = num(f.usesMax),
-    used = Math.min(num(f.usesUsed), max);
-  const src = costSource(f);
-  const costsOther = src && src !== f;
-  const parts: ReactNode[] = [];
-  if (unl)
-    parts.push(
-      <span key="u" className="cf-count" title="Unlimited uses">
-        ∞
-      </span>,
-    );
-  else if (max > 10)
-    parts.push(
-      <span key="u" className="ck-counter">
-        <button type="button" onClick={() => (f.usesUsed = Math.min(max, used + 1))} aria-label="Spend one">
-          −
-        </button>
-        <span className="cf-count">{`${max - used}/${max}`}</span>
-        <button type="button" onClick={() => (f.usesUsed = Math.max(0, used - 1))} aria-label="Get one back">
-          +
-        </button>
-      </span>,
-    );
-  else if (max > 0)
-    parts.push(
-      <Fragment key="u">
-        <span className="cf-count">{`${max - used}/${max}`}</span>{' '}
-        <span className="pips ck-pips">
-          {Array.from({ length: max }, (_, k) => (
-            <button key={k} className={`pip ${k < used ? 'used' : ''}`} onClick={() => tapUse(f, k)} />
-          ))}
-        </span>
-      </Fragment>,
-    );
-  const die = dieNow(f);
-  if (die)
-    parts.push(
-      <span key="d" className="ck-die" title="Its die at your level">
-        {die}
-      </span>,
-    );
-  if (costsOther) {
-    const left = usesUnlimited(src) ? '∞' : String(Math.max(0, num(src.usesMax) - num(src.usesUsed)));
-    parts.push(
-      <span
-        key="c"
-        className={`ck-cost${left === '0' ? ' empty' : ''}`}
-      >{`Costs ${costLabel(f)} ${src.title} · ${left} left`}</span>,
-    );
-  }
-  if (f.slotDice)
-    parts.push(
-      <button
-        key="sd"
-        type="button"
-        className="ck-quickuse"
-        onClick={() => useFeature(gi)}
-        title="Spend a spell slot — pick its level"
-      >
-        {`Use · ${f.slotDice.dice}+`}
-      </button>,
-    );
-  if (f.slotRecover)
-    parts.push(
-      <button
-        key="sr"
-        type="button"
-        className="ck-quickuse"
-        onClick={() => (ui.spendPick = { i: gi, kind: 'recover' })}
-        title="Choose spent slots to recover"
-      >
-        Recover slots
-      </button>,
-    );
-  if (f.slotConvert)
-    parts.push(
-      <button
-        key="sc"
-        type="button"
-        className="ck-quickuse"
-        onClick={() => (ui.spendPick = { i: gi, kind: 'convert' })}
-        title="Trade points for spell slots, or slots for points"
-      >
-        ⇄ Slots
-      </button>,
-    );
-  if (f.step)
-    parts.push(
-      <span key="s" className="ck-step">
-        <b>{`${f.step.label} ${stepValue(f)}`}</b>
-        <button
-          type="button"
-          className="ck-quickuse"
-          onClick={() => useFeature(gi)}
-          title="Used it — the number goes up"
-        >
-          Used
-        </button>
-      </span>,
-    );
-  else if (!f.toggle && src && !f.slotDice && !f.slotRecover && !(src === f && f.slotConvert))
-    parts.push(
-      <button key="b" type="button" className="ck-quickuse" onClick={() => useFeature(gi)}>
-        Use
-      </button>,
-    );
-  if (f.toggle && f.on) {
-    const bits = fxSummary(f);
-    if (f.mode || bits.length)
+export const FeatSub = observer(
+  ({ f, gi, run = fn => fn() }: { f: Feature; gi: number; run?: (fn: () => void) => void }) => {
+    if (!f) return null;
+    const unl = usesUnlimited(f);
+    const max = num(f.usesMax),
+      used = Math.min(num(f.usesUsed), max);
+    const src = costSource(f);
+    const costsOther = src && src !== f;
+    const parts: ReactNode[] = [];
+    if (unl)
       parts.push(
-        <span key="a" className="ck-live">
-          {'◉ '}
-          {f.mode ? <b>{f.mode}</b> : null}
-          {f.mode && bits.length ? ' — ' : null}
-          {intersperse(
-            bits.map((b, j) => <span key={j}>{b}</span>),
-            ' · ',
-          )}
+        <span key="u" className="cf-count" title="Unlimited uses">
+          ∞
         </span>,
       );
-  }
-  if (!parts.length) return <span className="cf-tag">passive</span>;
-  return <>{intersperse(parts, ' ')}</>;
-});
+    else if (max > 10)
+      parts.push(
+        <span key="u" className="ck-counter">
+          <button type="button" onClick={() => (f.usesUsed = Math.min(max, used + 1))} aria-label="Spend one">
+            −
+          </button>
+          <span className="cf-count">{`${max - used}/${max}`}</span>
+          <button type="button" onClick={() => (f.usesUsed = Math.max(0, used - 1))} aria-label="Get one back">
+            +
+          </button>
+        </span>,
+      );
+    else if (max > 0)
+      parts.push(
+        <Fragment key="u">
+          <span className="cf-count">{`${max - used}/${max}`}</span>{' '}
+          <span className="pips ck-pips">
+            {Array.from({ length: max }, (_, k) => (
+              <button key={k} className={`pip ${k < used ? 'used' : ''}`} onClick={() => tapUse(f, k)} />
+            ))}
+          </span>
+        </Fragment>,
+      );
+    const die = dieNow(f);
+    if (die)
+      parts.push(
+        <span key="d" className="ck-die" title="Its die at your level">
+          {die}
+        </span>,
+      );
+    if (costsOther) {
+      const left = usesUnlimited(src) ? '∞' : String(Math.max(0, num(src.usesMax) - num(src.usesUsed)));
+      parts.push(
+        <span
+          key="c"
+          className={`ck-cost${left === '0' ? ' empty' : ''}`}
+        >{`Costs ${costLabel(f)} ${src.title} · ${left} left`}</span>,
+      );
+    }
+    if (f.slotDice)
+      parts.push(
+        <button
+          key="sd"
+          type="button"
+          className="ck-quickuse"
+          onClick={() => run(() => useFeature(gi))}
+          title="Spend a spell slot — pick its level"
+        >
+          {`Use · ${f.slotDice.dice}+`}
+        </button>,
+      );
+    if (f.slotRecover)
+      parts.push(
+        <button
+          key="sr"
+          type="button"
+          className="ck-quickuse"
+          onClick={() => run(() => (ui.spendPick = { i: gi, kind: 'recover' }))}
+          title="Choose spent slots to recover"
+        >
+          Recover slots
+        </button>,
+      );
+    if (f.slotConvert)
+      parts.push(
+        <button
+          key="sc"
+          type="button"
+          className="ck-quickuse"
+          onClick={() => run(() => (ui.spendPick = { i: gi, kind: 'convert' }))}
+          title="Trade points for spell slots, or slots for points"
+        >
+          ⇄ Slots
+        </button>,
+      );
+    if (f.step)
+      parts.push(
+        <span key="s" className="ck-step">
+          <b>{`${f.step.label} ${stepValue(f)}`}</b>
+          <button
+            type="button"
+            className="ck-quickuse"
+            onClick={() => run(() => useFeature(gi))}
+            title="Used it — the number goes up"
+          >
+            Used
+          </button>
+        </span>,
+      );
+    else if (!f.toggle && src && !f.slotDice && !f.slotRecover && !(src === f && f.slotConvert))
+      parts.push(
+        <button key="b" type="button" className="ck-quickuse" onClick={() => run(() => useFeature(gi))}>
+          Use
+        </button>,
+      );
+    if (f.toggle && f.on) {
+      const bits = fxSummary(f);
+      if (f.mode || bits.length)
+        parts.push(
+          <span key="a" className="ck-live">
+            {'◉ '}
+            {f.mode ? <b>{f.mode}</b> : null}
+            {f.mode && bits.length ? ' — ' : null}
+            {intersperse(
+              bits.map((b, j) => <span key={j}>{b}</span>),
+              ' · ',
+            )}
+          </span>,
+        );
+    }
+    if (!parts.length) return <span className="cf-tag">passive</span>;
+    return <>{intersperse(parts, ' ')}</>;
+  },
+);
 export function consumeItem(i: number) {
   const e = S.equipment[i];
   if (!e) return;
@@ -1085,10 +1089,13 @@ export function consumeItem(i: number) {
   e.qty = String(Math.max(0, num(e.qty) - 1));
   ui.ckUndo = { msg: `Used ${e.name} — ${num(e.qty)} left.`, itemIdx: i };
 }
-function undoLast() {
+export function undoLast() {
   const u = ui.ckUndo;
   ui.ckUndo = null;
-  if (!u || u.noop) return;
+  if (!u) return;
+  if (u.spent) ui.spentTurn.delete(u.spent);
+  if (u.concOnly) S.concentration = u.prevConc || null;
+  if (u.noop || u.concOnly) return;
   if (u.freeKey != null) {
     const sp: Spell | undefined = ckRef(u.freeKey);
     if (sp?.free && sp.free.per !== 'will') sp.free.used = Math.max(0, num(sp.free.used) - 1);
@@ -1111,15 +1118,15 @@ function addToPlan(key: string) {
   ckPlan().steps.push({ key, name: c ? c.name : key, type: c ? c.type : 'action' });
   ui.ckPlanOpen.clear();
 }
-function removeStep(i: number) {
+export function removeStep(i: number) {
   ckPlan().steps.splice(i, 1);
   ui.ckPlanOpen.clear();
 }
-function togglePin(key: string) {
+export function togglePin(key: string) {
   const c = ck();
   c.pins = c.pins.includes(key) ? c.pins.filter(x => x !== key) : [...c.pins, key];
 }
-function toggleCardType(card: CockpitCard, v: string) {
+export function toggleCardType(card: CockpitCard, v: string) {
   const obj = ckRef(card.key);
   const cur = card.types;
   if (!cur.includes(v)) obj.actionTypes = [...cur, v];
@@ -1129,15 +1136,15 @@ function toggleZone(z: string) {
   const c = ck();
   c.hiddenZones = c.hiddenZones.includes(z) ? c.hiddenZones.filter(x => x !== z) : [...c.hiddenZones, z];
 }
-function addCustomCard() {
+export function addCustomCard() {
   S.customCards.push({ title: '', body: '', actionTypes: ['action'], cond: '', usesMax: 0, usesUsed: 0 });
   ui.ckOpenKey = `cc:${S.customCards.length - 1}`;
 }
-function setCustomUses(c: CustomCard, v: string) {
+export function setCustomUses(c: CustomCard, v: string) {
   c.usesMax = Math.max(0, num(v));
   c.usesUsed = Math.min(num(c.usesUsed), c.usesMax);
 }
-function deleteCustomCard(i: number) {
+export function deleteCustomCard(i: number) {
   uiConfirm('Delete this custom card?', { title: 'Delete card', ok: 'Delete', danger: true }).then(ok => {
     if (!ok) return;
     S.customCards.splice(i, 1);

@@ -2,7 +2,8 @@ import { toJS } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import { Fragment, useRef, useState } from 'react';
-import { useClickAway } from '../../components/common';
+import { CLASSIC } from '../../app/look';
+import { EditSwitch, useClickAway } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
 import { Area, BindArea, Field, Pick } from '../../components/fields';
 import { AB_COLOR } from '../../components/glyphs';
@@ -39,7 +40,7 @@ import { S } from '../../store/state';
 import type { FxDraft } from '../../store/ui';
 import { ui } from '../../store/ui';
 import type { Effect, Feature, FeatureSource, NamedEntry } from '../../types';
-import { capLetter, fmt, num, setPath } from '../../util';
+import { capLetter, fmt, num, setPath, srch } from '../../util';
 import { FeaturePicker } from './FeaturePicker';
 import { switchFeature } from './switches';
 export function skillPickView(i: number, checked: string[]) {
@@ -554,7 +555,9 @@ function addBlank(source: FeatureSource) {
 const FeatureList = observer(() => (
   <>
     {(S.featuresView === 'level' ? featuresByLevel() : featuresBySource()) || (
-      <div className="fv-empty">No features yet — add one with + Feature above.</div>
+      <div className="fv-empty">
+        {S.features.length ? 'No features match your filter.' : 'No features yet — add one with + Feature above.'}
+      </div>
     )}
   </>
 ));
@@ -1231,6 +1234,11 @@ interface Row {
   f: Feature;
   i: number;
 }
+/** Passes the page's filter box (name or text, in either language). It only counts while the box is on the page. */
+function featShown(f: Feature) {
+  const q = S.features.length > 5 ? ui.featQ.trim().toLowerCase() : '';
+  return !q || srch(f.title).includes(q) || srch(f.desc).includes(q);
+}
 // "By Source" — a labeled, collapsible section per FEAT_GROUP_DEFS bucket. Empty buckets (e.g.
 // no feats taken yet) are skipped entirely rather than shown empty.
 function featuresBySource(): ReactNode {
@@ -1239,6 +1247,7 @@ function featuresBySource(): ReactNode {
     items: [] as Row[],
   }));
   S.features.forEach((f, i) => {
+    if (!featShown(f)) return;
     const k = featureGroupKind(f);
     groups
       .find(g => g.def.key === k)!
@@ -1250,7 +1259,7 @@ function featuresBySource(): ReactNode {
   const live = groups.filter(g => g.items.length);
   if (!live.length) return null;
   return live.map(g => {
-    const collapsed = ui.featCollapsed.has(g.def.key);
+    const collapsed = !ui.featQ && ui.featCollapsed.has(g.def.key); // a filter shows what it finds
     const cardsView = g.items.map(({ f, i }) => <FeatureCard key={i} f={f} i={i} />);
     return (
       <div
@@ -1288,6 +1297,7 @@ function featuresByLevel(): ReactNode {
   const buckets = new Map<number, Row[]>();
   const away: Row[] = [];
   S.features.forEach((f, i) => {
+    if (!featShown(f)) return;
     const lv = f.levelAt;
     if (lv == null || lv === '') {
       away.push({
@@ -1343,16 +1353,14 @@ export const FeaturesPage = observer(() => {
       <div className="panel">
         <h2>
           {'Features & Traits'}
-          <button
-            className={`lock-toggle${locked ? ' locked' : ''}`}
+          <EditSwitch
+            locked={locked}
             id="featuresLockBtn"
             title={locked ? 'Locked — tap to unlock editing' : 'Unlocked — tap to lock into a compact view'}
             onClick={() => {
               S.featuresLocked = !S.featuresLocked;
             }}
-          >
-            {locked ? '🔒' : '🔓'}
-          </button>
+          />
         </h2>
         {/* One toolbar row: the view switch, and (unlocked) "+ Feature" and "+ Custom feature" at the far end.
             A custom card can be filed as a feat (or anything else) from its own "filed under" picker. */}
@@ -1377,6 +1385,20 @@ export const FeaturesPage = observer(() => {
               By Level
             </button>
           </div>
+          {S.features.length > 5 && !CLASSIC ? (
+            <Field
+              type="text"
+              id="featFind"
+              className="fv-find"
+              dir="auto"
+              placeholder="Filter your features…"
+              autoComplete="off"
+              value={ui.featQ}
+              onText={v => {
+                ui.featQ = v;
+              }}
+            />
+          ) : null}
           <div className="fx-addrow" id="featuresEditBar" style={locked ? { display: 'none' } : undefined}>
             <FeaturePicker />
             <button

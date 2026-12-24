@@ -1,95 +1,86 @@
+import { runInAction, toJS } from 'mobx';
 import { observer } from 'mobx-react-lite';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { longRest, shortRest } from '../components/ambience';
 import { gi, LineIcon, useEscape } from '../components/common';
 import { BindInput } from '../components/fields';
 import { CLASS_ICON, CLASSES } from '../data/classes-races';
-import { DmButton } from '../features/dm/open';
+import { applyHpDelta, DeathDots, HpBar, HudFormula, HudMod, maxHp } from '../features/combat/CombatHud';
+import { nextTurn, undoTurn } from '../features/combat/encounter';
+import {
+  ConcentrationChip,
+  CustomStats,
+  hasCustomStats,
+  QuickView,
+  StatesList,
+  TempAbilities,
+} from '../features/combat/extras';
 import { openLevelUp } from '../features/levelup/LevelUp';
-import { openMap } from '../features/map/MapModal';
-import { PartyButton } from '../party/PartyPanel';
+import { SlotTracker } from '../features/spells/SpellsPage';
 import { classArtSrc } from '../rules/build';
-import { isMulticlass } from '../rules/classes';
+import { usesUnlimited } from '../rules/effects';
+import { inForm } from '../rules/forms';
+import { calc } from '../rules/hud';
 import { S } from '../store/state';
-import { ui } from '../store/ui';
-import { asset } from '../util';
+import { eqToast, ui } from '../store/ui';
+import type { Feature } from '../types';
+import { asset, num } from '../util';
+import { useDocked } from './layout';
+import { ICON, Tools } from './tools';
 
-// The header's line glyphs (24×24, stroke only), drawn like the tab strip's so the two bars read as one set.
-const HDR_ICON = {
-  chars:
-    'M9 11.2a3.4 3.4 0 100-6.8 3.4 3.4 0 000 6.8zM2.8 20c0-3.6 2.8-5.8 6.2-5.8s6.2 2.2 6.2 5.8M16 4.6a3 3 0 010 6M17.4 14.4c2.3.5 3.8 2.4 3.8 5.6',
-  map: 'M3 6.5l5.5-2.5 7 2.5 5.5-2.5v13.5l-5.5 2.5-7-2.5L3 20zM8.5 4v13.5M15.5 6.5V20',
-  wide: 'M14.5 4H20v5.5M20 4l-6.5 6.5M9.5 20H4v-5.5M4 20l6.5-6.5',
-  moon: 'M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z',
-  sun: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8',
-  caret: 'M7 10l5 5 5-5',
-};
+// ---------- The hero panel ----------
+// The one part of the sheet that is always on screen: who this is, their hit points, the four numbers people are asked
+// for, and whatever can run out (slots, uses, conditions). Docked it is a column; on a narrower screen a bar whose
+// chevron opens the rest. The portrait is the health gauge: it loses its colour from the top down as hit points go.
 
-/** A gear: a dashed thick ring makes the teeth. */
-const Gear = () => (
-  <LineIcon>
-    <circle cx="12" cy="12" r="7.6" strokeWidth="3.2" strokeDasharray="2.6 3.37" strokeLinecap="butt" />
-    <circle cx="12" cy="12" r="5.6" />
-    <circle cx="12" cy="12" r="2.2" />
-  </LineIcon>
-);
-
-/**
- * Short and Long Rest behind one "Rest" button. The choice opens in a portal under <body>: the header clips its
- * overflow (for the banner art), so a menu inside it would be cut off.
- */
+/** Short and Long Rest behind one button, in a portal so nothing clips it; it opens to whichever side has room. */
 function RestMenu() {
-  const [pos, setPos] = useState<{ top: number; start: number } | null>(null);
-  const close = () => setPos(null);
-  useEscape(!!pos, close);
-  // Keep the menu on screen when the button sits near the far edge.
+  const [at, setAt] = useState<DOMRect | null>(null);
+  const close = () => setAt(null);
+  useEscape(!!at, close);
   const pop = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = pop.current;
-    if (!el || !pos) return;
-    const max = window.innerWidth - el.offsetWidth - 8;
-    if (pos.start > max) el.style.insetInlineStart = `${Math.max(8, max)}px`;
-  }, [pos]);
-  const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (pos) return close();
-    const r = e.currentTarget.getBoundingClientRect();
+    if (!el || !at) return;
+    const up = at.bottom + el.offsetHeight + 14 > window.innerHeight;
+    el.style.top = `${up ? Math.max(8, at.top - el.offsetHeight - 6) : at.bottom + 6}px`;
     const rtl = getComputedStyle(document.documentElement).direction === 'rtl';
-    setPos({ top: r.bottom + 6, start: rtl ? window.innerWidth - r.right : r.left });
-  };
+    const start = rtl ? window.innerWidth - at.right : at.left;
+    el.style.insetInlineStart = `${Math.max(8, Math.min(start, window.innerWidth - el.offsetWidth - 8))}px`;
+  }, [at]);
   const run = (fn: () => void) => () => {
     close();
+    ui.heroOpen = false;
     fn();
   };
   return (
     <>
       <button
-        className={`icon-btn sm rest-btn${pos ? ' on' : ''}`}
+        type="button"
+        className={`hero-act rest-btn${at ? ' on' : ''}`}
         id="restBtn"
-        onClick={toggle}
+        onClick={e => setAt(at ? null : e.currentTarget.getBoundingClientRect())}
         aria-label="Rest"
         aria-haspopup="menu"
-        aria-expanded={!!pos}
+        aria-expanded={!!at}
         title="Take a short or long rest"
       >
-        <LineIcon d={HDR_ICON.moon} />
+        <LineIcon d={ICON.moon} />
         <span className="btn-lbl">Rest</span>
-        <span className="rest-caret">
-          <LineIcon d={HDR_ICON.caret} />
-        </span>
       </button>
-      {pos
+      {at
         ? createPortal(
             <>
               <div className="rest-pop-bg" onClick={close} />
-              <div ref={pop} className="rest-pop" role="menu" style={{ top: pos.top, insetInlineStart: pos.start }}>
+              <div ref={pop} className="rest-pop" role="menu">
                 <button id="shortRestBtn" role="menuitem" onClick={run(shortRest)} aria-label="Short rest">
-                  <LineIcon d={HDR_ICON.moon} />
+                  <LineIcon d={ICON.moon} />
                   <span className="rp-name">Short Rest</span>
                   <span className="rp-hint">Spend hit dice to heal; Warlock pact slots return.</span>
                 </button>
                 <button id="longRestBtn" role="menuitem" onClick={run(longRest)} aria-label="Long rest">
-                  <LineIcon d={HDR_ICON.sun} />
+                  <LineIcon d={ICON.sun} />
                   <span className="rp-name">Long Rest</span>
                   <span className="rp-hint">Full HP, all slots, half your hit dice back.</span>
                 </button>
@@ -102,99 +93,441 @@ function RestMenu() {
   );
 }
 
-export const Header = observer(() => {
-  const src = S.classId && CLASSES[S.classId] ? classArtSrc(S.classId) : '';
-  // The header medallion wears the player's own portrait when there is one (the class sigil otherwise).
+/** The share of the portrait still in colour. */
+const lifePct = () => {
+  const max = maxHp();
+  return max > 0 ? Math.max(0, Math.min(100, (Math.max(0, num(S.hpCurrent)) / max) * 100)) : 100;
+};
+
+const Portrait = observer(() => {
   const icon = CLASS_ICON[S.classId];
+  const art = S.classId && CLASSES[S.classId] ? asset(classArtSrc(S.classId)) : '';
+  const src = S.portrait || art;
+  const life = lifePct();
+  const bg = src ? { backgroundImage: `url("${src}")` } : undefined;
   return (
-    <header className={src ? 'has-art' : undefined} style={{ '--hdr-art': src ? `url("${asset(src)}")` : 'none' }}>
-      <div className="title-block">
-        <span
-          className={`hdr-sigil${S.portrait ? ' has-portrait' : icon ? '' : ' empty'}`}
-          id="hdrSigil"
-          aria-hidden="true"
-          style={S.portrait ? { backgroundImage: `url("${S.portrait}")` } : undefined}
-        >
-          {gi(icon)}
-        </span>
-        <div className="title-text">
-          <BindInput path="name" id="charNameHeader" placeholder="Character Name" autoComplete="off" />
-          <div className="subtitle">
-            {/* A multiclass line ("Paladin 6 / Warlock 3") gets the room it needs. */}
-            <BindInput
-              path="classLevel"
-              placeholder={'Class & Level'}
-              size={isMulticlass() ? Math.min(28, Math.max(14, (S.classLevel || '').length + 1)) : 14}
-            />
-            <BindInput path="race" placeholder="Race" size={10} />
-            <BindInput path="background" placeholder="Background" size={10} />
-          </div>
-        </div>
-      </div>
-      <div className="rest-inline">
-        <button
-          className="icon-btn sm lvlup-btn"
-          id="levelUpBtn"
-          onClick={openLevelUp}
-          aria-label="Level up"
-          title="Walk through this level's HP, ASI/Feat and a reminder of what's new"
-        >
-          {'⬆ '}
-          <span className="btn-lbl">Level Up</span>
-        </button>
-        <RestMenu />
-      </div>
-      <div className="header-right">
-        {/* A dot: amber while a save is pending, green when it lands. The word stays for screen readers and tests. */}
-        <span
-          id="saveStatus"
-          className={`save-status${ui.saveStatus === 'saving…' ? ' pending' : ''}${ui.saveFlash ? ' flash' : ''}`}
-          role="status"
-          aria-live="polite"
-          title={ui.saveStatus}
-        >
-          {ui.saveStatus}
-        </span>
+    <span
+      className={`hero-pic${src ? '' : ' empty'}${S.portrait ? '' : ' art'}${life < 100 ? ' hurt' : ''}`}
+      id="hdrSigil"
+      aria-hidden="true"
+      style={{ '--life': `${life}%` }}
+    >
+      <i className="hero-pic-gone" style={bg} />
+      <i className="hero-pic-live" style={bg} />
+      {src ? null : gi(icon)}
+    </span>
+  );
+});
+
+/** Applies a change to the hit points and offers to take it back. */
+export function changeHp(d: number) {
+  if (!d) return;
+  // In a beast form a hit can end the form too, which one number cannot put back: no Undo is offered there.
+  const was = inForm()
+    ? null
+    : { hp: S.hpCurrent, temp: S.hpTemp, conc: S.concentration ? toJS(S.concentration) : null };
+  applyHpDelta(d);
+  eqToast(
+    d < 0 ? `Took ${-d} damage` : `Healed ${d}`,
+    was
+      ? () =>
+          runInAction(() => {
+            S.hpCurrent = was.hp;
+            S.hpTemp = was.temp;
+            S.concentration = was.conc;
+          })
+      : undefined,
+  );
+}
+
+const Vitals = observer(() => (
+  <section className="hero-hp" aria-label="Hit Points">
+    <div className="hero-hp-line">
+      <span className="hero-hp-lbl">Hit Points</span>
+      <span className="chud-nums">
+        <BindInput path="hpCurrent" type="number" className="chud-in hero-hp-now" title="Current HP" />
+        <span className="chud-slash">/</span>
+        <BindInput path="hpMax" type="number" className="chud-in hero-hp-max" title="Hit point maximum" />
+      </span>
+      {num(S.hpTemp) > 0 ? (
         <button
           type="button"
-          className={`icon-btn hdr-ic chud-wide-btn${ui.wide ? ' on' : ''}`}
-          aria-label="Toggle wide layout"
-          title={ui.wide ? 'Back to normal width' : 'Widen the layout for more room'}
-          aria-pressed={ui.wide}
+          className="hero-temp"
           onClick={() => {
-            ui.wide = !ui.wide;
+            ui.keypad = 'temp';
           }}
+          title="Temporary HP — soaked before real HP"
         >
-          <LineIcon d={HDR_ICON.wide} />
+          {`+${num(S.hpTemp)} temp`}
         </button>
-        <button
-          className="icon-btn hdr-ic"
-          id="charsBtn"
-          onClick={() => {
-            ui.charSelect = true;
-          }}
-          aria-label="Characters"
-          title="Choose or manage characters"
-        >
-          <LineIcon d={HDR_ICON.chars} />
-        </button>
-        <button className="icon-btn hdr-ic" id="mapBtn" onClick={openMap} aria-label="Map" title="Open the map">
-          <LineIcon d={HDR_ICON.map} />
-        </button>
-        <PartyButton />
-        <DmButton />
-        <button
-          className="icon-btn hdr-ic"
-          id="settingsBtn"
-          onClick={() => {
-            ui.settings = true;
-          }}
-          aria-label="Settings"
-          title="Back up, import or reset characters"
-        >
-          <Gear />
-        </button>
+      ) : null}
+    </div>
+    <HpBar />
+    <div className="hero-hp-keys">
+      <button type="button" className="hp-key dmg one" onClick={() => changeHp(-1)} aria-label="Take 1 damage">
+        −1
+      </button>
+      <button
+        type="button"
+        className="hp-key dmg"
+        id="heroDmg"
+        onClick={() => {
+          ui.keypad = 'dmg';
+        }}
+      >
+        Damage
+      </button>
+      <button
+        type="button"
+        className="hp-key heal"
+        id="heroHeal"
+        onClick={() => {
+          ui.keypad = 'heal';
+        }}
+      >
+        Heal
+      </button>
+      <button type="button" className="hp-key heal one" onClick={() => changeHp(1)} aria-label="Heal 1">
+        +1
+      </button>
+    </div>
+  </section>
+));
+
+const STATS: [string, string, () => React.ReactNode][] = [
+  ['ac', 'AC', () => num(S.ac)],
+  ['init', 'Initiative', () => calc('initiative')],
+  ['speed', 'Speed', () => parseInt(String(S.speed), 10) || S.speed || '—'],
+  ['passive', 'Perception', () => calc('passive')],
+];
+/** Tap a number to see what it is made of. */
+const Stats = observer(() => {
+  const open = ui.heroStat;
+  return (
+    <section className="hero-stats" aria-label="Numbers">
+      <div className="hero-stat-row">
+        {STATS.map(([k, label, value]) => (
+          <button
+            key={k}
+            type="button"
+            className={`hero-stat hs-${k}${open === k ? ' on' : ''}`}
+            aria-expanded={open === k}
+            title={k === 'passive' ? 'Passive Perception' : undefined}
+            onClick={() => {
+              ui.heroStat = open === k ? '' : k;
+            }}
+          >
+            <b>{value()}</b>
+            <HudMod k={k} />
+            <span>{label}</span>
+          </button>
+        ))}
       </div>
-    </header>
+      {open ? (
+        <div className="hero-why">
+          {/* AC and speed are the player's to overrule; the other two are worked out. */}
+          {open === 'ac' || open === 'speed' ? (
+            <label className="hero-set">
+              <span>{open === 'ac' ? 'Armor Class' : 'Speed'}</span>
+              <BindInput path={open} type={open === 'ac' ? 'number' : 'text'} />
+            </label>
+          ) : null}
+          <HudFormula k={open} />
+        </div>
+      ) : null}
+    </section>
+  );
+});
+
+/** One feature's uses: pips up to six, a counter beyond that. */
+const Uses = observer(({ f }: { f: Feature }) => {
+  const max = num(f.usesMax);
+  const used = Math.min(num(f.usesUsed), max);
+  return (
+    <div className="hero-use">
+      <span className="hero-use-n">{f.title}</span>
+      {max <= 6 ? (
+        <span className="pips">
+          {Array.from({ length: max }, (_, k) => (
+            <button
+              key={k}
+              type="button"
+              className={`pip${k < used ? ' used' : ''}`}
+              aria-label={k < used ? 'Get one back' : 'Spend one'}
+              onClick={() => {
+                f.usesUsed = used + (k < used ? -1 : 1);
+              }}
+            />
+          ))}
+        </span>
+      ) : (
+        <span className="hero-count">
+          <button type="button" onClick={() => (f.usesUsed = Math.min(max, used + 1))} aria-label="Spend one">
+            −
+          </button>
+          <b>{`${max - used}/${max}`}</b>
+          <button type="button" onClick={() => (f.usesUsed = Math.max(0, used - 1))} aria-label="Get one back">
+            +
+          </button>
+        </span>
+      )}
+    </div>
+  );
+});
+
+const Turn = observer(() => {
+  const enc = S.encounter;
+  if (!enc) return null;
+  const go = () => {
+    const r = nextTurn();
+    if (!r) return;
+    ui.spentTurn.clear();
+    const round = num(S.encounter?.round);
+    eqToast(r.ended.length ? `Ended: ${r.ended.join(', ')}` : `Your turn — round ${round}.`, () => undoTurn(r.undo));
+  };
+  return (
+    <section className="hero-sec hero-turn">
+      <span>{num(enc.round) ? `Round ${num(enc.round)}` : 'Waiting for your first turn'}</span>
+      <button type="button" className="hero-go" onClick={go} title="Tap as your turn starts">
+        My turn
+      </button>
+    </section>
+  );
+});
+
+const More = observer(({ docked = false }: { docked?: boolean }) => {
+  const down = maxHp() > 0 && num(S.hpCurrent) <= 0;
+  const uses = S.features.filter(f => f.combat && num(f.usesMax) > 0 && !usesUnlimited(f) && (f.title || '').trim());
+  const slots = S.spellLevels.some((lv, L) => L > 0 && lv.total > 0) || num(S.pact?.total) > 0;
+  return (
+    <div className="hero-more">
+      {down && docked ? (
+        <section className="hero-sec hero-death" aria-label="Death Saves">
+          <h2>Death Saves</h2>
+          <DeathDots />
+        </section>
+      ) : null}
+      <Turn />
+      <section className="hero-sec">
+        <div className="hero-sec-h">
+          <h2>Conditions</h2>
+          <button
+            type="button"
+            className="hero-add"
+            aria-label="Add a condition"
+            title="Add a condition"
+            onClick={() => {
+              ui.conditions = true;
+            }}
+          >
+            +
+          </button>
+        </div>
+        <div className="hero-conds">
+          {S.concentration ? (
+            <span className="ck-conc ck-conc-chip">
+              <ConcentrationChip />
+            </span>
+          ) : null}
+          <StatesList />
+          <TempAbilities />
+        </div>
+      </section>
+      {S.spellAbility || slots ? (
+        <section className="hero-sec">
+          <div className="hero-sec-h">
+            <h2>Spell Slots</h2>
+            {S.spellAbility ? (
+              <span className="hero-dc">
+                <span>{`DC ${calc('spellDC')}`}</span>
+                <span>{`Attack ${calc('spellAtk')}`}</span>
+              </span>
+            ) : null}
+          </div>
+          {slots ? <SlotTracker /> : null}
+        </section>
+      ) : null}
+      {uses.length ? (
+        <section className="hero-sec">
+          <h2>Limited uses</h2>
+          {uses.map(f => (
+            <Uses key={S.features.indexOf(f)} f={f} />
+          ))}
+        </section>
+      ) : null}
+      <section className="hero-sec">
+        <h2>Quick View</h2>
+        <QuickView />
+      </section>
+      {hasCustomStats() ? (
+        <section className="hero-sec">
+          <h2>Custom Stats</h2>
+          <CustomStats />
+        </section>
+      ) : null}
+      {/* Whatever room is left, the theme draws in it. */}
+      {docked ? <div className="hero-art" aria-hidden="true" /> : null}
+    </div>
+  );
+});
+
+const SaveDot = observer(() => (
+  <span
+    id="saveStatus"
+    className={`save-status${ui.saveStatus === 'saving…' ? ' pending' : ''}${ui.saveFlash ? ' flash' : ''}`}
+    role="status"
+    aria-live="polite"
+    title={ui.saveStatus}
+  >
+    {ui.saveStatus}
+  </span>
+));
+
+const Actions = observer(() => (
+  <div className="hero-acts">
+    <button
+      type="button"
+      className={`hero-act${S.inspiration ? ' lit' : ''}`}
+      id="heroInsp"
+      aria-pressed={!!S.inspiration}
+      onClick={() => {
+        S.inspiration = !S.inspiration;
+      }}
+      title="Inspiration: spend it for advantage on one roll"
+    >
+      <LineIcon d={ICON.star} />
+      <span className="btn-lbl">{S.inspiration ? 'Inspired' : 'Inspire'}</span>
+    </button>
+    <RestMenu />
+    <button
+      type="button"
+      className="hero-act lvlup-btn"
+      id="levelUpBtn"
+      onClick={() => {
+        ui.heroOpen = false;
+        openLevelUp();
+      }}
+      aria-label="Level up"
+      title="Walk through this level's HP, ASI/Feat and a reminder of what's new"
+    >
+      <LineIcon d={ICON.up} />
+      <span className="btn-lbl">Level Up</span>
+    </button>
+  </div>
+));
+
+export const Header = observer(() => {
+  const docked = useDocked();
+  const bar = useRef<HTMLElement>(null);
+  const slim = docked && ui.wide;
+  const open = !docked && ui.heroOpen;
+  useEscape(open, () => {
+    ui.heroOpen = false;
+  });
+  // What sticks to the top of a page parks under the bar; docked, nothing is above it.
+  useEffect(() => {
+    const root = document.documentElement.style;
+    if (docked) {
+      ui.heroOpen = false;
+      root.setProperty('--nav-h', '0px');
+      return;
+    }
+    const ro = new ResizeObserver(() => root.setProperty('--nav-h', `${bar.current?.offsetHeight ?? 0}px`));
+    ro.observe(bar.current!);
+    return () => ro.disconnect();
+  }, [docked]);
+  const down = maxHp() > 0 && num(S.hpCurrent) <= 0;
+  const flags = S.states.length + (S.concentration ? 1 : 0);
+  const line = [S.classLevel, S.race].map(x => String(x || '').trim()).filter(Boolean);
+  return (
+    <>
+      {open ? (
+        <div
+          className="hero-veil"
+          onClick={() => {
+            ui.heroOpen = false;
+          }}
+        />
+      ) : null}
+      <header
+        ref={bar}
+        id="hero"
+        className={`hero ${docked ? 'docked' : 'bar'}${slim ? ' slim' : ''}${open ? ' open' : ''}${down ? ' down' : ''}`}
+      >
+        <div className="hero-top">
+          <Portrait />
+          <div className="hero-id">
+            <BindInput path="name" id="charNameHeader" placeholder="Character Name" autoComplete="off" />
+            <span className="hero-line">
+              {line.map((x, i) => (
+                <span key={i}>{x}</span>
+              ))}
+            </span>
+          </div>
+          <SaveDot />
+          {docked ? (
+            <button
+              type="button"
+              className="hero-fold"
+              aria-label="Toggle wide layout"
+              aria-pressed={ui.wide}
+              title={ui.wide ? 'Show the whole hero panel' : 'Narrow this panel to give the page more room'}
+              onClick={() => {
+                ui.wide = !ui.wide;
+              }}
+            >
+              <LineIcon d={slim ? ICON.unfold : ICON.fold} />
+            </button>
+          ) : null}
+        </div>
+        <Vitals />
+        <Stats />
+        {!docked && down ? (
+          <section className="hero-sec hero-death hero-bar-death" aria-label="Death Saves">
+            <DeathDots />
+          </section>
+        ) : null}
+        {docked ? (
+          <>
+            <More docked />
+            <Actions />
+          </>
+        ) : (
+          <>
+            <div className="hero-barbtns">
+              <button
+                type="button"
+                className="hero-tool"
+                id="findBtn"
+                aria-label="Search"
+                onClick={() => {
+                  ui.finder = true;
+                }}
+              >
+                <LineIcon d={ICON.search} />
+              </button>
+              <button
+                type="button"
+                className={`hero-tool${open ? ' on' : ''}`}
+                id="heroMore"
+                aria-label="More about this hero"
+                aria-expanded={open}
+                onClick={() => {
+                  ui.heroOpen = !ui.heroOpen;
+                }}
+              >
+                <LineIcon d={ICON.caret} />
+                {flags && !open ? <span className="hero-flag">{flags}</span> : null}
+              </button>
+            </div>
+            <div className="hero-drop" inert={!open}>
+              {open ? <More /> : null}
+              <Actions />
+              <Tools />
+            </div>
+          </>
+        )}
+      </header>
+    </>
   );
 });

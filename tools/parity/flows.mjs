@@ -1,6 +1,7 @@
 // Behavioural parity: the same clicks and keystrokes are driven through the original app and the new build, and after
 // every step both the visible screen and the saved character must be the same.
 // Usage: node tools/parity/flows.mjs [flow-substring]
+// SAVED_ONLY=1 compares the saved character alone: the screens no longer match since the redesign.
 import { characters, openApp, start } from './lib.mjs';
 
 const only = process.argv[2];
@@ -1008,7 +1009,7 @@ for (const [name, [char, list]] of Object.entries(FLOWS)) {
         });
     const [x, y] = [await A.page.evaluate(dumpAll), await B.page.evaluate(dumpAll)];
     const d = diff(x, y);
-    if (d.length) report(s.n, d);
+    if (d.length && !process.env.SAVED_ONLY) report(s.n, d);
     const j = jsonDiff(canon(await A.page.evaluate(saved)), canon(await B.page.evaluate(saved)));
     if (j.length) report(s.n + ' (saved)', j);
   }
