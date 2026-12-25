@@ -160,6 +160,7 @@ export function resetView() {
   ui.ckOpenKey = null;
   ui.spentTurn.clear();
   ui.featKind = '';
+  ui.featOpen.clear();
   ui.laneAt = {};
   ui.ckPlanRename = false;
   ui.ckPlanOpen.clear();
@@ -170,6 +171,7 @@ export function resetView() {
   ui.eqDrawer = null;
   ui.eqSelectMode = false;
   ui.eqSelected.clear();
+  ui.eqOpen.clear();
   ui.bagSel = null;
   ui.fxDraft = {};
   ui.noteSel = null;

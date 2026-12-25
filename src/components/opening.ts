@@ -255,26 +255,30 @@ export const freeColumns = (list: HTMLElement | null) => {
 
 const inSight = (r: DOMRect) => r.height > 0 && r.bottom > 0 && r.top < innerHeight;
 /**
- * The same feature cards in another order: call this first, then what it returns once they stand there. Each travels from
+ * The same cards (features, items) in another order: call this first, then what it returns once they stand there. Each travels from
  * where it was; one that was out of sight comes from that side; the headings of the new order fade in.
  */
 export function rearrange(list: HTMLElement | null) {
   if (!list || !answered()) return () => {};
-  const cards = () => list.querySelectorAll<HTMLElement>('.feature-card[data-featidx]');
-  const was = new Map([...cards()].map(c => [c.dataset.featidx, c.getBoundingClientRect()]));
+  // (A line of the table is a card too; the editor unrolled under it goes along with its line.)
+  const cards = () => list.querySelectorAll<HTMLElement>('.ft-row,.feature-card[data-featidx]:not(.ft-row *),.eq-card');
+  const id = (c: HTMLElement) => c.dataset.row ?? c.dataset.featidx ?? c.dataset.eqopen;
+  const was = new Map([...cards()].map(c => [id(c), c.getBoundingClientRect()]));
   return () => {
     let n = 0;
     // They pass over each other: on solid ground, or the text of one would show through the next.
     const ground = { backgroundColor: 'var(--panel)' };
     for (const c of cards()) {
-      const from = was.get(c.dataset.featidx);
+      const from = was.get(id(c));
       const to = c.getBoundingClientRect();
       if (!from || !(inSight(to) || (inSight(from) && to.height))) continue;
       const seen = inSight(from);
+      // A line is as wide as the page: it only goes up or down.
+      const x = seen && !c.matches('.ft-row') ? from.left - to.left : 0;
       const y = seen ? from.top - to.top : Math.sign(from.top - to.top) * 90;
       c.animate(
         [
-          { translate: `${seen ? from.left - to.left : 0}px ${y}px`, opacity: seen ? 1 : 0, ...ground },
+          { translate: `${x}px ${y}px`, opacity: seen ? 1 : 0, ...ground },
           { ...ground, offset: 0.85 },
           { translate: '0 0' },
         ],
@@ -284,7 +288,7 @@ export function rearrange(list: HTMLElement | null) {
     // A group cuts off what is folded away; not a card on its way here.
     for (const x of list.querySelectorAll('.fv-group:not(.collapsed) .fv-group-clip'))
       x.animate([{ overflow: 'visible' }, { overflow: 'visible' }], 640);
-    for (const x of list.querySelectorAll('.fv-group-head,.fv-tl-heading,.fv-tl-spine'))
+    for (const x of list.querySelectorAll('.fv-group-head,.fv-tl-heading,.fv-tl-spine,thead'))
       x.animate([{ opacity: 0 }, {}], { duration: 320, delay: 140, fill: 'backwards' });
   };
 }

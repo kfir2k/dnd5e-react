@@ -11,6 +11,7 @@ import { Area, BindArea, Field, Pick } from '../../components/fields';
 import { AB_COLOR } from '../../components/glyphs';
 import { rearrange, resize, slideMark, unfold, useChange } from '../../components/opening';
 import { RuleNews } from '../../components/RuleNews';
+import { openWithout } from '../../components/table';
 import { ABILITIES, SKILLS } from '../../data/classes-races';
 import { LANGUAGES, PROFICIENCIES } from '../../data/libraries';
 import { classLevel, className, extraClasses } from '../../rules/classes';
@@ -48,6 +49,7 @@ import { ui } from '../../store/ui';
 import type { Effect, Feature, FeatureSource, NamedEntry } from '../../types';
 import { capLetter, fmt, num, setPath, srch } from '../../util';
 import { FeaturePicker } from './FeaturePicker';
+import { FeaturesTable } from './FeaturesTable';
 import { switchFeature } from './switches';
 export function skillPickView(i: number, checked: string[]) {
   return (
@@ -363,8 +365,10 @@ function deleteFeature(i: number) {
     if (!ok) return;
     const card = S.features[i];
     dropCardExtras(card);
-    S.features.splice(S.features.indexOf(card), 1);
+    const at = S.features.indexOf(card);
+    S.features.splice(at, 1);
     ui.fxDraft = {}; // drafts are keyed by position
+    ui.featOpen = openWithout(ui.featOpen, at);
   });
 }
 function toggleSection(k: string) {
@@ -553,17 +557,22 @@ const LibraryInner = observer(<T,>(p: InnerProps<T>) => {
 }) as <T>(p: InnerProps<T>) => ReactNode;
 
 function addBlank(source: FeatureSource) {
-  S.features.push({ ...ADD_TEMPLATES.features(), source });
+  const i = S.features.push({ ...ADD_TEMPLATES.features(), source }) - 1;
+  ui.featOpen.add(i);
   requestAnimationFrame(() => {
-    const els = document.querySelectorAll<HTMLInputElement>('#featureList input.feature-title');
-    const last = els[els.length - 1];
+    const last = document.querySelector<HTMLInputElement>(`#featureList [data-featidx="${i}"] input.feature-title`);
     unfold(last?.closest<HTMLElement>('.feature-card') ?? null);
     last?.focus();
   });
 }
+type View = 'source' | 'level' | 'table';
+/** The old design has no table: a sheet left on it shows its cards by source there. */
+const featView = (): View =>
+  S.featuresView === 'level' ? 'level' : S.featuresView === 'table' && !CLASSIC ? 'table' : 'source';
+const VIEWS = { source: featuresBySource, level: featuresByLevel, table: featuresTable };
 const FeatureList = observer(() => (
   <>
-    {(S.featuresView === 'level' ? featuresByLevel() : featuresBySource()) || (
+    {VIEWS[featView()]() || (
       <div className="fv-empty">
         {S.features.length ? 'No features match your filter.' : 'No features yet — add one with + Feature above.'}
       </div>
@@ -609,13 +618,15 @@ const Chips = observer(({ list, empty }: { list: string[]; empty: string }) =>
     </p>
   ),
 );
-export function featureCardLockedView(f: Feature, i: number) {
-  const src = featureSourceMeta(f);
-  const chips = [...(f.fx || []), ...choiceFx(f)].map((x, ix) => (
+const fxChips = (f: Feature) =>
+  [...(f.fx || []), ...choiceFx(f)].map((x, ix) => (
     <span key={ix} className={`fx-chip ro${fxChipCls(f, x)}`}>
       {fxChipLabel(x)}
     </span>
   ));
+export function featureCardLockedView(f: Feature, i: number) {
+  const src = featureSourceMeta(f);
+  const chips = fxChips(f);
   // The level badge is only shown grouped "By Source" — in "By Level" view the timeline node
   // above the card already says the level, so repeating it on every card would be noise.
   const lvlBadge =
@@ -1261,7 +1272,9 @@ const FeatureCard = observer(({ f, i }: { f: Feature; i: number }) => {
     const rows = document.querySelectorAll<HTMLElement>(`#featureList [data-featidx="${i}"] .fx-addrow`);
     // Closing, the card is back to its own height: it shrinks from what it was when tapped.
     unfold(
-      (now ? [...rows].at(-1) : document.querySelector<HTMLElement>(`#featureList [data-featidx="${i}"]`)) ?? null,
+      (now
+        ? [...rows].at(-1)
+        : document.querySelector<HTMLElement>(`#featureList .feature-card[data-featidx="${i}"]`)) ?? null,
       now,
     );
   });
@@ -1398,9 +1411,29 @@ function featuresByLevel(): ReactNode {
   return html;
 }
 
-/** The other way to order the features: the same cards travel to their new places. */
-function arrange(button: HTMLElement, view: 'source' | 'level') {
-  if ((S.featuresView === 'level') === (view === 'level')) return;
+/** What a line of the table unrolls: the rest of the card, its rule in full; while editing, its editor. */
+function featureDetail(f: Feature, i: number) {
+  if (!S.featuresLocked) return <FeatureCard f={f} i={i} />;
+  const chips = fxChips(f);
+  return (
+    <>
+      <RuleNews f={f} />
+      {f.desc ? <div className="locked-desc">{f.desc}</div> : null}
+      <FeatChoices f={f} />
+      {featHasSide(f) ? featSwitchView(f, i) : null}
+      {chips.length ? <div className="fx-chip-row">{chips}</div> : null}
+    </>
+  );
+}
+// "Table": one dense line each, sorted by whichever column is tapped.
+function featuresTable(): ReactNode {
+  const rows = S.features.map((it, i) => ({ it, i })).filter(({ it }) => featShown(it));
+  return rows.length ? <FeaturesTable rows={rows} detail={featureDetail} /> : null;
+}
+
+/** Another way to order the features: the same cards travel to their new places. */
+function arrange(button: HTMLElement, view: View) {
+  if (featView() === view) return;
   const settle = rearrange(document.getElementById('featureList'));
   slideMark(button.parentElement?.querySelector<HTMLElement>('.on'), button);
   S.featuresView = view;
@@ -1458,18 +1491,27 @@ export const FeaturesPage = observer(() => {
           <div className="fv-toggle" id="featuresViewToggle">
             <button
               type="button"
-              className={S.featuresView !== 'level' ? 'on' : ''}
+              className={featView() === 'source' ? 'on' : ''}
               onClick={e => arrange(e.currentTarget, 'source')}
             >
               By Source
             </button>
             <button
               type="button"
-              className={S.featuresView === 'level' ? 'on' : ''}
+              className={featView() === 'level' ? 'on' : ''}
               onClick={e => arrange(e.currentTarget, 'level')}
             >
               By Level
             </button>
+            {CLASSIC ? null : (
+              <button
+                type="button"
+                className={featView() === 'table' ? 'on' : ''}
+                onClick={e => arrange(e.currentTarget, 'table')}
+              >
+                <span className="fv-as-table">Table</span>
+              </button>
+            )}
           </div>
           <KindSwitch />
           {S.features.length > 5 && !CLASSIC ? (

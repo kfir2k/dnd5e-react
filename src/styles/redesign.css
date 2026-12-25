@@ -1460,6 +1460,250 @@
   color: var(--gold-lt);
 }
 
+/* ==================== Cards or a table (Features, Inventory) ==================== */
+:is(#page-features, #page-inventory) {
+  /* the switch: two or three ways to see one list */
+  & .fv-toggle {
+    padding: 0;
+    border-color: var(--line-2);
+    border-radius: var(--r);
+    background: none;
+    overflow: hidden;
+  }
+  & .fv-toggle button {
+    min-height: 38px;
+    padding: 0 var(--s2);
+    border-radius: 0;
+    font: 600 0.95rem/1 var(--f-ui);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  & .fv-toggle button + button {
+    border-inline-start: 1px solid var(--line-2);
+  }
+  & .fv-toggle button.on {
+    position: relative;
+    background: var(--lift);
+    color: var(--gold-lt);
+  }
+  /* slides over from the other half */
+  & .fv-toggle button.on::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--class);
+  }
+
+  /* As a table: one line each. The edge of a line says what it asks for, as a card's does (features/FeaturesTable.tsx). */
+  & .ft {
+    width: 100%;
+    border-spacing: 0;
+    border-collapse: separate;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+  & .ft :is(th, td) {
+    padding: 0 10px;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+    text-align: start;
+    white-space: nowrap;
+  }
+  & .ft thead th {
+    height: var(--ctl-s);
+    border-bottom-color: var(--line-2);
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  & .ft thead button {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: var(--ctl-s);
+    margin-inline: -10px;
+    padding: 0 10px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  & .ft thead :is(button:hover, [aria-sort] button) {
+    color: var(--gold-lt);
+  }
+  & .ft-line {
+    height: 36px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  & .ft-line:hover,
+  & .ft-row.open {
+    background: var(--lift);
+  }
+  & .ft-row {
+    --ask: var(--gold);
+  }
+  & .ft-row.is-action {
+    --ask: var(--green);
+  }
+  & .ft-row.is-bonus {
+    --ask: var(--amber);
+  }
+  & .ft-row.is-reaction {
+    --ask: var(--red);
+  }
+  & .ft-row.is-on {
+    --ask: transparent;
+  }
+  & .ft-row.tg-on {
+    --ask: var(--ember);
+    background: color-mix(in srgb, var(--ember) 9%, transparent);
+  }
+  & .ft-row > tr > :first-child {
+    border-inline-start: 3px solid var(--ask);
+  }
+  & .ft-row.open .ft-line > * {
+    border-bottom: 0;
+  }
+  & .ft-name > div,
+  & .ft-use > div {
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+  }
+  & .ft-name button {
+    max-width: 15.5em;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: none;
+    color: var(--gold-lt);
+    font: 600 1.05rem/1.25 var(--f-ui);
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  & .ft-row.is-on .ft-name button {
+    color: var(--text);
+  }
+  & .ft-row.open .ft-name button {
+    padding-block: 7px;
+    white-space: normal;
+  }
+  & .ft-name .rn-mark {
+    background: var(--amber);
+  }
+  & .ft-asks {
+    flex: none;
+    width: 18px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--ink);
+    font: 700 0.8125rem/18px var(--f-ui);
+    text-align: center;
+  }
+  & .ft-kind .sp-pill {
+    vertical-align: middle;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 0.875rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  & .ft-kind .sp-pill + .sp-pill {
+    margin-inline-start: 10px;
+  }
+  & .ft-use > div > * {
+    flex: none;
+  }
+  & .ft-use .pips {
+    flex-flow: row nowrap;
+    gap: 6px;
+  }
+  & .ft-use .pip {
+    position: relative;
+    width: 16px;
+    height: 16px;
+  }
+  /* a finger's room around each: the whole height of the line */
+  & .ft-use .pip::after {
+    content: '';
+    position: absolute;
+    inset: -11px -3px;
+  }
+  & .ft-use .hero-count button {
+    width: 30px;
+    height: 30px;
+  }
+  & .ft-use .feat-switch {
+    min-height: 34px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  & .ft :is(.ft-fact, .ft-src, .ft-lv) {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  & .ft-fact {
+    max-width: 13em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* the rule takes what room is left, and never asks for more */
+  & .ft-text {
+    width: 100%;
+    max-width: 0;
+    color: var(--soft);
+    font-size: 0.9375rem;
+  }
+  & .ft-text > div {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* unrolled, it is all said below */
+  & .ft-row.open .ft-text > div {
+    visibility: hidden;
+  }
+  & .ft :is(.ft-lv, .ft-h-level) {
+    text-align: end;
+  }
+  & .ft-more > td {
+    padding: 0;
+    white-space: normal;
+  }
+  & .ft-body {
+    padding: 0 10px 12px;
+  }
+  & .ft-body > .locked-desc {
+    max-width: 90ch;
+    padding: 0;
+  }
+  & .ft-also {
+    display: none;
+    flex-wrap: wrap;
+    gap: 0 var(--s2);
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  & .ft-body > .feature-card {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  @media (pointer: coarse) {
+    & .ft-line {
+      height: var(--ctl);
+    }
+  }
+}
+
 /* ==================== Inventory ==================== */
 #page-inventory {
   /* the purse: five coins and what they come to */
@@ -1751,7 +1995,7 @@
     gap: var(--s1);
   }
   & .pack-find {
-    flex: 1 1 240px;
+    flex: 1 1 150px;
   }
   & .pack-find input {
     width: 100%;
@@ -1807,6 +2051,94 @@
   & .eq-card.selected {
     border-color: var(--gold);
     background: color-mix(in srgb,var(--gold) 14%,transparent);
+  }
+  /* the pack as a table: the edge of a line is its category's colour */
+  & .pack-bar .fv-toggle {
+    margin: 0;
+  }
+  & .eq-list.as-table {
+    display: block;
+  }
+  & .ft-line {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+  & .ft-name button {
+    color: var(--text);
+  }
+  & .ft-row.picked {
+    background: color-mix(in srgb, var(--gold) 14%, transparent);
+  }
+  & .ft-row.eq-dragsrc {
+    opacity: 0.45;
+  }
+  & .ft-mark {
+    flex: none;
+    color: var(--gold-lt);
+    font-size: 0.9375rem;
+  }
+  & .ft-mark.att {
+    color: var(--violet-lt);
+  }
+  & .ft-cat > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: color-mix(in srgb, var(--ask), var(--text) max(var(--tint), 35%));
+    font-size: 0.875rem;
+  }
+  & .ft-cat svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+  }
+  & .ft-num {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  & .ft .eq-qtystep {
+    gap: 0;
+    width: fit-content;
+    border-color: transparent;
+  }
+  & .ft .eq-qtystep :is(button, .eq-medal) {
+    height: 33px;
+  }
+  & .ft-line:hover .eq-qtystep {
+    border-color: var(--line-2);
+  }
+  & .ft-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s2);
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  & .ft-small {
+    display: none;
+  }
+  & .ft .locked-desc {
+    padding-top: 2px;
+    color: var(--soft);
+    font-size: 1rem;
+    line-height: 1.5;
+    white-space: pre-line;
+  }
+  & .ft-edit {
+    min-height: var(--ctl-s);
+    margin-top: var(--s1);
+    padding: 0 var(--s2);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r);
+    background: var(--lift);
+    color: var(--text);
+    font: 600 0.95rem/1 var(--f-ui);
+    cursor: pointer;
+  }
+  & .ft-edit:hover {
+    border-color: var(--gold-dim);
+    color: var(--gold-lt);
   }
   & .eq-qtystep {
     gap: 0;
@@ -1880,37 +2212,6 @@
   & .fv-bar {
     gap: var(--s1);
     margin-bottom: var(--s2);
-  }
-  & .fv-toggle {
-    padding: 0;
-    border-color: var(--line-2);
-    border-radius: var(--r);
-    background: none;
-    overflow: hidden;
-  }
-  & .fv-toggle button {
-    min-height: 38px;
-    padding: 0 var(--s2);
-    border-radius: 0;
-    font: 600 0.95rem/1 var(--f-ui);
-    letter-spacing: 0;
-    text-transform: none;
-  }
-  & .fv-toggle button + button {
-    border-inline-start: 1px solid var(--line-2);
-  }
-  & .fv-toggle button.on {
-    position: relative;
-    background: var(--lift);
-    color: var(--gold-lt);
-  }
-  /* slides over from the other half */
-  & .fv-toggle button.on::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 2px;
-    background: var(--class);
   }
   & .fv-kinds button {
     display: inline-flex;
@@ -3322,6 +3623,84 @@
   }
   #page-inventory .doll-mid {
     margin-bottom: var(--s1);
+  }
+}
+/* The tables let go of its columns one by one; a line unrolled says what they said. */
+@container page (max-width: 1000px) {
+  :is(#page-features, #page-inventory) .ft :is(.ft-src, .ft-h-source) {
+    display: none;
+  }
+  :is(#page-features, #page-inventory) .ft-also {
+    display: flex;
+  }
+  :is(#page-features, #page-inventory) .ft-also > span:not(:first-child) {
+    display: none;
+  }
+}
+@container page (max-width: 820px) {
+  :is(#page-features, #page-inventory) .ft :is(.ft-text, .ft-h-text) {
+    display: none;
+  }
+  :is(#page-features, #page-inventory) .ft-name {
+    width: 100%;
+    max-width: 0;
+  }
+  :is(#page-features, #page-inventory) .ft-name button {
+    min-width: 0;
+    max-width: none;
+  }
+}
+@container page (max-width: 640px) {
+  :is(#page-features, #page-inventory) .ft :is(.ft-fact, .ft-lv, .ft-h-level) {
+    display: none;
+  }
+  :is(#page-features, #page-inventory) .ft-also > span:not(#x) {
+    display: inline;
+  }
+  :is(#page-features, #page-inventory) .ft :is(th, td) {
+    padding-inline: 5px;
+  }
+  :is(#page-features, #page-inventory) .ft thead button {
+    margin-inline: -5px;
+    padding-inline: 5px;
+  }
+  :is(#page-features, #page-inventory) .ft-more > td {
+    padding: 0;
+  }
+  :is(#page-features, #page-inventory) .ft-body {
+    padding-inline: 5px;
+  }
+  /* what kind of item it is, is its picture alone */
+  #page-inventory .ft :is(.ft-cat span, .ft-num, .ft-h-num) {
+    display: none;
+  }
+  #page-inventory .ft-small {
+    display: inline;
+  }
+  /* what it takes is its shape alone */
+  :is(#page-features, #page-inventory) .ft-kind .sp-pill {
+    width: 9px;
+    gap: 0;
+    overflow: hidden;
+    font-size: 0;
+  }
+  :is(#page-features, #page-inventory) :is(.ft-h-kind, .ft-h-cat) button::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  :is(#page-features, #page-inventory) :is(.ft-h-kind, .ft-h-cat) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :is(#page-features, #page-inventory) .ft-use .pip {
+    width: 14px;
+    height: 14px;
   }
 }
 @container page (max-width: 560px) {

@@ -104,9 +104,11 @@ function sourceAt(e: PointerEvent): Omit<Drag, 'x' | 'y' | 'x0' | 'y0' | 'touch'
       ? { kind: 'item' as const, el, name, ico: eqIconSvg(it.type), cat: ITEM_TYPE_COLOR[it.type] || ITEM_TYPE_COLOR.G }
       : null;
   };
-  const card = t.closest<HTMLElement>('#equipList .eq-card[data-eqopen]');
+  const card = t.closest<HTMLElement>('#equipList :is(.eq-card,.ft-row)');
   if (card)
-    return ui.eqSelectMode || t.closest('[data-eqstep],button,input,label') ? null : item(card, +card.dataset.eqopen!);
+    return ui.eqSelectMode || t.closest('[data-eqstep],button:not(.ft-name *),input,label')
+      ? null
+      : item(card, +(card.dataset.eqopen ?? card.dataset.row)!);
   const tile = t.closest<HTMLElement>('#bagGrid .bag-tile');
   if (tile) return item(tile, +tile.dataset.bagi!);
   const slot = t.closest<HTMLElement>('#doll [data-equip].on,#doll .doll-armor.on,#doll .doll-shield.on');

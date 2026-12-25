@@ -533,6 +533,8 @@ export interface Character {
   spellsLocked: boolean;
   spellLevels: SpellLevel[];
   eqTab: string;
+  /** The pack as a table; written only once it is chosen. */
+  eqView?: 'cards' | 'table';
   invEqOpen: boolean;
   customCards: CustomCard[];
   states: Condition[];

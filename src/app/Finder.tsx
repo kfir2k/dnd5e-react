@@ -152,6 +152,7 @@ function search(q: string): Hit[] {
               sub: f.desc,
               run: goTo('features', () => {
                 ui.featKind = '';
+                ui.featOpen.add(i); // in the table, the line it leads to is unrolled
                 ui.featQ = S.features.length > 5 ? f.title : '';
               }),
             },

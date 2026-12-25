@@ -6,7 +6,7 @@ export interface Theme {
   note: string;
   light?: boolean;
   /** Where it stands in the Appearance window; without one, among the dark or the light. */
-  set?: 'pastel' | 'contrast' | 'style';
+  set?: 'simple' | 'pastel' | 'contrast' | 'style';
   /** What drifts behind the page (components/atmosphere.tsx). */
   air?: Air;
   /** Its own colours for that, instead of the usual ones. */
@@ -72,6 +72,13 @@ export const THEMES: Theme[] = [
   { id: 'skyport', name: 'Skyport', note: 'Steampunk: brass, steam and airships', air: 'steam' },
   { id: 'corsair', name: 'Black Sails', note: 'Pirates, doubloons and a red sunset', air: 'gulls' },
   { id: 'evergreen', name: 'Snowy Pines', note: 'Green firs under fresh snow', air: 'snow' },
+  // One colour each, plain or fading: no place, no weather, no ornament.
+  { id: 'graphite', name: 'Graphite', note: 'One plain dark grey', set: 'simple' },
+  { id: 'midnight', name: 'Midnight', note: 'Dark blue, fading to black', set: 'simple' },
+  { id: 'plum', name: 'Plum', note: 'Dark purple, fading to black', set: 'simple' },
+  { id: 'paper', name: 'Paper', note: 'Light: plain white and grey', light: true, set: 'simple' },
+  { id: 'sky', name: 'Sky', note: 'Light: blue fading to white', light: true, set: 'simple' },
+  { id: 'peach', name: 'Peach', note: 'Light: warm orange fading to cream', light: true, set: 'simple' },
   {
     id: 'blossom',
     name: 'Blossom Gate',
@@ -184,6 +191,7 @@ export const THEMES: Theme[] = [
 export const THEME_SETS = [
   { id: 'dark', name: 'Dark themes' },
   { id: 'light', name: 'Light themes' },
+  { id: 'simple', name: 'Simple themes' },
   { id: 'pastel', name: 'Pastel themes' },
   { id: 'contrast', name: 'High contrast themes' },
   { id: 'style', name: 'Art styles' },

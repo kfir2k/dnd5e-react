@@ -9,7 +9,7 @@ const scenes = ['scenery', 'sceneryStyles'].map(f => readFileSync(`src/component
 
 test.each(THEMES.map(t => [t.id, t] as const))('%s has its colours, its place and its Hebrew', (id, t) => {
   if (id !== 'slate') expect(css).toContain(`[data-theme='${id}'] {`);
-  expect(scenes).toMatch(new RegExp(`^  ${id}: (r|\\(\\)) => \\{`, 'm'));
+  expect(scenes).toMatch(new RegExp(`^  ${id}: (r|\\(\\)) => (\\{|NOWHERE,)`, 'm'));
   expect(I18N_HE[t.name]).toBeTruthy();
   expect(I18N_HE[t.note]).toBeTruthy();
   const block = css.split(`[data-theme='${id}'] {`)[1]?.split('\n}')[0] ?? '';

@@ -11,8 +11,16 @@ import { STYLE_SCENES } from './sceneryStyles';
 // always shows the same mountains. The colours are the theme's own (--sc-* in themes.css). The layers drift apart a
 // little as the page scrolls, by a scroll-driven CSS animation where the browser has one: no script runs while scrolling.
 export type Scene = [far: ReactNode, mid: ReactNode, near: ReactNode];
+/** The simple themes happen nowhere: their sky is all there is. */
+const NOWHERE: Scene = [null, null, null];
 const SCENES: Record<string, (r: Rng) => Scene> = {
   ...STYLE_SCENES,
+  graphite: () => NOWHERE,
+  midnight: () => NOWHERE,
+  plum: () => NOWHERE,
+  paper: () => NOWHERE,
+  sky: () => NOWHERE,
+  peach: () => NOWHERE,
   // A keep nobody has held for a century.
   slate: r => {
     const [a, b, c] = [heights(r, 610, 190, 0.56), heights(r, 730, 90, 0.5), heights(r, 850, 50, 0.45)];

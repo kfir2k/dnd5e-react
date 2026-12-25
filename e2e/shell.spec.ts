@@ -346,7 +346,7 @@ test('features: a long rule unrolls from its own text, and no card changes colum
   const card = page.locator('.feature-card', { hasText: 'Card 0' });
   const text = card.locator('.locked-desc');
   const key = card.getByRole('button', { name: 'Full rule' });
-  const tall = async () => (await text.boundingBox())!.height;
+  const tall = async () => Math.round((await text.boundingBox())!.height);
   const columns = () =>
     page.locator('.feature-card').evaluateAll(all => all.map(c => Math.round(c.getBoundingClientRect().left)));
   await expect(key).toHaveAttribute('aria-expanded', 'false');
@@ -372,4 +372,163 @@ test('features: a long rule unrolls from its own text, and no card changes colum
   await card.getByRole('button', { name: 'Show less' }).press('Enter');
   await expect.poll(tall).toBe(was);
   expect(await columns()).toEqual(stood);
+});
+
+test('features: as a table, a line spends, switches, sorts and unrolls', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('dnd5e-binder-roster-v1')) return;
+    const f = (title: string, levelAt: number, over = {}) => ({
+      title,
+      levelAt,
+      desc: `${title} does its thing. `.repeat(12),
+      fx: [],
+      source: { kind: 'custom' },
+      ...over,
+    });
+    const features = [
+      f('Zeal', 1, { usesMax: 3, usesUsed: 0, usesPer: 'long' }),
+      f('Bark Hide', 7, { toggle: true, on: false, fx: [{ t: 'stat', stat: 'ac', n: 2 }] }),
+      f('Quick Hands', 3, { actionTypes: ['bonus'] }),
+      ...['Keen Eye', 'Old Friends', 'Sea Legs'].map((t, n) => f(t, 4 + n)),
+    ];
+    const hero = { charName: 'Tovi', classId: 'fighter', level: 9, featuresLocked: true, features };
+    localStorage.setItem('dnd5e-binder-char-t1', JSON.stringify(hero));
+    localStorage.setItem('dnd5e-binder-roster-v1', '{"list":["t1"],"active":"t1","meta":{"t1":{"t":0}}}');
+  });
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto('/');
+  await page.click('#tab-features');
+  await page.click('#featuresViewToggle >> text=Table');
+  const rows = page.locator('.ft-row');
+  const row = (name: string) => rows.filter({ has: page.locator('.ft-name', { hasText: name }) });
+  const names = () => page.locator('.ft-name button').allInnerTexts();
+  await expect(rows).toHaveCount(
+    await page.evaluate(() => document.querySelectorAll('#featureList [data-row]').length),
+  );
+  for (const b of await rows.all()) expect((await b.boundingBox())!.height).toBeLessThanOrEqual(41);
+
+  // what is on the line is used there, and doesn't unroll it
+  await row('Zeal').locator('.pip').first().click();
+  await expect(row('Zeal').locator('.pip.used')).toHaveCount(1);
+  await row('Bark Hide').getByRole('switch').click();
+  await expect(row('Bark Hide').getByRole('switch')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('.ft-more')).toHaveCount(0);
+
+  // the rest of the line unrolls it, also by key, and closes it
+  await row('Keen Eye').locator('.ft-kind').click();
+  await expect(row('Keen Eye').locator('.ft-body .locked-desc')).toBeVisible();
+  await row('Keen Eye').locator('.ft-name button').press('Enter');
+  await expect(page.locator('.ft-more')).toHaveCount(0);
+
+  // a heading sorts, and turns the order round
+  await page.click('.ft-h-name button');
+  const up = await names();
+  expect(up).toEqual([...up].sort((a, b) => a.localeCompare(b)));
+  await page.click('.ft-h-name button');
+  expect(await names()).toEqual([...up].reverse());
+  await expect(page.locator('.ft-h-name')).toHaveAttribute('aria-sort', 'descending');
+
+  // editing: the line opens its editor; a new card comes with its own open, and a deleted one closes no other
+  await page.click('#featuresLockBtn');
+  await row('Sea Legs').locator('.ft-kind').click();
+  await expect(row('Sea Legs').locator('input.feature-title')).toHaveValue('Sea Legs');
+  await page.click('#addFeatureBtn');
+  await expect(page.locator('input.feature-title:focus')).toHaveValue('');
+  await row('Quick Hands').locator('.ft-kind').click();
+  await row('Quick Hands').locator('.del-btn').first().click();
+  await page.click('.ui-dlg-ok');
+  await expect(row('Quick Hands')).toHaveCount(0);
+  await expect(row('Sea Legs').locator('input.feature-title')).toBeVisible();
+
+  // it is the hero's own choice, and nothing runs off a phone
+  await page.waitForTimeout(600);
+  await page.reload();
+  await expect(rows.first()).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const spare = () =>
+    page.evaluate(
+      () => document.querySelector('.ft')!.parentElement!.clientWidth - document.querySelector('.ft')!.scrollWidth,
+    );
+  await expect.poll(spare).toBeGreaterThanOrEqual(0);
+});
+
+test('inventory: as a table, a line counts, unrolls, is picked and is dragged to its slot', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('dnd5e-binder-roster-v1')) return;
+    const it = (name: string, type: string, qty: string, over = {}) => ({
+      name,
+      type,
+      qty,
+      desc: '',
+      combat: false,
+      att: false,
+      ...over,
+    });
+    const equipment = [
+      it('Rope', 'G', '1', { wt: 10, price: '1 gp' }),
+      it('Cloak of Moss', 'M', '1', { desc: 'It is green. '.repeat(30), price: '900 gp' }),
+      it('Potion', 'C', '4', { price: '50 gp', combat: true }),
+      it('Chalk', 'G', '', { price: '1 cp' }),
+    ];
+    const hero = { charName: 'Tovi', classId: 'fighter', level: 3, equipment };
+    localStorage.setItem('dnd5e-binder-char-t1', JSON.stringify(hero));
+    localStorage.setItem('dnd5e-binder-roster-v1', '{"list":["t1"],"active":"t1","meta":{"t1":{"t":0}}}');
+  });
+  await page.setViewportSize({ width: 1366, height: 1000 });
+  await page.goto('/');
+  await page.click('#tab-inventory');
+  await expect(page.locator('.eq-card')).toHaveCount(4);
+  await page.click('#packViewToggle >> text=Table');
+  const rows = page.locator('#equipList .ft-row');
+  const row = (name: string) => rows.filter({ has: page.locator('.ft-name', { hasText: name }) });
+  const names = () => page.locator('#equipList .ft-name button').allInnerTexts();
+  await expect(rows).toHaveCount(4);
+  await expect(page.locator('.eq-card')).toHaveCount(0);
+
+  await row('Potion').locator('[data-eqstep="1"]').click();
+  await expect(row('Potion').locator('.eq-medal')).toHaveText('5');
+  await expect(page.locator('.ft-more')).toHaveCount(0);
+
+  // by price: what it is worth, not how it is spelled
+  await page.click('.ft-h-price button');
+  expect(await names()).toEqual(['Cloak of Moss', 'Potion', 'Rope', 'Chalk']);
+
+  await row('Cloak').locator('.ft-text').click();
+  await expect(row('Cloak').locator('.locked-desc')).toBeVisible();
+  await row('Cloak').locator('.ft-edit').click();
+  await expect(page.locator('#eqName')).toHaveValue('Cloak of Moss');
+  await page.click('#eqDrawerClose');
+
+  // from its name to the cloak's slot; the click a drag ends with opens nothing
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(500);
+  await row('Cloak').locator('.ft-name button').scrollIntoViewIfNeeded();
+  const from = (await row('Cloak').locator('.ft-name button').boundingBox())!;
+  await page.mouse.move(from.x + 20, from.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 40, from.y - 20, { steps: 4 });
+  const slot = page.locator('#doll [data-equip="cloak"]');
+  const to = (await slot.boundingBox())!;
+  await page.mouse.move(to.x + 30, Math.max(90, to.y + 20), { steps: 8 });
+  await page.mouse.up();
+  await expect(slot).toContainText('Cloak of Moss');
+
+  // picked by a tap anywhere on the line, and deleted together
+  await page.click('#eqSelectBtn');
+  await row('Rope').locator('.ft-cat').click();
+  await row('Chalk').locator('.ft-name button').click();
+  await expect(page.locator('#eqBulkCount')).toHaveText('2 selected');
+  await page.click('#eqBulkDeleteBtn');
+  await expect(rows).toHaveCount(2);
+
+  await page.waitForTimeout(600);
+  await page.reload();
+  await expect(rows).toHaveCount(2);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const spare = () =>
+    page.evaluate(() => {
+      const t = document.querySelector('#equipList .ft')!;
+      return t.parentElement!.clientWidth - t.scrollWidth;
+    });
+  await expect.poll(spare).toBeGreaterThanOrEqual(0);
 });

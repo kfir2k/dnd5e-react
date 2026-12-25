@@ -2,17 +2,61 @@ import { observable, runInAction } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { pick } from '../../app/look';
+import { CLASSIC, pick } from '../../app/look';
 import { CloseX, Modal, useFocusOnOpen } from '../../components/common';
 import { Area, BindArea, Field } from '../../components/fields';
 import { eqIcon } from '../../components/glyphs';
-import { useRise } from '../../components/opening';
+import { rearrange, slideMark, useRise } from '../../components/opening';
+import { openWithout } from '../../components/table';
 import { ITEM_DB, ITEM_TYPES, KITS, PACKS } from '../../data/items';
 import { addPackItem, eqSnapshot, ITEM_TYPE_COLOR, parseBulkEqLine } from '../../rules/inventory';
 import { S } from '../../store/state';
 import { eqToast, ui } from '../../store/ui';
 import type { GearDef, Item, PackDef } from '../../types';
 import { num } from '../../util';
+import { PackTable } from './PackTable';
+
+const Stepper = observer(({ e }: { e: Item }) => (
+  <div className="eq-qtystep">
+    <button type="button" onClick={ev => stepItemQty(ev, e, -1)} data-eqstep="-1">
+      −
+    </button>
+    <div className="eq-medal">{String(e.qty || '').trim() !== '' ? e.qty : '—'}</div>
+    <button type="button" onClick={ev => stepItemQty(ev, e, 1)} data-eqstep="1">
+      +
+    </button>
+  </div>
+));
+/** The old design has no table. */
+const asTable = () => !CLASSIC && S.eqView === 'table';
+/** Cards or a table: the same items travel to their new places. */
+const ViewSwitch = observer(() => {
+  const key = (id: 'cards' | 'table', label: string) => {
+    const on = asTable() === (id === 'table');
+    return (
+      <button
+        type="button"
+        className={on ? 'on' : ''}
+        aria-pressed={on}
+        onClick={e => {
+          if (on) return;
+          const settle = rearrange(document.getElementById('equipList'));
+          slideMark(e.currentTarget.parentElement?.querySelector<HTMLElement>('.on'), e.currentTarget);
+          S.eqView = id;
+          requestAnimationFrame(settle);
+        }}
+      >
+        <span className={`fv-as-${id}`}>{label}</span>
+      </button>
+    );
+  };
+  return (
+    <div className="fv-toggle" id="packViewToggle" role="group" aria-label="Show as">
+      {key('cards', 'Cards')}
+      {key('table', 'Table')}
+    </div>
+  );
+});
 
 // ---------- The pack ----------
 // The pack itself only ever shows name, qty, category and flags at a glance — every other field lives in the
@@ -39,6 +83,7 @@ export const PackPanel = observer(() => {
   }));
 
   const n = ui.eqSelected.size;
+  const table = asTable() && rows.length > 0;
   return (
     <div className="panel eq-panel">
       <h2>Inventory</h2>
@@ -60,6 +105,7 @@ export const PackPanel = observer(() => {
         ))}
       </div>
       <div className="fx-addrow pack-bar" style={treasure ? { display: 'none' } : undefined}>
+        {CLASSIC ? null : <ViewSwitch />}
         <div className="pack-find">
           <Field
             type="text"
@@ -124,8 +170,14 @@ export const PackPanel = observer(() => {
           </button>
         </span>
       </div>
-      <div id="equipList" className="eq-list" style={treasure ? { display: 'none' } : undefined}>
-        {treasure ? null : rows.length ? (
+      <div
+        id="equipList"
+        className={`eq-list${table ? ' as-table' : ''}`}
+        style={treasure ? { display: 'none' } : undefined}
+      >
+        {treasure ? null : table ? (
+          <PackTable rows={rows.map(({ e, i }) => ({ it: e, i }))} step={e => <Stepper e={e} />} tap={tapItemCard} />
+        ) : rows.length ? (
           rows.map(({ e, i }) => {
             const cat = ITEM_TYPES[e.type] || ITEM_TYPES.G;
             const flags = [
@@ -162,15 +214,7 @@ export const PackPanel = observer(() => {
                     <input type="checkbox" checked={!!picked} tabIndex={-1} readOnly />
                   </label>
                 ) : (
-                  <div className="eq-qtystep">
-                    <button type="button" onClick={ev => stepItemQty(ev, e, -1)} data-eqstep="-1">
-                      −
-                    </button>
-                    <div className="eq-medal">{String(e.qty || '').trim() !== '' ? e.qty : '—'}</div>
-                    <button type="button" onClick={ev => stepItemQty(ev, e, 1)} data-eqstep="1">
-                      +
-                    </button>
-                  </div>
+                  <Stepper e={e} />
                 )}
                 <div className="eq-card-body">
                   <div className="eq-card-name">
@@ -244,6 +288,7 @@ function stepItemQty(e: React.MouseEvent, it: Item, d: number) {
   } else it.qty = String(Math.max(0, num(it.qty) + d));
 }
 const restore = (snap: Item[]) => () => {
+  ui.eqOpen.clear(); // open lines are known by position
   S.equipment = snap;
 };
 function deleteSelected() {
@@ -252,6 +297,7 @@ function deleteSelected() {
   const snap = eqSnapshot();
   S.equipment = S.equipment.filter((_, i) => !ui.eqSelected.has(i));
   ui.eqSelected.clear();
+  ui.eqOpen.clear();
   ui.eqSelectMode = false;
   eqToast(`Removed ${n} item${n > 1 ? 's' : ''}`, restore(snap));
 }
@@ -522,6 +568,7 @@ function deleteItem(idx: number | null) {
   if (idx == null) return;
   const snap = eqSnapshot();
   S.equipment.splice(idx, 1);
+  ui.eqOpen = openWithout(ui.eqOpen, idx);
   eqToast('Removed', restore(snap));
   close();
 }

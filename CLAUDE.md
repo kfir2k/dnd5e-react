@@ -46,7 +46,7 @@ Node 22+ is required.
 | `src/store/migrate.ts`, `migrations.ts` | Old save shapes normalised on every load; `startDerived()` (Auto AC, stat-scaled uses). |
 | `src/store/ui.ts` | View state (open panels, filters, drafts). Never saved. |
 | `src/store/media.ts` | Map/bestiary pictures (IndexedDB). |
-| `src/components/` | Shared UI: fields, modal, dialogs, select sheet, suggest sheet, glyphs, ambience. |
+| `src/components/` | Shared UI: fields, tables, modal, dialogs, select sheet, suggest sheet, glyphs, ambience. |
 | `src/features/<tab>/` | One folder per tab, plus `levelup`, `map`, `print`, `roster`, `wizard`. |
 | `src/features/combat/board/` | Combat in the new design: `board.ts` (what stands where, using, the plan; no React), `Lanes`, `Drawn` (the card), `Plan`, `face.tsx` (what a row says), `art.tsx` (stones, seals). |
 | `src/features/dm/` | DM Screen. Logic without React: `fight.ts`, `effects.ts`, `link.ts` (party), `library.ts`, `dice.ts`, `store.ts`. The rest is views. |
@@ -254,9 +254,9 @@ change to a shared page must leave the old branch as it is. Never import a style
 
 **Themes** (`themes.ts`, `styles/themes.css`): a theme is one block of custom properties on `[data-theme=…]`, which sits on `<html>` and on
 each swatch card (so a swatch is the theme itself, small). To add one: a row in `THEMES`, a block in `themes.css`, a scene in
-`SCENES` (`scenery.tsx`; the art styles' are in `sceneryStyles.tsx`, the drawing helpers of both in `draw.ts`), its two strings in `he/ui.ts` (`themes.test.ts` checks all four), then `tools/contrast.mjs` in every view. The picker groups them by `THEME_SETS` (dark, light, and `set: 'pastel' | 'contrast' | 'style'`); `airColors` recolours a theme's weather. `--rivets` holds any background layers fixed on a panel (stitches, rope, snow); the hide of Leather Tome is `src/assets/leather.webp`, shadow only, so any colour can lie under it; on black no shadow shows, so Black Grimoire's `leather-black.webp` is the light on the same grain. A dark theme in a very light place sets `--hall` (the shade behind character select's title) and `--off`.
+`SCENES` (`scenery.tsx`; the art styles' are in `sceneryStyles.tsx`, the drawing helpers of both in `draw.ts`), its two strings in `he/ui.ts` (`themes.test.ts` checks all four), then `tools/contrast.mjs` in every view. The picker groups them by `THEME_SETS` (dark, light, and `set: 'simple' | 'pastel' | 'contrast' | 'style'`); `airColors` recolours a theme's weather. `--rivets` holds any background layers fixed on a panel (stitches, rope, snow); the hide of Leather Tome is `src/assets/leather.webp`, shadow only, so any colour can lie under it; on black no shadow shows, so Black Grimoire's `leather-black.webp` is the light on the same grain. A dark theme in a very light place sets `--hall` (the shade behind character select's title) and `--off`.
 A theme may have its own hand for titles: a "Binder …" `@font-face` pair in `themes.css` (Latin and Hebrew, `size-adjust` so a title keeps its room), files in `src/assets/fonts`. Check its digits: ability modifiers
-are set in it. A light theme gives it as `--face`, which holds on artwork too. Vaporwave's head and Baroque's ceiling (`bust.webp`, `ceiling.webp`) are CC0 pictures of The Cleveland Museum of Art; pictures a theme needs offline go in `globPatterns` (`vite.config.ts`).
+are set in it. A light theme gives it as `--face`, which holds on artwork too. The **simple** themes (`set: 'simple'`) are one colour, plain or fading (`--sky`): no place (`NOWHERE` in `scenery.tsx`), no weather, no class art, titles in `--f-ui`. Vaporwave's head and Baroque's ceiling (`bust.webp`, `ceiling.webp`) are CC0 pictures of The Cleveland Museum of Art; pictures a theme needs offline go in `globPatterns` (`vite.config.ts`).
 Words that stand on the place itself, outside any panel, get `background: var(--loose)`: transparent, except where a theme's place is too busy to read on. **No page may write a colour: only tokens.** Light themes (`data-tone=light`) turn `--gold-lt`,
 `--red-lt`… *darker*, so "lighter text on a dull fill of the same hue" fails there: a chosen state is `--gold` with `--ink`, or a 20%
 tint with `--gold-lt`/`--bright`. Don't dim text with `opacity`; use `--muted`/`--faint`. Anything standing on a picture stays dark in a light theme (the
@@ -459,7 +459,9 @@ they are added with `Spell.always` (always prepared, not counted) and offered on
 
 **At a glance** (`rules/describe.ts`, drawn by `components/badges.tsx` in both designs): what a card takes (Action, Bonus Action, Reaction, No action, Passive: a
 shape and a word, never colour alone), what is left, when it comes back, what it costs. A store others draw on (Ki) names no action; a card the player wrote says
-nothing until they set it. Limited uses are one control everywhere, `UsePips`: a tap spends one or gives it back (the old design's cards say it in words). Long rules are cut at three lines: the text is tapped and unrolls (`Unrolling`;
+nothing until they set it. **Tables** (`components/table.tsx`, new design only) show a page's list as one 36px line each: Features (`FeaturesTable.tsx`, `S.featuresView: 'table'`, which the
+old design shows as By Source) and the pack (`inventory/PackTable.tsx`, `S.eqView`, optional). What is used is used on the line (a cell marked `ft-use`), a tap elsewhere unrolls the rest, a heading sorts (`ui.featSort`, `ui.eqSort`; open
+lines are kept by position: `openWithout()` when one is deleted). Columns go one by one as the page narrows, and the unrolled line says what they said. Limited uses are one control everywhere, `UsePips`: a tap spends one or gives it back (the old design's cards say it in words). Long rules are cut at three lines: the text is tapped and unrolls (`Unrolling`;
 `holdColumns()` keeps the other cards in their columns meanwhile); the old design has a "Full rule" link.
 
 **Speed**: `S.speed` is the race's speed or what the player typed; show `speedNow()`/`speedText()` (`rules/hud.ts`), never the field. An effect can ask for armor:

@@ -36,6 +36,12 @@ export function parseBulkEqLine(line: string) {
     name: line,
   };
 }
+const COPPER: Record<string, number> = { c: 1, s: 10, e: 50, g: 100, p: 1000 };
+/** "15 gp", "1,500gp", "5 sp" as a number to compare by; a bare number is gold. Null when it names no sum. */
+export function priceInCopper(price?: string): number | null {
+  const m = (price || '').replace(/,(?=\d{3})/g, '').match(/(\d+(?:\.\d+)?)\s*(?:([csegp])p\b)?/i);
+  return m ? Number(m[1]) * COPPER[(m[2] || 'g').toLowerCase()] : null;
+}
 export function eqSnapshot() {
   return toJS(S.equipment);
 }

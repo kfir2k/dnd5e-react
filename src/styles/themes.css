@@ -1557,6 +1557,236 @@
   --art-filter: saturate(0.6) hue-rotate(50deg);
 }
 
+/* ==================== the simple ones ====================
+   One colour each, plain or fading into its own dark or light, and nothing drawn on it: no place, no hero's art, titles in the hand of the text. */
+/* One grey. The accent is white; only what means something has a colour. */
+[data-theme='graphite'] {
+  --bg: #17181a;
+  --panel: #212326;
+  --panel2: #2a2c30;
+  --panel3: #35383d;
+  --border: #3f4248;
+  --border-lt: #5c6068;
+  --seam-c: #b5b8be;
+  --text: #e2e4e7;
+  --bright: #ffffff;
+  --soft: #cbced3;
+  --muted: #b7bbc1;
+  --faint: #a2a7ae;
+  --gold: #dfe2e6;
+  --gold-lt: #ffffff;
+  --gold-dim: #9ea3ab;
+  --ink: #17181a;
+  --deep: #0e0f10;
+  --hi: #ffffff;
+  --face: var(--f-ui);
+  --panel-r: 12px;
+  --panel-edge: inset 0 0 0 1px #303338;
+  --panel-fill: var(--panel);
+  --sky: linear-gradient(var(--bg), var(--bg));
+  --art-op: 0;
+}
+
+/* Blue into black. */
+[data-theme='midnight'] {
+  --bg: #0d1424;
+  --panel: #15203a;
+  --panel2: #1d2a49;
+  --panel3: #283859;
+  --border: #30426a;
+  --border-lt: #4d6393;
+  --seam-c: #9fb8e6;
+  --text: #e8eefb;
+  --bright: #ffffff;
+  --soft: #c8d3ea;
+  --muted: #b3c0dd;
+  --faint: #9caccc;
+  --gold: #8db8f5;
+  --gold-lt: #b8d4ff;
+  --gold-dim: #7391c6;
+  --ink: #0b1322;
+  --deep: #080d19;
+  --hi: #cfe0ff;
+  --face: var(--f-ui);
+  --panel-r: 12px;
+  --panel-edge: inset 0 0 0 1px #263659;
+  --panel-fill: color-mix(in srgb, var(--panel) 86%, transparent);
+  --sky: linear-gradient(180deg, #24467f 0%, #14233f 55%, #0a101d 100%);
+  --art-op: 0;
+}
+
+/* Purple into black. */
+[data-theme='plum'] {
+  --bg: #170b1e;
+  --panel: #28172f;
+  --panel2: #33203d;
+  --panel3: #43294f;
+  --border: #513360;
+  --border-lt: #7d568f;
+  --seam-c: #d9b0e6;
+  --text: #f5ebf8;
+  --bright: #ffffff;
+  --soft: #dfcfe5;
+  --muted: #cebcd6;
+  --faint: #b9a4c3;
+  --gold: #e0a4ea;
+  --gold-lt: #f3cbf9;
+  --gold-dim: #ac7cba;
+  --ink: #1b0d22;
+  --deep: #100716;
+  --hi: #f6dcff;
+  --face: var(--f-ui);
+  --panel-r: 12px;
+  --panel-edge: inset 0 0 0 1px #412a4d;
+  --panel-fill: color-mix(in srgb, var(--panel) 86%, transparent);
+  --sky: linear-gradient(180deg, #5f2e6e 0%, #32183c 55%, #150a1b 100%);
+  --art-op: 0;
+}
+
+/* White on grey. The accent is ink. Light. */
+[data-theme='paper'] {
+  --bg: #e6e8ea;
+  --panel: #ffffff;
+  --panel2: #f4f5f6;
+  --panel3: #e8eaec;
+  --border: #d2d5d9;
+  --border-lt: #989ea6;
+  --seam-c: #6a7078;
+  --text: #25282c;
+  --bright: #0d0f11;
+  --soft: #393d43;
+  --muted: #464b52;
+  --faint: #535860;
+  --gold: #2b2f35;
+  --gold-lt: #15181c;
+  --gold-dim: #565c64;
+  --ink: #ffffff;
+  --red: #9c2a2a;
+  --red-lt: #862020;
+  --green: #1f5e3c;
+  --green-lt: #184f31;
+  --teal: #125c64;
+  --teal-lt: #0c4d54;
+  --blue: #1f5590;
+  --blue-lt: #17467a;
+  --violet: #5a3f9e;
+  --violet-lt: #4b328a;
+  --pink: #8f2a6a;
+  --pink-lt: #7a1f59;
+  --amber: #74490a;
+  --ember: #94400c;
+  --ember-lt: #7c3306;
+  --deep: #e3e5e8;
+  --shade: #80868e;
+  --shadow: rgb(40 46 54 / 0.28);
+  --tsh: transparent;
+  --hi: #1c2026;
+  --tint: 58%;
+  --face: var(--f-ui);
+  --panel-r: 12px;
+  --panel-edge: inset 0 0 0 1px #d6d9dd;
+  --panel-fill: var(--panel);
+  --sky: linear-gradient(var(--bg), var(--bg));
+  --art-op: 0;
+  color-scheme: light;
+}
+
+/* Blue into white. Light. */
+[data-theme='sky'] {
+  --bg: #d3e6f7;
+  --panel: #fafdff;
+  --panel2: #ecf5fc;
+  --panel3: #dcebf8;
+  --border: #b9d2e8;
+  --border-lt: #7c9fc1;
+  --seam-c: #3f6e9c;
+  --text: #14283d;
+  --bright: #081a2c;
+  --soft: #2a4058;
+  --muted: #375069;
+  --faint: #435c76;
+  --gold: #1c5490;
+  --gold-lt: #134377;
+  --gold-dim: #41658b;
+  --ink: #ffffff;
+  --red: #9c2a2a;
+  --red-lt: #862020;
+  --green: #1f5e3c;
+  --green-lt: #184f31;
+  --teal: #125c64;
+  --teal-lt: #0c4d54;
+  --blue: #1f5590;
+  --blue-lt: #17467a;
+  --violet: #5a3f9e;
+  --violet-lt: #4b328a;
+  --pink: #8f2a6a;
+  --pink-lt: #7a1f59;
+  --amber: #74490a;
+  --ember: #94400c;
+  --ember-lt: #7c3306;
+  --deep: #d3e5f5;
+  --shade: #6a8fb3;
+  --shadow: rgb(24 62 104 / 0.3);
+  --tsh: transparent;
+  --hi: #0f2f52;
+  --tint: 58%;
+  --face: var(--f-ui);
+  --panel-r: 12px;
+  --panel-edge: inset 0 0 0 1px #c3daee;
+  --panel-fill: color-mix(in srgb, var(--panel) 86%, transparent);
+  --sky: linear-gradient(180deg, #8fc1ee 0%, #c6e0f6 50%, #f3f9fe 100%);
+  --art-op: 0;
+  color-scheme: light;
+}
+
+/* Orange into cream. Light. */
+[data-theme='peach'] {
+  --bg: #f8dfcf;
+  --panel: #fffbf8;
+  --panel2: #fdf1e8;
+  --panel3: #f9e3d5;
+  --border: #ebc8b3;
+  --border-lt: #bd8a6c;
+  --seam-c: #9a5a36;
+  --text: #33201a;
+  --bright: #1f100b;
+  --soft: #4a342b;
+  --muted: #5a4237;
+  --faint: #674e42;
+  --gold: #94401b;
+  --gold-lt: #7b3210;
+  --gold-dim: #87583e;
+  --ink: #ffffff;
+  --red: #9c2a2a;
+  --red-lt: #862020;
+  --green: #1f5e3c;
+  --green-lt: #184f31;
+  --teal: #125c64;
+  --teal-lt: #0c4d54;
+  --blue: #1f5590;
+  --blue-lt: #17467a;
+  --violet: #5a3f9e;
+  --violet-lt: #4b328a;
+  --pink: #8f2a6a;
+  --pink-lt: #7a1f59;
+  --amber: #74490a;
+  --ember: #94400c;
+  --ember-lt: #7c3306;
+  --deep: #f7dfcf;
+  --shade: #b07a5c;
+  --shadow: rgb(104 48 20 / 0.3);
+  --tsh: transparent;
+  --hi: #471f0c;
+  --tint: 58%;
+  --face: var(--f-ui);
+  --panel-r: 12px;
+  --panel-edge: inset 0 0 0 1px #f0d3c1;
+  --panel-fill: color-mix(in srgb, var(--panel) 86%, transparent);
+  --sky: linear-gradient(180deg, #f7b08c 0%, #fbd6bf 50%, #fff6ef 100%);
+  --art-op: 0;
+  color-scheme: light;
+}
+
 /* ==================== the art styles ====================
    Each has a hand of its own for titles. A wide face is cut down (size-adjust) so a title takes the same room in every theme. */
 @font-face {

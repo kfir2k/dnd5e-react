@@ -34,6 +34,11 @@ export interface TurnStep {
 
 // View state that is deliberately not part of the sheet: open panels, filters, searches, drafts.
 // Nothing here is saved or exported.
+/** What the features' table can be sorted by. */
+export type FeatCol = 'name' | 'kind' | 'uses' | 'source' | 'level';
+/** And the pack's. */
+export type PackCol = 'name' | 'kind' | 'qty' | 'weight' | 'price';
+
 export const ui = observable({
   // shell
   tab: 'overview',
@@ -124,6 +129,9 @@ export const ui = observable({
   eqSearch: '',
   eqSelectMode: false,
   eqSelected: new Set<number>(),
+  /** The pack's table: its order, and the lines unrolled in it (by position). */
+  eqSort: { by: 'kind' as PackCol, down: false },
+  eqOpen: new Set<number>(),
   itemIndex: false,
   packModal: false,
   equipSlot: null as string | null,
@@ -139,6 +147,9 @@ export const ui = observable({
   featQ: '',
   /** Only what can be used, or only what is always on. */
   featKind: '' as '' | 'use' | 'on',
+  /** The table's order, and the lines unrolled in it (by position, like the drafts). */
+  featSort: { by: 'source' as FeatCol, down: false },
+  featOpen: new Set<number>(),
   // notes
   noteSel: null as number | null,
   noteReading: false,
