@@ -159,6 +159,7 @@ export function resetView() {
   ui.ckUndo = null;
   ui.ckOpenKey = null;
   ui.spentTurn.clear();
+  ui.featKind = '';
   ui.laneAt = {};
   ui.ckPlanRename = false;
   ui.ckPlanOpen.clear();

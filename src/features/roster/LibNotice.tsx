@@ -1,5 +1,6 @@
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
+import { pick } from '../../app/look';
 import { canPutBack, clearLibNote, LIB_NOTE, putBackLibraryCards } from '../../rules/libUpdate';
 import { saveLoaded } from '../../store/roster';
 
@@ -28,7 +29,10 @@ export const LibNotice = observer(() => {
       <span className="sb-ico">📖</span>
       <span className="sb-msg">
         {offers.length
-          ? 'Some rules were corrected. Your cards were not changed: on Features, each one shows you the change and you decide.'
+          ? pick(
+              'Some rules were corrected. Your cards were not changed.',
+              'Some rules were corrected. Your cards were not changed: on Features, each one shows you the change and you decide.',
+            )
           : 'The rules library has something new for this hero, and it was added. Your cards were not changed.'}
       </span>
       <button className="sb-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -44,6 +48,9 @@ export const LibNotice = observer(() => {
       </button>
       {open ? (
         <div className="sb-more">
+          {offers.length
+            ? pick(<p className="sb-list">On Features, each one shows you the change and you decide.</p>, null)
+            : null}
           {list('With a correction:', offers)}
           {list('Added:', added)}
         </div>

@@ -151,6 +151,7 @@ function search(q: string): Hit[] {
               text: f.title,
               sub: f.desc,
               run: goTo('features', () => {
+                ui.featKind = '';
                 ui.featQ = S.features.length > 5 ? f.title : '';
               }),
             },

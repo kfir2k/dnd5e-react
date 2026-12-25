@@ -2,7 +2,7 @@ import { observable } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import { Children, Fragment, useRef, useState } from 'react';
-import { pick } from '../../app/look';
+import { CLASSIC, pick } from '../../app/look';
 import { CloseX, gi, intersperse, Modal } from '../../components/common';
 import { Field, Pick } from '../../components/fields';
 import { AB_COLOR, AB_ICON } from '../../components/glyphs';
@@ -126,6 +126,24 @@ export const SaveTiles = observer(() => (
     })}
   </>
 ));
+/** A reminder that stands on four skills or more (Jack of All Trades) is named once above them, and each row keeps its
+ *  number. Only when there is one of these: with two, a bare ★ could mean either. Advantage is no number: it keeps its name. */
+function sharedNote(): string {
+  if (CLASSIC) return '';
+  const n = new Map<string, number>();
+  for (const [k, , ab] of SKILLS)
+    for (const x of fxNotes(k)) if (/^[+-]\d+$/.test(noteBadge(k, ab, x) || '')) n.set(x.src, (n.get(x.src) || 0) + 1);
+  const many = [...n].filter(([, c]) => c > 3);
+  return many.length === 1 ? many[0][0] : '';
+}
+const SharedNote = observer(() => {
+  const src = sharedNote();
+  return src ? (
+    <span className="sk-shared">
+      <b>{`★ ${src}`}</b> <span>the number after a ★ counts it in</span>
+    </span>
+  ) : null;
+});
 const EverySaveLine = observer(() => {
   const list = tmAll().filter(m => m.to === 'saves' || m.to === 'all');
   return list.length ? (
@@ -159,7 +177,7 @@ export function cycleSkill(k: string) {
 // (★, gold, tap to unfold the "when" condition). Shared by the Skills tab's own rows and
 // Overview's Trained Skills chips, so a reminder is never visible in one place and silently
 // missing from the other.
-export function skillBadgesView(k: string, ab: string) {
+export function skillBadgesView(k: string, ab: string, shared = '') {
   const man = S.skills[k],
     g = fxSkillGrant(k);
   const badges: ReactNode[] = [];
@@ -199,7 +217,14 @@ export function skillBadgesView(k: string, ab: string) {
         className={`sk-fx${active ? ' active' : ''}${n.kind === 'dis' ? ' dis' : ''}`}
         title={active ? 'This condition is active right now' : ''}
       >
-        {`★ ${n.src}`}
+        {n.src === shared && n.kind !== 'adv' && n.kind !== 'dis' ? (
+          <>
+            <span className="sk-src">{`★ ${n.src}`}</span>
+            <span aria-hidden="true">★</span>
+          </>
+        ) : (
+          `★ ${n.src}`
+        )}
         <b>{b}</b>
         {tip}
       </span>,
@@ -434,6 +459,7 @@ export const SkillGroups = observer(() => {
   // Grouped by ability score (STR, DEX, CON, INT, WIS, CHA) — matches the paper sheet's layout
   // and reads cleaner than one long A-Z list. The ability is shown once per group header instead
   // of repeated on every row, which also frees up room.
+  const shared = sharedNote();
   return ABILITIES.filter(([abKey]) => SKILLS.some(([, , ab]) => ab === abKey)).map(([abKey, abLabel]) => {
     const rows = SKILLS.filter(([, , ab]) => ab === abKey).map(([k, label]) => {
       const man = S.skills[k],
@@ -447,7 +473,7 @@ export const SkillGroups = observer(() => {
       }
       // terse feature badges, on their own second line under the row. Hovering rises a small
       // animated tooltip with just the "when" condition (e.g. "in favored terrain") — kept short.
-      const badges = skillBadgesView(k, abKey);
+      const badges = skillBadgesView(k, abKey, shared);
       const tmL = tmFor('skill', abKey, k),
         tmF = tmFlat(tmL);
       const tmOwn = tmL.filter(m => m.to === 'skill:' + k).map(tmBadgeView);
@@ -884,6 +910,49 @@ const TempModsPanel = observer(() => {
   );
 });
 
+/** What the marks on the list mean: at hand, not in the way. */
+const SkillLegend = observer(() => {
+  const [open, setOpen] = useState(false);
+  const [box, here] = useUnfold<HTMLDivElement>(open);
+  const marks = (
+    <div className="sk-legend">
+      <span className="sk-lg">
+        <i className="lg-dot on" />
+        <span>Tap a circle: proficient → expertise → none</span>
+      </span>
+      <span className="sk-lg">
+        <i className="lg-dot grant" />
+        <span>Granted by a feature</span>
+      </span>
+      <span className="sk-lg">
+        <b className="lg-star">★</b>
+        <span>Situational — apply it yourself</span>
+      </span>
+      <span className="sk-lg">
+        <b className="lg-tm">±</b>
+        <span>Temporary effect — already in the number</span>
+      </span>
+    </div>
+  );
+  if (CLASSIC) return marks;
+  return (
+    <div className="sk-how">
+      <button
+        type="button"
+        className={`atk-legend-btn${open ? ' open' : ''}`}
+        id="skLegendBtn"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        ⓘ How to read this
+      </button>
+      <div ref={box} hidden={!here}>
+        {here ? marks : null}
+      </div>
+    </div>
+  );
+});
+
 export const SkillsPage = observer(() => (
   <>
     <TempModsPanel />
@@ -925,26 +994,10 @@ export const SkillsPage = observer(() => (
         Skills
         <ProficiencyButton />
       </h2>
-      <div className="sk-legend">
-        <span className="sk-lg">
-          <i className="lg-dot on" />
-          <span>Tap a circle: proficient → expertise → none</span>
-        </span>
-        <span className="sk-lg">
-          <i className="lg-dot grant" />
-          <span>Granted by a feature</span>
-        </span>
-        <span className="sk-lg">
-          <b className="lg-star">★</b>
-          <span>Situational — apply it yourself</span>
-        </span>
-        <span className="sk-lg">
-          <b className="lg-tm">±</b>
-          <span>Temporary effect — already in the number</span>
-        </span>
-      </div>
+      <SkillLegend />
       <div className="tm-line" id="skillTmLine">
         <EveryCheckLine />
+        <SharedNote />
       </div>
       <div id="skillList">
         <SkillGroups />

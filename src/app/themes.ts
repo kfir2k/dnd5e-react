@@ -6,7 +6,7 @@ export interface Theme {
   note: string;
   light?: boolean;
   /** Where it stands in the Appearance window; without one, among the dark or the light. */
-  set?: 'pastel' | 'contrast';
+  set?: 'pastel' | 'contrast' | 'style';
   /** What drifts behind the page (components/atmosphere.tsx). */
   air?: Air;
   /** Its own colours for that, instead of the usual ones. */
@@ -29,7 +29,10 @@ export type Air =
   | 'glints'
   | 'butterflies'
   | 'steam'
-  | 'gulls';
+  | 'gulls'
+  | 'code'
+  | 'grid'
+  | 'pixels';
 
 export const THEMES: Theme[] = [
   { id: 'slate', name: 'Slate & Brass', note: 'Quiet stone, the hero’s own colour' },
@@ -51,6 +54,20 @@ export const THEMES: Theme[] = [
     note: 'Brown hide, waxed thread and gilt',
     air: 'dust',
     airColors: ['#f0c46a', '#ffe2a6'],
+  },
+  {
+    id: 'grimoire',
+    name: 'Black Grimoire',
+    note: 'Black and brown leather on open pages',
+    air: 'dust',
+    airColors: ['#8a5a1c', '#5f3d1c'],
+  },
+  {
+    id: 'medieval',
+    name: 'Medieval',
+    note: 'Castle stone, heraldry and a tournament',
+    air: 'gulls',
+    airColors: ['#3b3440'],
   },
   { id: 'skyport', name: 'Skyport', note: 'Steampunk: brass, steam and airships', air: 'steam' },
   { id: 'corsair', name: 'Black Sails', note: 'Pirates, doubloons and a red sunset', air: 'gulls' },
@@ -123,6 +140,44 @@ export const THEMES: Theme[] = [
     airColors: ['#ffd75e', '#ff8fa0', '#7fc4ff'],
   },
   { id: 'woodcut', name: 'Woodcut', note: 'Light: black ink, white paper, red', light: true, set: 'contrast' },
+  { id: 'cybercore', name: 'Cybercore', note: 'Green code, black glass and a glitch', air: 'code', set: 'style' },
+  { id: 'synthwave', name: 'Synthwave', note: 'A neon sunset and a long road', air: 'grid', set: 'style' },
+  {
+    id: 'vaporwave',
+    name: 'Vaporwave',
+    note: 'Light: marble, palms and old windows',
+    light: true,
+    air: 'glints',
+    airColors: ['#ffffff'],
+    set: 'style',
+  },
+  { id: 'popart', name: 'Pop Art', note: 'Light: ink, dots and POW!', light: true, set: 'style' },
+  { id: 'pixel', name: 'Pixel Quest', note: 'Eight bits, three hearts, one dragon', air: 'pixels', set: 'style' },
+  {
+    id: 'ethereal',
+    name: 'Ethereal',
+    note: 'Light: mist, pearl and silence',
+    light: true,
+    air: 'spores',
+    airColors: ['#ffffff', '#f3e4ff', '#dff4ff'],
+    set: 'style',
+  },
+  {
+    id: 'borealis',
+    name: 'Aurora',
+    note: 'Silk made of light, mint to rose',
+    air: 'aurora',
+    airColors: ['#4dffd0', '#9a7bff', '#ff7ad0'],
+    set: 'style',
+  },
+  {
+    id: 'baroque',
+    name: 'Baroque',
+    note: 'Red damask, gilt and a painted heaven',
+    air: 'dust',
+    airColors: ['#ffe09a', '#f3c356'],
+    set: 'style',
+  },
 ];
 
 /** The shelves of the Appearance window. */
@@ -131,4 +186,5 @@ export const THEME_SETS = [
   { id: 'light', name: 'Light themes' },
   { id: 'pastel', name: 'Pastel themes' },
   { id: 'contrast', name: 'High contrast themes' },
+  { id: 'style', name: 'Art styles' },
 ].map(s => ({ ...s, list: THEMES.filter(t => (t.set || (t.light ? 'light' : 'dark')) === s.id) }));

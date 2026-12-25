@@ -88,6 +88,37 @@ function clearPlan() {
   });
 }
 
+const canRoll = () => ckPlan().steps.some(p => p.key.startsWith('atk:')) || S.attacks.some(a => (a.name || '').trim());
+/** Roll the turn, and make or change the plan. */
+const PlanKeys = observer(() => {
+  const making = HAND.planning;
+  return (
+    <span className="pl-do">
+      {canRoll() && !making ? (
+        <button type="button" className="bkey" id="ckPlanWizard" onClick={() => openTurnWizard()}>
+          Roll This Turn
+        </button>
+      ) : null}
+      <button
+        type="button"
+        className={`bkey${making ? ' go' : ''}`}
+        id="ckPlanEdit"
+        title={making || ckPlan().steps.length ? undefined : 'Line your turn up before it comes.'}
+        aria-pressed={making}
+        onClick={() => {
+          HAND.planning = !making;
+          ui.ckPlanRename = false;
+        }}
+      >
+        {making ? 'Done' : ckPlan().steps.length ? 'Change the plan' : 'Make a plan'}
+      </button>
+    </span>
+  );
+});
+/** No plan and none being made, with no other to switch to: its two keys stand beside the search, and it takes no panel. */
+const noPlan = () => !ckPlan().steps.length && !HAND.planning && S.turnPlans.length < 2;
+export const PlanStart = observer(() => (noPlan() ? <PlanKeys /> : null));
+
 export const PlanChain = observer(() => {
   const cur = ckPlan();
   const cards = cockpitCards();
@@ -114,11 +145,14 @@ export const PlanChain = observer(() => {
       chain.current?.lastElementChild?.scrollIntoView({ block: 'nearest', inline: 'end' });
     had.current = count;
   }, [count, making]);
-  const canRoll = cur.steps.some(p => p.key.startsWith('atk:')) || S.attacks.some(a => (a.name || '').trim());
-  const done = () => {
-    HAND.planning = !making;
-    ui.ckPlanRename = false;
-  };
+  // The key that was pressed moves between the row above and this panel: the keyboard goes along with it.
+  const was = useRef(making);
+  useEffect(() => {
+    if (was.current !== making && document.activeElement === document.body)
+      document.getElementById('ckPlanEdit')?.focus({ preventScroll: true });
+    was.current = making;
+  }, [making]);
+  if (noPlan()) return null;
   return (
     <section
       className={`plan${making ? ' making' : ''}${cur.steps.length ? '' : ' bare'}`}
@@ -200,22 +234,7 @@ export const PlanChain = observer(() => {
           </span>
         ) : null}
         {cur.steps.length || making ? null : <span className="pl-say">Line your turn up before it comes.</span>}
-        <span className="pl-do">
-          {canRoll && !making ? (
-            <button type="button" className="bkey" id="ckPlanWizard" onClick={() => openTurnWizard()}>
-              Roll This Turn
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className={`bkey${making ? ' go' : ''}`}
-            id="ckPlanEdit"
-            aria-pressed={making}
-            onClick={done}
-          >
-            {making ? 'Done' : cur.steps.length ? 'Change the plan' : 'Make a plan'}
-          </button>
-        </span>
+        <PlanKeys />
       </div>
       {cur.steps.length ? (
         <ol className="pl-chain" id="ckPlan" ref={chain}>

@@ -13,7 +13,8 @@ import { rearrange, resize, slideMark, unfold, useChange } from '../../component
 import { RuleNews } from '../../components/RuleNews';
 import { ABILITIES, SKILLS } from '../../data/classes-races';
 import { LANGUAGES, PROFICIENCIES } from '../../data/libraries';
-import { classLevel } from '../../rules/classes';
+import { classLevel, className, extraClasses } from '../../rules/classes';
+import { isUsable, kindsOf } from '../../rules/describe';
 import {
   choiceFx,
   featHasSide,
@@ -621,9 +622,16 @@ export function featureCardLockedView(f: Feature, i: number) {
     S.featuresView !== 'level' && f.levelAt != null && f.levelAt !== '' ? (
       <span className="feat-lvl-badge">{`Lv ${f.levelAt}`}</span>
     ) : null;
+  // Its edge says what it asks for: a part of the turn, something to spend, or nothing at all.
+  const asks = CLASSIC ? '' : ` is-${isUsable(f) ? kindsOf(f)[0] || 'free' : 'on'}`;
+  // Under "Class Features" the name of the only class says nothing.
+  const byline =
+    !CLASSIC && S.featuresView !== 'level' && !extraClasses().length && src.byline === className(S.classId)
+      ? ''
+      : src.byline;
   return (
     <div
-      className={`feature-card locked${f.toggle ? (f.on ? ' tg-on' : ' tg-off') : ''}`}
+      className={`feature-card locked${asks}${f.toggle ? (f.on ? ' tg-on' : ' tg-off') : ''}`}
       data-featidx={i}
       style={{
         '--src': src.color,
@@ -638,7 +646,7 @@ export function featureCardLockedView(f: Feature, i: number) {
           }}
         >
           <div>
-            {src.byline ? <span className="feature-byline">{src.byline}</span> : null}{' '}
+            {byline ? <span className="feature-byline">{byline}</span> : null}{' '}
             <span className="cf-name">{f.title || 'Feature'}</span>
           </div>
           <div className="feat-cf-tags">
@@ -1263,8 +1271,19 @@ interface Row {
   f: Feature;
   i: number;
 }
-/** Passes the page's filter box (name or text, in either language). It only counts while the box is on the page. */
+/** How many of the cards can be used and how many are always on. With only one sort there is nothing to choose between. */
+function featKinds() {
+  const use = S.features.filter(isUsable).length;
+  const on = S.features.length - use;
+  return !CLASSIC && S.features.length > 5 && use && on ? { use, on } : null;
+}
+/** The sort of card asked for, while there is a choice of them on the page. */
+const featKind = () => (ui.featKind && featKinds() ? ui.featKind : '');
+/** Passes the page's filters: the sort of card, and the box (name or text, in either language). They only count while they
+ *  are on the page. */
 function featShown(f: Feature) {
+  const kind = featKind();
+  if (kind && isUsable(f) !== (kind === 'use')) return false;
   const q = S.features.length > 5 ? ui.featQ.trim().toLowerCase() : '';
   return !q || srch(f.title).includes(q) || srch(f.desc).includes(q);
 }
@@ -1288,7 +1307,7 @@ function featuresBySource(): ReactNode {
   const live = groups.filter(g => g.items.length);
   if (!live.length) return null;
   return live.map(g => {
-    const collapsed = !ui.featQ && ui.featCollapsed.has(g.def.key); // a filter shows what it finds
+    const collapsed = !ui.featQ && !featKind() && ui.featCollapsed.has(g.def.key); // a filter shows what it finds
     const cardsView = g.items.map(({ f, i }) => <FeatureCard key={i} f={f} i={i} />);
     return (
       <div
@@ -1388,6 +1407,32 @@ function arrange(button: HTMLElement, view: 'source' | 'level') {
   requestAnimationFrame(settle);
 }
 
+/** What I can use, or what is simply true: the first question asked of this page. */
+const KindSwitch = observer(() => {
+  const n = featKinds();
+  if (!n) return null;
+  const key = (id: '' | 'use' | 'on', label: string, count: number) => (
+    <button
+      type="button"
+      className={featKind() === id ? 'on' : ''}
+      aria-pressed={featKind() === id}
+      onClick={() => {
+        ui.featKind = id;
+      }}
+    >
+      <span>{label}</span>
+      <i>{count}</i>
+    </button>
+  );
+  return (
+    <div className="fv-toggle fv-kinds" id="featKinds" role="group" aria-label="Show only">
+      {key('', 'All', S.features.length)}
+      {key('use', 'To use', n.use)}
+      {key('on', 'Always on', n.on)}
+    </div>
+  );
+});
+
 export const FeaturesPage = observer(() => {
   const locked = !!S.featuresLocked;
   return (
@@ -1426,6 +1471,7 @@ export const FeaturesPage = observer(() => {
               By Level
             </button>
           </div>
+          <KindSwitch />
           {S.features.length > 5 && !CLASSIC ? (
             <Field
               type="text"

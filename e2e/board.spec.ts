@@ -285,3 +285,22 @@ test('the head of a long lane stays in sight, so its stone can be used from anyw
   await stone(page, 'action').click();
   await expect(stone(page, 'action')).toHaveAttribute('aria-pressed', 'true');
 });
+
+for (const [name, width, height] of [
+  ['docked', 1280, 800],
+  ['a phone', 390, 844],
+] as const)
+  test(`${name}: with no plan its keys share the fight's row, and making one opens the panel`, async ({ page }) => {
+    await open(page, width, height);
+    await expect(page.locator('#ckPlanPanel')).toHaveCount(0);
+    await expect(page.locator('.bb-top #ckPlanEdit')).toBeVisible();
+    // the first thing to do is on the first half of the screen, or near it
+    expect((await row(page, 'action', 'Longbow').boundingBox())!.y).toBeLessThan(height * 0.62);
+    await page.locator('#ckPlanEdit').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#ckPlanPanel')).toBeVisible();
+    await expect(page.locator('#ckPlanEdit')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#ckPlanPanel')).toHaveCount(0);
+    await expect(page.locator('.bb-top #ckPlanEdit')).toBeFocused();
+  });

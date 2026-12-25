@@ -37,6 +37,8 @@ export function isPassiveCard(f: Card): boolean {
     f.slotConvert
   );
 }
+/** Something to press, spend or take a turn for; the rest is simply always on. */
+export const isUsable = (f: Card) => !isPassiveCard(f) || kindsOf(f).some(k => k !== 'passive');
 /** What part of the turn it takes. A card the player wrote says it only once they have (nothing is guessed). */
 export function kindsOf(f: Card): Kind[] {
   const types = (f as Feature).actionTypes?.length
@@ -50,12 +52,12 @@ export function kindsOf(f: Card): Kind[] {
   return STORES.has('n' in f ? f.n : f.title) ? [] : ['free'];
 }
 const REST: Record<string, string> = { short: 'Short rest', long: 'Long rest' };
-/** "2 of 3 left", "Short rest", "Costs 1 Ki": each said on its own. */
-export function limitsOf(f: Feature): string[] {
+/** "2 of 3 left", "Short rest", "Costs 1 Ki": each said on its own. `counted: false` where pips already show the count. */
+export function limitsOf(f: Feature, counted = true): string[] {
   const out: string[] = [];
   if (usesUnlimited(f)) out.push('Unlimited uses');
   else if (num(f.usesMax) > 0) {
-    out.push(`${usesLeft(f)} of ${num(f.usesMax)} left`);
+    if (counted) out.push(`${usesLeft(f)} of ${num(f.usesMax)} left`);
     if (REST[f.usesPer || '']) out.push(REST[f.usesPer!]);
   }
   if (f.costFrom) out.push(`Costs ${costLabel(f)} ${costSource(f)?.title || f.costFrom}`);

@@ -231,7 +231,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 70% 60% at 50% 42%, color-mix(in srgb, var(--bg) 55%, transparent), transparent);
+  background: var(--hall, radial-gradient(ellipse 70% 60% at 50% 42%, color-mix(in srgb, var(--bg) 55%, transparent), transparent));
 }
 .char-select .cs-inner {
   z-index: 1;

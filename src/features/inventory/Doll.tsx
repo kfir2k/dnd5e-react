@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react-lite';
-import { pick } from '../../app/look';
+import { CLASSIC, pick } from '../../app/look';
 import { useEscape } from '../../components/common';
 import { Field } from '../../components/fields';
 import { eqIcon } from '../../components/glyphs';
@@ -337,9 +337,12 @@ export const DollFoot = observer(() => (
     <span className="prep-note" id="hudACnote">
       <AcNote />
     </span>
-    <span className="doll-tip">
-      Tip: drag a worn item back to the bag to take it off, or onto another slot to move it. On a tablet, press and hold
-      before dragging.
-    </span>
+    {/* Of use once there is something to take off. */}
+    {CLASSIC || DOLL_SLOTS.some(slotValue) ? (
+      <span className="doll-tip">
+        Tip: drag a worn item back to the bag to take it off, or onto another slot to move it. On a tablet, press and
+        hold before dragging.
+      </span>
+    ) : null}
   </div>
 ));

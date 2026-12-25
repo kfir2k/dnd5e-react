@@ -39,7 +39,12 @@ const KIND: Record<Air, { n: number; r: [number, number]; colors: string[]; glow
   butterflies: { n: 13, r: [6, 11], colors: ['#f59ab5', '#f7c873', '#9fb6f0', '#ffffff'] },
   steam: { n: 13, r: [34, 80], colors: ['#ffe9c4', '#e8c088'] },
   gulls: { n: 5, r: [8, 15], colors: ['#fff3dc'] },
+  code: { n: 20, r: [13, 19], colors: ['#2bff88'] },
+  grid: { n: 0, r: [0, 0], colors: ['#ff8be8'] },
+  pixels: { n: 34, r: [1, 2.4], colors: ['#ffffff', '#ffcd75', '#73eff7'] },
 };
+
+const SIGNS = '01アイウエオカキクケコサシスセソ<>{}/#$%&*+=ABCDEF';
 
 /** A soft round light, drawn once. */
 function sprite(color: string, halo: number) {
@@ -167,6 +172,22 @@ function run(canvas: HTMLCanvasElement, air: Air, colors?: string[]) {
       g.globalAlpha = 1;
       return;
     }
+    if (air === 'grid') {
+      // the lines of the floor come on, out of a horizon that stands where sceneryStyles.tsx drew it
+      const y0 = h - 260 * Math.max(w / 1600, h / 900);
+      g.strokeStyle = kind.colors[0];
+      for (let i = 0; i < 12; i++) {
+        const z = 1 + (i + 1 - ((t * 0.55) % 1)) * 0.75;
+        g.globalAlpha = Math.min(0.75, 1.5 / z);
+        g.lineWidth = Math.max(0.8, 3.4 / z);
+        g.beginPath();
+        g.moveTo(0, y0 + (h - y0) / z ** 1.25);
+        g.lineTo(w, y0 + (h - y0) / z ** 1.25);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+      return;
+    }
     if (air === 'rain') {
       if (bolt.t < 0) {
         bolt.wait -= dt;
@@ -197,7 +218,28 @@ function run(canvas: HTMLCanvasElement, air: Air, colors?: string[]) {
     }
     for (const s of specks) {
       const wave = Math.sin(t * 0.7 * s.v + s.p);
-      if (air === 'embers') {
+      if (air === 'code') {
+        // a column of signs: the first is white, the rest fade behind it, and now and then one changes
+        s.y += dt * 70 * s.v;
+        const step = s.r + 3;
+        const x = Math.round(s.x / 20) * 20;
+        const row = Math.floor(s.y / step);
+        g.font = `700 ${Math.round(s.r)}px ui-monospace, Consolas, monospace`;
+        for (let k = 0; k < 13; k++) {
+          const c = Math.abs(Math.sin((row - k) * 12.9 + s.p * 78.2 + Math.floor(t * 0.7 * s.v + k * 0.37)));
+          g.globalAlpha = 0.6 * (1 - k / 13);
+          g.fillStyle = k ? kind.colors[0] : '#fff';
+          g.fillText(SIGNS[Math.floor(c * 997) % SIGNS.length], x, (row - k) * step);
+        }
+        if (s.y > h + 13 * step) s.x = rnd(0, w);
+        else continue;
+      } else if (air === 'pixels') {
+        s.y -= dt * 10 * s.v;
+        const q = Math.round(s.r) * 3;
+        g.globalAlpha = Math.max(0, Math.round(1.5 + 1.5 * Math.sin(t * 1.6 * s.v + s.p))) / 3;
+        g.fillStyle = kind.colors[s.c];
+        g.fillRect(Math.round(s.x / 6) * 6, Math.round(s.y / 6) * 6, q, q);
+      } else if (air === 'embers') {
         s.y -= dt * 34 * s.v;
         s.x += dt * wave * 16;
         // brightest near the fire, gone before the top

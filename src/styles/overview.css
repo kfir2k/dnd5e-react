@@ -1085,6 +1085,33 @@
   #page-overview .ov-skills-panel {
     background: var(--rivets), var(--panel-fill);
   }
+  /* the six of them on one screen */
+  #page-overview .bn-cloth {
+    --tip: 22px;
+    padding: 18px 4px 12px;
+  }
+  #page-overview .bn .ov-seal {
+    --seal-d: 40px;
+  }
+  #page-overview .bn-name {
+    margin-top: 4px;
+    font-size: 0.95rem;
+  }
+  #page-overview .bn-mod {
+    font-size: 2.6rem;
+  }
+  #page-overview .bn-save-l {
+    margin-top: 6px;
+    padding-top: 4px;
+  }
+  #page-overview .bn-save {
+    width: 42px;
+    height: 45px;
+    margin-top: 2px;
+  }
+  #page-overview .bn-save b {
+    font-size: 1.15rem;
+  }
   #page-overview .ov-crest {
     width: 64px;
     height: 64px;

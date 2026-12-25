@@ -3,6 +3,7 @@ import { observer } from 'mobx-react-lite';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { longRest, shortRest } from '../components/ambience';
+import { UsePips } from '../components/badges';
 import { gi, LineIcon, useEscape } from '../components/common';
 import { BindInput } from '../components/fields';
 import { CLASS_ICON, CLASSES } from '../data/classes-races';
@@ -240,41 +241,12 @@ const Stats = observer(() => {
   );
 });
 
-/** One feature's uses: pips up to six, a counter beyond that. */
-const Uses = observer(({ f }: { f: Feature }) => {
-  const max = num(f.usesMax);
-  const used = Math.min(num(f.usesUsed), max);
-  return (
-    <div className="hero-use">
-      <span className="hero-use-n">{f.title}</span>
-      {max <= 6 ? (
-        <span className="pips">
-          {Array.from({ length: max }, (_, k) => (
-            <button
-              key={k}
-              type="button"
-              className={`pip${k < used ? ' used' : ''}`}
-              aria-label={k < used ? 'Get one back' : 'Spend one'}
-              onClick={() => {
-                f.usesUsed = used + (k < used ? -1 : 1);
-              }}
-            />
-          ))}
-        </span>
-      ) : (
-        <span className="hero-count">
-          <button type="button" onClick={() => (f.usesUsed = Math.min(max, used + 1))} aria-label="Spend one">
-            −
-          </button>
-          <b>{`${max - used}/${max}`}</b>
-          <button type="button" onClick={() => (f.usesUsed = Math.max(0, used - 1))} aria-label="Get one back">
-            +
-          </button>
-        </span>
-      )}
-    </div>
-  );
-});
+const Uses = observer(({ f }: { f: Feature }) => (
+  <div className="hero-use">
+    <span className="hero-use-n">{f.title}</span>
+    <UsePips f={f} />
+  </div>
+));
 
 const Turn = observer(() => {
   const enc = S.encounter;

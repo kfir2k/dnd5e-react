@@ -254,7 +254,9 @@ change to a shared page must leave the old branch as it is. Never import a style
 
 **Themes** (`themes.ts`, `styles/themes.css`): a theme is one block of custom properties on `[data-theme=…]`, which sits on `<html>` and on
 each swatch card (so a swatch is the theme itself, small). To add one: a row in `THEMES`, a block in `themes.css`, a scene in
-`SCENES` (`scenery.tsx`), its two strings in `he/ui.ts` (`themes.test.ts` checks all four), then `tools/contrast.mjs` in every view. The picker groups them by `THEME_SETS` (dark, light, and `set: 'pastel' | 'contrast'`); `airColors` recolours a theme's weather. `--rivets` holds any background layers fixed on a panel (stitches, rope, snow); the hide of Leather Tome is `src/assets/leather.webp`, shadow only, so any colour can lie under it.
+`SCENES` (`scenery.tsx`; the art styles' are in `sceneryStyles.tsx`, the drawing helpers of both in `draw.ts`), its two strings in `he/ui.ts` (`themes.test.ts` checks all four), then `tools/contrast.mjs` in every view. The picker groups them by `THEME_SETS` (dark, light, and `set: 'pastel' | 'contrast' | 'style'`); `airColors` recolours a theme's weather. `--rivets` holds any background layers fixed on a panel (stitches, rope, snow); the hide of Leather Tome is `src/assets/leather.webp`, shadow only, so any colour can lie under it; on black no shadow shows, so Black Grimoire's `leather-black.webp` is the light on the same grain. A dark theme in a very light place sets `--hall` (the shade behind character select's title) and `--off`.
+A theme may have its own hand for titles: a "Binder …" `@font-face` pair in `themes.css` (Latin and Hebrew, `size-adjust` so a title keeps its room), files in `src/assets/fonts`. Check its digits: ability modifiers
+are set in it. A light theme gives it as `--face`, which holds on artwork too. Vaporwave's head and Baroque's ceiling (`bust.webp`, `ceiling.webp`) are CC0 pictures of The Cleveland Museum of Art; pictures a theme needs offline go in `globPatterns` (`vite.config.ts`).
 Words that stand on the place itself, outside any panel, get `background: var(--loose)`: transparent, except where a theme's place is too busy to read on. **No page may write a colour: only tokens.** Light themes (`data-tone=light`) turn `--gold-lt`,
 `--red-lt`… *darker*, so "lighter text on a dull fill of the same hue" fails there: a chosen state is `--gold` with `--ink`, or a 20%
 tint with `--gold-lt`/`--bright`. Don't dim text with `opacity`; use `--muted`/`--faint`. Anything standing on a picture stays dark in a light theme (the
@@ -286,8 +288,9 @@ else; sentence case, nothing under 13px. The rules for pages are at the top of `
 40px controls, frameless 16px panels, ruled cells instead of boxes in boxes, colour only where it means something. **A page
 asks how wide it is itself (`@container page`), never `@media` width**: the same tablet gives it very different room docked and
 upright. An ability is always shown by its seal (its glyph on a round ground of its colour; `--seal`, `--seal-d` in `redesign.css`), on Overview and Skills alike. Spells is a sticky rail beside the book
-from 900px. A tab's lock is `EditSwitch` (`components/common.tsx`: Edit / Done). The feature filter is `ui.featQ` and overrides
-collapsed groups. `coinsInGold()` (`rules/build.ts`) is the purse in gp.
+from 900px. A tab's lock is `EditSwitch` (`components/common.tsx`: Edit / Done). The feature filters are `ui.featQ` (words) and `ui.featKind`
+(All, To use, Always on; `isUsable()`), and both override collapsed groups. A feature card's edge says what it asks for, in Combat's lane colours (gold = only its uses); one that is always on has no edge and no fill.
+What explains a page (the marks on Skills, the sums on Spells) waits behind one tap. A reminder on four skills or more is named once above them (`sharedNote()`). `coinsInGold()` (`rules/build.ts`) is the purse in gp.
 
 **Overview** (new design, `features/overview/`, `styles/overview.css`): the abilities are **six banners** hanging from a rod on the drawn place itself, with no panel (`Banners.tsx`): seal, modifier, the
 whole score (bonuses included), and the save on a shield, filled only when proficient. A banner has no controls; tapping it (`ui.ovAb`) unrolls one panel under its row with the sum behind the score, the temporary change,
@@ -304,7 +307,7 @@ theme's own ground. Words may not stand on the place itself: give them `--panel-
 reaction), each under a stone that is whole while that part of the turn is yours and shatters when it is used (`ui.spentTurn`; the stones are
 `--st-*` in `themes.css`). A row is one button that says three things in three fixed places: name, how it lands, what it does (`face()`), and has
 no controls of its own; a slot is shown once, beside its level. A lane's head (`.lane-top`) carries its stone and `<Cast>`, a mosaic of the stone's own cut that goes dark with it, and stays at the top while its lane
-scrolls. A spell level nothing can be cast from any more folds to a line (`Part`); a row that would end the concentration being held says so (`Conc` in `face.tsx`).
+scrolls. With no plan its keys stand in the fight's row (`PlanStart`) and the plan takes no panel. A spell level nothing can be cast from any more folds to a line (`Part`); a row that would end the concentration being held says so (`Conc` in `face.tsx`).
 The lanes stand in `.bcols`, which holds what is sticky off the items under it. What isn't an action has its own place: items, "Always on" (`isPassive`), the
 standard moves at each lane's foot. More than six items and others (`BESIDE` in `Lanes.tsx`) leave the side column for a panel as wide as the board, in the order of
 their kinds (`itemKinds()`), with an index once there are over 12 and a way down to it (`.bjump`) beside the lanes. Identical weapons are one row (`twinKey`); over 12 rows a lane gets an index (`ui.laneAt`). Tapping a row
@@ -456,7 +459,7 @@ they are added with `Spell.always` (always prepared, not counted) and offered on
 
 **At a glance** (`rules/describe.ts`, drawn by `components/badges.tsx` in both designs): what a card takes (Action, Bonus Action, Reaction, No action, Passive: a
 shape and a word, never colour alone), what is left, when it comes back, what it costs. A store others draw on (Ki) names no action; a card the player wrote says
-nothing until they set it. Long rules are cut at three lines with "Full rule".
+nothing until they set it. Limited uses are one control everywhere, `UsePips`: a tap spends one or gives it back (the old design's cards say it in words). Long rules are cut at three lines with "Full rule".
 
 **Speed**: `S.speed` is the race's speed or what the player typed; show `speedNow()`/`speedText()` (`rules/hud.ts`), never the field. An effect can ask for armor:
 `needs: 'armor' | 'light' | 'no-armor' | 'no-armor-shield' | 'no-heavy'` (`light` = light or none). A cantrip's shown damage is `spellDmgNow()`.

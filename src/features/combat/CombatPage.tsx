@@ -9,7 +9,7 @@ import { num } from '../../util';
 import { MutagenStation } from '../features/FeaturesPage';
 import { AttacksPanel } from './Attacks';
 import { BattleBoard, RoundCall, SearchBox } from './board/Lanes';
-import { PlanChain } from './board/Plan';
+import { PlanChain, PlanStart } from './board/Plan';
 import { undoLast } from './cards';
 import { DmStrip } from './DmStrip';
 import { EncounterBar } from './EncounterBar';
@@ -99,6 +99,7 @@ export const CombatPage = observer(() => {
             New turn
           </button>
         ) : null}
+        <PlanStart />
         <SearchBox />
       </div>
       <ActiveFeatures />

@@ -15,7 +15,7 @@ export default defineConfig({
       // Same name as before, so binders already installed to a home screen keep finding it.
       manifestFilename: 'manifest.json',
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,woff2}', 'icons/**/*.{svg,png}', 'assets/leather-*.webp'],
+        globPatterns: ['**/*.{js,css,html,woff2}', 'icons/**/*.{svg,png}', 'assets/{leather,bust,ceiling}-*.webp'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
       manifest: {

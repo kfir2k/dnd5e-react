@@ -238,6 +238,194 @@
   stroke-dasharray: 15 9;
   opacity: 0.6;
 }
+/* an open book: its leaves, what falls into the fold, and a hand that wrote small */
+.scn .page {
+  fill: var(--sc-disc);
+  stroke: var(--sc-snow);
+  stroke-width: 1.5;
+}
+.scn .page.under {
+  fill: color-mix(in oklab, var(--sc-disc) 76%, var(--sc-snow));
+  stroke: color-mix(in oklab, var(--sc-snow) 62%, var(--sc-mid));
+}
+.scn .page.turning {
+  fill: color-mix(in oklab, var(--sc-disc) 90%, #fff);
+  filter: drop-shadow(16px 14px 18px color-mix(in srgb, var(--sc-near) 58%, transparent));
+}
+.scn .fold {
+  fill: var(--sc-near);
+  filter: blur(22px);
+  opacity: 0.62;
+}
+.scn .fold.soft {
+  fill: var(--sc-mid);
+  filter: blur(48px);
+  opacity: 0.4;
+}
+.scn .fold.lift {
+  fill: #fff;
+  filter: blur(40px);
+  opacity: 0.34;
+}
+.scn .script {
+  fill: none;
+  stroke: var(--sc-mid);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.34;
+}
+.scn .script.red {
+  stroke: var(--sc-lit);
+  stroke-width: 8;
+  opacity: 0.6;
+}
+/* on the leaf that is turning, seen at a slant */
+.scn .script.slant {
+  stroke-width: 4;
+  opacity: 0.22;
+}
+.scn .stain {
+  fill: var(--sc-snow);
+  filter: blur(9px);
+  opacity: 0.42;
+}
+.scn .drawn {
+  fill: none;
+  stroke: var(--sc-mid);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  opacity: 0.5;
+}
+.scn .ribbon {
+  fill: var(--sc-lit);
+  filter: drop-shadow(5px 5px 5px color-mix(in srgb, var(--sc-near) 55%, transparent));
+}
+/* ---- the art styles (sceneryStyles.tsx) ---- */
+.scn .o2 {
+  opacity: 0.22;
+}
+.scn .o4 {
+  opacity: 0.42;
+}
+.scn .o6 {
+  opacity: 0.66;
+}
+.scn .wire {
+  fill: none;
+  stroke: var(--sc-lit);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.scn .wire.alt {
+  stroke: var(--sc-bloom);
+}
+.scn .wire.dark {
+  stroke: var(--sc-near);
+}
+.scn .wire.gold {
+  stroke: var(--gold);
+}
+.scn .wire.fat {
+  stroke-width: 4;
+}
+.scn .wire.thin {
+  stroke-width: 1.2;
+}
+.scn .wire.neon {
+  filter: drop-shadow(0 0 7px var(--sc-bloom));
+}
+.scn .neon-red {
+  filter: drop-shadow(0 0 10px var(--sc-glass-0));
+}
+/* words that are part of the picture */
+.scn .say {
+  font-family: var(--f-display);
+  font-weight: 700;
+}
+.scn .say.mono {
+  font-family: ui-monospace, Consolas, monospace;
+}
+.scn .cel {
+  stroke: var(--sc-near);
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+.scn .shout {
+  fill: var(--sc-glass-2);
+  stroke: var(--sc-near);
+  stroke-width: 14;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.scn .pane {
+  fill: var(--sc-snow);
+  stroke: var(--sc-near);
+  stroke-width: 1.5;
+}
+.scn .leafy {
+  fill: var(--sc-glass-4);
+}
+.scn .sky3 {
+  fill: #5d275d;
+}
+.scn .sky4 {
+  fill: #b13e53;
+}
+.scn .sky5 {
+  fill: #ef7d57;
+}
+/* carved wood under gold leaf */
+.scn .gilt-stem {
+  fill: none;
+  stroke: color-mix(in oklab, var(--gold) 66%, var(--sc-near));
+  stroke-width: 15;
+  stroke-linecap: round;
+}
+.scn .gilt-stem.shine {
+  stroke: color-mix(in oklab, var(--gold) 70%, #fff);
+  stroke-width: 3;
+}
+.scn .moulding {
+  fill: none;
+  stroke: color-mix(in oklab, var(--gold) 74%, var(--sc-near));
+  stroke-width: 34;
+}
+.scn .moulding.light {
+  stroke: color-mix(in oklab, var(--gold) 66%, #fff);
+  stroke-width: 5;
+}
+.scn .moulding.beads {
+  stroke: color-mix(in oklab, var(--gold) 60%, #fff);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 0 19;
+}
+/* walls with the sun on them, and round the corner from it */
+.scn .wall {
+  fill: var(--sc-disc);
+}
+.scn .wall.shade {
+  fill: color-mix(in oklab, var(--sc-disc) 76%, var(--sc-near));
+}
+.scn .timber {
+  fill: color-mix(in oklab, var(--sc-glass-3) 24%, var(--sc-near));
+}
+.scn .wall.door {
+  fill: color-mix(in oklab, var(--sc-near) 82%, var(--sc-disc));
+}
+.scn .grass {
+  fill: var(--sc-mid);
+}
+.scn .grass.far-off {
+  fill: color-mix(in oklab, var(--sc-mid) 62%, var(--sc-far));
+}
+.scn .grass.close {
+  fill: color-mix(in oklab, var(--sc-mid) 62%, var(--sc-near));
+}
+.scn .fall {
+  fill: var(--sc-near);
+  opacity: 0.24;
+}
 /* cast brass, and what is cut into it */
 .scn .brass {
   fill: color-mix(in oklab, var(--gold) 58%, var(--sc-near));

@@ -3,90 +3,16 @@ import { observer } from 'mobx-react-lite';
 import { memo, type ReactNode } from 'react';
 import { theme } from '../app/look';
 import { Atmosphere } from './atmosphere';
+import { at, disc, ground, H, heights, n, peak, pine, pines, type Rng, seeded, tower, W, windows } from './draw';
+import { STYLE_SCENES } from './sceneryStyles';
 
 // ---------- The place each theme happens in ----------
 // Drawn, not downloaded: every scene is three flat layers (far, mid, near) of paths made here from a fixed seed, so a theme
 // always shows the same mountains. The colours are the theme's own (--sc-* in themes.css). The layers drift apart a
 // little as the page scrolls, by a scroll-driven CSS animation where the browser has one: no script runs while scrolling.
-const W = 1600;
-const H = 900;
-type Rng = () => number;
-const seeded = (s: number): Rng => {
-  let a = s;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-};
-const n = (v: number) => Math.round(v * 10) / 10;
-
-/** A skyline by midpoint displacement: `rough` near 1 is broken rock, near 0.4 a rolling hill. */
-function heights(r: Rng, y: number, amp: number, rough: number, depth = 6) {
-  let p = [y + (r() - 0.5) * amp, y + (r() - 0.5) * amp];
-  let a = amp;
-  for (let d = 0; d < depth; d++) {
-    const q: number[] = [];
-    p.forEach((v, i) => {
-      if (i) q.push((p[i - 1] + v) / 2 + (r() - 0.5) * a);
-      q.push(v);
-    });
-    p = q;
-    a *= rough;
-  }
-  return p;
-}
-const at = (p: number[], x: number) => p[Math.max(0, Math.min(p.length - 1, Math.round((x / W) * (p.length - 1))))];
-const ground = (p: number[], edge = H + 20) =>
-  `M-20 ${edge}${p.map((v, i) => `L${n((i / (p.length - 1)) * (W + 40) - 20)} ${n(v)}`).join('')}L${W + 20} ${edge}z`;
-
-const pine = (x: number, y: number, h: number) => {
-  const w = h * 0.2;
-  let d = '';
-  for (let i = 0; i < 4; i++) {
-    const top = y - h + i * h * 0.2;
-    const half = w * (0.45 + i * 0.25);
-    d += `M${n(x)} ${n(top)}L${n(x + half)} ${n(top + h * 0.34)}L${n(x - half)} ${n(top + h * 0.34)}z`;
-  }
-  return `${d}M${n(x - 2)} ${n(y - h * 0.1)}h4v${n(h * 0.2)}h-4z`;
-};
-const pines = (r: Rng, p: number[], count: number, lo: number, hi: number, from = 0, to = W) =>
-  Array.from({ length: count }, () => {
-    const x = from + r() * (to - from);
-    return pine(x, at(p, x) + 8, lo + r() * (hi - lo));
-  }).join('');
-
-/** A tower: battlements, a pointed roof, or an edge where the top has fallen in. */
-function tower(x: number, y: number, w: number, h: number, top: 'crenel' | 'spire' | 'broken') {
-  const [l, t] = [x - w / 2, y - h];
-  if (top === 'spire')
-    return `M${l} ${y}V${t}h${-w * 0.14}L${x} ${n(t - w * 2.1)}L${n(l + w * 1.14)} ${t}h${n(-w * 0.14)}V${y}z`;
-  if (top === 'broken')
-    return `M${l} ${y}V${t}l${n(w * 0.2)} ${n(w * 0.34)}l${n(w * 0.16)} ${n(-w * 0.12)}l${n(w * 0.26)} ${n(w * 0.72)}l${n(w * 0.2)} ${n(w * 0.1)}l${n(w * 0.18)} ${n(w * 0.5)}V${y}z`;
-  const c = w / 5;
-  return `M${n(l - 4)} ${n(t + 12)}V${n(t - 10)}h${n(c)}v10h${n(c)}v-10h${n(c + 8)}v10h${n(c)}v-10h${n(c)}V${n(t + 12)}h-4V${y}H${l}V${n(t + 12)}z`;
-}
-const windows = (r: Rng, x: number, y: number, w: number, h: number, count: number) =>
-  Array.from({ length: count }, () => {
-    const [cx, cy] = [x + (r() - 0.5) * w * 0.5, y - h * (0.25 + r() * 0.65)];
-    return `M${n(cx - 2)} ${n(cy + 5)}v-7q2-4 4 0v7z`;
-  }).join('');
-const disc = (x: number, y: number, r: number) =>
-  `M${n(x - r)} ${n(y)}a${n(r)} ${n(r)} 0 1 1 ${n(r * 2)} 0a${n(r)} ${n(r)} 0 1 1 ${n(-r * 2)} 0z`;
-
-/** A peak with a lit side and a cold one. */
-function peak(r: Rng, x: number, y: number, w: number, h: number) {
-  const j = [0.24, 0.5, 0.76].map((k, i) => [x + (i % 2 ? 1 : -1) * w * 0.05 * (0.6 + r()), y - h * (1 - k)]);
-  const mid = j.map(([a, b]) => `L${n(a)} ${n(b)}`).join('');
-  return {
-    cold: `M${n(x)} ${n(y - h)}${mid}L${n(x + w * 0.06)} ${y}L${n(x + w / 2)} ${y}z`,
-    lit: `M${n(x)} ${n(y - h)}${mid}L${n(x + w * 0.06)} ${y}L${n(x - w / 2)} ${y}z`,
-  };
-}
-
-type Scene = [far: ReactNode, mid: ReactNode, near: ReactNode];
+export type Scene = [far: ReactNode, mid: ReactNode, near: ReactNode];
 const SCENES: Record<string, (r: Rng) => Scene> = {
+  ...STYLE_SCENES,
   // A keep nobody has held for a century.
   slate: r => {
     const [a, b, c] = [heights(r, 610, 190, 0.56), heights(r, 730, 90, 0.5), heights(r, 850, 50, 0.45)];
@@ -1334,6 +1260,255 @@ const SCENES: Record<string, (r: Rng) => Scene> = {
       </>,
     ];
   },
+  // Open where somebody stopped reading, with one leaf still coming down.
+  grimoire: r => {
+    // half of a spread, bowed up beside the fold: s = which side, w = how wide, t and b = its top and bottom
+    const leaf = (s: number, w: number, t: number, b: number) => {
+      const p = (k: number, y: number) => `${n(800 + s * k)} ${n(y)}`;
+      return (
+        `M${p(0, t + 40)}C${p(34, t + 8)} ${p(100, t)} ${p(190, t)}C${p(400, t)} ${p(w - 90, t + 22)} ${p(w, t + 14)}` +
+        `L${p(w, b + 14)}C${p(w - 90, b + 22)} ${p(400, b)} ${p(190, b)}C${p(100, b)} ${p(34, b + 8)} ${p(0, b + 40)}z`
+      );
+    };
+    const lines = (from: number, to: number, y: number, count: number, step = 27) =>
+      Array.from({ length: count }, (_, i) => {
+        let d = '';
+        const end = i === count - 1 ? from + (to - from) * 0.6 : to;
+        for (let x = from; x < end - 14; ) {
+          const w = Math.min(end - x, 14 + r() * 52);
+          d += `M${n(x)} ${n(y + i * step)}h${n(w)}`;
+          x += w + 15;
+        }
+        return d;
+      }).join('');
+    // the seal on the left page
+    const [cx, cy] = [545, 322];
+    const spot = (g: number, k: number) => `${n(cx + Math.sin(g) * k)} ${n(cy - Math.cos(g) * k)}`;
+    const star = Array.from({ length: 7 }, (_, i) => spot((i * 3 * Math.PI * 2) / 7, 118)).join('L');
+    const signs = Array.from({ length: 21 }, (_, i) => {
+      const g = (i * 360) / 21;
+      const s = ['M-6 9L0-9 6 9M-4 3h8', 'M0-9V9M-6-3L6 3', 'M-6-8H6L-6 8H6', 'M0-9V9M0-9l7 6-7 4'][i % 4];
+      return (
+        <path key={i} className="drawn" transform={`translate(${cx} ${cy}) rotate(${n(g)}) translate(0-139)`} d={s} />
+      );
+    });
+    const corner = 'M0 0H150L0 150z';
+    return [
+      <>
+        {/* the cover it lies open on */}
+        <path className="near" d="M50 14H1550V912H50z" />
+        <path className="far" d="M62 26H1538V912H62z" />
+        <path className="tooled" d="M84 48H1516V912H84z" />
+        {[
+          [62, 26, 1],
+          [1538, 26, -1],
+        ].map(([x, y, a]) => (
+          <g key={x} transform={`translate(${x} ${y}) scale(${a} 1)`}>
+            <path className="near" d={corner} />
+            <path className="tooled" d="M150 0L0 150M138 0L0 138" />
+          </g>
+        ))}
+        <path className="fold" d="M100 60H1500V900H100z" />
+      </>,
+      <>
+        {[6, 5, 4, 3, 2, 1].map(i => (
+          <path
+            key={i}
+            className="page under"
+            d={leaf(-1, 648 + i * 7, 46, 800 + i * 9) + leaf(1, 648 + i * 7, 46, 800 + i * 9)}
+          />
+        ))}
+      </>,
+      <>
+        <path className="page" d={leaf(-1, 648, 42, 800) + leaf(1, 648, 42, 800)} />
+        <path className="fold soft" d="M690 90H910V830H690zM152 90h26V800h-26zM1422 90h26V800h-26z" />
+        <path className="fold lift" d="M560 80H640V790H560zM1040 80h80V790h-80z" />
+        <path
+          className="stain"
+          d={Array.from({ length: 16 }, () =>
+            disc((r() > 0.5 ? 170 : 1090) + r() * 330, 70 + r() * 730, 5 + r() * 20),
+          ).join('')}
+        />
+        {/* left: the seal, and what is said over it */}
+        <path className="drawn" d={disc(cx, cy, 160) + disc(cx, cy, 118) + disc(cx, cy, 44) + `M${star}z`} />
+        {signs}
+        <path className="script red" d={lines(270, 640, 126, 1)} />
+        <path className="script" d={lines(200, 700, 540, 9)} />
+        {/* right: a chapter begins */}
+        <path className="lit" d="M1050 118h76v76h-76z" />
+        <path className="gild" d="M1062 182l20-52h12l20 52h-13l-5-14h-17l-5 14zM1083 158h10l-5-15z" />
+        <path className="script" d={lines(1146, 1400, 128, 3) + lines(1050, 1400, 209, 8)} />
+        <path className="script red" d={lines(1050, 1300, 470, 1)} />
+        <path className="script" d={lines(1010, 1400, 512, 11)} />
+        {/* the leaf coming down */}
+        <path
+          className="page turning"
+          d="M800 82C816 30 868-2 968-8 950 250 954 560 984 786 890 780 822 800 800 840z"
+        />
+        <path className="fold" d="M790 80H812V838H790zM950 60h12l14 700h-14z" />
+        <path className="fold lift" d="M856 40h40V770h-40z" />
+        <path
+          className="script slant"
+          d={Array.from({ length: 22 }, (_, i) => {
+            const y = 88 + i * 29;
+            return `M${n(846 + r() * 6)} ${y + 7}q14-6 28-7M${n(886 + r() * 5)} ${y - 1}l${n(18 + r() * 14)}-2`;
+          }).join('')}
+        />
+        <path className="ribbon" d="M791 74h15q-7 260 3 490t-6 296l-10-16-12 13q10-150 3-320T791 74z" />
+      </>,
+    ];
+  },
+  // The day of the tournament: everybody has come, and hung up his shield.
+  medieval: r => {
+    const [a, b, c] = [heights(r, 640, 130, 0.5), heights(r, 716, 50, 0.45), heights(r, 850, 26, 0.45)];
+    const base = 640;
+    // a round tower: its wall, its dark side, its roof
+    const keep = (x: number, w: number, h: number, roof: boolean) => ({
+      wall: tower(x, base, w, h, 'crenel'),
+      shade: `M${n(x + w * 0.12)} ${base}V${n(base - h + 12)}H${n(x + w / 2)}V${base}z`,
+      roof: roof
+        ? `M${n(x - w * 0.42)} ${n(base - h - 8)}L${x} ${n(base - h - w * 1.35)}L${n(x + w * 0.42)} ${n(base - h - 8)}z`
+        : '',
+      // the half of the roof the sun doesn't reach
+      eave: roof
+        ? `M${n(x + w * 0.1)} ${n(base - h - 8)}L${x} ${n(base - h - w * 1.35)}L${n(x + w * 0.42)} ${n(base - h - 8)}z`
+        : '',
+      flag: `M${x} ${n(base - h - (roof ? w * 1.3 : 6))}v-46h3v46z`,
+      cloth: `M${x + 3} ${n(base - h - (roof ? w * 1.3 : 6) - 46)}q14-7 26 0t28 1l-12 11 10 11q-14 4-26-1t-26 0z`,
+    });
+    const towers = [
+      keep(690, 62, 170, true),
+      keep(1110, 62, 180, true),
+      keep(800, 74, 250, true),
+      keep(1000, 74, 240, true),
+      keep(900, 130, 330, false),
+      keep(570, 48, 110, false),
+      keep(1220, 48, 120, false),
+    ];
+    // a pavilion: a peaked roof, straight walls, stripes that run to the point
+    const tent = (x: number, y: number, s: number, g: string) => {
+      const k = (v: number, u: number) => `${n(x + v * s)} ${n(y - u * s)}`;
+      const [w, e, top] = [78, 96, 176];
+      const cut = (i: number) => -w + (i * w * 2) / 8;
+      const eave = (i: number) => (cut(i) * e) / w;
+      const odd = [0, 2, 4, 6];
+      return (
+        <g key={x}>
+          <path
+            className="glass g4"
+            d={`M${k(-w, 0)}L${k(-w, 84)}H${n(x + w * s)}V${y}zM${k(-e, 84)}L${k(0, top)}L${k(e, 84)}z`}
+          />
+          <path
+            className={`glass ${g}`}
+            d={odd
+              .map(
+                i =>
+                  `M${k(cut(i), 0)}L${k(cut(i), 84)}L${k(cut(i + 1), 84)}L${k(cut(i + 1), 0)}zM${k(eave(i), 84)}L${k(0, top)}L${k(eave(i + 1), 84)}z`,
+              )
+              .join('')}
+          />
+          {/* the scalloped edge, the way in, the side away from the sun */}
+          <path
+            className="gild"
+            d={Array.from(
+              { length: 8 },
+              (_, i) => `M${k(eave(i), 86)}L${k(eave(i + 1), 86)}L${k((eave(i) + eave(i + 1)) / 2, 70)}z`,
+            ).join('')}
+          />
+          <path className="wall door" d={`M${k(-20, 0)}L${k(0, 72)}L${k(20, 0)}z`} />
+          <path className="fall" d={`M${k(34, 0)}L${k(38, 84)}L${k(0, top)}L${k(e, 84)}L${k(w, 84)}L${k(w, 0)}z`} />
+          <path
+            className="near"
+            d={`M${k(-1.5, top - 4)}L${k(-1.5, top + 48)}L${k(1.5, top + 48)}L${k(1.5, top - 4)}z`}
+          />
+          <path className={`glass ${g}`} d={`M${k(1.5, top + 47)}L${k(48, top + 36)}L${k(1.5, top + 24)}z`} />
+        </g>
+      );
+    };
+    // one shield: the field, what is laid on it, its rim
+    const shape = 'M-34-42H34V0Q34 34 0 52-34 34-34 0z';
+    const arms: [string, string, string][] = [
+      ['', 'g2', 'M-34-2L0-30 34-2V13L0-13-34 13z'],
+      ['g1', 'g4', 'M-8-42H8V-10H34V6H8V48L0 52-8 48V6H-34V-10H-8z'],
+      ['g2', '', 'M-34-42H0V52Q-34 34-34 0z'],
+      ['g3', 'g2', 'M-34-42H-14L34 14Q32 24 22 34L-34-24z'],
+      ['g4', '', 'M-34-42H34V-20H-34zM0-10l7 14h15l-12 9 5 15-15-9-15 9 5-15-12-9h15z'],
+      ['g1', 'g2', 'M0-42H34V2H0zM-34 2H0V52Q-34 34-34 2z'],
+    ];
+    const posts = Array.from({ length: 9 }, (_, i) => 60 + i * 185);
+    return [
+      <>
+        <circle className="halo" cx="1250" cy="470" r="170" />
+        <path className="far" d={ground(a)} />
+        <path className="grass far-off" d={`M380 740Q560 600 900 ${base - 14}T1420 740z`} />
+        {towers.map((t, i) => (
+          <g key={i}>
+            <path className={`glass ${['', 'g1', 'g2', '', 'g1', 'g2', ''][i]}`} d={t.cloth} />
+            <path className="near" d={t.flag} />
+            <path className="wall" d={t.wall} />
+            <path className="wall shade" d={t.shade} />
+            <path className="hull" d={t.roof} />
+            <path className="fall" d={t.eave} />
+          </g>
+        ))}
+        {/* the curtain wall, its gate, and the lord's own colours over it */}
+        <path className="wall" d={`M560 ${base + 26}V${base - 78}${'h14v-12h14v12'.repeat(24)}V${base + 26}z`} />
+        <path className="wall door" d={`M864 ${base + 26}v-54a36 40 0 0 1 72 0v54z`} />
+        <path className="glass" d={`M812 ${base - 62}h34v70l-17-14-17 14zM954 ${base - 62}h34v70l-17-14-17 14z`} />
+        <path className="gild" d={disc(829, base - 36, 8) + disc(971, base - 36, 8)} />
+        <path
+          className="wall door"
+          d={
+            windows(r, 900, base - 60, 130, 240, 6) +
+            windows(r, 800, base - 60, 60, 160, 3) +
+            windows(r, 1000, base - 60, 60, 160, 3)
+          }
+        />
+      </>,
+      <>
+        <path className="grass" d={ground(b)} />
+        {tent(420, 762, 0.8, '')}
+        {tent(1330, 768, 0.86, 'g1')}
+        {tent(590, 792, 1.05, 'g1')}
+        {tent(1120, 796, 1.1, '')}
+        {tent(180, 800, 1.1, 'g3')}
+        {tent(1510, 806, 1.15, '')}
+      </>,
+      <>
+        <path className="grass close" d={ground(c)} />
+        {/* lances against the rail, each with its pennon */}
+        <path
+          className="near"
+          d={posts.map(x => `M${x + 88} 900l${x % 2 ? 10 : -10}-246h5l${x % 2 ? -8 : 12} 246z`).join('')}
+        />
+        {posts.map((x, i) => {
+          const [px, s] = [x + 90 + (x % 2 ? 10 : -10), i % 2 ? -1 : 1];
+          return (
+            <path
+              key={x}
+              className={`glass ${['', 'g1', 'g2'][i % 3]}`}
+              d={`M${px} 662q${s * 20}-8 ${s * 38} 2t${s * 34} 6q${s * -30} 14 ${s * -72} 14z`}
+            />
+          );
+        })}
+        <path
+          className="timber"
+          d={`M-20 806H1620v16H-20zM-20 858H1620v16H-20z${posts.map(x => `M${x - 9} 782l9-9 9 9V920h-18z`).join('')}`}
+        />
+        {posts.map((x, i) => {
+          const [field, on, d] = arms[i % arms.length];
+          return (
+            <g key={x} transform={`translate(${x} 832)`}>
+              <path className={`glass ${field}`} d={shape} />
+              <path className={`glass ${on}`} d={d} />
+              <path className="fall" d="M8-42H34V0Q34 34 0 52 10 20 8-42z" />
+              <path className="etch" d={shape} />
+            </g>
+          );
+        })}
+      </>,
+    ];
+  },
   // Steam up, moorings off, and the whole city smells of hot brass.
   skyport: r => {
     const stacks = (y: number, count: number, lo: number, hi: number) =>
@@ -1597,7 +1772,7 @@ const DEPTH = ['far', 'mid', 'near'] as const;
 export const Place = memo(({ id, small }: { id: string; small?: boolean }) => {
   const scene = (SCENES[id] || SCENES.slate)(seeded(id.length * 977 + id.charCodeAt(0)));
   return (
-    <div className={small ? 'scn lk-place' : 'scn scenery'} aria-hidden="true">
+    <div className={small ? 'scn lk-place' : 'scn scenery'} aria-hidden="true" translate="no">
       {scene.map((g, i) => (
         <svg key={DEPTH[i]} className={`sc-${DEPTH[i]}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
           {g}

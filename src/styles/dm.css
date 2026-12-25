@@ -851,7 +851,7 @@ button.dm-pl:hover .dm-nm{color:var(--gold-lt)}
 .dm-choice b{font-family:var(--f-ui);font-size:1.14rem;letter-spacing:0;color:var(--gold-lt)}
 .dm-choice small{font-family:var(--f-ui);font-size:1rem;color:var(--soft);max-width:30ch;line-height:1.35}
 .dm-choice:hover:not(:disabled){border-color:var(--gold-lt);box-shadow:0 0 30px -10px var(--gold),0 22px 40px -24px var(--shadow);transform:translateY(-2px)}
-.dm-choice:disabled{cursor:default;opacity:.55;border-top-color:color-mix(in srgb,var(--faint) 60%,transparent)}
+.dm-choice:disabled{cursor:default;opacity:var(--off,.55);border-top-color:color-mix(in srgb,var(--faint) 60%,transparent)}
 [dir="rtl"] .dm-choice b{letter-spacing:0}
 @media (max-width:560px){ .dm-choices{grid-template-columns:minmax(0,1fr)} .dm-choice{min-height:0;padding:22px 16px} }
 @media (prefers-reduced-motion:reduce){ .dm-choice:hover:not(:disabled){transform:none} }

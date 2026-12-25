@@ -137,6 +137,8 @@ export const ui = observable({
   mutBookOpen: false,
   featCollapsed: new Set<string>(),
   featQ: '',
+  /** Only what can be used, or only what is always on. */
+  featKind: '' as '' | 'use' | 'on',
   // notes
   noteSel: null as number | null,
   noteReading: false,

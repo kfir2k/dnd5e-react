@@ -266,3 +266,63 @@ test('features: By Level takes the cards to their new places, and a group folds'
   await page.locator('.fv-group-head').first().click();
   await expect.poll(async () => (await cards.boundingBox())!.height).toBeGreaterThan(40);
 });
+
+test('features: what can be used apart from what is always on, and a use spent on its card', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('dnd5e-binder-roster-v1')) return;
+    const f = (title: string, over = {}) => ({ title, desc: `${title}.`, fx: [], source: { kind: 'custom' }, ...over });
+    const features = [
+      f('Second Breath', { usesMax: 3, usesUsed: 0, usesPer: 'long', combat: true }),
+      f('Quick Hands', { actionTypes: ['bonus'], combat: true }),
+      ...['Keen Eye', 'Thick Skin', 'Old Friends', 'Sea Legs'].map(t => f(t)),
+    ];
+    const hero = { charName: 'Tovi', classId: 'fighter', level: 5, featuresLocked: true, features };
+    localStorage.setItem('dnd5e-binder-char-t1', JSON.stringify(hero));
+    localStorage.setItem('dnd5e-binder-roster-v1', '{"list":["t1"],"active":"t1","meta":{"t1":{"t":0}}}');
+  });
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto('/');
+  await page.click('#tab-features');
+  const cards = page.locator('#featureList .cf-name');
+  const all = await cards.count();
+  await page.click('#featKinds >> text=To use');
+  await expect(cards.filter({ hasText: 'Second Breath' })).toHaveCount(1);
+  await expect(cards.filter({ hasText: 'Keen Eye' })).toHaveCount(0);
+  const use = await cards.count();
+  const pips = page.locator('.feature-card', { hasText: 'Second Breath' }).locator('.pip');
+  await pips.first().click();
+  await expect(page.locator('#hero .hero-use', { hasText: 'Second Breath' }).locator('.pip.used')).toHaveCount(1);
+  await page.click('#featKinds >> text=Always on');
+  await expect(cards.filter({ hasText: 'Second Breath' })).toHaveCount(0);
+  expect(use + (await cards.count())).toBe(all);
+  // the search leads to a card whatever the page was narrowed to
+  await page.keyboard.press('Control+k');
+  await page.fill('#findQ', 'Second Breath');
+  await page.locator('#findList [role=option]').first().click();
+  await expect(cards.filter({ hasText: 'Second Breath' })).toBeVisible();
+});
+
+test('skills: a reminder on many skills is named once, and its number stands on each line', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('dnd5e-binder-roster-v1')) return;
+    const skills = ['acrobatics', 'arcana', 'history', 'nature', 'religion'];
+    const jack = {
+      title: 'Dabbler',
+      desc: 'A bit of all.',
+      source: { kind: 'custom' },
+      fx: [{ t: 'note', skills, kind: 'flat', n: 1 }],
+    };
+    const hero = { charName: 'Tovi', classId: 'fighter', level: 5, features: [jack] };
+    localStorage.setItem('dnd5e-binder-char-t1', JSON.stringify(hero));
+    localStorage.setItem('dnd5e-binder-roster-v1', '{"list":["t1"],"active":"t1","meta":{"t1":{"t":0}}}');
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await page.click('#tab-skills');
+  await expect(page.locator('.sk-shared')).toContainText('Dabbler');
+  const line = page.locator('.skill-item', { hasText: 'Arcana' });
+  expect((await line.boundingBox())!.height).toBeLessThan(50);
+  await expect(page.locator('.sk-legend')).toHaveCount(0);
+  await page.click('#skLegendBtn');
+  await expect(page.locator('.sk-legend')).toBeVisible();
+});

@@ -893,6 +893,8 @@ const tally = (label: string, have: number, max: number) =>
 // One line per casting class — ability, save DC, attack, and what the class knows or prepares at its level
 // (shown, never enforced). Unlocked, each line's ability and its DC / attack bonuses can be changed.
 const CasterRows = observer(() => {
+  // The sums behind the numbers are asked for, not read every time (the old design shows them always).
+  const [sums, setSums] = useState(CLASSIC);
   const edit = !S.spellsLocked;
   const classes = castingClasses();
   const rows = classes.length
@@ -1001,7 +1003,18 @@ const CasterRows = observer(() => {
             ) : null}
             {ceiling ? <span className="caster-ceiling">{ceiling}</span> : null}
             {arcanum ? <span className="caster-ceiling">{arcanum}</span> : null}
-            {notYet ? null : (
+            {CLASSIC || c !== rows[rows.length - 1] ? null : (
+              <button
+                type="button"
+                className="kb-more caster-sums"
+                id="casterSums"
+                aria-expanded={sums}
+                onClick={() => setSums(!sums)}
+              >
+                {sums ? 'Hide the sums' : 'Where these numbers come from'}
+              </button>
+            )}
+            {notYet || !sums ? null : (
               <div className="caster-why">
                 {[
                   ...spellMathWhy(ab, c.key, num(S.profBonus)),
@@ -1016,7 +1029,7 @@ const CasterRows = observer(() => {
           </div>
         );
       })}
-      {why.length ? (
+      {why.length && sums ? (
         <div className="caster-why caster-slots-why">
           {why.length === 1 ? why[0] : why.map(w => <span key={w}>{w}</span>)}
         </div>
@@ -1107,8 +1120,19 @@ export const SpellsPage = observer(() => {
             <JumpChips />
           </div>
           <ClassFilterChips />
+          {S.spellsLocked || CLASSIC ? null : (
+            <button
+              type="button"
+              className="add-btn"
+              id="spellAddBtn"
+              title="Search the library by name, level or school — or add your own."
+              onClick={() => openSpellPicker()}
+            >
+              + Add spells
+            </button>
+          )}
         </div>
-        {S.spellsLocked ? null : (
+        {S.spellsLocked || !CLASSIC ? null : (
           <div className="add-spells-row">
             <button type="button" className="add-btn" id="spellAddBtn" onClick={() => openSpellPicker()}>
               + Add spells

@@ -239,7 +239,9 @@ body:has(#page-combat.active) {
     gap: 8px 12px;
   }
   & .enc-round {
-    padding: 0 4px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--loose);
     color: var(--title);
     font: 600 1.8rem/1 var(--f-display);
     text-shadow: 0 1px 10px var(--bg);
@@ -338,6 +340,21 @@ body:has(#page-combat.active) {
   }
   & .bsearch:focus-within {
     box-shadow: inset 0 0 0 2px var(--gold);
+  }
+
+  /* no plan yet: its keys stand in this row, quieter than the fight's own */
+  & .bb-top > .pl-do {
+    margin-inline-start: 0;
+  }
+  & .bb-top > .pl-do .bkey {
+    min-height: 44px;
+    border-color: var(--border-lt);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 1.05rem;
+  }
+  & .bb-top > .pl-do .bkey:hover {
+    background: var(--panel2);
   }
 
   /* what is switched on, spelled out */
@@ -671,13 +688,13 @@ body:has(#page-combat.active) {
   }
   & .lane-h {
     display: grid;
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: 48px minmax(0, 1fr);
     grid-template-rows: auto auto;
     align-content: center;
     column-gap: 14px;
     width: 100%;
-    min-height: 80px;
-    padding: 6px 0;
+    min-height: 64px;
+    padding: 4px 0;
     border: 0;
     background: none;
     color: var(--title);
@@ -686,11 +703,13 @@ body:has(#page-combat.active) {
     touch-action: manipulation;
   }
   & .lane-h .stone {
+    width: 48px;
+    height: 48px;
     grid-row: 1 / 3;
     align-self: center;
   }
   & .lane-n {
-    font: 600 1.75rem/1 var(--f-display);
+    font: 600 1.6rem/1 var(--f-display);
   }
   & .lane-s {
     color: color-mix(in oklab, var(--ec-lt), var(--text) 76%);
@@ -1250,6 +1269,25 @@ html:not(.docked) #page-combat {
   #page-combat .bb-under {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* the tab above has already named it: one line, still the place to say it is used */
+  #page-combat .lane-h {
+    grid-template-columns: 32px auto minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-items: center;
+    column-gap: 10px;
+    min-height: 48px;
+  }
+  #page-combat .lane-h .stone {
+    grid-row: 1;
+    width: 32px;
+    height: 32px;
+  }
+  #page-combat .lane-n {
+    font-size: 1.35rem;
+  }
+  #page-combat .lane-s {
+    text-align: end;
+  }
   /* the tabs above are what stays in reach here */
   #page-combat .lane-top,
   #page-combat .bindex {
@@ -1267,7 +1305,11 @@ html:not(.docked) #page-combat {
     flex: none;
   }
   #page-combat .bsearch {
-    flex: 1 1 100%;
+    order: -1;
+    flex: 1 1 140px;
+  }
+  #page-combat .bb-top > .enc-bar {
+    order: -2;
   }
   #page-combat .pl-do {
     flex: 1 1 100%;

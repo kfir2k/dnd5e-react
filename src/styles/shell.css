@@ -1147,7 +1147,7 @@ body::before {
   font-size: 1.6rem;
 }
 /* carved capitals run wider than the blackletter */
-:is([data-theme="rime"], [data-theme="astral"], [data-theme="clockwork"], [data-theme="blossom"], [data-theme="lagoon"], [data-theme="lapis"], [data-theme="clouds"], [data-theme="cathedral"], [data-theme="skyport"]) .hero.bar #charNameHeader {
+:is([data-theme="rime"], [data-theme="astral"], [data-theme="clockwork"], [data-theme="blossom"], [data-theme="lagoon"], [data-theme="lapis"], [data-theme="clouds"], [data-theme="cathedral"], [data-theme="skyport"], [data-theme="vaporwave"], [data-theme="synthwave"], [data-theme="baroque"], [data-theme="borealis"], [data-theme="pixel"], [data-theme="ethereal"]) .hero.bar #charNameHeader {
   font-size: 1.25rem;
 }
 .hero.bar #saveStatus {
