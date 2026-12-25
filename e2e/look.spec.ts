@@ -70,9 +70,9 @@ test('a blow and a spent slot are seen, then gone, and nothing is in the way mea
   await page.fill('.hero-hp-max', '30');
   await page.fill('.hero-hp-now', '30');
   await page.locator('.hero-hp-now').blur();
-  await page.locator('.hp-key.dmg.one').click();
+  await page.getByRole('button', { name: 'Take 1 damage' }).click();
   await expect(page.locator('.fx-blow.hit b')).toHaveText('−1');
-  await page.locator('.hp-key.heal.one').click();
+  await page.getByRole('button', { name: 'Heal 1', exact: true }).click();
   await expect(page.locator('.fx-blow.heal b')).toHaveText('+1');
   await expect(page.locator('.hero-hp-now')).toHaveValue('30');
 

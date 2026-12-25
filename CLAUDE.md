@@ -238,7 +238,7 @@ The hero panel (`Header.tsx`) is the only place for hit points, AC/initiative/sp
 death saves, conditions, slots, limited uses, Quick View and custom stats, on every tab. A page repeats one of them only when
 `useHeroPanel()` says the panel is not open beside it. Its Conditions are one list (`.hero-conds`): the spell being held (`Held`, with the save
 that keeps it), then the conditions, every row full width with its ✕ in one column and its kind in `--c`. The portrait is the health gauge (`--life`). HP changes go through
-`changeHp()` (Undo toast). **Pips: lit = still yours, hollow = spent; one tap changes one.** Keys, read by `e.code` in
+`changeHp()` (Undo toast); `HpSteps` is the row of −10 … +10, under Damage and Heal while docked, first under the bar's chevron otherwise. **Pips: lit = still yours, hollow = spent; one tap changes one.** Keys, read by `e.code` in
 `Tabs.tsx`: 1–9 and 0 tabs, `H` damage pad, `/` or Ctrl+K search; `keyIsTaken()` keeps them off while typing or with a window
 open (a closed window may stay in the document: ask `windowOpen()`). `Finder.tsx` only finds and opens; add a command to
 `commands()`. `ui.spentTurn` (action/bonus/reaction used) only dims cards, and is never saved.

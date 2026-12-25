@@ -52,7 +52,7 @@ const VIEWS = {
   characters: [press('#charsBtn')],
   'level up': [press('#levelUpBtn')],
   search: [p => p.keyboard.press('/')],
-  'damage pad': [press('.hp-key.dmg:not(.one)')],
+  'damage pad': [press('#heroDmg')],
   'a spell': [tab('spells'), press('#page-spells .spell-card')],
   'a question': [press('#settingsBtn'), press('#resetBtn')],
   rest: [press('#longRestBtn, #restBtn')],

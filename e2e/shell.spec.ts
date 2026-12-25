@@ -43,6 +43,35 @@ test('the damage pad: temporary HP go first, the result is shown before, and Und
   await expect(page.locator('.hero-temp')).toHaveText('+5 temp');
 });
 
+test('quick hit points: 1, 5 and 10 either way in one tap, docked and under the bar', async ({ page }) => {
+  await open(page, 1180, 820);
+  await page.locator('.hero-hp-now').blur();
+  const tap = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  for (const [name, now] of [
+    ['Take 10 damage', '10'],
+    ['Take 5 damage', '5'],
+    ['Take 1 damage', '4'],
+    ['Heal 1', '5'],
+    ['Heal 5', '10'],
+    ['Heal 10', '20'],
+  ]) {
+    await tap(name);
+    await expect(hp(page)).toHaveValue(now);
+  }
+  await page.click('#eqToastUndo');
+  await expect(hp(page)).toHaveValue('10');
+  await tap('Heal 10');
+  await tap('Heal 10');
+  await tap('Heal 10');
+  await expect(hp(page)).toHaveValue('30'); // never past the maximum
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.hp-steps')).toBeHidden();
+  await page.click('#heroMore');
+  await tap('Take 5 damage');
+  await expect(hp(page)).toHaveValue('25');
+});
+
 test('the keys: a digit opens a tab, H the damage pad, Ctrl+K the search; none of them while typing', async ({
   page,
 }) => {

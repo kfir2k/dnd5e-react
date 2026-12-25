@@ -136,7 +136,24 @@ export function changeHp(d: number) {
   );
 }
 
-const Vitals = observer(() => (
+/** The usual small changes, one tap each; any other number is typed on the damage pad. */
+const HpSteps = () => (
+  <div className="hp-steps" role="group" aria-label="Quick damage and healing">
+    {[-10, -5, -1, 1, 5, 10].map(d => (
+      <button
+        key={d}
+        type="button"
+        className={`hp-key step ${d < 0 ? 'dmg' : 'heal'}`}
+        onClick={() => changeHp(d)}
+        aria-label={d < 0 ? `Take ${-d} damage` : `Heal ${d}`}
+      >
+        {d < 0 ? `−${-d}` : `+${d}`}
+      </button>
+    ))}
+  </div>
+);
+
+const Vitals = observer(({ steps }: { steps: boolean }) => (
   <section className="hero-hp" aria-label="Hit Points">
     <div className="hero-hp-line">
       <span className="hero-hp-lbl">Hit Points</span>
@@ -166,9 +183,6 @@ const Vitals = observer(() => (
       </div>
     )}
     <div className="hero-hp-keys">
-      <button type="button" className="hp-key dmg one" onClick={() => changeHp(-1)} aria-label="Take 1 damage">
-        −1
-      </button>
       <button
         type="button"
         className="hp-key dmg"
@@ -189,10 +203,8 @@ const Vitals = observer(() => (
       >
         Heal
       </button>
-      <button type="button" className="hp-key heal one" onClick={() => changeHp(1)} aria-label="Heal 1">
-        +1
-      </button>
     </div>
+    {steps ? <HpSteps /> : null}
   </section>
 ));
 
@@ -479,7 +491,7 @@ export const Header = observer(() => {
             </button>
           ) : null}
         </div>
-        <Vitals />
+        <Vitals steps={docked && !slim} />
         <Stats />
         {!docked && down ? (
           <section className="hero-sec hero-death hero-bar-death" aria-label="Death Saves">
@@ -520,6 +532,7 @@ export const Header = observer(() => {
               </button>
             </div>
             <div className="hero-drop" inert={!open}>
+              <HpSteps />
               {open ? <More /> : null}
               <Actions />
               <Tools />

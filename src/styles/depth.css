@@ -67,7 +67,7 @@
   box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.3);
 }
 .hero-act:not(.lit),
-.hp-key.one,
+.hp-key.step,
 .rail-find {
   box-shadow: var(--crown);
 }

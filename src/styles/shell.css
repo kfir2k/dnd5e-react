@@ -546,8 +546,20 @@ body::before {
 }
 .hero-hp-keys {
   display: grid;
-  grid-template-columns: 42px 1fr 1fr 42px;
+  grid-template-columns: 1fr 1fr;
   gap: 6px;
+}
+/* −10 −5 −1 under Damage, +1 +5 +10 under Heal */
+.hp-steps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+.hero-drop > .hp-steps {
+  flex: none;
+  margin: 0;
+  padding: 12px 16px 4px;
 }
 .hp-key {
   height: 48px;
@@ -567,13 +579,14 @@ body::before {
   background: var(--key-cure);
   color: #f0fff2;
 }
-.hp-key.one {
+.hp-key.step {
+  height: 40px;
   background: var(--panel2);
 }
-.hp-key.dmg.one {
+.hp-key.dmg.step {
   color: var(--red-lt);
 }
-.hp-key.heal.one {
+.hp-key.heal.step {
   color: var(--green-lt);
 }
 .hp-key:hover {
@@ -1040,6 +1053,9 @@ body::before {
   .hp-key {
     height: 44px;
   }
+  .hp-key.step {
+    height: 36px;
+  }
   .hero-act {
     flex-direction: row;
     gap: 6px;
@@ -1104,9 +1120,6 @@ body::before {
 }
 .hero.slim .hp-key {
   font-size: 0.95rem;
-}
-.hero.slim .hp-key.one {
-  display: none;
 }
 .hero.slim .hero-acts {
   margin-top: auto;
@@ -1174,8 +1187,9 @@ body::before {
 .hero.bar .hp-key {
   padding: 0 14px;
 }
-.hero.bar .hp-key.one {
-  display: none;
+.hero.bar .hp-key.step {
+  height: 44px;
+  padding: 0;
 }
 .hero.bar .chud-nums .chud-in {
   font-size: 2rem;
