@@ -227,11 +227,13 @@ const Lane = observer(({ id, list, searching, children, foot }: LaneProps) => {
       {searching ? null : (
         <div className="moves" role="group" aria-label="Anyone can">
           <span>Anyone can</span>
-          {MOVES[id].map(m => (
-            <button key={m} type="button" onClick={e => draw(MOVE + m, id, e.currentTarget)}>
-              {m}
-            </button>
-          ))}
+          <div>
+            {MOVES[id].map(m => (
+              <button key={m} type="button" onClick={e => draw(MOVE + m, id, e.currentTarget)}>
+                {m}
+              </button>
+            ))}
+          </div>
         </div>
       )}
       {foot}

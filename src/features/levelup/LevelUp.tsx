@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react-lite';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { KindBadges } from '../../components/badges';
 import { gi, replay, useEscape } from '../../components/common';
@@ -84,9 +84,9 @@ import {
   forgetSpell,
   giftPlan,
   hpFromCon,
-  hpFromFeatures,
   hpGain,
   hpRollValue,
+  hpSources,
   learnSpell,
   maxHpNow,
   openLevelUp,
@@ -104,12 +104,25 @@ export function levelUpHpLineView() {
   const roll = hpRollValue();
   const gain = hpGain();
   const older = hpFromCon();
+  const features = hpSources();
+  const more = features.reduce((n, x) => n + x.n, 0);
+  const die = `d${hd} ${roll} ${fmt(conMod)} CON`;
   return (
     <>
-      {`d${hd} ${roll} ${fmt(conMod)} CON = `}
-      <b>{`+${gain} HP`}</b>
+      {/* Each piece on its own, so a translated name can't pull the sum around it out of order. */}
+      {features.length ? <bdi>{die}</bdi> : `${die} = `}
+      {features.map(x => (
+        <Fragment key={x.name}>
+          {' '}
+          <bdi className="asc-hpf">
+            <span>{fmt(x.n)}</span> <span>{x.name}</span>
+          </bdi>
+        </Fragment>
+      ))}
+      {features.length ? ' = ' : null}
+      <b>{`+${gain + more} HP`}</b>
       {older ? <span className="asc-con">{` ${fmt(older)} HP: your new CON on the levels before`}</span> : null}
-      {`   (max HP ${maxHpNow()} → ${maxHpNow() + gain + older + hpFromFeatures()})`}
+      {`   (max HP ${maxHpNow()} → ${maxHpNow() + gain + older + more})`}
     </>
   );
 }

@@ -1,0 +1,246 @@
+/* How far things stand from the page, the same in every theme. Loads after the pages and the shell.
+   Four heights, and nothing invents its own:
+   - sunk     a field you type in: a shadow falls into it (--sunk)
+   - ground   the drawn place
+   - panel    lies on the place: the theme's own edge, a line of light along its top, a soft shadow (--crown, --rise)
+   - card     lies on a panel: a smaller shadow, and it comes up to the finger (--rise-s)
+   The rail and the hero stand in front of the page and throw their shadow on it (--front).
+   Combat's lanes are cut out more sharply than this (--stand, battle.css). */
+[data-theme] {
+  --crown: inset 0 1px 0 color-mix(in srgb, var(--hi) 9%, transparent);
+  --rise: 0 1px 2px color-mix(in srgb, var(--shadow) 45%, transparent), 0 16px 30px -20px var(--shadow);
+  --rise-s: 0 1px 2px color-mix(in srgb, var(--shadow) 34%, transparent), 0 6px 12px -8px color-mix(in srgb, var(--shadow) 80%, transparent);
+  --sunk: inset 0 1px 3px color-mix(in srgb, var(--shadow) 42%, transparent);
+  --front: 0 0 26px -4px color-mix(in srgb, var(--shadow) 62%, transparent);
+}
+[data-tone='light'] {
+  --crown: inset 0 1px 0 rgb(255 255 255 / 0.8);
+}
+
+:is(#page-build, #page-overview, #page-skills, #page-spells, #page-inventory, #page-features, #page-character, #page-notes, #page-bestiary) {
+  & :is(.panel, .bCard, .ledger-head, .spell-level, .money-hud, .nb-rail, .nb-page, .bs-bar) {
+    border-radius: var(--panel-r);
+    box-shadow: var(--panel-edge), var(--crown), var(--rise);
+  }
+  /* what was a panel in all but name wears what the theme puts on one */
+  & :is(.ledger-head, .spell-level, .money-hud, .nb-rail, .nb-page, .bs-bar, .cp-scroll) {
+    background: var(--rivets), var(--panel-fill);
+  }
+  & :is(.spell-card, .eq-card, .feature-card, .bs-card) {
+    box-shadow: var(--crown), var(--rise-s);
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.18s ease, translate 0.18s ease;
+  }
+  & .bs-none {
+    border-radius: var(--panel-r);
+    background: var(--panel-fill);
+  }
+  & :where(input[type='text'], input[type='search'], input[type='number'], textarea, select):where(
+      :not(.ov-fld *, .fld-paper *, .ledger-row *, .coin-hud *, .nb-page *, .nb-list *, .bs-sheet *, .add-btn)
+    ) {
+    box-shadow: var(--sunk);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(#page-spells, #page-inventory, #page-bestiary) :is(.spell-card, .eq-card, .bs-card):hover {
+    translate: 0 -2px;
+    box-shadow: var(--crown), var(--rise);
+  }
+}
+/* On the wide page this drawing lay under a button: it goes to the first panel with room for it. */
+#page-skills > .panel.tm-idle:first-child {
+  background: var(--rivets), var(--panel-fill);
+}
+
+/* ---------- keys: a filled one is a thing to press ---------- */
+:is(
+    .hp-key,
+    .hero-act.lit,
+    .hero-go,
+    .ck-tbtn-accent,
+    .bs-add,
+    .eq-newbtn,
+    .lock-toggle:not(.locked)
+  ):not(#x) {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.26), inset 0 -2px 0 rgb(0 0 0 / 0.16), 0 3px 8px -4px var(--shadow);
+}
+:is(.hp-key, .hero-act, .hero-go, .ck-tbtn, .add-btn, .lock-toggle):not(#x):active {
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.3);
+}
+.hero-act:not(.lit),
+.hp-key.one,
+.rail-find {
+  box-shadow: var(--crown);
+}
+
+/* ---------- the frame ---------- */
+.rail,
+.hero.docked,
+.hero.bar {
+  box-shadow: var(--front);
+}
+/* the list of what can run out goes in under the last row of keys */
+.hero.docked .hero-acts {
+  position: relative;
+  box-shadow: 0 -12px 16px -12px var(--shadow);
+}
+
+/* ---------- what is only hinted at must still be readable ---------- */
+:where(body) ::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+
+/* ---------- folding heads: one arrow, big enough to see; up while open, so it needs no mirror ---------- */
+#invEqPanel h2::after,
+#page-combat .ck-collapsible h2::after,
+.fv-group-chev {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-inline: 8px 6px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  font-size: 0;
+  translate: 0 3px;
+  transform: rotate(-135deg);
+  transition: transform 0.2s ease, translate 0.2s ease;
+}
+#invEqPanel.closed h2::after,
+#page-combat .ck-collapsible:not(.open) h2::after,
+.fv-group.collapsed .fv-group-chev {
+  translate: 0 -3px;
+  transform: rotate(45deg);
+}
+
+/* ---------- windows: the nearest thing of all, in the theme's own shape ---------- */
+.modal:not(.dm-sheet) {
+  border-radius: var(--panel-r);
+  box-shadow: var(--crown), 0 0 0 1px color-mix(in srgb, var(--shadow) 60%, transparent), 0 30px 80px -20px var(--shadow);
+}
+/* None may be taller than the screen, or its title and its last row are out of reach. One that scrolls a list of
+   its own says so itself. */
+:where(.modal:not(.dm-sheet)) {
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* the way out: the same key in the same corner */
+.modal:not(.dm-sheet) .close-x {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--r);
+  color: var(--muted);
+}
+.modal:not(.dm-sheet, .bs-modal, .prof-modal, .spell-modal) .close-x {
+  margin-block: -6px;
+  margin-inline: 8px -8px;
+}
+.modal:not(.dm-sheet) .close-x:hover {
+  background: color-mix(in srgb, var(--hi) 9%, transparent);
+  color: var(--gold-lt);
+}
+/* a drawer stands against the edge of the screen: only the side that comes in has corners */
+.eq-drawer {
+  border-radius: 0;
+}
+@media (max-width: 700px) {
+  .eq-drawer {
+    border-radius: 22px 22px 0 0;
+  }
+}
+.modal:not(.dm-sheet, .bs-modal),
+.eq-drawer {
+  & :where(input[type='text'], input[type='search'], input[type='number'], textarea, select):where(:not(.ss-cell *)) {
+    box-shadow: var(--sunk);
+  }
+}
+
+/* writing a spell: on the page its lines hang under the name, past the dot; here they start where the title does */
+.spell-edit-modal .spell-entry {
+  & :is(.tag-picker, .dmg-type-picker, .dmg-edit, .spell-stats, .spell-resolve, .spell-damage, .spell-desc) {
+    margin-inline-start: 0;
+  }
+  & :is(.spell-pills, .spell-detail) {
+    padding-inline-start: 0;
+  }
+  & .spell-desc {
+    width: 100%;
+  }
+}
+@media (max-width: 700px) {
+  .modal .spell-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .modal .ss-cell:nth-child(2n) {
+    border-inline-end: 0;
+  }
+  .modal .ss-cell:nth-child(-n + 2) {
+    border-block-end: 1px solid var(--line);
+  }
+}
+.modal .fp-head h2 {
+  margin: 0;
+}
+/* What a window stands before is the page itself, further off: the theme's own ground, not black on every one.
+   The drawn card has the same (.dc-veil). */
+.modal-bg,
+.pad-bg {
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
+}
+.eq-backdrop {
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+}
+.spell-edit-modal .spell-entry {
+  & :is(.tag-picker, .dmg-type-picker, .dmg-edit, .spell-stats, .spell-resolve, .spell-damage, .spell-desc, .spell-own-edit) {
+    margin-block: 12px 0;
+  }
+  & :is(.tag-picker, .dmg-type-picker) {
+    gap: 8px;
+  }
+}
+.sp-picker .fp-filters {
+  gap: 8px;
+}
+@media (max-width: 700px) {
+  .sp-picker-top {
+    flex-wrap: wrap;
+  }
+  .sp-picker-top .fp-search {
+    flex: 1 1 100%;
+    margin: 0;
+  }
+  .sp-picker-top .add-as {
+    flex: 1;
+    margin-bottom: 8px;
+  }
+  .sp-picker-top .add-as select {
+    flex: 1;
+    max-width: none;
+  }
+  /* All, Cantrips and nine levels: two full rows */
+  .sp-picker .sp-levels {
+    display: grid;
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+    gap: 8px 0;
+  }
+  .sp-picker .sp-levels > * {
+    grid-column: span 4;
+    margin-inline: 3px;
+    justify-content: center;
+    padding-inline: 0;
+    text-align: center;
+  }
+  .sp-picker .sp-levels > :nth-child(2) {
+    grid-column: span 8;
+  }
+  .sp-picker .sp-levels > .sp-school {
+    grid-column: 1 / -1;
+    padding-inline: 10px;
+    text-align: start;
+  }
+}

@@ -6,26 +6,21 @@ import { longRest, shortRest } from '../components/ambience';
 import { gi, LineIcon, useEscape } from '../components/common';
 import { BindInput } from '../components/fields';
 import { CLASS_ICON, CLASSES } from '../data/classes-races';
+import { RINGS } from '../features/combat/board/face';
 import { applyHpDelta, DeathDots, HpBar, HudFormula, HudMod, maxHp } from '../features/combat/CombatHud';
 import { nextTurn, undoTurn } from '../features/combat/encounter';
-import {
-  ConcentrationChip,
-  CustomStats,
-  hasCustomStats,
-  QuickView,
-  StatesList,
-  TempAbilities,
-} from '../features/combat/extras';
+import { CustomStats, hasCustomStats, QuickView, StatesList, TempAbilities } from '../features/combat/extras';
 import { openLevelUp } from '../features/levelup/LevelUp';
 import { SlotTracker } from '../features/spells/SpellsPage';
 import { classArtSrc } from '../rules/build';
 import { usesUnlimited } from '../rules/effects';
 import { inForm } from '../rules/forms';
 import { calc, speedNow } from '../rules/hud';
+import { saveTotal } from '../rules/tempMods';
 import { S } from '../store/state';
 import { eqToast, ui } from '../store/ui';
 import type { Feature } from '../types';
-import { asset, num } from '../util';
+import { asset, fmt, num } from '../util';
 import { useDocked } from './layout';
 import { ICON, Tools } from './tools';
 
@@ -301,6 +296,36 @@ const Turn = observer(() => {
   );
 });
 
+/** The spell being concentrated on, and the save that keeps it, with this hero's own bonus. */
+const Held = observer(() => (
+  <div className="hero-held">
+    <span className="hero-held-seal" aria-hidden="true">
+      <LineIcon d={RINGS} size={20} />
+    </span>
+    <span className="hero-held-what">
+      <small>Concentrating</small>
+      <b>{S.concentration?.name}</b>
+    </span>
+    <button
+      type="button"
+      className="hero-x"
+      onClick={() => {
+        S.concentration = null;
+      }}
+      title="Drop concentration"
+      aria-label="Drop concentration"
+    >
+      ✕
+    </button>
+    <p>
+      <span className="hero-held-save">
+        <span>Constitution save</span> <b>{fmt(saveTotal('con'))}</b>
+      </span>
+      <span>When hurt: DC 10, or half the damage if higher</span>
+    </p>
+  </div>
+));
+
 const More = observer(({ docked = false }: { docked?: boolean }) => {
   const down = maxHp() > 0 && num(S.hpCurrent) <= 0;
   const uses = S.features.filter(f => f.combat && num(f.usesMax) > 0 && !usesUnlimited(f) && (f.title || '').trim());
@@ -330,11 +355,7 @@ const More = observer(({ docked = false }: { docked?: boolean }) => {
           </button>
         </div>
         <div className="hero-conds">
-          {S.concentration ? (
-            <span className="ck-conc ck-conc-chip">
-              <ConcentrationChip />
-            </span>
-          ) : null}
+          {S.concentration ? <Held /> : null}
           <StatesList />
           <TempAbilities />
         </div>

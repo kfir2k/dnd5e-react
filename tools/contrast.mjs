@@ -220,7 +220,11 @@ let left = 0;
 const queue = [...themes];
 await Promise.all(
   Array.from({ length: 3 }, async () => {
-    while (queue.length) left += await check(queue.shift());
+    while (queue.length) {
+      // Not `left += await …`: that reads `left` before waiting, and what the others found meanwhile is lost.
+      const missed = await check(queue.shift());
+      left += missed;
+    }
   }),
 );
 await browser.close();

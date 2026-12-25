@@ -424,7 +424,6 @@ export const OverviewPage = observer(() => {
   return (
     <>
       <Identity />
-      {/* One table: each save sits directly under the ability it belongs to. */}
       <div className="panel ov-abilities">
         <h2>Ability Scores</h2>
         <div className="abilities" id="abilityCards">
@@ -433,6 +432,7 @@ export const OverviewPage = observer(() => {
           ))}
         </div>
         <h3 className="ov-sub">Saving Throws</h3>
+        <p className="ov-hint">Add this to a d20 when you resist something. Tap one to change its proficiency.</p>
         <div className="save-list-mini" id="ovSaves">
           <SaveTiles />
         </div>

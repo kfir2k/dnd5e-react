@@ -480,7 +480,7 @@ export const StatesList = observer(() => (
             </span>
           ) : (
             <button className="ck-cond-adddur" onClick={e => setDuration(e, s, 3)} title="Track a round countdown">
-              +dur
+              {pick('+ Rounds', '+dur')}
             </button>
           );
         return (

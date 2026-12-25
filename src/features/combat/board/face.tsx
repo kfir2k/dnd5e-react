@@ -42,7 +42,7 @@ const SCHOOL: Record<string, string> = {
 };
 const STAR = 'M12 3.500l2.300 6.200 6.200 2.300-6.200 2.300-2.300 6.200-2.300-6.200L3.500 12l6.200-2.300z';
 const QUILL = 'M5 19c2-7 6-12 14-14-1 8-5 12-11 12M5 19l6-7M5 21v-2';
-const RINGS = 'M12 20a8 8 0 100-16 8 8 0 000 16zM12 15.500a3.500 3.500 0 100-7 3.500 3.500 0 000 7z';
+export const RINGS = 'M12 20a8 8 0 100-16 8 8 0 000 16zM12 15.500a3.500 3.500 0 100-7 3.500 3.500 0 000 7z';
 export const MOVE_ICON = 'M4 12h12M11 6l6 6-6 6M20 5v14';
 
 /** "1d6+4 piercing +1d6 cold" → the dice you roll, and the rest. */

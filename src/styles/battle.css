@@ -1018,13 +1018,15 @@ body:has(#page-combat.active) {
     color: var(--muted);
     font-size: 1rem;
   }
-  & :is(.moves, .btools, .bchips) {
+  & :is(.moves > div, .btools, .bchips) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 2px 0;
   }
   & .moves {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     margin-top: 12px;
     padding-top: 6px;
     border-top: 1px solid var(--line);
@@ -1033,6 +1035,7 @@ body:has(#page-combat.active) {
     margin-inline-end: 6px;
     color: var(--muted);
     font-size: 0.95rem;
+    line-height: 40px;
   }
   & .btools {
     margin-top: 2px;

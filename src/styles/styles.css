@@ -1748,7 +1748,7 @@ button.doll-armtxt{font:inherit;color:inherit;background:none;border:none;paddin
 }
 .ck-cond-dur button:hover{border-color:var(--gold);color:var(--gold-lt)}
 .ck-cond-dur b{color:var(--text);min-width:1ch;text-align:center}
-.ck-cond-adddur{background:transparent;border:1px solid var(--border-lt);border-radius:999px;color:var(--muted);cursor:pointer;font-size:.8rem;padding:1px 8px}
+.ck-cond-adddur{background:transparent;border:1px solid var(--border-lt);border-radius:999px;color:var(--text);cursor:pointer;font-size:.8rem;padding:1px 8px}
 .ck-cond-adddur:hover{color:var(--gold-lt);border-color:var(--gold-dim)}
 .ck-cond-del{background:transparent;border:none;color:var(--faint);cursor:pointer;font-size:.85rem;padding:0 2px;margin-inline-start:2px}
 .ck-cond-del:hover{color:var(--red)}
@@ -4862,7 +4862,7 @@ input[type=text]:focus-visible,input[type=number]:focus-visible,textarea:focus-v
 .icon-btn:active{transform:translateY(1px)}
 /* Honour the OS "reduce motion" setting everywhere, not just in the handful of blocks above. */
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
 }
 /* Touch: the smallest round controls (ability ± steppers, resource pips, death-save dots) keep
    their compact look but gain an invisible ~34px hit area on coarse pointers. */
@@ -5849,3 +5849,5 @@ button.ck-state.tg .tg-sum{display:block;font-size:.66rem;opacity:.85;line-heigh
 .sp-school{margin-inline-start:auto;background:var(--panel2);border:1px solid var(--border-lt);border-radius:999px;color:var(--muted);padding:4px 10px}
 .sp-row .sp-badge{flex:0 0 auto;width:1.5em;text-align:center}
 .sp-row.beyond .fp-name{color:var(--muted)}
+/* what a feature adds to the hit points of a level, by name */
+.asc-hpf{white-space:nowrap;color:var(--gold-lt)}

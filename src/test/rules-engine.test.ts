@@ -2,7 +2,16 @@
 import { configure, runInAction } from 'mobx';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { FEATURE_LIB } from '../data/libraries';
-import { ascSeal, conModAfter, hpFromCon, hpGain, openLevelUp } from '../features/levelup/ascension';
+import {
+  ascSeal,
+  conModAfter,
+  hpFromCon,
+  hpFromFeatures,
+  hpGain,
+  maxHpNow,
+  openLevelUp,
+  setAscClass,
+} from '../features/levelup/ascension';
 import { cycleSkill } from '../features/skills/SkillsPage';
 import { computedBaseAC } from '../rules/attacks';
 import { applyBuild, bovClaim, editAsi } from '../rules/build';
@@ -15,7 +24,7 @@ import { spellDmgAt, spellDmgNow, spellFromIndex } from '../rules/spells';
 import { saveTotal, skillTotal } from '../rules/tempMods';
 import { migrateAll, startDerived } from '../store/migrate';
 import { defaultState, replaceState, S } from '../store/state';
-import type { Character, Effect, LibEntry, Spell } from '../types';
+import type { Character, Effect, Feature, LibEntry, Spell } from '../types';
 
 configure({ enforceActions: 'never' });
 beforeAll(() => startDerived());
@@ -180,6 +189,55 @@ describe('hit points when leveling up', () => {
     ascSeal();
     expect(fxStat('hpmax')).toBe(10);
     expect(S.hpCurrent).toBe(44 + 6 + con + 2);
+  });
+  // The hero's max HP on show, before and after one level of `cls`, and what Level Up said it would add.
+  const rise = (cls = S.classId) => {
+    openLevelUp();
+    setAscClass(cls);
+    const was = maxHpNow();
+    const said = hpGain() + hpFromFeatures();
+    const now = S.hpCurrent;
+    ascSeal();
+    expect(maxHpNow() - was).toBe(said);
+    expect(S.hpCurrent - now).toBe(said);
+    return said - hpGain();
+  };
+  const sorcerer = { classId: 'sorcerer', subclass: 'Draconic Bloodline', level: 5, hpMax: 48, hpCurrent: 48 };
+  it('Draconic Resilience is worth 1 HP a sorcerer level, whatever its card looks like', () => {
+    build(sorcerer);
+    expect(rise()).toBe(1);
+    // No effect on the card (an old one, or the player's own words), and one written down as a plain number.
+    for (const fx of [[], [{ t: 'stat', stat: 'hpmax', n: 5 }]]) {
+      build(sorcerer);
+      S.features.find(f => f.title === 'Draconic Resilience')!.fx = fx as Effect[];
+      expect(rise()).toBe(1);
+      expect(rise()).toBe(1);
+    }
+    // No card at all.
+    build({ ...sorcerer, autoGrant: false });
+    expect(S.features.some(f => f.title === 'Draconic Resilience')).toBe(false);
+    expect(rise()).toBe(1);
+    // Another bloodline gets nothing.
+    build({ ...sorcerer, subclass: 'Wild Magic' });
+    expect(rise()).toBe(0);
+  });
+  it('only levels of the feature’s own class count, and a feat counts for every class', () => {
+    const both = { ...sorcerer, level: 7, multiclass: [{ classId: 'fighter', level: 2, subclass: '' }] };
+    for (const autoGrant of [true, false]) {
+      build({ ...both, autoGrant });
+      expect(rise('fighter')).toBe(0);
+      build({ ...both, autoGrant });
+      expect(rise('sorcerer')).toBe(1);
+    }
+    build(both);
+    S.features.push({ title: 'Tough', desc: 'mine', fx: [], source: { kind: 'feat' } } as unknown as Feature);
+    expect(rise('fighter')).toBe(2);
+  });
+  it('a hill dwarf’s toughness counts with and without its card', () => {
+    for (const autoGrant of [true, false]) {
+      build({ classId: 'fighter', level: 3, hpMax: 30, hpCurrent: 30, raceId: 'dwarf', subraceId: 'hill', autoGrant });
+      expect(rise()).toBe(1);
+    }
   });
 });
 

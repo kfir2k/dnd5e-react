@@ -1,5 +1,6 @@
 import { observable, runInAction, toJS } from 'mobx';
 import { ABILITIES, asiLevels, CLASSES, SUBCLASS_TYPE_LABEL } from '../../data/classes-races';
+import { FEATURE_LIB, RACE_LIB } from '../../data/libraries';
 import { SPELL_DB } from '../../data/spells';
 import { computedBaseAC } from '../../rules/attacks';
 import {
@@ -27,6 +28,7 @@ import {
   charClasses,
   classDef,
   classesAfterLevel,
+  classIdByName,
   classLevel,
   className,
   featureClassId,
@@ -37,13 +39,14 @@ import {
 import { spellDCAtk } from '../../rules/cockpit';
 import { allFx, fxStat, fxVal, openChoices, score } from '../../rules/effects';
 import { grantedPlan, optionalPlan, poolCapAt, poolChosenCount } from '../../rules/grants';
+import { cardRow } from '../../rules/library';
 import { cardsAsking } from '../../rules/picks';
 import { ordinalLevel } from '../../rules/spells';
 import { saveTotal } from '../../rules/tempMods';
 import { ROSTER, resetView, showTab } from '../../store/roster';
 import { replaceState, S } from '../../store/state';
 import { ui } from '../../store/ui';
-import type { Character, Feature } from '../../types';
+import type { Character, Feature, LibEntry } from '../../types';
 import { mod, num } from '../../util';
 import { spellFromIndex } from '../spells/SpellsPage';
 
@@ -244,17 +247,46 @@ export const conModAfter = () => mod(score('con') + asiUp('con'));
 export function hpFromCon() {
   return (conModAfter() - mod(ASC.before?.ab.con ?? score('con'))) * num(S.level);
 }
-/** What features worth HP per level add for this one (Tough +2, Dwarven Toughness +1, Draconic Resilience +1). */
-export function hpFromFeatures() {
+/** Library rows worth hit points at every level: Draconic Resilience, Tough, Dwarven Toughness. */
+const hpEach = (e: LibEntry) => e.fx?.find(x => x.t === 'stat' && x.stat === 'hpmax' && /LVL/.test(String(x.n)));
+const bareName = (n: string) =>
+  n
+    .replace(/\s*\([^)]*\)\s*$/, '')
+    .trim()
+    .toLowerCase();
+/** What each feature worth HP per level adds for this one. A card that carries the effect counts it by itself; where it
+ *  doesn't (an older card, one the player wrote, none at all) the sheet's maximum is a number somebody typed, so this
+ *  level's share has to go into that number: `typed`. */
+export function hpSources(): { name: string; n: number; typed: boolean }[] {
   const cls = ascCls();
-  return allFx()
-    .filter(x => x.t === 'stat' && x.stat === 'hpmax')
-    .reduce((n, x) => {
-      const f = S.features.find(y => y.title === x.src);
-      const grows = !f || !featureClassId(f) || featureClassId(f) === cls;
-      return grows ? n + fxVal({ ...x, lvl: num(x.lvl) + 1 }) - fxVal(x) : n;
-    }, 0);
+  const L = ascClassLevel(cls);
+  const out: { name: string; n: number; typed: boolean }[] = [];
+  for (const x of allFx().filter(e => e.t === 'stat' && e.stat === 'hpmax')) {
+    const own = featureClassId(S.features.find(y => y.title === x.src));
+    const n = own && own !== cls ? 0 : fxVal({ ...x, lvl: num(x.lvl) + 1 }) - fxVal(x);
+    if (n) out.push({ name: x.src, n, typed: false });
+  }
+  const counted = new Set(out.map(x => bareName(x.name)));
+  const missing = (row: LibEntry, card?: Feature) => {
+    const name = bareName(row.n);
+    const own = classIdByName(row.g);
+    if (counted.has(name) || (own && own !== cls)) return;
+    counted.add(name);
+    const to = own ? L : num(S.level) + 1;
+    const at = (lvl: number) => (lvl > 0 ? fxVal({ ...hpEach(row)!, lvl }) : 0);
+    // A sheet that fills in its own features gets the missing card with its effect as the level is sealed.
+    const comes = !card && !!S.autoGrant;
+    out.push({ name: card?.title || row.n, n: at(to) - (comes ? 0 : at(to - 1)), typed: !comes });
+  };
+  const rows = [...FEATURE_LIB, ...RACE_LIB].filter(hpEach);
+  for (const f of S.features) {
+    const row = cardRow(f) || rows.find(r => bareName(r.n) === bareName(f.title || ''));
+    if (row && hpEach(row)) missing(row, f);
+  }
+  for (const p of grantedPlan(num(S.level) + 1, cls, ASC.sub)) if (hpEach(p.ent)) missing(p.ent);
+  return out;
 }
+export const hpFromFeatures = () => hpSources().reduce((n, x) => n + x.n, 0);
 export const maxHpNow = () => num(S.hpMax) + fxStat('hpmax');
 /** HP this level gives: the die (or its average) + CON, never less than 1. */
 export function hpGain() {
@@ -276,8 +308,9 @@ export function ascCancel() {
 }
 export function ascSeal() {
   if (!canAscend() || ASC.sealed) return;
-  const gain = hpGain() + hpFromCon();
-  const fromFeatures = hpFromFeatures();
+  const features = hpSources();
+  const gain = hpGain() + hpFromCon() + features.reduce((n, x) => n + (x.typed ? x.n : 0), 0);
+  const fromFeatures = features.reduce((n, x) => n + (x.typed ? 0 : x.n), 0);
   const cls = ascCls();
   gainClassLevel(cls);
   // A subclass chosen for a class joined just now (Cleric, Sorcerer, Warlock pick at 1st level).

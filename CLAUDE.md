@@ -55,7 +55,7 @@ Node 22+ is required.
 | `src/app/` | The shell: `layout.ts` (which shape), `Tabs`, `Header` (the hero panel), `Keypad` (damage pad), `Finder` (search), `tools.tsx`, `App`; `look.ts` (which design, which theme), `themes.ts`, `LookWindow` (Appearance), `design.tsx` (the new design as one module). |
 | `src/classic/` | The old design as one module: its shell, Combat and Overview. |
 | `src/i18n/` | Language switch, the Hebrew overlay engine, `he/` dictionaries. |
-| `src/styles/` | New design: `themes.css` (every colour token, one block per theme) + `styles.css` + `immersive.css` + `redesign.css` (the ten pages and their windows) + `battle.css` (Combat) + `shell.css` (everything around a page) + `scenery.css` (the paint of the drawn places) + `spectacle.css` (movement, character select) + `dm.css`, `print.css`, loaded in that order. `classic/`: the old design's own copies. `look.css`: the Appearance window, in both. |
+| `src/styles/` | New design: `themes.css` (every colour token, one block per theme) + `styles.css` + `immersive.css` + `redesign.css` (the ten pages and their windows) + `battle.css` (Combat) + `shell.css` (everything around a page) + `scenery.css` (the paint of the drawn places) + `spectacle.css` (movement, character select) + `depth.css` (how far things stand from the page, windows) + `dm.css`, `print.css`, loaded in that order. `classic/`: the old design's own copies. `look.css`: the Appearance window, in both. |
 | `public/` | Art and icons, served as is. |
 
 ## Verifying game data against dnd5e.wikidot.com
@@ -236,7 +236,8 @@ Caps (`MUT_BREW`, Mutagencraft's `pickCap`) are shown, never enforced.
 
 The hero panel (`Header.tsx`) is the only place for hit points, AC/initiative/speed/passive (tap one for its breakdown),
 death saves, conditions, slots, limited uses, Quick View and custom stats, on every tab. A page repeats one of them only when
-`useHeroPanel()` says the panel is not open beside it. The portrait is the health gauge (`--life`). HP changes go through
+`useHeroPanel()` says the panel is not open beside it. Its Conditions are one list (`.hero-conds`): the spell being held (`Held`, with the save
+that keeps it), then the conditions, every row full width with its ✕ in one column and its kind in `--c`. The portrait is the health gauge (`--life`). HP changes go through
 `changeHp()` (Undo toast). **Pips: lit = still yours, hollow = spent; one tap changes one.** Keys, read by `e.code` in
 `Tabs.tsx`: 1–9 and 0 tabs, `H` damage pad, `/` or Ctrl+K search; `keyIsTaken()` keeps them off while typing or with a window
 open (a closed window may stay in the document: ask `windowOpen()`). `Finder.tsx` only finds and opens; add a command to
@@ -285,10 +286,15 @@ else; sentence case, nothing under 13px. The rules for pages are at the top of `
 40px controls, frameless 16px panels, ruled cells instead of boxes in boxes, colour only where it means something. **A page
 asks how wide it is itself (`@container page`), never `@media` width**: the same tablet gives it very different room docked and
 upright. An ability is always shown by its seal (its glyph on a round ground of its colour; `--seal`, `--seal-d` in `redesign.css`), on Overview and Skills alike.
-On Overview each save sits under its own ability, so
-`.save-name` is hidden from sight only while the columns line up (above 680px). Spells is a sticky rail beside the book
+A save on Overview is a key of its own that reads like
+a trained skill (seal, number, name), lit in its ability's colour only when proficient. Spells is a sticky rail beside the book
 from 900px. A tab's lock is `EditSwitch` (`components/common.tsx`: Edit / Done). The feature filter is `ui.featQ` and overrides
 collapsed groups. `coinsInGold()` (`rules/build.ts`) is the purse in gp.
+
+**Depth** (new design, `styles/depth.css`, last word on it): four heights, the same in every theme: a field is `--sunk`, a panel has the theme's `--panel-r` and `--panel-edge` with
+`--crown` and `--rise`, a card on it `--rise-s`, the rail and the hero `--front`. A new surface joins the lists there instead of bringing a shadow or a radius of its own (Combat's lanes keep
+`--stand`). Panels stand 16px apart. A window (`.modal`) takes the theme's corners, is never taller than the screen, and has its ✕ (40px) in one place; its header is `.fp-head`. The veil behind it is the
+theme's own ground. Words may not stand on the place itself: give them `--panel-fill` or `--loose`.
 
 **The battle board** (Combat, new design): ordered by what a turn asks, never by where a thing comes from. Three lanes (action, bonus action,
 reaction), each under a stone that is whole while that part of the turn is yours and shatters when it is used (`ui.spentTurn`; the stones are
@@ -402,7 +408,8 @@ opening takes a `toJS(S)` snapshot that Abandon and Undo restore (always via `re
 does). The stage list is fixed on opening (`ascStages()`). Spells known/prepared come from `SPELLCASTING` in
 `data/classes-races.ts`, shown and never enforced. The Vitality stage picks which class gains the level (`ASC.cls`,
 `setAscClass()` recomputes the later stages; read it through `ascCls()`); a class joined there that picks its subclass at
-1st level holds it in `ASC.sub` until the Seal. **What improves** (`rules/improves.ts`) is read from the same rows as the sheet: uses, dice and effects by level;
+1st level holds it in `ASC.sub` until the Seal. `hpSources()` names what is worth HP every level (any library row whose `hpmax` amount
+reads `LVL`); where the hero's card lacks the effect or there is no card, that level's share goes into `S.hpMax` itself. **What improves** (`rules/improves.ts`) is read from the same rows as the sheet: uses, dice and effects by level;
 growth a row says only in words ("30 ft. at 18th level") shows the row's text, found by `stepsNamed()`, so write a step in a text as "at 11th", never "at level 11".
 `stillOpen()` names decisions not made, `asksNow()` puts the new cards' questions on the Ledger; neither blocks. `level-up.test.ts` holds every class level against
 the cached class tables.

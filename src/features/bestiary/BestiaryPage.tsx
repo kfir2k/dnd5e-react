@@ -1,8 +1,8 @@
 import { observable, runInAction, toJS } from 'mobx';
 import { observer } from 'mobx-react-lite';
-import { useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { pick } from '../../app/look';
+import { CLASSIC, pick } from '../../app/look';
 import { LineIcon, useEscape } from '../../components/common';
 import { dialogOpen, uiAlert, uiConfirm } from '../../components/dialogs';
 import { Area, Field } from '../../components/fields';
@@ -188,6 +188,8 @@ const Card = observer(({ b }: { b: Beast }) => {
     </button>
   );
 });
+/** Search, and under it what the list is: one panel. The old design keeps them apart. */
+const Bar = ({ children }: { children: ReactNode }) => (CLASSIC ? children : <div className="bs-bar">{children}</div>);
 export const BestiaryPage = observer(() => {
   const fileRef = useRef<HTMLInputElement>(null);
   const terms = view.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -210,78 +212,80 @@ export const BestiaryPage = observer(() => {
   };
   return (
     <div className="bs" id="bestiary">
-      <div className="bs-top">
-        <Field
-          type="text"
-          id="bsSearch"
-          className="bs-search"
-          placeholder="Search creatures and people…"
-          autoComplete="off"
-          value={view.q}
-          onText={v => {
-            view.q = v;
-          }}
-        />
-        <div className="bs-kinds" id="bsKinds">
-          {[
-            ['', 'All'],
-            ['monster', 'Monsters'],
-            ['person', 'People'],
-          ].map(([v, l]) => (
-            <button
-              key={v}
-              type="button"
-              className={view.kind === v ? 'on' : ''}
-              onClick={() => {
-                view.kind = v;
-              }}
-            >
-              {l}
-            </button>
-          ))}
+      <Bar>
+        <div className="bs-top">
+          <Field
+            type="text"
+            id="bsSearch"
+            className="bs-search"
+            placeholder="Search creatures and people…"
+            autoComplete="off"
+            value={view.q}
+            onText={v => {
+              view.q = v;
+            }}
+          />
+          <div className="bs-kinds" id="bsKinds">
+            {[
+              ['', 'All'],
+              ['monster', 'Monsters'],
+              ['person', 'People'],
+            ].map(([v, l]) => (
+              <button
+                key={v}
+                type="button"
+                className={view.kind === v ? 'on' : ''}
+                onClick={() => {
+                  view.kind = v;
+                }}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="add-btn bs-add" id="bsAdd" onClick={add}>
+            + New entry
+          </button>
         </div>
-        <button type="button" className="add-btn bs-add" id="bsAdd" onClick={add}>
-          + New entry
-        </button>
-      </div>
-      <div className="bs-sub">
-        <span className="bs-count" id="bsCount">
-          {!n ? '' : rows.length === n ? `${n} entr${n === 1 ? 'y' : 'ies'}` : `${rows.length} of ${n} entries`}
-        </span>
-        <span className="bs-sub-note">Shared by every character on this device.</span>
-        <span className="bs-sub-btns">
-          <button
-            type="button"
-            className="icon-btn sm"
-            id="bsExport"
-            title="Save the whole bestiary, pictures included, to a file"
-            onClick={exportBestiary}
-          >
-            ⬇ Export
-          </button>
-          <button
-            type="button"
-            className="icon-btn sm"
-            id="bsImport"
-            title="Add the entries from a bestiary file"
-            onClick={() => fileRef.current?.click()}
-          >
-            ⬆ Import
-          </button>
-        </span>
-        <input
-          type="file"
-          id="bsImportFile"
-          accept=".json,application/json"
-          style={{ display: 'none' }}
-          ref={fileRef}
-          onChange={e => {
-            const f = e.target.files?.[0];
-            e.target.value = '';
-            if (f) importBestiary(f);
-          }}
-        />
-      </div>
+        <div className="bs-sub">
+          <span className="bs-count" id="bsCount">
+            {!n ? '' : rows.length === n ? `${n} entr${n === 1 ? 'y' : 'ies'}` : `${rows.length} of ${n} entries`}
+          </span>
+          <span className="bs-sub-note">Shared by every character on this device.</span>
+          <span className="bs-sub-btns">
+            <button
+              type="button"
+              className="icon-btn sm"
+              id="bsExport"
+              title="Save the whole bestiary, pictures included, to a file"
+              onClick={exportBestiary}
+            >
+              ⬇ Export
+            </button>
+            <button
+              type="button"
+              className="icon-btn sm"
+              id="bsImport"
+              title="Add the entries from a bestiary file"
+              onClick={() => fileRef.current?.click()}
+            >
+              ⬆ Import
+            </button>
+          </span>
+          <input
+            type="file"
+            id="bsImportFile"
+            accept=".json,application/json"
+            style={{ display: 'none' }}
+            ref={fileRef}
+            onChange={e => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) importBestiary(f);
+            }}
+          />
+        </div>
+      </Bar>
       <div className="bs-grid" id="bsGrid">
         {rows.length ? (
           rows.map(b => <Card key={b.id} b={b} />)
