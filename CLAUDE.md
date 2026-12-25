@@ -21,7 +21,7 @@ Node 22+ is required.
 - `npm run rules` = the game data against the cached Wikidot pages (names, levels, numbers). `node tools/rules/sheets.mjs <other checkout>` = what a
   data change does to every character in `Characters/`. See "Changing game data".
 - `node tools/contrast.mjs [themes]` (after a build, with `npx vite preview --port 4173` running) = can every word be read in
-  every theme; exits 1 below WCAG AA. Run it after any colour change. `VIEWS=` and `SIZE=820x1180` narrow it.
+  every theme; exits 1 below WCAG AA. Run it after any colour change. `VIEWS=` and `SIZE=820x1180` narrow it; `AA=7` asks for what the high contrast themes aim at.
 - `npm run parity` (after a build) = same DOM, geometry and behaviour as `legacy/`, for every character in
   `Characters/`. It is the safety net of the port: a *deliberate* change of behaviour will show up as a difference —
   confirm it is the one you meant. `PARITY_LANG=he` and `PARITY_SIZE=390x844` run it in Hebrew / at another screen size;
@@ -253,7 +253,8 @@ change to a shared page must leave the old branch as it is. Never import a style
 
 **Themes** (`themes.ts`, `styles/themes.css`): a theme is one block of custom properties on `[data-theme=…]`, which sits on `<html>` and on
 each swatch card (so a swatch is the theme itself, small). To add one: a row in `THEMES`, a block in `themes.css`, a scene in
-`SCENES` (`scenery.tsx`), its two strings in `he/ui.ts` (`themes.test.ts` checks all four), then `tools/contrast.mjs` in every view. **No page may write a colour: only tokens.** Light themes (`data-tone=light`) turn `--gold-lt`,
+`SCENES` (`scenery.tsx`), its two strings in `he/ui.ts` (`themes.test.ts` checks all four), then `tools/contrast.mjs` in every view. The picker groups them by `THEME_SETS` (dark, light, and `set: 'pastel' | 'contrast'`); `airColors` recolours a theme's weather.
+Words that stand on the place itself, outside any panel, get `background: var(--loose)`: transparent, except where a theme's place is too busy to read on. **No page may write a colour: only tokens.** Light themes (`data-tone=light`) turn `--gold-lt`,
 `--red-lt`… *darker*, so "lighter text on a dull fill of the same hue" fails there: a chosen state is `--gold` with `--ink`, or a 20%
 tint with `--gold-lt`/`--bright`. Don't dim text with `opacity`; use `--muted`/`--faint`. Anything standing on a picture stays dark in a light theme (the
 "islands" list at the end of `themes.css`). Colours that come from data go through `var(--tint)`. A theme can be one hero's own

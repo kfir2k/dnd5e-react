@@ -9,7 +9,7 @@ import { Place } from '../components/scenery';
 import { S } from '../store/state';
 import { ui } from '../store/ui';
 import { CLASSIC, heroHasTheme, LOOK, setDesign, setHeroTheme, setMotion, setTheme, theme } from './look';
-import { THEMES, type Theme } from './themes';
+import { THEME_SETS, type Theme } from './themes';
 
 /** The new theme opens like an eye from where it was tapped, in browsers that can. */
 function wear(e: React.MouseEvent, id: string) {
@@ -37,7 +37,7 @@ function wear(e: React.MouseEvent, id: string) {
 }
 
 /** A corner of the sheet and the place it is in, in the theme's own colours: the card carries data-theme, so it is the
- *  real thing, small. Drawn only while the window is open: fifteen landscapes are not free. */
+ *  real thing, small. Drawn only while the window is open: so many landscapes are not free. */
 const Swatch = observer(({ t }: { t: Theme }) => (
   <span className="lk-sw" data-theme={t.id} data-tone={t.light ? 'light' : 'dark'} aria-hidden="true">
     {ui.look ? <Place id={t.id} small /> : null}
@@ -129,27 +129,34 @@ export const LookWindow = observer(() => {
       </div>
       <h3>Theme</h3>
       {CLASSIC ? <p className="lk-hint">Themes belong to the new design. Choosing one switches to it.</p> : null}
-      <div className="lk-themes" role="radiogroup" aria-label="Theme">
-        {THEMES.map(t => {
-          const on = !CLASSIC && t.id === now;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              id={`theme-${t.id}`}
-              className={`lk-theme${on ? ' on' : ''}`}
-              onClick={e => wear(e, t.id)}
-            >
-              <Swatch t={t} />
-              <span className="lk-txt">
-                <b>{t.name}</b>
-                <small>{t.note}</small>
-              </span>
-            </button>
-          );
-        })}
+      <div role="radiogroup" aria-label="Theme">
+        {THEME_SETS.map(set => (
+          <div key={set.id} role="group" aria-labelledby={`lk-${set.id}`}>
+            <h4 id={`lk-${set.id}`}>{set.name}</h4>
+            <div className="lk-themes">
+              {set.list.map(t => {
+                const on = !CLASSIC && t.id === now;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    id={`theme-${t.id}`}
+                    className={`lk-theme${on ? ' on' : ''}`}
+                    onClick={e => wear(e, t.id)}
+                  >
+                    <Swatch t={t} />
+                    <span className="lk-txt">
+                      <b>{t.name}</b>
+                      <small>{t.note}</small>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
       {CLASSIC ? null : (
         <div className="lk-opts">

@@ -1707,6 +1707,9 @@
   }
 
   & .grim-hint {
+    background: var(--loose);
+    box-shadow: 0 0 0 6px var(--loose);
+    border-radius: 2px;
     color: var(--text);
     margin: 0 0 var(--s1);
   }
@@ -2826,6 +2829,9 @@
     color: var(--text);
   }
   & .bs-sub-note {
+    background: var(--loose);
+    box-shadow: 0 0 0 6px var(--loose);
+    border-radius: 2px;
     font-style: normal;
   }
   & .bs-sub .icon-btn {

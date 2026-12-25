@@ -36,6 +36,7 @@ const KIND: Record<Air, { n: number; r: [number, number]; colors: string[]; glow
   sand: { n: 70, r: [0.6, 1.8], colors: ['#ffd874', '#fff0c0'], glow: true },
   aurora: { n: 0, r: [0, 0], colors: ['#5cf0a4', '#46d8e0', '#e660c8'] },
   glints: { n: 34, r: [3, 9], colors: ['#ffe28a'] },
+  butterflies: { n: 13, r: [6, 11], colors: ['#f59ab5', '#f7c873', '#9fb6f0', '#ffffff'] },
 };
 
 /** A soft round light, drawn once. */
@@ -96,9 +97,9 @@ const WHEELS = [
   { x: 0.03, y: 0.04, r: 170, teeth: 22, dir: 1, c: 1 },
 ];
 
-function run(canvas: HTMLCanvasElement, air: Air) {
+function run(canvas: HTMLCanvasElement, air: Air, colors?: string[]) {
   const g = canvas.getContext('2d')!;
-  const kind = KIND[air];
+  const kind = { ...KIND[air], ...(colors && { colors }) };
   const lights = kind.colors.map(c => sprite(c, kind.glow ? 1 : 0.4));
   const wheels = WHEELS.map(w => wheel(w.teeth, w.r));
   const folds = air === 'aurora' ? kind.colors.map(curtain) : [];
@@ -230,6 +231,26 @@ function run(canvas: HTMLCanvasElement, air: Air) {
         g.quadraticCurveTo(-s.r * 0.2, s.r * 0.95, -s.r, 0);
         g.fill();
         g.restore();
+      } else if (air === 'butterflies') {
+        s.x += dt * (26 * Math.cos(t * 0.31 * s.v + s.p) + 9);
+        s.y += dt * (18 * Math.sin(t * 0.47 * s.v + s.p * 2) + 26 * Math.sin(t * 5.2 * s.v + s.p));
+        g.save();
+        g.translate(s.x, s.y);
+        g.rotate(0.5 * Math.sin(t * 0.31 * s.v + s.p));
+        g.globalAlpha = 0.92;
+        g.fillStyle = kind.colors[s.c];
+        // The wings close and open: each side is squeezed towards the body.
+        const open = 0.25 + 0.75 * Math.abs(Math.sin(t * 7 * s.v + s.p));
+        for (const k of [-open, open]) {
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.bezierCurveTo(k * s.r * 0.5, -s.r * 1.3, k * s.r * 1.5, -s.r * 1.1, k * s.r * 1.1, -s.r * 0.2);
+          g.bezierCurveTo(k * s.r * 1.2, s.r * 0.5, k * s.r * 0.6, s.r, 0, s.r * 0.3);
+          g.fill();
+        }
+        g.fillStyle = '#4a3a44';
+        g.fillRect(-0.8, -s.r * 0.5, 1.6, s.r);
+        g.restore();
       } else if (air === 'bubbles') {
         s.y -= dt * (14 + s.r * 5) * s.v;
         s.x += dt * wave * 14;
@@ -328,9 +349,10 @@ function run(canvas: HTMLCanvasElement, air: Air) {
 
 export const Atmosphere = observer(() => {
   const ref = useRef<HTMLCanvasElement>(null);
-  const air = LOOK.motion ? theme().air : undefined;
+  const { id, air: own, airColors } = theme();
+  const air = LOOK.motion ? own : undefined;
   useEffect(() => {
-    if (air && ref.current) return run(ref.current, air);
-  }, [air]);
-  return air ? <canvas ref={ref} key={air} className="atmosphere" aria-hidden="true" /> : null;
+    if (air && ref.current) return run(ref.current, air, airColors);
+  }, [id, air]);
+  return air ? <canvas ref={ref} key={id} className="atmosphere" aria-hidden="true" /> : null;
 });

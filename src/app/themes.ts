@@ -5,8 +5,12 @@ export interface Theme {
   /** A few words for the card. */
   note: string;
   light?: boolean;
+  /** Where it stands in the Appearance window; without one, among the dark or the light. */
+  set?: 'pastel' | 'contrast';
   /** What drifts behind the page (components/atmosphere.tsx). */
   air?: Air;
+  /** Its own colours for that, instead of the usual ones. */
+  airColors?: string[];
 }
 export type Air =
   | 'dust'
@@ -22,7 +26,8 @@ export type Air =
   | 'rain'
   | 'sand'
   | 'aurora'
-  | 'glints';
+  | 'glints'
+  | 'butterflies';
 
 export const THEMES: Theme[] = [
   { id: 'slate', name: 'Slate & Brass', note: 'Quiet stone, the hero’s own colour' },
@@ -38,6 +43,80 @@ export const THEMES: Theme[] = [
   { id: 'lapis', name: 'Lapis Tomb', note: 'A painted night with gold stars', air: 'sand' },
   { id: 'storm', name: 'Stormwatch', note: 'One lamp against the whole sea', air: 'rain' },
   { id: 'hoard', name: 'Dragon’s Hoard', note: 'It is asleep. Probably', air: 'glints' },
-  { id: 'blossom', name: 'Blossom Gate', note: 'Light: petals, plum and vermilion', light: true, air: 'petals' },
+  {
+    id: 'blossom',
+    name: 'Blossom Gate',
+    note: 'Light: petals, plum and vermilion',
+    light: true,
+    set: 'pastel',
+    air: 'petals',
+  },
   { id: 'lagoon', name: 'Coral Lagoon', note: 'Light: a drowned temple at noon', light: true, air: 'bubbles' },
+  {
+    id: 'clouds',
+    name: 'Cloud Castle',
+    note: 'Light: sky blue, peach and a rainbow',
+    light: true,
+    set: 'pastel',
+    air: 'petals',
+    airColors: ['#ffffff', '#fff3f6', '#f1f4ff'],
+  },
+  {
+    id: 'lavender',
+    name: 'Lavender Mile',
+    note: 'Light: lilac rows and sage hills',
+    light: true,
+    set: 'pastel',
+    air: 'petals',
+    airColors: ['#b79be0', '#d3c0f0', '#9c7fd0'],
+  },
+  {
+    id: 'toadstool',
+    name: 'Toadstool Tea',
+    note: 'Light: mint, cream and strawberry',
+    light: true,
+    set: 'pastel',
+    air: 'butterflies',
+  },
+  {
+    id: 'lullaby',
+    name: 'Lullaby',
+    note: 'Dark, in soft colours',
+    set: 'pastel',
+    air: 'stars',
+    airColors: ['#fff3d6', '#ffd3e6', '#cfe3ff'],
+  },
+  {
+    id: 'bloodmoon',
+    name: 'Blood Moon',
+    note: 'Pure black, white and one red moon',
+    set: 'contrast',
+    air: 'embers',
+    airColors: ['#ff5a4d', '#ff9a8a', '#c2181f'],
+  },
+  {
+    id: 'spellstorm',
+    name: 'Spellstorm',
+    note: 'Black glass, cyan and magenta',
+    set: 'contrast',
+    air: 'spores',
+    airColors: ['#2ff3ff', '#ff4fe0', '#ffffff'],
+  },
+  {
+    id: 'cathedral',
+    name: 'Rose Window',
+    note: 'Stained glass in a dark nave',
+    set: 'contrast',
+    air: 'sand',
+    airColors: ['#ffd75e', '#ff8fa0', '#7fc4ff'],
+  },
+  { id: 'woodcut', name: 'Woodcut', note: 'Light: black ink, white paper, red', light: true, set: 'contrast' },
 ];
+
+/** The shelves of the Appearance window. */
+export const THEME_SETS = [
+  { id: 'dark', name: 'Dark themes' },
+  { id: 'light', name: 'Light themes' },
+  { id: 'pastel', name: 'Pastel themes' },
+  { id: 'contrast', name: 'High contrast themes' },
+].map(s => ({ ...s, list: THEMES.filter(t => (t.set || (t.light ? 'light' : 'dark')) === s.id) }));

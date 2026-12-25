@@ -1,13 +1,22 @@
 // Can every word be read in every theme? Opens the built app (npm run build, then npx vite preview --port 4173), walks the
 // tabs and the main windows in each theme, and compares the colour of every piece of text with the pixels really behind it.
 // Usage: node tools/contrast.mjs [theme,theme…]     Text needs 4.5:1, large text 3:1 (WCAG AA). Exits 1 on a miss.
+//        AA=7 asks for that instead of 4.5 (and 4.5 of large text): what the high contrast themes promise.
 //        SIZE=820x1180  another screen;  CHAR="Din Karter.json"  another sheet;  VIEWS=combat,dm  only some views.
 import fs from 'node:fs';
 import { chromium } from '@playwright/test';
 import { PNG } from 'pngjs';
 
-const THEMES = [...fs.readFileSync('src/app/themes.ts', 'utf8').matchAll(/\{ id: '(\w+)'/g)].map(m => m[1]);
+const THEMES = [...fs.readFileSync('src/app/themes.ts', 'utf8').matchAll(/id: '(\w+)',\s+name: '[^']+',\s+note/g)].map(
+  m => m[1],
+);
 const themes = process.argv[2] ? process.argv[2].split(',') : THEMES;
+const unknown = themes.filter(t => !THEMES.includes(t));
+if (unknown.length) {
+  console.error(`No such theme: ${unknown.join(', ')}. There are ${THEMES.join(', ')}`);
+  process.exit(2);
+}
+const AA = +(process.env.AA || 4.5);
 const [width, height] = (process.env.SIZE || '1366x900').split('x').map(Number);
 const hero = JSON.parse(fs.readFileSync(`Characters/${process.env.CHAR || 'Cassian Starfall.json'}`, 'utf8'));
 hero.hpCurrent = Math.ceil(hero.hpMax * 0.6);
@@ -191,7 +200,7 @@ async function check(theme) {
         const bg = pts[pts.length >> 1];
         const fg = [0, 1, 2].map(i => t.c[i] * t.c[3] + bg[i] * (1 - t.c[3]));
         const r = ratio(fg, bg);
-        if (r >= (t.big ? 3 : 4.5)) continue;
+        if (r >= (t.big ? (AA > 4.5 ? 4.5 : 3) : AA)) continue;
         const key = `${t.who}`;
         const was = bad.get(key);
         if (!was || r < was.r) bad.set(key, { r, v, text: t.text, times: (was?.times || 0) + 1 });

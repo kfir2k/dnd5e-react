@@ -808,6 +808,458 @@ const SCENES: Record<string, (r: Rng) => Scene> = {
       </>,
     ];
   },
+  // ---- pastel ----
+  // Somebody built it higher than the weather.
+  clouds: r => {
+    const bank = (y: number, lo: number, hi: number, count: number) =>
+      `M-20 ${y}H1620V920H-20z${Array.from({ length: count }, (_, i) => disc((i + r()) * (W / count), y + 12 + (r() - 0.5) * 34, lo + r() * (hi - lo))).join('')}`;
+    const puff = (x: number, y: number, s: number) =>
+      `M${n(x - 92 * s)} ${y}a${n(27 * s)} ${n(27 * s)} 0 0 1 ${n(20 * s)} ${n(-49 * s)}a${n(48 * s)} ${n(48 * s)} 0 0 1 ${n(88 * s)} ${n(-21 * s)}a${n(35 * s)} ${n(35 * s)} 0 0 1 ${n(58 * s)} ${n(24 * s)}a${n(24 * s)} ${n(24 * s)} 0 0 1 ${n(8 * s)} ${n(46 * s)}z`;
+    const [x, y] = [960, 690];
+    const towers: [number, number, number][] = [
+      [x - 168, 34, 150],
+      [x - 96, 46, 236],
+      [x, 66, 330],
+      [x + 92, 42, 262],
+      [x + 160, 34, 176],
+    ];
+    return [
+      <>
+        <circle className="halo" cx="420" cy="300" r="240" />
+        {[0, 1, 2, 3, 4].map(i => (
+          <path
+            key={i}
+            className={`arc a${i}`}
+            d={`M${330 + i * 24} 900A${620 - i * 24} ${620 - i * 24} 0 0 1 ${1570 - i * 24} 900`}
+          />
+        ))}
+        <path className="far" d={puff(250, 330, 1.5) + puff(1380, 250, 1.1) + puff(690, 190, 0.7)} />
+        <path className="far" d={bank(730, 50, 110, 16)} />
+      </>,
+      <>
+        <path
+          className="mid"
+          d={
+            towers.map(([tx, w, h]) => `M${tx - w / 2} ${y + 60}V${y - h}h${w}V${y + 60}z`).join('') +
+            `M${x - 190} ${y + 60}V${y - 84}h16v-14h20v14h24v-14h20v14h24v-14h20v14h24v-14h20v14h24v-14h20v14h24v-14h20v14h24v-14h20v14h24v-14h20v14h36V${y + 60}z`
+          }
+        />
+        {towers.map(([tx, w, h]) => (
+          <path
+            key={tx}
+            className="bloom deep"
+            d={`M${n(tx - w * 0.68)} ${y - h}Q${n(tx - w * 0.12)} ${n(y - h - w * 0.7)} ${tx} ${n(y - h - w * 2)}Q${n(tx + w * 0.12)} ${n(y - h - w * 0.7)} ${n(tx + w * 0.68)} ${y - h}z`}
+          />
+        ))}
+        <path
+          className="lit"
+          d={
+            towers.map(([tx, w, h]) => `M${tx} ${n(y - h - w * 2)}v-26l24 8-24 8z`).join('') +
+            towers.map(([tx, , h]) => `M${tx - 6} ${y - h + 62}v-22q6-12 12 0v22z`).join('') +
+            `M${x - 22} ${y + 40}v-54q22-32 44 0v54z`
+          }
+        />
+        <path className="far" d={puff(x - 190, y + 56, 1.3) + puff(x + 200, y + 60, 1.2) + puff(x + 10, y + 70, 1.1)} />
+      </>,
+      <>
+        <path className="far" d={bank(800, 50, 96, 15)} />
+        <path className="near" d={bank(866, 40, 84, 17)} />
+      </>,
+    ];
+  },
+  // The last mile before home, in July.
+  lavender: r => {
+    const [a, b] = [heights(r, 560, 90, 0.42), heights(r, 610, 44, 0.4)];
+    const [vx, vy] = [860, 628];
+    // Rows run to one point on the horizon; each is a line of tufts that grow as they come nearer.
+    const rows = Array.from({ length: 23 }, (_, i) => (i - 11) * 190 + 40);
+    const row = (foot: number) =>
+      `M${n(vx + (foot - 40) * 0.05)} ${vy}L${foot + 58} 930H${foot - 58}z` +
+      Array.from({ length: 17 }, (_, k) => {
+        const t = ((k + 1) / 17) ** 1.9;
+        return disc(vx + (foot - 40) * 0.05 + (foot - vx - (foot - 40) * 0.05) * t, vy + 302 * t, 3 + 58 * t);
+      }).join('');
+    const cypress = (x: number, y: number, h: number) =>
+      `M${n(x)} ${n(y - h)}Q${n(x + h * 0.17)} ${n(y - h * 0.34)} ${n(x + h * 0.07)} ${n(y)}h${n(-h * 0.14)}Q${n(x - h * 0.17)} ${n(y - h * 0.34)} ${n(x)} ${n(y - h)}z`;
+    const [mx, my] = [1180, at(b, 1180) + 12];
+    return [
+      <>
+        <circle className="halo" cx="560" cy="380" r="260" />
+        <circle className="planet" cx="560" cy="400" r="96" />
+        <path className="far" d={ground(a)} />
+      </>,
+      <>
+        <path className="mid" d={ground(b)} />
+        <path
+          className="mid"
+          d={[250, 292, 330, 1420, 1462].map(x => cypress(x, at(b, x) + 10, 90 + r() * 70)).join('')}
+        />
+        <path className="lit" d={`M${mx - 40} ${n(my)}L${mx - 26} ${n(my - 150)}h52L${mx + 40} ${n(my)}z`} />
+        <path className="bloom deep" d={`M${mx - 36} ${n(my - 146)}Q${mx} ${n(my - 206)} ${mx + 36} ${n(my - 146)}z`} />
+        {[22, 112, 202, 292].map(g => (
+          <path
+            key={g}
+            className="near"
+            transform={`translate(${mx - 6} ${n(my - 156)}) rotate(${g})`}
+            d="M-3 0V-128H3V0zM5-26V-124H28V-26z"
+          />
+        ))}
+        <path className="near" d={`M${mx - 9} ${n(my)}v-34q9-14 18 0v34z`} />
+      </>,
+      <>
+        <path className="mid" d="M-20 628H1620V920H-20z" />
+        {rows.map((f, i) => (
+          <path key={f} className={i % 2 ? 'near' : 'bloom'} d={row(f)} />
+        ))}
+      </>,
+    ];
+  },
+  // Knock first. The kettle is always on.
+  toadstool: r => {
+    const [a, b, c] = [heights(r, 600, 150, 0.4), heights(r, 750, 70, 0.4), heights(r, 850, 36, 0.4)];
+    const house = (x: number, y: number, s: number) => ({
+      x,
+      s,
+      stem: `M${n(x - 56 * s)} ${y}Q${n(x - 34 * s)} ${n(y - 90 * s)} ${n(x - 46 * s)} ${n(y - 176 * s)}H${n(x + 46 * s)}Q${n(x + 34 * s)} ${n(y - 90 * s)} ${n(x + 56 * s)} ${y}z`,
+      cap: `M${n(x - 158 * s)} ${n(y - 168 * s)}C${n(x - 150 * s)} ${n(y - 330 * s)} ${n(x + 150 * s)} ${n(y - 330 * s)} ${n(x + 158 * s)} ${n(y - 168 * s)}Q${x} ${n(y - 132 * s)} ${n(x - 158 * s)} ${n(y - 168 * s)}z`,
+      spots:
+        disc(x - 84 * s, y - 214 * s, 20 * s) +
+        disc(x - 20 * s, y - 252 * s, 24 * s) +
+        disc(x + 52 * s, y - 206 * s, 18 * s) +
+        disc(x + 98 * s, y - 226 * s, 14 * s) +
+        disc(x + 6 * s, y - 188 * s, 12 * s),
+      door: `M${n(x - 18 * s)} ${y}v${n(-52 * s)}a${n(18 * s)} ${n(18 * s)} 0 0 1 ${n(36 * s)} 0v${n(52 * s)}z`,
+      pane: disc(x, y - 112 * s, 15 * s),
+    });
+    const homes = [house(1130, 826, 1.12), house(520, 836, 0.8), house(1400, 846, 0.62)];
+    const small = Array.from({ length: 13 }, () => r() * W).map(x => ({ x, y: at(c, x) + 8, s: 0.09 + r() * 0.1 }));
+    return [
+      <>
+        <circle className="halo" cx="820" cy="280" r="260" />
+        <path className="far" d={ground(a)} />
+      </>,
+      <>
+        <path className="mid" d={ground(b)} />
+        <path className="line" d="M1206 540q-16-26 4-48t0-50q-18-26 6-50" strokeWidth="7" />
+        <path className="lit" d="M1190 602v-62h30v72z" />
+        {homes.map(h => (
+          <g key={h.x}>
+            <path className="lit" d={h.stem} />
+            <path className="bloom" d={h.cap} />
+            <path className="lit" d={h.spots} />
+            <path className="near" d={h.door} />
+            <path className="near" d={h.pane} />
+          </g>
+        ))}
+      </>,
+      <>
+        <path className="near" d={ground(c)} />
+        {small.map(m => {
+          const h = house(m.x, m.y, m.s);
+          return (
+            <g key={m.x}>
+              <path className="lit" d={h.stem} />
+              <path className="bloom" d={h.cap} />
+            </g>
+          );
+        })}
+      </>,
+    ];
+  },
+  // Dark, and nothing in it means you any harm.
+  lullaby: r => {
+    const star = (x: number, y: number, s: number) =>
+      `M${Array.from({ length: 10 }, (_, i) => {
+        const [g, q] = [(i * Math.PI) / 5, i % 2 ? s * 0.5 : s];
+        return `${n(x + Math.sin(g) * q)} ${n(y - Math.cos(g) * q)}`;
+      }).join('L')}z`;
+    const hung = [170, 330, 470, 640, 1130, 1260, 1400, 1530].map((x, i) => ({
+      x,
+      y: 120 + ((i * 97) % 210),
+      s: 15 + ((i * 5) % 11),
+    }));
+    const bank = (y: number, lo: number, hi: number, count: number) =>
+      `M-20 ${y}H1620V920H-20z${Array.from({ length: count }, (_, i) => disc((i + r()) * (W / count), y + 12 + (r() - 0.5) * 30, lo + r() * (hi - lo))).join('')}`;
+    return [
+      <>
+        <circle className="halo" cx="880" cy="300" r="250" />
+        <path className="planet" d="M930 118a190 190 0 1 0 128 300a214 214 0 0 1-128-300z" />
+        <path className="line" d={hung.map(h => `M${h.x}-10V${h.y - h.s}`).join('')} />
+        {hung.map((h, i) => (
+          <path key={h.x} className={`glass g${i % 5}`} d={star(h.x, h.y, h.s)} />
+        ))}
+        <path className="far" d={bank(700, 60, 120, 14)} />
+      </>,
+      <>
+        {/* a small ship that sails on clouds */}
+        <g transform="translate(980 712)">
+          <path
+            className="near"
+            d="M-190-50Q-60-14 120-40L196-84 176 20Q20 70-130 30zM-62-40V-300h9v260zM52-40V-256h8v216z"
+          />
+          <path className="bloom" d="M-50-290Q56-214-50-128V-290zM-68-276Q-176-196-68-112zM64-246Q150-186 64-110z" />
+          <path className="lit" d="M-58-330l46 14-46 14zM56-286l36 11-36 11z" />
+          <path
+            className="gild"
+            d="M-92-4a8 8 0 1 0 16 0a8 8 0 1 0-16 0zM-32 2a8 8 0 1 0 16 0a8 8 0 1 0-16 0zM28 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0zM88-10a8 8 0 1 0 16 0a8 8 0 1 0-16 0z"
+          />
+        </g>
+        <path className="mid" d={bank(778, 50, 100, 15)} />
+      </>,
+      <path className="near" d={bank(858, 40, 84, 17)} />,
+    ];
+  },
+  // ---- high contrast ----
+  // Everything under it is only a shape.
+  bloodmoon: r => {
+    const [b, c] = [heights(r, 776, 60, 0.5), heights(r, 846, 40, 0.45)];
+    const limbs: string[][] = [[], [], [], [], [], [], []];
+    const grow = (x: number, y: number, len: number, g: number, d: number) => {
+      const [x2, y2] = [x + Math.sin(g) * len, y - Math.cos(g) * len];
+      const k = (r() - 0.5) * len * 0.3;
+      limbs[d].push(`M${n(x)} ${n(y)}Q${n((x + x2) / 2 + k)} ${n((y + y2) / 2)} ${n(x2)} ${n(y2)}`);
+      if (d === 6) return;
+      const fork = d < 2 || r() > 0.55 ? 3 : 2;
+      for (let i = 0; i < fork; i++)
+        grow(
+          x2,
+          y2,
+          len * (0.66 + r() * 0.2),
+          g + (i - (fork - 1) / 2) * (0.62 + r() * 0.3) + (r() - 0.5) * 0.2,
+          d + 1,
+        );
+    };
+    grow(640, 850, 150, 0.1, 0);
+    const raven = (x: number, y: number, s: number) =>
+      `M${n(x)} ${n(y)}q${n(-14 * s)} ${n(-18 * s)} ${n(-46 * s)} ${n(-16 * s)}q${n(20 * s)} ${n(4 * s)} ${n(34 * s)} ${n(24 * s)}l${n(-14 * s)} ${n(12 * s)}l${n(24 * s)} ${n(-6 * s)}q${n(14 * s)} ${n(4 * s)} ${n(26 * s)} ${n(-4 * s)}q${n(8 * s)} ${n(-26 * s)} ${n(38 * s)} ${n(-30 * s)}q${n(-36 * s)} ${n(-10 * s)} ${n(-50 * s)} ${n(16 * s)}z`;
+    const grave = (x: number, w: number, h: number, tilt: number) =>
+      `M${x} ${n(at(c, x) + 20)}l${tilt} ${-h}q${n(w / 2)} ${n(-w * 0.7)} ${w} 0l${-tilt} ${h}z`;
+    return [
+      <>
+        <circle className="halo" cx="860" cy="390" r="400" />
+        <circle className="planet" cx="860" cy="390" r="300" />
+        <path
+          className="lit dim"
+          d={
+            disc(760, 300, 52) +
+            disc(960, 260, 30) +
+            disc(1000, 470, 66) +
+            disc(800, 540, 36) +
+            disc(890, 380, 22) +
+            disc(690, 430, 26)
+          }
+        />
+        <path className="far" d={ground(b)} />
+      </>,
+      <>
+        {limbs.map((l, i) => (
+          <path key={i} className="limb" strokeWidth={[44, 27, 17, 10, 6, 3.6, 2.2][i]} d={l.join('')} />
+        ))}
+        <path
+          className="near"
+          d={raven(1090, 220, 1.1) + raven(1180, 300, 0.8) + raven(1010, 150, 0.6) + raven(1290, 200, 0.7)}
+        />
+      </>,
+      <>
+        <path
+          className="near"
+          d={
+            ground(c) +
+            grave(930, 44, 74, 6) +
+            grave(1040, 38, 60, -5) +
+            grave(1130, 50, 92, 3) +
+            grave(1270, 40, 62, 8) +
+            grave(330, 44, 70, -6)
+          }
+        />
+        <path className="near" d={`M1192 ${n(at(c, 1192) + 20)}v-120h-26v-15h26v-30h16v30h26v15h-26v120z`} />
+      </>,
+    ];
+  },
+  // The spell went off. Something else did, too.
+  spellstorm: r => {
+    const [b, c] = [heights(r, 770, 110, 0.6), heights(r, 850, 60, 0.55)];
+    const shard = (x: number, y: number, w: number, h: number, lean: number) => ({
+      body: `M${n(x - w)} ${n(y)}L${n(x - w * 0.7 + lean)} ${n(y - h * 0.74)}L${n(x + lean * 1.4)} ${n(y - h)}L${n(x + w * 0.8 + lean)} ${n(y - h * 0.66)}L${n(x + w)} ${n(y)}z`,
+      edge: `M${n(x + w * 0.1)} ${n(y)}L${n(x + w * 0.1 + lean)} ${n(y - h * 0.62)}L${n(x + lean * 1.4)} ${n(y - h)}M${n(x + w * 0.1 + lean)} ${n(y - h * 0.62)}L${n(x - w * 0.7 + lean)} ${n(y - h * 0.74)}M${n(x + w * 0.1 + lean)} ${n(y - h * 0.62)}L${n(x + w * 0.8 + lean)} ${n(y - h * 0.66)}`,
+    });
+    const back = [150, 330, 560, 1090, 1330, 1500].map(x =>
+      shard(x, 800, 34 + r() * 26, 210 + r() * 210, (r() - 0.5) * 90),
+    );
+    const front = [40, 240, 450, 1250, 1420, 1580].map(x =>
+      shard(x, 890, 36 + r() * 30, 170 + r() * 150, (r() - 0.5) * 80),
+    );
+    const poly = (k: number, q: number, turn: number, step = 1) =>
+      `M${Array.from({ length: k }, (_, i) => {
+        const g = ((i * step) / k) * Math.PI * 2 + turn;
+        return `${n(830 + Math.sin(g) * q)} ${n(350 - Math.cos(g) * q)}`;
+      }).join('L')}z`;
+    const ticks = Array.from({ length: 48 }, (_, i) => {
+      const g = (i / 48) * Math.PI * 2;
+      const q = i % 4 ? 246 : 236;
+      return `M${n(830 + Math.sin(g) * q)} ${n(350 - Math.cos(g) * q)}L${n(830 + Math.sin(g) * 258)} ${n(350 - Math.cos(g) * 258)}`;
+    }).join('');
+    return [
+      <>
+        <circle className="halo" cx="830" cy="350" r="260" />
+        <path className="rune" d={disc(830, 350, 262) + disc(830, 350, 214) + disc(830, 350, 96) + ticks} />
+        <path className="rune alt" d={poly(7, 214, 0, 3) + poly(4, 96, 0) + poly(4, 96, Math.PI / 4)} />
+        {back.map((s, i) => (
+          <g key={i}>
+            <path className="far" d={s.body} />
+            <path className="rune thin" d={s.edge} />
+          </g>
+        ))}
+      </>,
+      <>
+        <path
+          className="rune alt"
+          d="M830 446l-26 96 38-10-30 104 26-8-20 130M832 540l64 48-8 14 46 60M812 640l-58 40 6 14-34 38"
+        />
+        <path className="mid" d={ground(b)} />
+      </>,
+      <>
+        {front.map((s, i) => (
+          <g key={i}>
+            <path className="near" d={s.body} />
+            <path className="rune alt thin" d={s.edge} />
+          </g>
+        ))}
+        <path className="near" d={ground(c)} />
+      </>,
+    ];
+  },
+  // Outside it is night. In here it is never quite.
+  cathedral: r => {
+    const [cx, cy] = [800, 330];
+    const ring = (count: number, q: number, w: number, h: number, off = 0) =>
+      Array.from({ length: count }, (_, i) => (
+        <path
+          key={i}
+          className={`glass g${(i + off) % 5}`}
+          transform={`translate(${cx} ${cy}) rotate(${(i * 360) / count})`}
+          d={`M0 ${-q}Q${-w} ${n(-q - h * 0.5)} ${n(-w * 0.8)} ${n(-q - h * 0.76)}Q0 ${n(-q - h * 1.18)} ${n(w * 0.8)} ${n(-q - h * 0.76)}Q${w} ${n(-q - h * 0.5)} 0 ${-q}z`}
+        />
+      ));
+    const lancet = (x: number, k: number) => {
+      const cells = [];
+      for (let i = 0; i < 6; i++)
+        for (let j = 0; j < 2; j++)
+          cells.push(
+            <path
+              key={`${i}-${j}`}
+              className={`glass g${(i * 2 + j * 3 + k) % 5}`}
+              d={`M${x - 44 + j * 46} ${300 + i * 62 - (i ? 0 : j ? 0 : 0)}h42v56h-42z`}
+            />,
+          );
+      return (
+        <g key={x}>
+          {cells}
+          <path
+            className={`glass g${k % 5}`}
+            d={`M${x - 44} 292Q${x - 40} 214 ${x - 3} 176V292zM${x + 44} 292Q${x + 40} 214 ${x + 3} 176V292z`}
+          />
+        </g>
+      );
+    };
+    const pillar = (x: number, w: number) =>
+      `M${x - w} 920V150Q${x - w} 40 ${x - w * 3.4} -20H${x + w * 3.4}Q${x + w} 40 ${x + w} 150V920z`;
+    return [
+      <>
+        <path className="far" d="M-20-20H1620V920H-20z" />
+        <circle className="halo" cx={cx} cy={cy} r="300" />
+        <circle className="near" cx={cx} cy={cy} r="272" />
+        {ring(16, 170, 47, 84)}
+        {ring(8, 64, 54, 88, 2)}
+        <circle className="glass g0" cx={cx} cy={cy} r="50" />
+        <path className="ring lead" d={disc(cx, cy, 266) + disc(cx, cy, 164) + disc(cx, cy, 58)} />
+        {[250, 390, 1210, 1350].map((x, i) => lancet(x, i * 2 + 1))}
+      </>,
+      <>
+        <path className="shaft s0" d="M640 420L280 920H640L800 500z" />
+        <path className="shaft s1" d="M800 500L640 920H980L880 480z" />
+        <path className="shaft s2" d="M880 480L980 920H1340L960 420z" />
+        <path className="mid" d={pillar(70, 34) + pillar(502, 24) + pillar(1098, 24) + pillar(1530, 34)} />
+      </>,
+      <>
+        <path
+          className="near"
+          d={`M-20 850H1620V920H-20z${[180, 330, 480, 1000, 1150, 1300, 1450].map(x => `M${x} 860v-66q0-12 12-12h84q12 0 12 12v66z`).join('')}`}
+        />
+        <path
+          className="near"
+          d={[700, 740, 780, 820, 860, 900].map((x, i) => `M${x - 5} 860v${-44 - ((i * 23) % 38)}h10v90z`).join('')}
+        />
+        <path
+          className="gild"
+          d={[700, 740, 780, 820, 860, 900]
+            .map((x, i) => `M${x} ${792 - ((i * 23) % 38)}q12 16 0 22-12-6 0-22z`)
+            .join('')}
+        />
+        <path className="line" d={`M0 ${n(850)}H1600`} opacity={0.4 + r() * 0.01} />
+      </>,
+    ];
+  },
+  // One block, one knife, two inks.
+  woodcut: r => {
+    const [cx, cy] = [850, 400];
+    const rays = Array.from({ length: 56 }, (_, i) => {
+      const [g, w] = [(i / 56) * Math.PI * 2, i % 2 ? 0.022 : 0.036];
+      const [q0, q1] = [i % 2 ? 196 : 176, i % 2 ? 420 + r() * 120 : 1300];
+      const pt = (q: number, d: number) => `${n(cx + Math.sin(g + d) * q)} ${n(cy - Math.cos(g + d) * q)}`;
+      return `M${pt(q0, -w * 0.4)}L${pt(q1, -w)}L${pt(q1, w)}L${pt(q0, w * 0.4)}z`;
+    }).join('');
+    const crags = [60, 300, 520, 1120, 1330, 1540].map(x => {
+      const [w, h] = [330 + r() * 120, 190 + r() * 170];
+      const y = 800;
+      // cut along the slope: strokes that thin out towards the light
+      const cuts = Array.from({ length: 15 }, (_, i) => {
+        const k = (i + 1) / 16;
+        const [sx, sy] = [x + w * 0.5 * k, y - h * (1 - k)];
+        const len = w * 0.3 * k * (0.7 + r() * 0.4);
+        return `M${n(sx)} ${n(sy)}L${n(sx - len)} ${n(sy + len * 0.62)}l${n(len * 0.98)} ${n(-len * 0.3)}z`;
+      }).join('');
+      return { x, body: `M${x} ${n(y - h)}L${n(x + w / 2)} ${y}H${n(x - w / 2)}z`, cuts };
+    });
+    const c = heights(r, 842, 46, 0.45);
+    const furrow = Array.from({ length: 60 }, () => {
+      const x = r() * W;
+      const y = at(c, x) + 14 + r() * 60;
+      return `M${n(x)} ${n(y)}q${n(20 + r() * 40)}-7 ${n(60 + r() * 60)} 0q${n(-30)} 5 ${n(-60)} 0z`;
+    }).join('');
+    const dragon =
+      'M0 40L30 26 40 4 48 24Q74 30 94 48 106 54 114 48L92-14Q98-70 158-112L170-82Q196-98 232-92 214-66 222-44 246-50 268-34 232-20 210 10 194 34 180 50 214 54 242 82 264 104 290 94 310 84 300 62L322 76 334 54 340 86Q324 118 286 118 244 120 214 96 190 80 170 88L180 116 164 106 156 122 146 92Q120 96 96 78 78 62 50 54L34 62 26 50 6 52z';
+    return [
+      <>
+        <path className="near" d={rays} />
+        <circle className="lit" cx={cx} cy={cy} r="158" />
+        {crags.map(k => (
+          <g key={k.x}>
+            <path className="paper cut" d={k.body} />
+            <path className="near" d={k.cuts} />
+          </g>
+        ))}
+      </>,
+      <>
+        <path className="near" transform="translate(690 392) scale(0.94)" d={dragon} />
+        <path className="paper cut" d="M-20 800Q400 744 800 792T1620 780V920H-20z" />
+        <path
+          className="near"
+          d={
+            tower(1010, 800, 40, 150, 'spire') +
+            tower(1066, 800, 62, 110, 'crenel') +
+            tower(1130, 800, 46, 200, 'spire') +
+            tower(1180, 800, 34, 104, 'crenel')
+          }
+        />
+        <path className="paper" d={windows(r, 1066, 800, 60, 100, 3) + windows(r, 1130, 800, 44, 180, 3)} />
+      </>,
+      <>
+        <path className="near" d={ground(c) + pines(r, c, 15, 110, 250, 0, 520) + pines(r, c, 13, 110, 250, 1260, W)} />
+        <path className="paper" d={furrow} />
+      </>,
+    ];
+  },
 };
 const DEPTH = ['far', 'mid', 'near'] as const;
 

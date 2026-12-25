@@ -145,3 +145,69 @@
 .scn .bloom.deep {
   fill: color-mix(in oklab, var(--sc-bloom, var(--sc-lit)) 62%, var(--sc-lit));
 }
+/* stained glass, and stars cut from it */
+.scn .glass {
+  fill: var(--sc-glass-0, var(--st-reaction));
+}
+.scn .glass.g1 {
+  fill: var(--sc-glass-1, #2f7dff);
+}
+.scn .glass.g2 {
+  fill: var(--sc-glass-3, var(--st-bonus));
+}
+.scn .glass.g3 {
+  fill: var(--sc-glass-4, var(--st-action));
+}
+.scn .glass.g4 {
+  fill: var(--sc-glass-2, #9a4dff);
+}
+.scn .shaft.s0 {
+  fill: var(--st-reaction);
+}
+.scn .shaft.s1 {
+  fill: var(--st-bonus);
+}
+.scn .shaft.s2 {
+  fill: var(--sc-glass-1, #2f7dff);
+}
+.scn .ring.lead {
+  stroke: var(--sc-near);
+  opacity: 1;
+}
+/* the second colour of a spell */
+.scn .rune.alt {
+  stroke: var(--sc-bloom, var(--sc-lit));
+  filter: drop-shadow(0 0 6px var(--sc-bloom, var(--sc-lit)));
+}
+.scn .rune.thin {
+  stroke-width: 2;
+  opacity: 0.75;
+}
+/* a rainbow, washed out by the sun */
+.scn .arc {
+  fill: none;
+  stroke-width: 25;
+  opacity: 0.6;
+  stroke: #ffb3ba;
+}
+.scn .arc.a1 {
+  stroke: #ffd9b0;
+}
+.scn .arc.a2 {
+  stroke: #fff3b5;
+}
+.scn .arc.a3 {
+  stroke: #bdeccb;
+}
+.scn .arc.a4 {
+  stroke: #bcd4ff;
+}
+/* bare paper between the cuts of a block print */
+.scn .paper {
+  fill: var(--sc-disc);
+}
+.scn .paper.cut {
+  stroke: var(--sc-near);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}

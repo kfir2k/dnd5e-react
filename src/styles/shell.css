@@ -560,11 +560,11 @@ body::before {
   transition: filter 0.12s ease, transform 0.08s ease;
 }
 .hp-key.dmg {
-  background: #a83a2c;
+  background: var(--key-hit);
   color: #fff2ec;
 }
 .hp-key.heal {
-  background: #3b7a4a;
+  background: var(--key-cure);
   color: #f0fff2;
 }
 .hp-key.one {
@@ -1020,7 +1020,7 @@ body::before {
   font-size: 1.6rem;
 }
 /* carved capitals run wider than the blackletter */
-:is([data-theme="rime"], [data-theme="astral"], [data-theme="clockwork"]) .hero.bar #charNameHeader {
+:is([data-theme="rime"], [data-theme="astral"], [data-theme="clockwork"], [data-theme="blossom"], [data-theme="lagoon"], [data-theme="lapis"], [data-theme="clouds"], [data-theme="cathedral"]) .hero.bar #charNameHeader {
   font-size: 1.25rem;
 }
 .hero.bar #saveStatus {
@@ -1244,7 +1244,7 @@ body::before {
   }
 }
 .pad {
-  --go: #a83a2c;
+  --go: var(--key-hit);
   width: min(340px, 100%);
   padding: 14px;
   border-radius: 18px;
@@ -1261,10 +1261,10 @@ body::before {
   outline: none;
 }
 .pad.heal {
-  --go: #3b7a4a;
+  --go: var(--key-cure);
 }
 .pad.temp {
-  --go: #2f6d9c;
+  --go: var(--key-temp);
 }
 .pad button {
   border: 0;

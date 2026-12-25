@@ -6,12 +6,16 @@
    - gold                    the accent, whatever its hue here; -lt is the more prominent one, -dim the quieter
    - ink                     words on a fill of gold
    - red … ember             meanings: damage, healing, magic. -lt is always the easier one to read
+   - key-hit, key-cure, key-temp   the big keys for damage, healing and temporary hit points, under white words
+   - next-a, next-b          the DM Screen's one red key, top and bottom
+   - loose                   behind words that stand on the drawn place itself, where that is too busy to read on
    - deep, shade, hi, shadow, tsh   a sunk well, a darkening, a lift, a cast shadow, a shadow behind words
    - amber                   Constitution, a warning: yellow whatever the accent is
    - panel-art, rivets       what is drawn on a panel, in its far bottom corner; panel-fill lets the backdrop glimmer through
    - st-action, st-bonus, st-reaction   the three stones over Combat's lanes; gem-hi, gem-lo the light and dark of a facet.
                              Things, not words: they stay themselves in every theme
-   - sc-…                    the drawn place (components/scenery.tsx); sc-bloom only where something flowers there
+   - sc-…                    the drawn place (components/scenery.tsx); sc-bloom only where something flowers there,
+                             sc-glass-0…4 the panes of a window (else the stones' colours)
    - tint                    how far a colour that comes from data (class, ability, damage type) is pulled towards the ink
    A light theme gives dark values to all of the word colours; what sits on artwork keeps the dark set (end of file). */
 
@@ -48,6 +52,12 @@
   --ember: #ff8a3d;
   --ember-lt: #ffd08a;
   --amber: #e8b45a;
+  --key-hit: #a83a2c;
+  --key-cure: #3b7a4a;
+  --key-temp: #2f6d9c;
+  --next-a: #c5473a;
+  --next-b: #8a271c;
+  --loose: transparent;
   --st-action: #1fa463;
   --st-bonus: #f0a01c;
   --st-reaction: #dd3a3f;
@@ -732,6 +742,471 @@
   --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23ffcb45' stroke-opacity='0.24' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M115 107q0 15 11 18q11-3 11-18M93 107q0 15 11 18q11-3 11-18M71 107q0 15 11 18q11-3 11-18M49 107q0 15 11 18q11-3 11-18M27 107q0 15 11 18q11-3 11-18M104 92q0 15 11 18q11-3 11-18M82 92q0 15 11 18q11-3 11-18M60 92q0 15 11 18q11-3 11-18M38 92q0 15 11 18q11-3 11-18M115 77q0 15 11 18q11-3 11-18M93 77q0 15 11 18q11-3 11-18M71 77q0 15 11 18q11-3 11-18M49 77q0 15 11 18q11-3 11-18M104 62q0 15 11 18q11-3 11-18M82 62q0 15 11 18q11-3 11-18M115 47q0 15 11 18q11-3 11-18M93 47q0 15 11 18q11-3 11-18M104 32q0 15 11 18q11-3 11-18'/%3E%3C/svg%3E");
   --art-op: 0.22;
   --art-filter: sepia(0.8) saturate(0.9);
+}
+
+/* Built higher than the weather. Light, pastel. */
+[data-theme='clouds'] {
+  --bg: color-mix(in oklab, #cbdcf5 95%, var(--class));
+  --panel: color-mix(in oklab, #fcfbff 97%, var(--class));
+  --panel2: color-mix(in oklab, #ebeffc 95%, var(--class));
+  --panel3: color-mix(in oklab, #dce4f8 95%, var(--class));
+  --border: #c2cdee;
+  --border-lt: #8a98c8;
+  --seam-c: #5a5fa6;
+  --text: #1d2342;
+  --bright: #0f1430;
+  --soft: #353b61;
+  --muted: #434a72;
+  --faint: #50577f;
+  --gold: #4a4da6;
+  --gold-lt: #3d4094;
+  --gold-dim: #5f649c;
+  --ink: #f7f7ff;
+  --red: #a62a45;
+  --red-lt: #911f38;
+  --green: #245f47;
+  --green-lt: #1b4f3a;
+  --teal: #0f5f6b;
+  --teal-lt: #0a4f5a;
+  --blue: #235594;
+  --blue-lt: #1a477f;
+  --violet: #6440a5;
+  --violet-lt: #533190;
+  --pink: #97306f;
+  --pink-lt: #80235c;
+  --amber: #76490a;
+  --ember: #97400c;
+  --ember-lt: #7c3207;
+  --deep: #dbe4f7;
+  --shade: #7480b0;
+  --shadow: rgb(52 60 118 / 0.32);
+  --tsh: transparent;
+  --hi: #1a2460;
+  --tint: 56%;
+  --title: #9a3560;
+  --f-display: 'Binder Capitals', Georgia, serif;
+  --panel-r: 26px;
+  --panel-edge: inset 0 0 0 1px #dfe5fa, inset 0 3px 0 #ffd9e2, 0 12px 26px -18px rgb(52 60 118 / 0.8);
+  --sc-far: #f4eefb;
+  --sc-mid: #e3dcf6;
+  --sc-near: #ffffff;
+  --sc-lit: #fffaf0;
+  --sc-bloom: #f6a5bd;
+  --sc-halo: rgb(255 244 214 / 0.95);
+  --sky: linear-gradient(180deg, #a9cdf5 0%, #cfdcf8 34%, #f3dcec 66%, #ffe3d3 100%), linear-gradient(var(--bg), var(--bg));
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%237f8ad0' stroke-opacity='0.34' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M122 96a14 14 0 0 0-20-16 20 20 0 0 0-38 4 13 13 0 0 0-12 20 12 12 0 0 0 6 12M34 116a10 10 0 0 1 8-16'/%3E%3C/svg%3E");
+  --art-op: 0.4;
+  --art-filter: saturate(0.7) hue-rotate(190deg) brightness(1.35) contrast(0.8);
+  --panel-fill: color-mix(in srgb, var(--panel) 94%, transparent);
+  color-scheme: light;
+}
+
+/* The last mile before home, in July. Light, pastel. */
+[data-theme='lavender'] {
+  --bg: color-mix(in oklab, #d8cdec 95%, var(--class));
+  --panel: color-mix(in oklab, #fefbff 97%, var(--class));
+  --panel2: color-mix(in oklab, #f1ebfa 95%, var(--class));
+  --panel3: color-mix(in oklab, #e3daf2 95%, var(--class));
+  --border: #cfc1e6;
+  --border-lt: #9985c0;
+  --seam-c: #6b4fa0;
+  --text: #271d3a;
+  --bright: #150d25;
+  --soft: #413456;
+  --muted: #4f4166;
+  --faint: #5b4d72;
+  --gold: #335f3f;
+  --gold-lt: #285033;
+  --gold-dim: #526f57;
+  --ink: #f5fbf3;
+  --red: #a02a3c;
+  --red-lt: #8b1f30;
+  --green: #2b5e35;
+  --green-lt: #214e2a;
+  --teal: #155f60;
+  --teal-lt: #0f4f50;
+  --blue: #2c5296;
+  --blue-lt: #214480;
+  --violet: #6039a4;
+  --violet-lt: #4f2b8f;
+  --pink: #95306f;
+  --pink-lt: #7e235c;
+  --amber: #76490a;
+  --ember: #97400c;
+  --ember-lt: #7c3207;
+  --deep: #e4daf3;
+  --shade: #7f6ba6;
+  --shadow: rgb(60 34 104 / 0.32);
+  --tsh: transparent;
+  --hi: #2a1354;
+  --tint: 56%;
+  --title: #5c3799;
+  --panel-r: 14px 14px 14px 14px;
+  --panel-edge: inset 0 0 0 1px #e4dbf4, inset 0 -3px 0 #c9b4ea, 0 10px 24px -17px rgb(60 34 104 / 0.8);
+  --sc-far: #b9cfb8;
+  --sc-mid: #93b396;
+  --sc-near: #8f73c4;
+  --sc-lit: #fff9ee;
+  --sc-bloom: #b79be0;
+  --sc-disc: #fff2c4;
+  --sc-halo: rgb(255 240 190 / 0.95);
+  --sky: linear-gradient(180deg, #cfc3f0 0%, #ecd3ea 40%, #ffe6cf 72%, transparent 96%), linear-gradient(var(--bg), var(--bg));
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%237a58bd' stroke-opacity='0.34' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M104 122C102 96 100 78 92 52M82 122C82 100 78 84 66 66M92 52l-6-8 6-7 6 7zM94 62l-9-4M96 72l-10-3M94 62l8-6M97 72l9-6M66 66l-7-6 4-8 7 6zM69 74l-9-1M73 84l-10 0M69 74l5-8M74 84l7-8'/%3E%3C/svg%3E");
+  --art-op: 0.4;
+  --art-filter: sepia(0.3) hue-rotate(215deg) brightness(1.35) contrast(0.8);
+  --panel-fill: color-mix(in srgb, var(--panel) 94%, transparent);
+  color-scheme: light;
+}
+
+/* Knock first; the kettle is always on. Light, pastel. */
+[data-theme='toadstool'] {
+  --bg: color-mix(in oklab, #bfe3cf 95%, var(--class));
+  --panel: color-mix(in oklab, #fffdf5 97%, var(--class));
+  --panel2: color-mix(in oklab, #eff7ea 95%, var(--class));
+  --panel3: color-mix(in oklab, #dbeedb 95%, var(--class));
+  --border: #b9dabf;
+  --border-lt: #78a586;
+  --seam-c: #2f7a57;
+  --text: #1b2f26;
+  --bright: #0b1c14;
+  --soft: #33493e;
+  --muted: #40564a;
+  --faint: #4c6256;
+  --gold: #a02a4c;
+  --gold-lt: #8a1f3e;
+  --gold-dim: #8c4a5e;
+  --ink: #fff5f3;
+  --red: #a23312;
+  --red-lt: #8c290c;
+  --green: #22603a;
+  --green-lt: #19502f;
+  --teal: #0d5f5c;
+  --teal-lt: #084f4c;
+  --blue: #255688;
+  --blue-lt: #1b4773;
+  --violet: #5f429c;
+  --violet-lt: #4e3387;
+  --pink: #97296a;
+  --pink-lt: #7f1e57;
+  --amber: #76490a;
+  --ember: #97400c;
+  --ember-lt: #7c3207;
+  --deep: #dcefdd;
+  --shade: #5c8d6e;
+  --shadow: rgb(20 70 46 / 0.32);
+  --tsh: transparent;
+  --hi: #0d3a24;
+  --tint: 56%;
+  --title: #1f6549;
+  --panel-r: 22px 22px 10px 10px;
+  --panel-edge: inset 0 0 0 1px #d8ecd8, inset 0 4px 0 #f9c4cf, 0 10px 24px -17px rgb(20 70 46 / 0.8);
+  --sc-far: #a5d8bd;
+  --sc-mid: #84c5a3;
+  --sc-near: #5a9f7e;
+  --sc-lit: #fff8ea;
+  --sc-bloom: #f28fa6;
+  --sc-halo: rgb(255 250 220 / 0.95);
+  --sky: linear-gradient(180deg, #bfeaf0 0%, #d9f3e4 46%, #fdf0d8 84%, transparent 100%), linear-gradient(var(--bg), var(--bg));
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23c9486a' stroke-opacity='0.32' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M52 92C54 60 114 60 116 92 100 100 68 100 52 92zM70 98c4 10 2 18-2 24M98 98c-4 10-2 18 2 24M66 82a5 5 0 1 0 .1 0M84 74a6 6 0 1 0 .1 0M102 82a4 4 0 1 0 .1 0M26 106C27 90 53 90 54 106 46 110 34 110 26 106zM35 109l-1 13M45 109l1 13'/%3E%3C/svg%3E");
+  --art-op: 0.4;
+  --art-filter: saturate(0.7) hue-rotate(90deg) brightness(1.35) contrast(0.8);
+  --panel-fill: color-mix(in srgb, var(--panel) 94%, transparent);
+  color-scheme: light;
+}
+
+/* Dark, and nothing in it means you any harm. Pastel. */
+[data-theme='lullaby'] {
+  --loose: color-mix(in srgb, var(--bg) 85%, transparent);
+  --bg: color-mix(in oklab, #28274a 95%, var(--class));
+  --panel: color-mix(in oklab, #33325a 95%, var(--class));
+  --panel2: color-mix(in oklab, #3e3d69 95%, var(--class));
+  --panel3: color-mix(in oklab, #4a497a 95%, var(--class));
+  --border: #5b5a90;
+  --border-lt: #8a88c2;
+  --seam-c: #cfc6f5;
+  --text: #f8f2ff;
+  --bright: #ffffff;
+  --soft: #e2dcf4;
+  --muted: #d5cfec;
+  --faint: #c8c2e2;
+  --gold: #ffc9a6;
+  --gold-lt: #ffe0ca;
+  --gold-dim: #d3a892;
+  --ink: #3a2140;
+  --red: #ffb3b8;
+  --red-lt: #ffcbce;
+  --green: #b4e9c4;
+  --green-lt: #cef3d8;
+  --teal: #a8e8e2;
+  --teal-lt: #c8f3ef;
+  --blue: #b3d6ff;
+  --blue-lt: #cfe5ff;
+  --violet: #d6c3ff;
+  --violet-lt: #e5d9ff;
+  --pink: #ffc0e0;
+  --pink-lt: #ffd6ea;
+  --ember: #ffc398;
+  --ember-lt: #ffdcc0;
+  --amber: #ffe0a0;
+  --deep: #1d1c38;
+  --tint: 44%;
+  --hi: #ece6ff;
+  --title: #fbc8e0;
+  --panel-r: 22px;
+  --panel-edge: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 0 0 1px rgb(214 195 255 / 0.14);
+  --sc-far: #5d5a94;
+  --sc-mid: #45437a;
+  --sc-near: #2f2d58;
+  --sc-lit: #ffe3ee;
+  --sc-bloom: #ffc9dd;
+  --sc-disc: #fff0cd;
+  --sc-glass-0: #ffc0d8;
+  --sc-glass-1: #b3d6ff;
+  --sc-glass-3: #ffd9a8;
+  --sc-glass-4: #b9ecc9;
+  --sc-glass-2: #d6c3ff;
+  --sc-halo: rgb(255 226 190 / 0.4);
+  --sky: linear-gradient(180deg, #26254a 0%, #4b4582 52%, #8a6a9f 84%, var(--bg) 100%);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23ffd9c2' stroke-opacity='0.36' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M112 60a34 34 0 1 0 10 58 40 40 0 0 1-10-58zM56 74l3 7 7 .6-5.4 4.8 1.7 7-6.3-3.8-6.3 3.8 1.7-7-5.4-4.8 7-.6zM38 106l2 4.6 5 .4-3.8 3.3 1.2 4.8'/%3E%3C/svg%3E");
+  --art-op: 0.26;
+  --art-filter: saturate(0.6) hue-rotate(200deg) brightness(1.1);
+  --panel-fill: color-mix(in srgb, var(--panel) 94%, transparent);
+}
+
+/* Everything under the moon is only a shape. High contrast. */
+[data-theme='bloodmoon'] {
+  --loose: color-mix(in srgb, var(--bg) 85%, transparent);
+  --key-hit: #8a2114;
+  --key-cure: #1f5e31;
+  --key-temp: #1b5078;
+  --next-a: #97291c;
+  --next-b: #6d1a10;
+  --bg: color-mix(in oklab, #000000 98%, var(--class));
+  --panel: color-mix(in oklab, #0a0a0c 98%, var(--class));
+  --panel2: color-mix(in oklab, #161619 98%, var(--class));
+  --panel3: color-mix(in oklab, #222227 98%, var(--class));
+  --border: #505058;
+  --border-lt: #9a9aa6;
+  --seam-c: #ffffff;
+  --text: #ffffff;
+  --bright: #ffffff;
+  --soft: #f0f0f3;
+  --muted: #dedee4;
+  --faint: #cacad3;
+  --gold: #ff9a8d;
+  --gold-lt: #ffb0a6;
+  --gold-dim: #d98a80;
+  --ink: #140000;
+  --red: #ffa3b8;
+  --red-lt: #ffc2d0;
+  --green: #7ff0a0;
+  --green-lt: #aef7c2;
+  --teal: #6ff0e4;
+  --teal-lt: #a9f7ef;
+  --blue: #8ccaff;
+  --blue-lt: #b9deff;
+  --violet: #cdb8ff;
+  --violet-lt: #e0d3ff;
+  --pink: #ffa6dc;
+  --pink-lt: #ffc6e9;
+  --ember: #ffa466;
+  --ember-lt: #ffd0a8;
+  --amber: #ffd36b;
+  --deep: #000000;
+  --tint: 46%;
+  --hi: #ffffff;
+  --title: #ffffff;
+  --panel-r: 4px;
+  --panel-edge: inset 0 0 0 1px #5e5e68;
+  --sc-far: #1c0306;
+  --sc-mid: #0c0102;
+  --sc-near: #000000;
+  --sc-lit: #8f0f14;
+  --sc-disc: #d6202a;
+  --sc-halo: rgb(255 30 40 / 0.4);
+  --sky: radial-gradient(ellipse 70% 60% at 54% 40%, #3a0408, transparent 76%), linear-gradient(#000, #000);
+  --panel-fill: var(--panel);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23ff5a4d' stroke-opacity='0.4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M122 40Q96 48 88 74M88 74Q84 92 90 122M88 74Q72 62 50 66M100 55Q96 40 104 26M70 65Q62 54 64 44M86 92Q70 88 58 98M108 47l12 10M58 66l-10 8'/%3E%3C/svg%3E");
+  --art-op: 0.16;
+  --art-filter: grayscale(1) contrast(1.2);
+}
+
+/* The spell went off. Something else did, too. High contrast. */
+[data-theme='spellstorm'] {
+  --loose: color-mix(in srgb, var(--bg) 85%, transparent);
+  --key-hit: #8a2114;
+  --key-cure: #1f5e31;
+  --key-temp: #1b5078;
+  --next-a: #97291c;
+  --next-b: #6d1a10;
+  --bg: color-mix(in oklab, #04010c 97%, var(--class));
+  --panel: color-mix(in oklab, #0b041d 97%, var(--class));
+  --panel2: color-mix(in oklab, #160a33 97%, var(--class));
+  --panel3: color-mix(in oklab, #221049 97%, var(--class));
+  --border: #5a3a9c;
+  --border-lt: #b088ff;
+  --seam-c: #2ff3ff;
+  --text: #ffffff;
+  --bright: #ffffff;
+  --soft: #f0eaff;
+  --muted: #ddd3f7;
+  --faint: #c9bdea;
+  --gold: #2ff3ff;
+  --gold-lt: #a6faff;
+  --gold-dim: #4fc3cc;
+  --ink: #00171a;
+  --red: #ff9aa8;
+  --red-lt: #ffbcc6;
+  --green: #72ff9e;
+  --green-lt: #a8ffc3;
+  --teal: #5dffe0;
+  --teal-lt: #a3ffee;
+  --blue: #8cc6ff;
+  --blue-lt: #badcff;
+  --violet: #d0b2ff;
+  --violet-lt: #e2d0ff;
+  --pink: #ff9cee;
+  --pink-lt: #ffc0f4;
+  --ember: #ffa45c;
+  --ember-lt: #ffd0a3;
+  --amber: #ffdf5e;
+  --deep: #020008;
+  --tint: 46%;
+  --hi: #e9dcff;
+  --title: #ff9cee;
+  --panel-r: 2px 18px 2px 18px;
+  --panel-edge: inset 0 0 0 1px rgb(47 243 255 / 0.42), 0 0 20px -8px rgb(255 79 224 / 0.8);
+  --sc-far: #1d0f40;
+  --sc-mid: #0f0626;
+  --sc-near: #06020f;
+  --sc-lit: #2ff3ff;
+  --sc-bloom: #ff4fe0;
+  --sc-halo: rgb(150 60 255 / 0.6);
+  --sky: radial-gradient(ellipse 60% 50% at 52% 40%, #3a1280, transparent 74%), linear-gradient(180deg, #05010f, #1a0840 80%, var(--bg));
+  --panel-fill: var(--panel);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23ff4fe0' stroke-opacity='0.42' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M118 84a34 34 0 1 1-68 0 34 34 0 1 1 68 0zM84 50l29 51H55zM84 118L55 67h58zM84 70a14 14 0 1 0 .1 0'/%3E%3C/svg%3E");
+  --art-op: 0.22;
+  --art-filter: saturate(0.7) hue-rotate(230deg) contrast(1.15);
+}
+
+/* Outside it is night. In here it is never quite. High contrast. */
+[data-theme='cathedral'] {
+  --loose: color-mix(in srgb, var(--bg) 85%, transparent);
+  --key-hit: #8a2114;
+  --key-cure: #1f5e31;
+  --key-temp: #1b5078;
+  --next-a: #97291c;
+  --next-b: #6d1a10;
+  --bg: color-mix(in oklab, #04050b 97%, var(--class));
+  --panel: color-mix(in oklab, #0b0d18 97%, var(--class));
+  --panel2: color-mix(in oklab, #161a2b 97%, var(--class));
+  --panel3: color-mix(in oklab, #22273e 97%, var(--class));
+  --border: #4a5282;
+  --border-lt: #98a2dc;
+  --seam-c: #ffd75e;
+  --text: #ffffff;
+  --bright: #ffffff;
+  --soft: #eef0fb;
+  --muted: #d8dcf1;
+  --faint: #c3c9e6;
+  --gold: #ffce3a;
+  --gold-lt: #ffe594;
+  --gold-dim: #d0ad50;
+  --ink: #181000;
+  --red: #ff9c96;
+  --red-lt: #ffbfbb;
+  --green: #6df0a4;
+  --green-lt: #a5f7c8;
+  --teal: #66ecdf;
+  --teal-lt: #a4f6ee;
+  --blue: #86c6ff;
+  --blue-lt: #b6dcff;
+  --violet: #cbb2ff;
+  --violet-lt: #dfd0ff;
+  --pink: #ff9ed6;
+  --pink-lt: #ffc2e6;
+  --ember: #ffa660;
+  --ember-lt: #ffd1a6;
+  --amber: #ffd36b;
+  --deep: #020308;
+  --tint: 46%;
+  --hi: #e6eaff;
+  --title: #9fd2ff;
+  --f-display: 'Binder Capitals', Georgia, serif;
+  --panel-r: 28px 28px 3px 3px;
+  --panel-edge: inset 0 0 0 1px #000, inset 0 0 0 3px #3c4470, inset 0 0 0 4px #000;
+  --sc-far: #171b30;
+  --sc-mid: #0c0f1d;
+  --sc-near: #030408;
+  --sc-lit: #ffd75e;
+  --sc-halo: rgb(120 150 255 / 0.4);
+  --sky: linear-gradient(180deg, #05060d, #12162a 80%, var(--bg));
+  --panel-fill: var(--panel);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23ffce3a' stroke-opacity='0.34' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M122 122V70a40 40 0 0 0-80 0v52M112 122V70a30 30 0 0 0-60 0v52M82 40v82M52 88h60M82 74a10 10 0 1 0 .1 0M52 104h60'/%3E%3C/svg%3E");
+  --art-op: 0.2;
+  --art-filter: saturate(0.6) hue-rotate(200deg) contrast(1.15);
+}
+
+/* One block, one knife, two inks. Light, high contrast. */
+[data-theme='woodcut'] {
+  --loose: var(--panel);
+  --key-hit: #8a2114;
+  --key-cure: #1f5e31;
+  --key-temp: #1b5078;
+  --next-a: #97291c;
+  --next-b: #6d1a10;
+  --bg: color-mix(in oklab, #d9d8d1 98%, var(--class));
+  --panel: color-mix(in oklab, #ffffff 98%, var(--class));
+  --panel2: color-mix(in oklab, #f3f2ee 98%, var(--class));
+  --panel3: color-mix(in oklab, #e5e4de 98%, var(--class));
+  --border: #7d7c76;
+  --border-lt: #2b2a28;
+  --seam-c: #000000;
+  --text: #000000;
+  --bright: #000000;
+  --soft: #1a1a19;
+  --muted: #2a2a28;
+  --faint: #3a3a37;
+  --gold: #8f0b18;
+  --gold-lt: #820914;
+  --gold-dim: #742a30;
+  --ink: #ffffff;
+  --red: #8a2300;
+  --red-lt: #741c00;
+  --green: #0d4d1d;
+  --green-lt: #083f16;
+  --teal: #004b4a;
+  --teal-lt: #003e3d;
+  --blue: #0b3f80;
+  --blue-lt: #06336c;
+  --violet: #47208c;
+  --violet-lt: #3a1678;
+  --pink: #7c1055;
+  --pink-lt: #690a47;
+  --amber: #5e3a00;
+  --ember: #752e00;
+  --ember-lt: #642600;
+  --deep: #e4e3dc;
+  --shade: #5a5a55;
+  --shadow: rgb(0 0 0 / 0.55);
+  --tsh: transparent;
+  --hi: #000000;
+  --tint: 74%;
+  --title: #000000;
+  --panel-r: 0px;
+  --panel-edge: inset 0 0 0 2px #000, 4px 4px 0 rgb(0 0 0 / 0.85);
+  --sc-far: #4a4a46;
+  --sc-mid: #22221f;
+  --sc-near: #0c0c0b;
+  --sc-lit: #c4161f;
+  --sc-disc: #efeee8;
+  --sc-halo: transparent;
+  --sky: linear-gradient(#efeee8, #efeee8);
+  --panel-fill: var(--panel);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23000000' stroke-opacity='0.34' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M122 46Q92 50 84 76t-28 46M122 58Q100 60 92 82t-20 40M122 70q-16 2-22 20t-10 32M122 84q-9 3-12 16t-4 22M122 100q-4 4-4 22'/%3E%3C/svg%3E");
+  --art-op: 0.4;
+  --art-filter: grayscale(1) contrast(1.3) brightness(1.25);
+  color-scheme: light;
 }
 
 /* ---------- on artwork a light theme keeps light words ---------- */
