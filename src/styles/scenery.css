@@ -1,0 +1,147 @@
+/* What the drawn places are painted with (components/scenery.tsx): behind the page, and small on each theme's card in the
+   Appearance window, which opens in the old design too. Where the big one stands is in shell.css. */
+.scn svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scn .far {
+  fill: var(--sc-far);
+}
+.scn .mid {
+  fill: var(--sc-mid);
+}
+.scn .near {
+  fill: var(--sc-near);
+}
+.scn .lit {
+  fill: var(--sc-lit);
+}
+.scn .lit.dim {
+  opacity: 0.5;
+}
+.scn .snow {
+  fill: var(--sc-snow, color-mix(in srgb, var(--sc-lit) 78%, var(--sc-far)));
+}
+.scn .halo {
+  fill: var(--sc-halo);
+  filter: blur(46px);
+}
+.scn :is(.ink, .flow, .line, .pipe, .ring, .band) {
+  fill: none;
+  stroke: var(--sc-mid);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scn .ink {
+  opacity: 0.42;
+}
+.scn .ink.soft {
+  opacity: 0.2;
+}
+.scn .ink.route {
+  stroke: var(--sc-lit);
+  stroke-width: 3;
+  stroke-dasharray: 12 11;
+  opacity: 0.5;
+}
+.scn .ink-x {
+  fill: none;
+  stroke: var(--sc-lit);
+  stroke-width: 5;
+  opacity: 0.6;
+}
+.scn .flow {
+  stroke: var(--sc-lit);
+  stroke-width: 5;
+  filter: drop-shadow(0 0 9px var(--sc-lit));
+}
+.scn .flow.thin {
+  stroke-width: 2.5;
+  opacity: 0.8;
+}
+.scn .moon {
+  fill: var(--sc-disc);
+  opacity: 0.75;
+}
+.scn .planet {
+  fill: var(--sc-disc);
+}
+.scn .band {
+  stroke: color-mix(in srgb, var(--sc-lit) 24%, var(--sc-disc));
+  stroke-width: 12;
+  opacity: 0.6;
+}
+.scn .ring {
+  stroke: var(--gold);
+  stroke-width: 9;
+  opacity: 0.75;
+}
+.scn .ring.back {
+  opacity: 0.4;
+}
+.scn .line {
+  stroke: var(--sc-lit);
+  opacity: 0.6;
+}
+.scn .face {
+  fill: var(--sc-disc);
+  stroke: var(--sc-lit);
+  stroke-width: 3;
+  opacity: 0.8;
+}
+.scn .pipe {
+  stroke: var(--sc-far);
+  stroke-width: 22;
+}
+/* accents only some places have */
+.scn .gild {
+  fill: var(--gold);
+}
+.scn .bloom {
+  fill: var(--sc-bloom, var(--sc-lit));
+}
+.scn .bloom.soft {
+  opacity: 0.55;
+}
+.scn .shaft {
+  fill: var(--sc-lit);
+  opacity: 0.12;
+}
+.scn .rune {
+  fill: none;
+  stroke: var(--sc-lit);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px var(--sc-lit));
+}
+.scn .foam {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.4;
+}
+.scn .limb,
+.scn .coral {
+  fill: none;
+  stroke: var(--sc-near);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scn .coral {
+  stroke: var(--sc-bloom, var(--sc-lit));
+}
+/* a heap of coins, seen as one thing */
+.scn .ore {
+  fill: color-mix(in oklab, var(--gold) 34%, var(--sc-near));
+}
+.scn .ore.deep {
+  fill: color-mix(in oklab, var(--gold) 22%, var(--sc-near));
+}
+.scn .bloom.deep {
+  fill: color-mix(in oklab, var(--sc-bloom, var(--sc-lit)) 62%, var(--sc-lit));
+}

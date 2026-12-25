@@ -12,16 +12,18 @@ import { ui } from '../../../store/ui';
 import { num } from '../../../util';
 import { addAttack, editAttack } from '../Attacks';
 import { addCustomCard } from '../cards';
-import { Stone } from './art';
+import { Cast, Stone } from './art';
 import {
   addStep,
   board,
+  countReady,
   countRows,
   draw,
   type Group,
   giveBack,
   HAND,
   isDry,
+  itemKinds,
   LANES,
   MOVE,
   type Row,
@@ -29,6 +31,7 @@ import {
 } from './board';
 import { face } from './face';
 
+const DOWN = 'M12 5v14M6 13l6 6 6-6';
 const PLUS = 'M12 5v14M5 12h14';
 const LOOK = 'M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.3 15.3L20.5 20.5';
 const NAME: Record<string, string> = { action: 'Action', bonus: 'Bonus Action', reaction: 'Reaction' };
@@ -94,27 +97,52 @@ const RowView = observer(({ row, as }: { row: Row; as: string }) => {
   );
 });
 
-function Groups({ list, as, plain = false }: { list: Group[]; as: string; plain?: boolean }) {
+/** One part of a lane. A spell level nothing can be cast from any more folds to a line, so what is left stays in sight. */
+const Part = observer(({ g, as, plain, whole }: { g: Group; as: string; plain: boolean; whole: boolean }) => {
+  const [open, setOpen] = useState(false);
+  const empty = !!g.L && g.rows.length > 1 && g.rows.every(r => isDry(r.card));
+  const fold = empty && !whole && !HAND.planning;
   return (
-    <>
-      {list.map(g => (
-        <div key={g.id} className={`bgroup g-${g.id}`}>
-          {plain ? null : (
-            <h3>
-              <span>{g.label}</span>
-              {g.L ? <Slots at={g.L} /> : null}
-            </h3>
-          )}
-          <div className="brows">
-            {g.rows.map(r => (
-              <RowView key={r.card.key} row={r} as={as} />
-            ))}
-          </div>
+    <div className={`bgroup g-${g.id}`}>
+      {plain ? null : (
+        <h3>
+          <span>{g.label}</span>
+          {g.L ? <Slots at={g.L} /> : null}
+          {fold ? (
+            <button type="button" className="bfold" aria-expanded={open} onClick={() => setOpen(!open)}>
+              {open ? 'Fold' : `Show ${g.rows.length} spells`}
+            </button>
+          ) : null}
+        </h3>
+      )}
+      {fold && !open ? null : (
+        <div className="brows">
+          {g.rows.map(r => (
+            <RowView key={r.card.key} row={r} as={as} />
+          ))}
         </div>
-      ))}
-    </>
+      )}
+    </div>
   );
-}
+});
+/** `whole`: everything asked for is shown, whatever is left to use it with (a search, one part chosen in the index). */
+const Groups = ({
+  list,
+  as,
+  plain = false,
+  whole = false,
+}: {
+  list: Group[];
+  as: string;
+  plain?: boolean;
+  whole?: boolean;
+}) => (
+  <>
+    {list.map(g => (
+      <Part key={g.id} g={g} as={as} plain={plain} whole={whole} />
+    ))}
+  </>
+);
 
 /** A long list is kept in order by its index: one tap leaves only that part of the lane, another brings all of it back.
  *  It appears when there is something to look for, and stays in reach while the lane scrolls. */
@@ -171,22 +199,26 @@ const Lane = observer(({ id, list, searching, children, foot }: LaneProps) => {
   const only = long ? list.filter(g => g.id === ui.laneAt[id]) : [];
   return (
     <section className={`lane ln-${id}${spent ? ' spent' : ''}`} aria-label={NAME[id]}>
-      <h2>
-        <button
-          type="button"
-          className="lane-h"
-          aria-pressed={spent}
-          title={spent ? 'Take it back' : 'Tap once you have used it'}
-          onClick={() => (spent ? giveBack(id) : spend(id))}
-        >
-          <Stone kind={id} spent={spent} />
-          <span className="lane-n">{NAME[id]}</span>
-          <span className="lane-s">{spent ? 'Used. Tap to take it back' : 'Yours to use'}</span>
-        </button>
-      </h2>
-      {long ? <Index id={id} list={list} /> : null}
+      {/* It stays at the top while its lane scrolls: whether the action is still there is never out of sight. */}
+      <div className="lane-top">
+        <Cast kind={id} />
+        <h2>
+          <button
+            type="button"
+            className="lane-h"
+            aria-pressed={spent}
+            title={spent ? 'Take it back' : 'Tap once you have used it'}
+            onClick={() => (spent ? giveBack(id) : spend(id))}
+          >
+            <Stone kind={id} spent={spent} />
+            <span className="lane-n">{NAME[id]}</span>
+            <span className="lane-s">{spent ? 'Used. Tap to take it back' : 'Yours to use'}</span>
+          </button>
+        </h2>
+        {long ? <Index id={id} list={list} /> : null}
+      </div>
       <div className="lane-b">
-        <Groups list={only.length ? only : list} as={id} />
+        <Groups list={only.length ? only : list} as={id} whole={searching || !!only.length} />
         {only.length ? null : children}
         {list.length ? null : (
           <p className="bnone">{searching ? 'No matches here' : 'Nothing on this sheet needs it yet.'}</p>
@@ -204,6 +236,22 @@ const Lane = observer(({ id, list, searching, children, foot }: LaneProps) => {
       )}
       {foot}
     </section>
+  );
+});
+
+/** What is carried: one list in the order of its kinds, and an index of them once it is long. */
+const Items = observer(({ list, searching }: { list: Group[]; searching: boolean }) => {
+  const kinds = itemKinds(list);
+  const long = !searching && kinds.length > 1 && countRows(kinds) > LONG;
+  const only = long ? kinds.filter(g => g.id === ui.laneAt.item) : [];
+  const rows = (only.length ? only : kinds).flatMap(g => g.rows);
+  return (
+    <>
+      {long ? <Index id="item" list={kinds} /> : null}
+      <div className="lane-b">
+        <Groups list={[{ id: 'item', label: 'Items', rows }]} as="item" plain />
+      </div>
+    </>
   );
 });
 
@@ -264,6 +312,8 @@ function useHeights() {
   return ref;
 }
 
+/** More than this beside the lanes makes a column longer than all of them: then it gets the board's whole width. */
+const BESIDE = 6;
 export const BattleBoard = observer(() => {
   const cols = useHeights();
   const q = ui.ckSearch.trim();
@@ -271,6 +321,9 @@ export const BattleBoard = observer(() => {
   const c = ck();
   const anyPrep = S.spellLevels.some((lv, L) => L > 0 && lv.spells.some(s => s.prep));
   const more = countRows(b.items) + countRows(b.other) + b.always.length;
+  // Told from all of it, so a search doesn't move what it finds.
+  const all = q ? board() : b;
+  const wide = countRows(all.items) + countRows(all.other) > BESIDE;
   // On a phone one lane fills the screen and these choose it; wider, all of them stand side by side.
   const at = ui.ckFilter === 'more' || (LANES as readonly string[]).includes(ui.ckFilter) ? ui.ckFilter : 'action';
   const tab = (id: string, label: string, n: number) => (
@@ -285,7 +338,7 @@ export const BattleBoard = observer(() => {
     >
       {id === 'more' ? null : <Stone kind={id} spent={ui.spentTurn.has(id)} />}
       <span>{label}</span>
-      <i>{n}</i>
+      <i title="Can be used now">{n}</i>
     </button>
   );
   const tools = (
@@ -324,50 +377,67 @@ export const BattleBoard = observer(() => {
     </div>
   );
   const heading = (label: string) => <h2 className="lane-sm">{label}</h2>;
+  const rest =
+    more || !q ? (
+      <section className="lane ln-more" aria-label="More">
+        {b.items.length ? (
+          <div className="ln-item">
+            {heading('Items')}
+            <Items list={b.items} searching={!!q} />
+          </div>
+        ) : null}
+        {b.other.length ? (
+          <div className="lane-b ln-other">
+            {heading('Other')}
+            <Groups list={b.other} as="other" plain={b.other.length < 2} />
+          </div>
+        ) : null}
+        {b.always.length ? (
+          <div className="lane-b">
+            {heading('Always on')}
+            <div className="bchips">
+              {b.always.map(card => (
+                <button key={card.key} type="button" onClick={e => draw(card.key, 'other', e.currentTarget)}>
+                  {card.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+        {more ? null : (
+          <p className="bnone">Items you flag “Show in Combat” on the Inventory tab, and feats, stand here.</p>
+        )}
+      </section>
+    ) : null;
   return (
-    <div ref={cols} className={`bb at-${at}${HAND.planning ? ' adding' : ''}`} id="battleBoard">
+    <div className={`bb at-${at}${HAND.planning ? ' adding' : ''}`} id="battleBoard">
       <div className="btabs" role="group" aria-label="What to do with">
-        {LANES.map(id => tab(id, NAME[id], countRows(b.lanes[id])))}
+        {LANES.map(id => tab(id, NAME[id], countReady(b.lanes[id])))}
         {tab('more', 'More', more)}
       </div>
-      <Lane id="action" list={b.lanes.action} searching={!!q} foot={tools}>
-        {q ? null : <LooseSlots shown={[...b.lanes.action, ...b.lanes.bonus, ...b.lanes.reaction]} />}
-      </Lane>
-      <div className="bside">
-        <Lane id="bonus" list={b.lanes.bonus} searching={!!q} />
-        <Lane id="reaction" list={b.lanes.reaction} searching={!!q} />
-        {more || !q ? (
-          <section className="lane ln-more" aria-label="More">
-            {b.items.length ? (
-              <div className="lane-b ln-item">
-                {heading('Items')}
-                <Groups list={b.items} as="item" plain />
-              </div>
-            ) : null}
-            {b.other.length ? (
-              <div className="lane-b ln-other">
-                {heading('Other')}
-                <Groups list={b.other} as="other" plain={b.other.length < 2} />
-              </div>
-            ) : null}
-            {b.always.length ? (
-              <div className="lane-b">
-                {heading('Always on')}
-                <div className="bchips">
-                  {b.always.map(card => (
-                    <button key={card.key} type="button" onClick={e => draw(card.key, 'other', e.currentTarget)}>
-                      {card.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-            {more ? null : (
-              <p className="bnone">Items you flag “Show in Combat” on the Inventory tab, and feats, stand here.</p>
-            )}
-          </section>
-        ) : null}
+      {/* The columns stay in view while the longer one scrolls, and only inside this: never over the items below. */}
+      <div ref={cols} className="bcols">
+        <Lane id="action" list={b.lanes.action} searching={!!q} foot={tools}>
+          {q ? null : <LooseSlots shown={[...b.lanes.action, ...b.lanes.bonus, ...b.lanes.reaction]} />}
+        </Lane>
+        <div className="bside">
+          <Lane id="bonus" list={b.lanes.bonus} searching={!!q} />
+          <Lane id="reaction" list={b.lanes.reaction} searching={!!q} />
+          {wide ? null : rest}
+          {wide && rest ? (
+            <button
+              type="button"
+              className="bjump"
+              onClick={() => document.querySelector('#battleBoard > .ln-more')?.scrollIntoView({ block: 'start' })}
+            >
+              <span>{b.items.length ? 'Items' : 'More'}</span>
+              <i>{b.items.length ? countRows(b.items) : more}</i>
+              <LineIcon d={DOWN} size={18} />
+            </button>
+          ) : null}
+        </div>
       </div>
+      {wide ? rest : null}
     </div>
   );
 });

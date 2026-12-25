@@ -1,4 +1,5 @@
 import { observable, toJS, when } from 'mobx';
+import { ITEM_TYPES } from '../../../data/items';
 import { atkSummary } from '../../../rules/attacks';
 import { ckPlan, ckRef, cockpitCards } from '../../../rules/cockpit';
 import { isPassiveCard } from '../../../rules/describe';
@@ -7,7 +8,7 @@ import { PACT_SLOT } from '../../../rules/slots';
 import { ordinalLevel } from '../../../rules/spells';
 import { S } from '../../../store/state';
 import { ui } from '../../../store/ui';
-import type { CockpitCard, Feature, Spell } from '../../../types';
+import type { CockpitCard, Feature, Item, Spell } from '../../../types';
 import { num, srch } from '../../../util';
 import { concStarted } from '../encounter';
 
@@ -111,6 +112,23 @@ export function board(query = ''): Board {
     total: all.length,
   };
 }
+/** The bag by what a thing is, in the Inventory's own order: what is pinned first, what gets used up next. */
+export function itemKinds(list: Group[]): Group[] {
+  const out = new Map<string, Group>();
+  const put = (id: string, label: string, row: Row) => {
+    if (!out.has(id)) out.set(id, { id, label, rows: [] });
+    out.get(id)!.rows.push(row);
+  };
+  for (const g of list)
+    for (const row of g.rows) {
+      const type = row.card.kind === 'it' && g.id !== 'pin' ? (ckRef(row.card.key) as Item).type : '';
+      if (type) put(type, ITEM_TYPES[type]?.[1] || ITEM_TYPES.G[1], row);
+      else put(g.id, g.label, row);
+    }
+  const order = ['pin', ...Object.keys(ITEM_TYPES)];
+  const at = (g: Group) => (order.includes(g.id) ? order.indexOf(g.id) : order.length);
+  return [...out.values()].sort((a, b) => at(a) - at(b));
+}
 export const countRows = (g: Group[]) => g.reduce((n, x) => n + x.rows.length, 0);
 
 /** Every slot this spell can be cast with: its own level or higher, then the pact slots if they reach it. */
@@ -141,6 +159,8 @@ export function isDry(card: CockpitCard): boolean {
   if (card.kind === 'cc') return num(o.usesMax) > 0 && num(o.usesUsed) >= num(o.usesMax);
   return false;
 }
+/** How many of them there is still something to do with. */
+export const countReady = (g: Group[]) => g.reduce((n, x) => n + x.rows.filter(r => !isDry(r.card)).length, 0);
 
 // ----- What is on the table right now (view only, never saved) -----
 export const HAND = observable({

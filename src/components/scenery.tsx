@@ -75,6 +75,16 @@ const windows = (r: Rng, x: number, y: number, w: number, h: number, count: numb
 const disc = (x: number, y: number, r: number) =>
   `M${n(x - r)} ${n(y)}a${n(r)} ${n(r)} 0 1 1 ${n(r * 2)} 0a${n(r)} ${n(r)} 0 1 1 ${n(-r * 2)} 0z`;
 
+/** A peak with a lit side and a cold one. */
+function peak(r: Rng, x: number, y: number, w: number, h: number) {
+  const j = [0.24, 0.5, 0.76].map((k, i) => [x + (i % 2 ? 1 : -1) * w * 0.05 * (0.6 + r()), y - h * (1 - k)]);
+  const mid = j.map(([a, b]) => `L${n(a)} ${n(b)}`).join('');
+  return {
+    cold: `M${n(x)} ${n(y - h)}${mid}L${n(x + w * 0.06)} ${y}L${n(x + w / 2)} ${y}z`,
+    lit: `M${n(x)} ${n(y - h)}${mid}L${n(x + w * 0.06)} ${y}L${n(x - w / 2)} ${y}z`,
+  };
+}
+
 type Scene = [far: ReactNode, mid: ReactNode, near: ReactNode];
 const SCENES: Record<string, (r: Rng) => Scene> = {
   // A keep nobody has held for a century.
@@ -145,18 +155,10 @@ const SCENES: Record<string, (r: Rng) => Scene> = {
   },
   // Every peak has a lit side and a cold one.
   rime: r => {
-    const peak = (x: number, y: number, w: number, h: number) => {
-      const j = [0.24, 0.5, 0.76].map((k, i) => [x + (i % 2 ? 1 : -1) * w * 0.05 * (0.6 + r()), y - h * (1 - k)]);
-      const mid = j.map(([a, b]) => `L${n(a)} ${n(b)}`).join('');
-      return {
-        cold: `M${x} ${y - h}${mid}L${n(x + w * 0.06)} ${y}L${n(x + w / 2)} ${y}z`,
-        lit: `M${x} ${y - h}${mid}L${n(x + w * 0.06)} ${y}L${n(x - w / 2)} ${y}z`,
-      };
-    };
     const far = [80, 330, 560, 830, 1090, 1330, 1560].map(x =>
-      peak(x + r() * 50, 760, 340 + r() * 140, 230 + r() * 190),
+      peak(r, x + r() * 50, 760, 340 + r() * 140, 230 + r() * 190),
     );
-    const mid = [190, 700, 1210, 1500].map(x => peak(x + r() * 60, 850, 420 + r() * 160, 240 + r() * 130));
+    const mid = [190, 700, 1210, 1500].map(x => peak(r, x + r() * 60, 850, 420 + r() * 160, 240 + r() * 130));
     const c = heights(r, 846, 46, 0.42);
     return [
       <>
@@ -433,13 +435,387 @@ const SCENES: Record<string, (r: Rng) => Scene> = {
       </>,
     ];
   },
+  // A gate with no wall beside it, and the one week of the year that everybody comes to see.
+  blossom: r => {
+    const [a, b, c] = [heights(r, 640, 120, 0.5), heights(r, 742, 80, 0.46), heights(r, 838, 34, 0.42)];
+    const cloud = (x: number, y: number, s: number, count: number) =>
+      Array.from({ length: count }, () => {
+        const g = r() * Math.PI * 2;
+        const q = Math.sqrt(r());
+        return disc(x + Math.cos(g) * 118 * s * q, y + Math.sin(g) * 58 * s * q, (24 + r() * 30) * s);
+      }).join('');
+    const trees = [
+      { x: 470, s: 1.15 },
+      { x: 1330, s: 1.3 },
+      { x: 90, s: 0.9 },
+    ].map(t => ({ ...t, y: at(b, t.x) + 24 }));
+    const [gx, gy] = [930, 846];
+    const side = (k: number) => `M${gx + k * 118} ${gy}L${gx + k * 98} ${gy - 268}h${k * -24}L${gx + k * 88} ${gy}z`;
+    const gate =
+      `M${gx - 142} ${gy - 214}h284v20h-284zM${gx - 11} ${gy - 270}h22v60h-22z` +
+      `M${gx - 178} ${gy - 306}Q${gx} ${gy - 262} ${gx + 178} ${gy - 306}L${gx + 166} ${gy - 268}Q${gx} ${gy - 232} ${gx - 166} ${gy - 268}z`;
+    return [
+      <>
+        <circle className="halo" cx="930" cy="360" r="270" />
+        <circle className="planet" cx="930" cy="380" r="158" />
+        <path className="far" d={ground(a)} />
+      </>,
+      <>
+        <path className="mid" d={ground(b)} />
+        {trees.map(({ x, y, s }) => (
+          <g key={x}>
+            <path
+              className="limb"
+              strokeWidth={20 * s}
+              d={`M${x} ${n(y)}q${n(-18 * s)} ${n(-70 * s)} ${n(8 * s)} ${n(-150 * s)}m${n(-8 * s)} ${n(60 * s)}q${n(30 * s)} ${n(-30 * s)} ${n(62 * s)} ${n(-66 * s)}m${n(-62 * s)} ${n(56 * s)}q${n(-30 * s)} ${n(-26 * s)} ${n(-58 * s)} ${n(-58 * s)}`}
+            />
+            <path className="bloom" d={cloud(x + 4, y - 205 * s, s, 26)} />
+            <path className="bloom soft deep" d={cloud(x + 10, y - 176 * s, s * 0.72, 16)} />
+          </g>
+        ))}
+        {/* apart: laid over each other in one path, two shapes drawn in opposite directions cut a hole */}
+        <path className="lit" d={side(1)} />
+        <path className="lit" d={side(-1)} />
+        <path className="lit" d={gate} />
+      </>,
+      <>
+        <path className="near" d={ground(c)} />
+        <path
+          className="bloom"
+          d={Array.from({ length: 90 }, () => {
+            const x = r() * W;
+            return disc(x, at(c, x) + 6 + r() * 40, 2 + r() * 3.5);
+          }).join('')}
+        />
+      </>,
+    ];
+  },
+  // Noon, five fathoms down.
+  lagoon: r => {
+    const [a, c] = [heights(r, 770, 60, 0.45), heights(r, 838, 44, 0.42)];
+    const column = (x: number, y: number, h: number, w: number, whole: boolean) =>
+      `M${x - w * 0.8} ${y}v-14h${w * 0.3}V${n(y - h)}${whole ? `h${n(-w * 0.3)}v-16h${n(w * 1.6)}v16h${n(-w * 0.3)}` : `l${n(w * 0.3)} 14 ${n(w * 0.3)} -22 ${n(w * 0.4)} 30`}V${y - 14}h${w * 0.3}v14z`;
+    const coral = (x: number, y: number, len: number, a0: number, depth: number): string => {
+      const [x2, y2] = [x + Math.sin(a0) * len, y - Math.cos(a0) * len];
+      const seg = `M${n(x)} ${n(y)}L${n(x2)} ${n(y2)}`;
+      if (!depth) return seg;
+      return [-1, 1].reduce(
+        (d, k) => d + coral(x2, y2, len * (0.66 + r() * 0.2), a0 + k * (0.3 + r() * 0.3), depth - 1),
+        seg,
+      );
+    };
+    const kelp = (x: number, y: number, h: number) => {
+      let d = `M${n(x)} ${n(y)}`;
+      for (let i = 0; i < 6; i++) d += `q${i % 2 ? -18 : 18} ${n(-h / 12)} 0 ${n(-h / 6)}`;
+      return d;
+    };
+    const fish = (x: number, y: number, s: number) =>
+      `M${n(x)} ${n(y)}q${n(14 * s)} ${n(-13 * s)} ${n(32 * s)} 0l${n(12 * s)} ${n(-8 * s)}v${n(16 * s)}l${n(-12 * s)} ${n(-8 * s)}q${n(-18 * s)} ${n(13 * s)} ${n(-32 * s)} 0z`;
+    const y = 822;
+    return [
+      <>
+        <path
+          className="shaft"
+          d="M420-10h90L300 910H80zM640-10h150L700 910H440zM930-10h70L1010 910H860zM1130-10h160L1500 910H1240z"
+        />
+        <path
+          className="far"
+          d={
+            ground(a) +
+            [380, 470, 560, 1240, 1340, 1440]
+              .map((x, i) => column(x, 790, 210 + (i % 3) * 40, 30, i % 2 === 0))
+              .join('')
+          }
+        />
+        <path
+          className="far"
+          d={Array.from({ length: 16 }, () => fish(520 + r() * 260, 300 + r() * 130, 0.5 + r() * 0.4)).join('')}
+        />
+      </>,
+      <>
+        <path
+          className="mid"
+          d={
+            [820, 900, 980, 1060, 1140].map((x, i) => column(x, y, i > 3 ? 170 : 260, 38, i < 4)).join('') +
+            `M776 ${y - 276}h250l14 -22H776zM770 ${y - 304}L900 ${y - 372} 1000 ${y - 318}l-16 14zM760 ${y}h440v26H760z`
+          }
+        />
+        <path className="mid" d="M-20 836H1620V920H-20z" />
+      </>,
+      <>
+        <g className="limb" strokeWidth="9">
+          <path
+            d={Array.from({ length: 15 }, () => r() * W)
+              .map(x => kelp(x, at(c, x) + 12, 110 + r() * 170))
+              .join('')}
+          />
+        </g>
+        <path className="near" d={ground(c)} />
+        <path
+          className="coral"
+          strokeWidth="9"
+          d={[60, 330, 420, 720, 1230, 1320, 1540]
+            .map(x => coral(x, at(c, x) + 16, 26 + r() * 16, (r() - 0.5) * 0.2, 4))
+            .join('')}
+        />
+        <path className="lit" d={[fish(560, 560, 1.4), fish(620, 600, 1.1), fish(530, 622, 0.9)].join('')} />
+      </>,
+    ];
+  },
+  // One lamp against the whole sea.
+  storm: r => {
+    const bank = (y: number, lo: number, hi: number, count: number) =>
+      `M-20-20H1620V${y}H-20z${Array.from({ length: count }, (_, i) => disc((i + r()) * (W / count), y + (r() - 0.6) * 40, lo + r() * (hi - lo))).join('')}`;
+    const cliff = [
+      [770, 910],
+      [792, 838],
+      [828, 812],
+      [842, 744],
+      [890, 716],
+      [902, 664],
+      [960, 640],
+      [1130, 632],
+      [1190, 650],
+      [1260, 616],
+      [1400, 628],
+      [1620, 590],
+      [1620, 910],
+    ];
+    const sea = (y: number, step: number, s: number) => {
+      let [x, d, foam] = [-60 - r() * step, '', ''];
+      d = `M-80 920V${y}L${n(x)} ${y}`;
+      while (x < W + 60) {
+        const k = s * (0.75 + r() * 0.5);
+        d += `Q${n(x + step * 0.42)} ${n(y - 6 * k)} ${n(x + step * 0.6)} ${n(y - 44 * k)}Q${n(x + step * 0.92)} ${n(y - 62 * k)} ${n(x + step * 0.98)} ${n(y - 22 * k)}Q${n(x + step * 0.8)} ${n(y - 40 * k)} ${n(x + step * 0.78)} ${n(y - 14 * k)}Q${n(x + step * 0.86)} ${n(y + 4)} ${n(x + step)} ${y}`;
+        foam += `M${n(x + step * 0.5)} ${n(y - 18 * k)}Q${n(x + step * 0.64)} ${n(y - 58 * k)} ${n(x + step * 0.92)} ${n(y - 46 * k)}`;
+        x += step;
+      }
+      return { d: `${d}V920z`, foam };
+    };
+    const [s1, s2, s3] = [sea(746, 150, 0.6), sea(812, 210, 0.95), sea(872, 280, 1.2)];
+    const [lx, ly] = [1010, 640];
+    return [
+      <>
+        <ellipse className="halo" cx="640" cy="330" rx="300" ry="190" />
+        <path className="lit" d="M668 190l-62 158 44-10-50 122 40-8-34 108 104-150-42 8 58-104-44 8 34-132z" />
+        <path className="lit dim" d="M606 348l-60 62 26 0-40 70 66-86-24 2zM660 402l62 46-10 8 52 64-74-54 12-8z" />
+        <path className="far" d={bank(150, 60, 120, 17)} />
+        <path className="far" d="M-20 690H1620V920H-20z" />
+      </>,
+      <>
+        <path className="shaft" d={`M${lx} ${ly - 226}L-20 230V420zM${lx} ${ly - 226}L1620 330V470z`} />
+        <path className="mid" d={bank(70, 50, 100, 14)} />
+        <path className="mid" d={s1.d} />
+        <path className="foam" d={s1.foam} />
+        <path className="mid" d={`M${cliff.map(p => p.join(' ')).join('L')}z`} />
+        <path
+          className="mid"
+          d={`M${lx - 34} ${ly + 8}L${lx - 21} ${ly - 200}h42L${lx + 34} ${ly + 8}zM${lx - 32} ${ly - 208}h64v10h-64zM${lx - 24} ${ly - 246}L${lx} ${ly - 276}l24 30zM${lx + 60} ${ly + 6}v-44l34-24 34 24v44z`}
+        />
+        <path className="lit" d={`M${lx - 15} ${ly - 244}h30v34h-30zM${lx + 86} ${ly - 24}h14v16h-14z`} />
+      </>,
+      <>
+        <path className="near" d={s2.d} />
+        <path className="foam" d={s2.foam} />
+        <path className="near" d={s3.d} />
+        <path className="foam" d={s3.foam} />
+      </>,
+    ];
+  },
+  // The painters gave the king his own night, with every star in its place.
+  lapis: r => {
+    const star = (x: number, y: number, s: number) =>
+      `M${Array.from({ length: 10 }, (_, i) => {
+        const [g, q] = [(i * Math.PI) / 5, i % 2 ? s * 0.36 : s];
+        return `${n(x + Math.sin(g) * q)} ${n(y - Math.cos(g) * q)}`;
+      }).join('L')}z`;
+    const [b, c] = [heights(r, 792, 60, 0.42), heights(r, 862, 40, 0.4)];
+    const pyramid = (x: number, y: number, w: number) => ({
+      lit: `M${x} ${n(y - w * 0.62)}L${n(x + w * 0.1)} ${y}H${n(x - w / 2)}z`,
+      cold: `M${x} ${n(y - w * 0.62)}L${n(x + w * 0.1)} ${y}H${n(x + w / 2)}z`,
+    });
+    const tombs = [pyramid(1290, 780, 330), pyramid(860, 790, 620), pyramid(420, 780, 260)];
+    const jackal =
+      'M0 0V-14Q14-44 62-46L138-48Q152-56 157-78L160-98 155-128 167-108 174-130 179-104Q192-95 216-88L214-79Q194-77 187-72 184-40 190-13L216-11V0zM-26 0H242V16H-26zM-14 16H230V66H-14z';
+    const palm = (x: number, y: number, h: number) =>
+      `M${x - 5} ${y}Q${x + 14} ${n(y - h * 0.5)} ${x + 4} ${n(y - h)}h8Q${x + 24} ${n(y - h * 0.5)} ${x + 7} ${y}z` +
+      [-2.5, -1.9, -1.2, -0.5, 0.2, 0.7]
+        .map(g => {
+          const [dx, dy] = [Math.cos(g) * h * 0.5, Math.sin(g) * h * 0.26];
+          return `M${x + 8} ${n(y - h)}q${n(dx * 0.5)} ${n(dy - 26)} ${n(dx)} ${n(dy + 14)}q${n(-dx * 0.44)} ${n(-22 - dy * 0.3)} ${n(-dx)} ${n(-dy - 14)}z`;
+        })
+        .join('');
+    return [
+      <>
+        <circle className="halo" cx="860" cy="330" r="280" />
+        <path
+          className="gild"
+          opacity="0.55"
+          d={Array.from({ length: 7 }, (_, j) =>
+            Array.from({ length: 23 }, (_, i) => star(30 + i * 72 + (j % 2) * 36, 34 + j * 58, 9)).join(''),
+          ).join('')}
+        />
+        <circle className="planet" cx="860" cy="300" r="74" />
+        {tombs.map((t, i) => (
+          <g key={i}>
+            <path className="far" d={t.cold} />
+            <path className="far snow" d={t.lit} />
+          </g>
+        ))}
+        <path className="far" d="M-20 778H1620V920H-20z" />
+      </>,
+      <>
+        <path className="mid" d={ground(b)} />
+        <path
+          className="mid"
+          d={`M1108 ${at(b, 1120) + 20}l8-330 14-26 14 26 8 330zM612 ${at(b, 620) + 20}l6-260 12-22 12 22 6 260z`}
+        />
+        <path className="gild" d={`M1116 ${at(b, 1120) - 310}l14-26 14 26zM618 ${at(b, 620) - 240}l12-22 12 22z`} />
+      </>,
+      <>
+        <path className="near" d={ground(c)} />
+        <path className="near" d={[60, 150, 1420, 1500].map(x => palm(x, at(c, x) + 14, 150 + r() * 90)).join('')} />
+        <path className="near" transform={`translate(700 ${n(at(c, 800) - 56)})`} d={jackal} />
+        <path
+          className="lit"
+          transform={`translate(700 ${n(at(c, 800) - 56)})`}
+          d="M182-97l9 4-10 2zM150-66l28-4 1 6-30 5z"
+        />
+      </>,
+    ];
+  },
+  // Nobody remembers who raised the stones. The lights do.
+  aurora: r => {
+    const far = [40, 260, 470, 700, 930, 1130, 1370, 1570].map(x =>
+      peak(r, x + r() * 40, 770, 300 + r() * 130, 170 + r() * 190),
+    );
+    const c = heights(r, 840, 40, 0.42);
+    const stones = [
+      [560, 26, 100],
+      [640, 32, 150],
+      [735, 36, 186],
+      [850, 40, 214],
+      [968, 36, 178],
+      [1062, 32, 150],
+      [1140, 26, 96],
+    ];
+    const RUNES = [
+      'M0-14V14M0-14L10-6 0 2',
+      'M-7-14V14M-7-4L7-12M-7 6L7-2',
+      'M0-14V14M-8-8L8 4',
+      'M-8-14L8 14M8-14L-8 14',
+      'M-7 14V-14L7-2V14',
+      'M0-14L-9 0 0 14 9 0z',
+      'M-6-14V14M-6-12L7-4-6 3',
+    ];
+    return [
+      <>
+        <ellipse className="halo" cx="760" cy="300" rx="560" ry="120" />
+        {far.map((p, i) => (
+          <g key={i}>
+            <path className="far" d={p.cold} />
+            <path className="far snow" d={p.lit} />
+          </g>
+        ))}
+        <path className="far" d="M-20 768H1620V920H-20z" />
+      </>,
+      <>
+        <path className="mid" d="M-20 806Q800 760 1620 806V920H-20z" />
+        <path
+          className="mid"
+          d={
+            stones
+              .map(
+                ([x, w, h]) =>
+                  `M${x - w} 836L${n(x - w * 0.8)} ${n(832 - h * 0.9)}Q${n(x - w * 0.3)} ${832 - h - 10} ${n(x + w * 0.5)} ${832 - h}L${n(x + w * 0.86)} ${n(832 - h * 0.8)} ${x + w} 836z`,
+              )
+              .join('') + 'M700 652l280-14 14 26-300 16z'
+          }
+        />
+        {stones.map(([x, , h], i) => (
+          <path key={x} className="rune" transform={`translate(${x} ${n(832 - h * 0.52)})`} d={RUNES[i]} />
+        ))}
+      </>,
+      <path
+        className="near"
+        d={ground(c) + pines(r, c, 20, 90, 210, 0, 470) + pines(r, c, 20, 90, 210, 1210, W) + pines(r, c, 8, 30, 60)}
+      />,
+    ];
+  },
+  // It is asleep. Probably.
+  hoard: r => {
+    const pillar = (x: number, w: number) =>
+      `M${x - w} -20V60L${n(x - w * 0.62)} 120V800H${n(x + w * 0.62)}V120L${x + w} 60V-20z`;
+    const heap = (y: number, peaks: [number, number, number][]) =>
+      Array.from({ length: 81 }, (_, i) => {
+        const x = (i * W) / 80;
+        return (
+          y -
+          peaks.reduce((m, [px, pw, ph]) => Math.max(m, ph * Math.exp(-(((x - px) / pw) ** 2))), 0) +
+          (r() - 0.5) * 7
+        );
+      });
+    const back = heap(800, [
+      [830, 330, 120],
+      [1380, 220, 90],
+      [180, 200, 70],
+    ]);
+    const front = heap(872, [
+      [380, 210, 92],
+      [1240, 240, 110],
+      [820, 130, 26],
+    ]);
+    const coins = (p: number[], count: number, lo: number, hi: number, deep: number) =>
+      Array.from({ length: count }, () => {
+        const [x, w] = [r() * W, lo + r() * (hi - lo)];
+        const y = at(p, x) + 3 + r() * r() * deep;
+        return `M${n(x - w)} ${n(y)}a${n(w)} ${n(w * 0.42)} 0 1 1 ${n(w * 2)} 0a${n(w)} ${n(w * 0.42)} 0 1 1 ${n(-w * 2)} 0z`;
+      }).join('');
+    const dragon =
+      'M12-34L44-58Q66-74 96-78L112-90 118-80 176-122 152-82 206-104 170-66Q214-58 246-92 286-150 356-168L340-226 372-196Q386-262 452-318L446-280Q528-262 596-176L604-196 622-150 640-164 650-124 670-132 678-98Q716-62 772-50 838-40 876-74L870-104 912-96 894-60Q850-6 760-6L700 40H190Q150 0 104-16L64-14 34-10Q10-16 12-34z';
+    return [
+      <>
+        <ellipse className="halo" cx="820" cy="720" rx="620" ry="200" />
+        <path className="far" d={[120, 420, 1230, 1530].map(x => pillar(x, 74)).join('')} />
+        <path className="far" d="M-20-20H1620V70Q1230 10 1080 60 820 200 560 60 420 10-20 70z" />
+      </>,
+      <>
+        <path className="mid" transform="translate(420 708)" d={dragon} />
+        <path
+          className="line"
+          transform="translate(420 708)"
+          d="M446-280Q440-190 402-120M446-280Q492-200 492-110M446-280Q556-210 578-120"
+        />
+        <path className="lit" transform="translate(420 708)" d="M84-60q12-12 26-6-10 10-26 6z" />
+        <path className="ore" d={ground(back)} />
+        <path className="gild" opacity="0.7" d={coins(back, 420, 5, 9, 70)} />
+      </>,
+      <>
+        <path
+          className="near"
+          d="M352 800l-30-140-24 5-3-10 24-5-6-30q8-10 14-4l8 30 24-5 3 10-24 5 34 140zM1286 772l24-130-18-4 2-8 18 4 5-24q8-6 12 2l-5 24 18 4-2 8-18-4-22 130z"
+        />
+        <path className="ore deep" d={ground(front)} />
+        <path className="gild" d={coins(front, 520, 7, 13, 60)} />
+        <path
+          className="bloom"
+          d={Array.from({ length: 9 }, () => {
+            const x = r() * W;
+            const y = at(front, x) + 6;
+            return `M${n(x - 11)} ${n(y)}l6-9h10l6 9-11 13z`;
+          }).join('')}
+        />
+      </>,
+    ];
+  },
 };
 const DEPTH = ['far', 'mid', 'near'] as const;
 
-const Layers = memo(({ id }: { id: string }) => {
+/** `small`: on a theme's card in the Appearance window. */
+export const Place = memo(({ id, small }: { id: string; small?: boolean }) => {
   const scene = (SCENES[id] || SCENES.slate)(seeded(id.length * 977 + id.charCodeAt(0)));
   return (
-    <div className="scenery" aria-hidden="true">
+    <div className={small ? 'scn lk-place' : 'scn scenery'} aria-hidden="true">
       {scene.map((g, i) => (
         <svg key={DEPTH[i]} className={`sc-${DEPTH[i]}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
           {g}
@@ -450,7 +826,7 @@ const Layers = memo(({ id }: { id: string }) => {
 });
 export const Scenery = observer(() => {
   const id = theme().id;
-  return <Layers key={id} id={id} />;
+  return <Place key={id} id={id} />;
 });
 /** The whole place (sky, scenery, weather) for a screen that covers the sheet: character select, the DM Screen. */
 export const Backdrop = () => (

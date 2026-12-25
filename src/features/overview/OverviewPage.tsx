@@ -1,6 +1,7 @@
 import { observer } from 'mobx-react-lite';
 import { Fragment, useRef } from 'react';
 import { useHeroPanel } from '../../app/layout';
+import { CLASSIC } from '../../app/look';
 import { gi } from '../../components/common';
 import { BindInput, Field, Pick } from '../../components/fields';
 import { AB_ICON } from '../../components/glyphs';
@@ -128,6 +129,8 @@ const XpTracker = observer(({ lvl }: { lvl: number }) => {
 // ovHidden (the actual proficiency on the Skills tab is untouched, just suppressed here);
 // pinned favorites are simply un-pinned. Both come back through the one "+ Show a skill…"
 // picker, so there's a single place to manage what this card is allowed to clutter itself with.
+/** Which ability a skill goes by: its glyph, not only its colour. */
+const abSeal = (ab: string) => (CLASSIC ? null : <span className="ov-skab">{gi(AB_ICON[ab])}</span>);
 export const SkillChips = observer(() => {
   const withBonus = ([k, label, ab]: [string, string, string]) => ({
     k,
@@ -154,6 +157,7 @@ export const SkillChips = observer(() => {
     return (
       <div key={r.k} className={`ov-skrow ab-${r.ab}`}>
         <button className="ov-skchip" onClick={() => showTab('skills')}>
+          {abSeal(r.ab)}
           <span className="ov-skname">{r.label}</span>
           <span className="ov-skbonus">{fmt(r.b)}</span>
           <span className="ov-skdots">{r.eff === 2 ? '●●' : '●'}</span>
@@ -170,6 +174,7 @@ export const SkillChips = observer(() => {
     return (
       <div key={r.k} className={`ov-skrow fav ab-${r.ab}`}>
         <span className="ov-skchip fav">
+          {abSeal(r.ab)}
           <span className="ov-skpin" title="Pinned — not currently trained">
             ◈
           </span>
@@ -309,6 +314,7 @@ export const AbilityCard = observer(({ k, label }: { k: string; label: string })
       <div className="ability-icon">{gi(AB_ICON[k])}</div>
       <div className="ability-name">{label}</div>
       <div className="mod">{fmt(amod(k))}</div>
+      {CLASSIC ? null : <span className="ab-score-l">Score</span>}
       <BindInput path={`abilities.${k}`} type="number" />
       <div className="ab-race">
         {/* One text node per label, tail included, so the Hebrew overlay sees whole phrases. */}

@@ -361,8 +361,42 @@ test('a corrected rule changes no card by itself: it is shown beside the card, a
   // Replace, and back.
   await box.getByRole('button', { name: 'Replace' }).click();
   await expect(features).toContainText('only once on the same turn');
-  await features.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.locator('.rn')).toHaveCount(0); // a card being read says nothing more about it
+  await page.click('#eqToastUndo');
   await expect(features).toContainText(old);
+  // Later, Undo is in the editor.
+  const again = async () => {
+    await features.getByRole('button', { name: 'See the change' }).click();
+    await box.getByRole('button', { name: 'Replace' }).click();
+  };
+  const text = features.locator('.desc-ta').first();
+  await again();
+  await page.click('#featuresLockBtn');
+  await expect(text).toHaveValue(/only once on the same turn/);
+  await features.getByRole('button', { name: 'Undo' }).click();
+  await expect(text).toHaveValue(old);
+  // Kept: the editor is quiet too, and the new rule stays.
+  await again();
+  await features.getByRole('button', { name: 'Keep it' }).click();
+  await expect(page.locator('.rn')).toHaveCount(0);
+  await expect(text).toHaveValue(/only once on the same turn/);
+});
+
+test('a player who keeps their own words is not asked about the correction again', async ({ page }) => {
+  const old = 'My own words for it.';
+  await page.addInitScript(desc => {
+    if (localStorage.getItem('dnd5e-binder-roster-v1')) return;
+    const source = { kind: 'class', classId: 'fighter', className: 'Fighter', grantKey: 'class|fighter|Action Surge' };
+    const f = { title: 'Action Surge', desc, fx: [], combat: true, usesMax: 1, usesPer: 'short', source };
+    const hero = { name: 'Old Sheet', classId: 'fighter', level: 3, featuresLocked: true, features: [f] };
+    localStorage.setItem('dnd5e-binder-char-t1', JSON.stringify(hero));
+    localStorage.setItem('dnd5e-binder-roster-v1', '{"list":["t1"],"active":"t1","meta":{"t1":{"t":0}}}');
+  }, old);
+  await page.goto('/');
+  await page.click('#libNotice >> text=Got it');
+  await page.click('#tab-features');
+  const features = page.locator('#page-features');
+  const box = page.locator('.rn-modal');
   // Keep mine: it isn't asked again.
   await features.getByRole('button', { name: 'See the change' }).click();
   await box.getByRole('button', { name: 'Keep mine' }).click();

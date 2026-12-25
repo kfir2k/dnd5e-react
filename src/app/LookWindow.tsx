@@ -1,9 +1,11 @@
 import '@fontsource-variable/grenze-gotisch';
 import '../styles/themes.css';
+import '../styles/scenery.css';
 import '../styles/look.css';
 import { observer } from 'mobx-react-lite';
 import { flushSync } from 'react-dom';
 import { CloseX, Modal } from '../components/common';
+import { Place } from '../components/scenery';
 import { S } from '../store/state';
 import { ui } from '../store/ui';
 import { CLASSIC, heroHasTheme, LOOK, setDesign, setHeroTheme, setMotion, setTheme, theme } from './look';
@@ -34,9 +36,11 @@ function wear(e: React.MouseEvent, id: string) {
     .catch(() => {}); // skipped (another tap came first): the theme is on all the same
 }
 
-/** A corner of the sheet in the theme's own colours: the card carries data-theme, so it is the real thing, small. */
-const Swatch = ({ t }: { t: Theme }) => (
+/** A corner of the sheet and the place it is in, in the theme's own colours: the card carries data-theme, so it is the
+ *  real thing, small. Drawn only while the window is open: fifteen landscapes are not free. */
+const Swatch = observer(({ t }: { t: Theme }) => (
   <span className="lk-sw" data-theme={t.id} data-tone={t.light ? 'light' : 'dark'} aria-hidden="true">
+    {ui.look ? <Place id={t.id} small /> : null}
     <span className="lk-sw-panel">
       <bdi className="lk-sw-name" translate="no">
         {(S.name || '').trim() || 'Hero'}
@@ -53,7 +57,7 @@ const Swatch = ({ t }: { t: Theme }) => (
       </span>
     </span>
   </span>
-);
+));
 
 const DESIGNS = [
   { id: 'new', name: 'New design', note: 'Hero panel always in view, tabs at the side, themes' },

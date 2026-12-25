@@ -11,8 +11,17 @@ import {
   type Words,
   wordChanges,
 } from '../rules/ruleNews';
+import { eqToast } from '../store/ui';
 import type { Feature } from '../types';
 import { CloseX, Modal } from './common';
+
+/** Replaced: said once, with Undo beside it. After that Undo waits in the card's editor. */
+function replace(f: Feature) {
+  takeRule(f);
+  eqToast('Replaced with the corrected rule', () => {
+    if (newsKind(f) === 'taken') undoRule(f);
+  });
+}
 
 /** The words the other side doesn't have are marked. In Hebrew a text is translated whole, so it stays in one piece. */
 function marked({ text, mine, rule }: NewsPart): [Words, Words] | null {
@@ -63,7 +72,7 @@ const Compare = observer(({ f, onClose }: { f: Feature; onClose: () => void }) =
         <button type="button" className="rn-key" onClick={() => answer(keepMine)}>
           Keep mine
         </button>
-        <button type="button" className="rn-key go" onClick={() => answer(takeRule)}>
+        <button type="button" className="rn-key go" onClick={() => answer(replace)}>
           Replace
         </button>
       </div>
@@ -72,12 +81,13 @@ const Compare = observer(({ f, onClose }: { f: Feature; onClose: () => void }) =
 });
 
 /** One quiet line on a card whose rule was corrected. Nothing on the card changes by itself: the line opens what it
- *  says beside the corrected rule, and the player replaces it (with Undo) or keeps their own. */
-export const RuleNews = observer(({ f }: { f: Feature }) => {
+ *  says beside the corrected rule, and the player replaces it or keeps their own. Once replaced, a card being read says
+ *  nothing more about it: Undo is in the editor (`editing`), until "Keep it" or the sheet is next opened. */
+export const RuleNews = observer(({ f, editing }: { f: Feature; editing?: boolean }) => {
   const [open, setOpen] = useState(false);
   const kind = newsKind(f);
-  if (!kind) return null;
   const offer = kind === 'offer';
+  if (!kind || !(offer || editing)) return null;
   return (
     // What is pressed in the window isn't a press on the card under it.
     <div className={`rn ${kind}`} onClick={e => e.stopPropagation()}>
@@ -86,6 +96,11 @@ export const RuleNews = observer(({ f }: { f: Feature }) => {
       <button type="button" className="rn-link" onClick={() => (offer ? setOpen(true) : undoRule(f))}>
         {offer ? 'See the change' : 'Undo'}
       </button>
+      {offer ? null : (
+        <button type="button" className="rn-link rn-keep" onClick={() => keepMine(f)}>
+          Keep it
+        </button>
+      )}
       {offer && open ? <Compare f={f} onClose={() => setOpen(false)} /> : null}
     </div>
   );

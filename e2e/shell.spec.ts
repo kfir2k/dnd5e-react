@@ -130,3 +130,27 @@ test('one tap on a slot spends one, and one on a spent slot gives it back', asyn
   await page.locator('#hero .cslot-row .pip.used').click();
   await expect(lit).toHaveCount(4);
 });
+
+test("the spells a subclass offers don't push the book under the casting numbers", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('dnd5e-binder-roster-v1')) return;
+    const hero = { charName: 'Tovi', classId: 'cleric', level: 5, subclass: 'Life Domain', spellAbility: 'wis' };
+    localStorage.setItem('dnd5e-binder-char-t1', JSON.stringify(hero));
+    localStorage.setItem('dnd5e-binder-roster-v1', '{"list":["t1"],"active":"t1","meta":{"t1":{"t":0}}}');
+  });
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto('/');
+  await page.click('#tab-spells');
+  const at = async (sel: string) => (await page.locator(sel).boundingBox())!;
+  const beside = async () => {
+    const [rail, book] = [await at('.ledger-head'), await at('#spellLevels')];
+    expect(book.x).toBeGreaterThan(rail.x + rail.width);
+    return book;
+  };
+  const offer = await at('.sub-offer');
+  expect(offer.height).toBeLessThan(120);
+  expect((await beside()).y).toBeGreaterThanOrEqual(offer.y + offer.height);
+  await page.click('#subOfferAdd');
+  await expect(page.locator('.sub-offer')).toHaveCount(0);
+  await beside();
+});

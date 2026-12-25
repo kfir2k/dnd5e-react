@@ -30,6 +30,12 @@ const KIND: Record<Air, { n: number; r: [number, number]; colors: string[]; glow
   spores: { n: 34, r: [0.9, 2.6], colors: ['#54e0c3', '#9a6bff', '#7fd4ff'], glow: true },
   mist: { n: 7, r: [150, 300], colors: ['#8f1f3f', '#5a2140'] },
   gears: { n: 0, r: [0, 0], colors: ['#c98a58', '#4f9c86'] },
+  petals: { n: 30, r: [4, 8], colors: ['#f7b9c9', '#fbdbe4', '#ea93ab'] },
+  bubbles: { n: 34, r: [2, 9], colors: ['#ffffff'] },
+  rain: { n: 130, r: [10, 26], colors: ['#a9c8f2'] },
+  sand: { n: 70, r: [0.6, 1.8], colors: ['#ffd874', '#fff0c0'], glow: true },
+  aurora: { n: 0, r: [0, 0], colors: ['#5cf0a4', '#46d8e0', '#e660c8'] },
+  glints: { n: 34, r: [3, 9], colors: ['#ffe28a'] },
 };
 
 /** A soft round light, drawn once. */
@@ -43,6 +49,22 @@ function sprite(color: string, halo: number) {
   f.addColorStop(1, `${color}00`);
   g.fillStyle = f;
   g.fillRect(0, 0, 64, 64);
+  return c;
+}
+
+/** One fold of the northern lights: bright along its lower hem, gone at the top. */
+function curtain(color: string) {
+  const c = document.createElement('canvas');
+  c.width = 1;
+  c.height = 256;
+  const g = c.getContext('2d')!;
+  const f = g.createLinearGradient(0, 0, 0, 256);
+  f.addColorStop(0, `${color}00`);
+  f.addColorStop(0.72, `${color}88`);
+  f.addColorStop(0.93, color);
+  f.addColorStop(1, `${color}00`);
+  g.fillStyle = f;
+  g.fillRect(0, 0, 1, 256);
   return c;
 }
 
@@ -79,10 +101,13 @@ function run(canvas: HTMLCanvasElement, air: Air) {
   const kind = KIND[air];
   const lights = kind.colors.map(c => sprite(c, kind.glow ? 1 : 0.4));
   const wheels = WHEELS.map(w => wheel(w.teeth, w.r));
+  const folds = air === 'aurora' ? kind.colors.map(curtain) : [];
   let w = 0;
   let h = 0;
   let specks: Speck[] = [];
   let comet = { t: -1, x: 0, y: 0 };
+  /** Lightning far off: a single soft flash, never two close together. */
+  let bolt = { t: -1, wait: 9 };
 
   const size = () => {
     const dpr = Math.min(1.5, devicePixelRatio || 1);
@@ -121,6 +146,49 @@ function run(canvas: HTMLCanvasElement, air: Air) {
       });
       return;
     }
+    if (air === 'aurora') {
+      const STEP = 10;
+      folds.forEach((f, k) => {
+        for (let x = -STEP; x < w + STEP; x += STEP) {
+          const u = x / 260 + k * 2.1;
+          const sway = Math.sin(u + t * 0.16 * (k + 1)) + 0.5 * Math.sin(u * 2.3 - t * 0.22);
+          const tall = h * (0.24 + 0.06 * Math.sin(u * 1.7 + t * 0.3));
+          const hem = h * (0.34 + k * 0.05) + sway * h * 0.05;
+          g.globalAlpha = 0.17 * (1 + 0.55 * Math.sin(u * 5.1 + t * 0.9) + 0.35 * Math.sin(u * 1.1 - t * 0.35));
+          g.drawImage(f, x, hem - tall, STEP + 1, tall);
+        }
+      });
+      g.globalAlpha = 1;
+      return;
+    }
+    if (air === 'rain') {
+      if (bolt.t < 0) {
+        bolt.wait -= dt;
+        if (bolt.wait < 0) bolt = { t: 0, wait: rnd(14, 34) };
+      } else {
+        g.globalAlpha = 0.2 * Math.max(0, 1 - bolt.t / 0.9);
+        g.fillStyle = '#cfe2ff';
+        g.fillRect(0, 0, w, h);
+        bolt.t = bolt.t > 0.9 ? -1 : bolt.t + dt;
+      }
+      g.strokeStyle = kind.colors[0];
+      g.lineWidth = 1.1;
+      g.globalAlpha = 0.34;
+      g.beginPath();
+      for (const s of specks) {
+        s.y += dt * 820 * s.v;
+        s.x -= dt * 190 * s.v;
+        if (s.y > h + 30) {
+          s.y = -30;
+          s.x = rnd(0, w * 1.25);
+        }
+        g.moveTo(s.x, s.y);
+        g.lineTo(s.x + s.r * 0.23, s.y - s.r);
+      }
+      g.stroke();
+      g.globalAlpha = 1;
+      return;
+    }
     for (const s of specks) {
       const wave = Math.sin(t * 0.7 * s.v + s.p);
       if (air === 'embers') {
@@ -144,6 +212,54 @@ function run(canvas: HTMLCanvasElement, air: Air) {
         s.y -= dt * 9 * s.v;
         s.x += dt * wave * 9;
         stamp(s, s.x, s.y, s.r * 6, 0.45 + 0.35 * wave);
+      } else if (air === 'petals') {
+        s.y += dt * 30 * s.v;
+        s.x += dt * (18 + wave * 26);
+        // turning over as it falls: now its face, now its edge
+        g.save();
+        g.translate(s.x, s.y);
+        g.rotate(s.p + t * 0.6 * s.v);
+        g.scale(1, 0.25 + 0.75 * Math.abs(Math.sin(t * 0.9 * s.v + s.p)));
+        g.globalAlpha = 0.9;
+        g.fillStyle = kind.colors[s.c];
+        g.beginPath();
+        g.moveTo(-s.r, 0);
+        g.quadraticCurveTo(-s.r * 0.2, -s.r * 0.95, s.r, -s.r * 0.22);
+        g.lineTo(s.r * 0.72, 0);
+        g.lineTo(s.r, s.r * 0.22);
+        g.quadraticCurveTo(-s.r * 0.2, s.r * 0.95, -s.r, 0);
+        g.fill();
+        g.restore();
+      } else if (air === 'bubbles') {
+        s.y -= dt * (14 + s.r * 5) * s.v;
+        s.x += dt * wave * 14;
+        g.strokeStyle = g.fillStyle = '#fff';
+        g.lineWidth = 1.3;
+        g.globalAlpha = 0.75;
+        g.beginPath();
+        g.arc(s.x, s.y, s.r, 0, TAU);
+        g.stroke();
+        g.beginPath();
+        g.arc(s.x - s.r * 0.36, s.y - s.r * 0.36, s.r * 0.24, 0, TAU);
+        g.fill();
+      } else if (air === 'sand') {
+        s.x += dt * 46 * s.v;
+        s.y += dt * wave * 9;
+        // thickest near the ground, where the wind picks it up
+        stamp(s, s.x, h * (1 - 0.75 * (1 - s.y / h) ** 1.6), s.r * 4, 0.5 + 0.4 * wave);
+      } else if (air === 'glints') {
+        // It stands still and catches the light for a moment.
+        const k = Math.max(0, Math.sin(t * 0.8 * s.v + s.p)) ** 8;
+        if (k < 0.02) continue;
+        const [y, r] = [h * (0.5 + (0.5 * s.y) / h), s.r * (0.5 + k)];
+        g.globalAlpha = k;
+        g.fillStyle = kind.colors[0];
+        g.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const q = i % 2 ? r * 0.14 : r;
+          g.lineTo(s.x + Math.cos((i * TAU) / 8) * q, y + Math.sin((i * TAU) / 8) * q);
+        }
+        g.fill();
       } else if (air === 'stars') {
         stamp(s, s.x, s.y, s.r * 2.4, 0.55 + 0.45 * Math.sin(t * s.v * 1.3 + s.p));
       } else {

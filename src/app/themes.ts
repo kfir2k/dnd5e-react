@@ -8,7 +8,21 @@ export interface Theme {
   /** What drifts behind the page (components/atmosphere.tsx). */
   air?: Air;
 }
-export type Air = 'dust' | 'snow' | 'embers' | 'fireflies' | 'stars' | 'spores' | 'mist' | 'gears';
+export type Air =
+  | 'dust'
+  | 'snow'
+  | 'embers'
+  | 'fireflies'
+  | 'stars'
+  | 'spores'
+  | 'mist'
+  | 'gears'
+  | 'petals'
+  | 'bubbles'
+  | 'rain'
+  | 'sand'
+  | 'aurora'
+  | 'glints';
 
 export const THEMES: Theme[] = [
   { id: 'slate', name: 'Slate & Brass', note: 'Quiet stone, the hero’s own colour' },
@@ -20,4 +34,10 @@ export const THEMES: Theme[] = [
   { id: 'hollow', name: 'Deep Hollow', note: 'What glows down there is alive', air: 'spores' },
   { id: 'crimson', name: 'Crimson Court', note: 'Velvet, bone and garnet', air: 'mist' },
   { id: 'clockwork', name: 'Clockwork', note: 'Copper, verdigris and patience', air: 'gears' },
+  { id: 'aurora', name: 'Northlight', note: 'Standing stones under the aurora', air: 'aurora' },
+  { id: 'lapis', name: 'Lapis Tomb', note: 'A painted night with gold stars', air: 'sand' },
+  { id: 'storm', name: 'Stormwatch', note: 'One lamp against the whole sea', air: 'rain' },
+  { id: 'hoard', name: 'Dragon’s Hoard', note: 'It is asleep. Probably', air: 'glints' },
+  { id: 'blossom', name: 'Blossom Gate', note: 'Light: petals, plum and vermilion', light: true, air: 'petals' },
+  { id: 'lagoon', name: 'Coral Lagoon', note: 'Light: a drowned temple at noon', light: true, air: 'bubbles' },
 ];

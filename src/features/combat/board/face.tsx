@@ -85,6 +85,18 @@ export const Left = ({ max, used, short }: { max: number; used: number; short?: 
     <b className="bcount">{`${max - used}/${max}`}</b>
   );
 
+/** Concentration, and what it means right now: this is what is being held, or casting it would drop what is. */
+const Conc = ({ name }: { name: string }) => {
+  const now = S.concentration?.name;
+  const say = !now ? 'Concentration' : now === name ? 'Concentrating on it now' : `Ends your concentration on ${now}`;
+  return (
+    <span className={`bconc${!now ? '' : now === name ? ' held' : ' ends'}`} role="img" title={say} aria-label={say}>
+      <LineIcon d={RINGS} size={14} />
+      {!now ? null : <i aria-hidden="true">{now === name ? 'Holding' : `Ends ${now}`}</i>}
+    </span>
+  );
+};
+
 const dot = (...parts: ReactNode[]) =>
   parts.filter(Boolean).map((x, i) => (
     <span key={i} className="bh">
@@ -143,11 +155,7 @@ export function face(card: CockpitCard): Face {
         p.timeFlag,
         p.range,
         dice ? null : word,
-        card.conc ? (
-          <span className="bconc" role="img" title="Concentration" aria-label="Concentration">
-            <LineIcon d={RINGS} size={14} />
-          </span>
-        ) : null,
+        card.conc ? <Conc name={sp.name} /> : null,
       ),
       does: dice ? <b>{dice}</b> : null,
     };

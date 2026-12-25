@@ -11,6 +11,7 @@
    - panel-art, rivets       what is drawn on a panel, in its far bottom corner; panel-fill lets the backdrop glimmer through
    - st-action, st-bonus, st-reaction   the three stones over Combat's lanes; gem-hi, gem-lo the light and dark of a facet.
                              Things, not words: they stay themselves in every theme
+   - sc-…                    the drawn place (components/scenery.tsx); sc-bloom only where something flowers there
    - tint                    how far a colour that comes from data (class, ability, damage type) is pulled towards the ink
    A light theme gives dark values to all of the word colours; what sits on artwork keeps the dark set (end of file). */
 
@@ -61,7 +62,8 @@
   --title: var(--text);
   --f-display: 'Grenze Gotisch Variable', 'Cinzel', Georgia, serif;
   --panel-r: 16px;
-  --panel-edge: none;
+  /* a shadow that draws nothing, not "none": others are listed after it */
+  --panel-edge: inset 0 0 transparent;
   --panel-fill: var(--panel);
   --panel-art: none;
   --rivets: none;
@@ -438,6 +440,298 @@
   --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23e79a62' stroke-opacity='0.2' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M130.3 92.0A38.3 38.3 0 0 1 129.8 98.3L135.0 101.3A44 44 0 0 1 133.4 106.9L127.4 106.6A38.3 38.3 0 0 1 124.5 112.3L128.2 117.0A44 44 0 0 1 124.5 121.6L119.1 119.1A38.3 38.3 0 0 1 114.3 123.1L115.9 129.0A44 44 0 0 1 110.7 131.8L106.6 127.4A38.3 38.3 0 0 1 100.6 129.3L99.9 135.3A44 44 0 0 1 94.1 136.0L92.0 130.3A38.3 38.3 0 0 1 85.7 129.8L82.7 135.0A44 44 0 0 1 77.1 133.4L77.4 127.4A38.3 38.3 0 0 1 71.7 124.5L67.0 128.2A44 44 0 0 1 62.4 124.5L64.9 119.1A38.3 38.3 0 0 1 60.9 114.3L55.0 115.9A44 44 0 0 1 52.2 110.7L56.6 106.6A38.3 38.3 0 0 1 54.7 100.6L48.7 99.9A44 44 0 0 1 48.0 94.1L53.7 92.0A38.3 38.3 0 0 1 54.2 85.7L49.0 82.7A44 44 0 0 1 50.6 77.1L56.6 77.4A38.3 38.3 0 0 1 59.5 71.7L55.8 67.0A44 44 0 0 1 59.5 62.4L64.9 64.9A38.3 38.3 0 0 1 69.7 60.9L68.1 55.0A44 44 0 0 1 73.3 52.2L77.4 56.6A38.3 38.3 0 0 1 83.4 54.7L84.1 48.7A44 44 0 0 1 89.9 48.0L92.0 53.7A38.3 38.3 0 0 1 98.3 54.2L101.3 49.0A44 44 0 0 1 106.9 50.6L106.6 56.6A38.3 38.3 0 0 1 112.3 59.5L117.0 55.8A44 44 0 0 1 121.6 59.5L119.1 64.9A38.3 38.3 0 0 1 123.1 69.7L129.0 68.1A44 44 0 0 1 131.8 73.3L127.4 77.4A38.3 38.3 0 0 1 129.3 83.4L135.3 84.1A44 44 0 0 1 136.0 89.9zM100.6 93.7L118.7 97.4M94.8 100.3L100.7 117.9M86.2 98.6L73.9 112.4M83.4 90.3L65.3 86.6M89.2 83.7L83.3 66.1M97.8 85.4L110.1 71.6'/%3E%3Ccircle cx='92' cy='92' r='27.3'/%3E%3Ccircle cx='92' cy='92' r='8.8'/%3E%3Cpath d='M49.8 107.0A14.8 14.8 0 0 1 49.0 111.8L50.5 114.0A17 17 0 0 1 48.1 117.8L45.5 117.5A14.8 14.8 0 0 1 41.5 120.3L41.0 122.9A17 17 0 0 1 36.6 123.9L35.0 121.8A14.8 14.8 0 0 1 30.2 121.0L28.0 122.5A17 17 0 0 1 24.2 120.1L24.5 117.5A14.8 14.8 0 0 1 21.7 113.5L19.1 113.0A17 17 0 0 1 18.1 108.6L20.2 107.0A14.8 14.8 0 0 1 21.0 102.2L19.5 100.0A17 17 0 0 1 21.9 96.2L24.5 96.5A14.8 14.8 0 0 1 28.5 93.7L29.0 91.1A17 17 0 0 1 33.4 90.1L35.0 92.2A14.8 14.8 0 0 1 39.8 93.0L42.0 91.5A17 17 0 0 1 45.8 93.9L45.5 96.5A14.8 14.8 0 0 1 48.3 100.5L50.9 101.0A17 17 0 0 1 51.9 105.4zM38.3 107.7L45.3 109.1M36.1 110.2L38.4 117.0M32.7 109.5L28.0 114.9M31.7 106.3L24.7 104.9M33.9 103.8L31.6 97.0M37.3 104.5L42.0 99.1'/%3E%3Ccircle cx='35' cy='107' r='10.5'/%3E%3Ccircle cx='35' cy='107' r='3.4'/%3E%3C/svg%3E");
   --art-op: 0.24;
   --art-filter: sepia(0.6) saturate(0.8);
+}
+
+/* The first warm week, and everybody has come to look. Light. */
+[data-theme='blossom'] {
+  --bg: color-mix(in oklab, #ebcfd5 95%, var(--class));
+  --panel: color-mix(in oklab, #fff6f4 97%, var(--class));
+  --panel2: color-mix(in oklab, #f8e5e6 97%, var(--class));
+  --panel3: color-mix(in oklab, #eed2d7 96%, var(--class));
+  --border: #ddb9c0;
+  --border-lt: #b98795;
+  --seam-c: #7a4058;
+  --text: #2a182b;
+  --bright: #170a19;
+  --soft: #46304a;
+  --muted: #573d59;
+  --faint: #664b66;
+  --gold: #862a5c;
+  --gold-lt: #731e4c;
+  --gold-dim: #7d4766;
+  --ink: #fff2f6;
+  --red: #a3261a;
+  --red-lt: #901c12;
+  --green: #2c5d2e;
+  --green-lt: #234f26;
+  --teal: #125f5e;
+  --teal-lt: #0d504f;
+  --blue: #2a5291;
+  --blue-lt: #1f457c;
+  --violet: #5a3c9c;
+  --violet-lt: #4a2f86;
+  --pink: #97296a;
+  --pink-lt: #7f1e57;
+  --amber: #80500a;
+  --ember: #a04110;
+  --ember-lt: #84340a;
+  --deep: #efd3d8;
+  --shade: #8a5768;
+  --shadow: rgb(80 26 54 / 0.36);
+  --tsh: transparent;
+  --hi: #3a1032;
+  --tint: 58%;
+  --title: #2f2a6b;
+  --f-display: 'Binder Capitals', Georgia, serif;
+  --panel-r: 20px 20px 6px 6px;
+  --panel-edge: inset 0 0 0 1px #f3d6da, 0 10px 22px -16px rgb(80 26 54 / 0.7);
+  --sc-far: #dcb0c0;
+  --sc-mid: #b67f98;
+  --sc-near: #6b3d5c;
+  --sc-lit: #c23a26;
+  --sc-bloom: #fbdbe4;
+  --sc-disc: #f39c8c;
+  --sc-halo: rgb(255 244 236 / 0.9);
+  --sky: linear-gradient(180deg, #f9e2da 0%, #f4d3d6 44%, transparent 92%), linear-gradient(var(--bg), var(--bg));
+  --panel-fill: color-mix(in srgb, var(--panel) 94%, transparent);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23c23a26' stroke-opacity='0.3' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M122 92C96 88 78 74 58 78M96 84C90 66 96 50 108 38M78 77C70 92 72 104 80 116'/%3E%3Cpath d='M56 78C61.1 89.1 68.5 89 68.7 83.4C72.6 79.3 67.5 73.9 56 78M56 78C47 86.3 49.4 93.2 54.8 91.7C59.9 94.1 63.4 87.7 56 78M56 78C45.4 72 39.5 76.5 42.6 81.1C41.8 86.7 49.1 88.1 56 78M56 78C58.4 66 52.4 61.8 48.9 66.2C43.4 67.2 44.3 74.6 56 78M56 78C68.1 76.6 70.3 69.5 65 67.6C62.3 62.7 55.7 65.8 56 78'/%3E%3Cpath d='M108 36C106.2 46.4 111.5 49.9 114.5 46.1C119.2 45 118.2 38.7 108 36M108 36C97.5 37.5 95.8 43.7 100.4 45.3C102.9 49.4 108.6 46.6 108 36M108 36C103.3 26.5 96.9 26.8 96.9 31.7C93.6 35.3 98.1 39.8 108 36M108 36C115.6 28.6 113.3 22.6 108.7 24.1C104.2 22.1 101.3 27.8 108 36M108 36C117.4 40.9 122.4 36.9 119.6 33C120 28.1 113.7 27.1 108 36'/%3E%3Cpath d='M80 116C85.3 123.2 90.6 122.1 89.9 118C92.1 114.5 87.7 111.4 80 116M80 116C74.7 123.2 77.5 127.9 81.2 126.1C85.1 127 86.8 121.9 80 116M80 116C71.5 113.2 67.9 117.3 70.8 120.2C71.1 124.3 76.5 124.2 80 116M80 116C80 107 75 104.9 73.2 108.5C69.4 110.1 71.1 115.2 80 116M80 116C88.5 113.2 89 107.8 85 107.2C82.3 104 78 107.3 80 116'/%3E%3Cpath d='M97 64C97.9 71.3 102.2 72.5 103.3 69.3C106.3 67.7 104.3 63.7 97 64M97 64C90.4 67.1 90.5 71.6 93.9 71.7C96.4 73.9 99.6 70.9 97 64M97 64C92 58.7 87.8 60.2 88.7 63.4C87.3 66.5 91.3 68.6 97 64M97 64C100.5 57.6 97.8 54.1 95 56C91.7 55.6 90.9 59.9 97 64M97 64C104.2 65.3 106.7 61.7 104 59.6C103.4 56.3 99 56.9 97 64'/%3E%3C/svg%3E");
+  --art-op: 0.4;
+  --art-filter: sepia(0.35) hue-rotate(-40deg) brightness(1.3) contrast(0.85);
+  color-scheme: light;
+}
+
+/* White sand, warm water, and somebody's temple. Light. */
+[data-theme='lagoon'] {
+  --bg: color-mix(in oklab, #a4dad4 95%, var(--class));
+  --panel: color-mix(in oklab, #f3fcf9 97%, var(--class));
+  --panel2: color-mix(in oklab, #ddf3ee 97%, var(--class));
+  --panel3: color-mix(in oklab, #c5e8e1 96%, var(--class));
+  --border: #a3d1ca;
+  --border-lt: #62a29e;
+  --seam-c: #0f6068;
+  --text: #06282d;
+  --bright: #021519;
+  --soft: #1b4348;
+  --muted: #2b545a;
+  --faint: #396167;
+  --gold: #983013;
+  --gold-lt: #85290e;
+  --gold-dim: #8a4f38;
+  --ink: #fff5ef;
+  --red: #a01c45;
+  --red-lt: #8c153a;
+  --green: #1d5f36;
+  --green-lt: #16502c;
+  --teal: #04616a;
+  --teal-lt: #03525a;
+  --blue: #17568f;
+  --blue-lt: #0f477a;
+  --violet: #59429f;
+  --violet-lt: #493389;
+  --pink: #972a70;
+  --pink-lt: #80205d;
+  --amber: #7c530a;
+  --ember: #9c430e;
+  --ember-lt: #823608;
+  --deep: #c9ebe5;
+  --shade: #2f7c80;
+  --shadow: rgb(4 66 74 / 0.36);
+  --tsh: transparent;
+  --hi: #04363c;
+  --tint: 58%;
+  --title: #07565f;
+  --f-display: 'Binder Capitals', Georgia, serif;
+  --panel-r: 24px;
+  --panel-edge: inset 0 2px 0 #fff, 0 10px 24px -16px rgb(4 66 74 / 0.8);
+  --sc-far: #84c6c5;
+  --sc-mid: #5ba9ad;
+  --sc-near: #2b7a83;
+  --sc-lit: #fbfffb;
+  --sc-bloom: #ff7f5f;
+  --sc-halo: rgb(255 255 255 / 0.6);
+  --sky:
+    radial-gradient(ellipse 90% 50% at 58% -8%, rgb(255 255 240 / 0.95), transparent 70%),
+    linear-gradient(180deg, #c5f0e6 0%, #9ad8d3 50%, #6fbfc3 100%), linear-gradient(var(--bg), var(--bg));
+  --panel-fill: color-mix(in srgb, var(--panel) 94%, transparent);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%230a6a72' stroke-opacity='0.24' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M116 116C82 118 60 100 62 78s22-34 38-24 14 34-2 38-24-14-12-20 14 8 6 8M116 116C112 96 116 84 124 74M100 116l4-22M84 111l10-20M71 101l15-13M64 88l17-5M20 112q8-8 16 0t16 0M8 100q8-8 16 0t16 0'/%3E%3C/svg%3E");
+  --art-op: 0.42;
+  --art-filter: saturate(0.6) hue-rotate(110deg) brightness(1.4) contrast(0.8);
+  color-scheme: light;
+}
+
+/* Navy water, and a yellow that only happens for an instant. */
+[data-theme='storm'] {
+  --bg: color-mix(in oklab, #0a1526 95%, var(--class));
+  --panel: color-mix(in oklab, #122441 95%, var(--class));
+  --panel2: color-mix(in oklab, #1a3154 95%, var(--class));
+  --panel3: color-mix(in oklab, #244069 94%, var(--class));
+  --border: color-mix(in oklab, #2b4a75 94%, var(--class));
+  --border-lt: color-mix(in oklab, #4c71a3 94%, var(--class));
+  --seam-c: #a3c4ee;
+  --text: #ecf2fb;
+  --bright: #ffffff;
+  --soft: #c6d5ea;
+  --muted: #acc0dc;
+  --faint: #8fa6c6;
+  --gold: #ffdf4f;
+  --gold-lt: #fff0a0;
+  --gold-dim: #b8a24a;
+  --ink: #131503;
+  --blue: #74bcff;
+  --blue-lt: #addaff;
+  --deep: #040b16;
+  --hi: #d6e8ff;
+  --title: #fff0a0;
+  --panel-r: 16px 2px 16px 2px;
+  --panel-edge: inset 0 1px 0 rgb(190 218 255 / 0.2);
+  --sc-far: #1b3457;
+  --sc-mid: #12253f;
+  --sc-near: #091527;
+  --sc-lit: #fff2ac;
+  --sc-halo: rgb(150 190 255 / 0.34);
+  --sky:
+    radial-gradient(ellipse 60% 40% at 34% 34%, rgb(108 150 214 / 0.42), transparent 72%),
+    linear-gradient(180deg, #07101e, #1a3052 62%, var(--bg));
+  --panel-fill: color-mix(in srgb, var(--panel) 94%, transparent);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23ffe05c' stroke-opacity='0.32' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M96 18L70 66h20L64 118M90 66l22 20-10 4 14 24M70 66L48 78l6 6-18 14'/%3E%3C/svg%3E");
+  --art-op: 0.24;
+  --art-filter: saturate(0.4) hue-rotate(170deg) brightness(0.9);
+}
+
+/* Ultramarine ground out of stone, and gold leaf over it: the ceiling of a king's tomb. */
+[data-theme='lapis'] {
+  --bg: color-mix(in oklab, #0d1347 95%, var(--class));
+  --panel: color-mix(in oklab, #19226a 95%, var(--class));
+  --panel2: color-mix(in oklab, #232e80 95%, var(--class));
+  --panel3: color-mix(in oklab, #2e3b98 94%, var(--class));
+  --border: color-mix(in oklab, #3847a6 94%, var(--class));
+  --border-lt: color-mix(in oklab, #6a79d6 94%, var(--class));
+  --seam-c: #f0cf7a;
+  --text: #fdf5df;
+  --bright: #fffdf2;
+  --soft: #dcdcf0;
+  --muted: #c6c9ea;
+  --faint: #a9aede;
+  --gold: #f6c544;
+  --gold-lt: #ffe196;
+  --gold-dim: #bd9d4c;
+  --ink: #161038;
+  --red: #ff9a86;
+  --red-lt: #ffb8a9;
+  --green: #8fdc9f;
+  --green-lt: #b6ecc0;
+  --teal: #6fe0d6;
+  --teal-lt: #a8f0ea;
+  --blue: #86c4ff;
+  --blue-lt: #b8dcff;
+  --violet: #c7b0ff;
+  --violet-lt: #dccdff;
+  --pink: #ff9ad0;
+  --pink-lt: #ffbfe2;
+  --ember: #ff9d57;
+  --deep: #060a30;
+  --hi: #e2e6ff;
+  --title: #ffdf8c;
+  --f-display: 'Binder Capitals', Georgia, serif;
+  --panel-r: 2px;
+  --panel-edge: inset 0 0 0 1px rgb(246 197 68 / 0.42), inset 0 0 0 5px rgb(6 10 48 / 0.4), inset 0 0 0 6px rgb(246 197 68 / 0.2);
+  --sc-far: #2c3892;
+  --sc-mid: #18205f;
+  --sc-near: #090d33;
+  --sc-lit: #ffd874;
+  --sc-disc: #ffe9b0;
+  --sc-halo: rgb(255 210 110 / 0.3);
+  --sky: radial-gradient(ellipse 80% 50% at 54% 100%, rgb(240 160 70 / 0.34), transparent 72%), linear-gradient(180deg, #0a1048, #1b2684 66%, var(--bg));
+  --panel-fill: color-mix(in srgb, var(--panel) 94%, transparent);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23f5c542' stroke-opacity='0.34' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M36 82Q66 52 104 78 74 100 36 82zM104 78l12-3M30 66Q66 34 112 64M66 95l-4 21M50 90q-8 22-26 20-10-4-4-11 8-3 8 5'/%3E%3Ccircle cx='71' cy='78' r='9'/%3E%3C/svg%3E");
+  --art-op: 0.22;
+  --art-filter: saturate(0.5) hue-rotate(190deg);
+}
+
+/* Spruce, snow and the lights. */
+[data-theme='aurora'] {
+  --bg: color-mix(in oklab, #071d26 95%, var(--class));
+  --panel: color-mix(in oklab, #0b2731 95%, var(--class));
+  --panel2: color-mix(in oklab, #123642 95%, var(--class));
+  --panel3: color-mix(in oklab, #1a4755 94%, var(--class));
+  --border: color-mix(in oklab, #235868 94%, var(--class));
+  --border-lt: color-mix(in oklab, #41808f 94%, var(--class));
+  --seam-c: #a4e6e0;
+  --text: #ebf7f6;
+  --bright: #fbffff;
+  --soft: #c4dcdf;
+  --muted: #b8d3d7;
+  --faint: #a6c7cd;
+  --gold: #8bf2b4;
+  --gold-lt: #c3ffda;
+  --gold-dim: #5fae86;
+  --ink: #04180f;
+  --red: #ffaa9a;
+  --red-lt: #ffc4b8;
+  --violet: #cda5ff;
+  --violet-lt: #e2caff;
+  --pink: #ff9ede;
+  --pink-lt: #ffc3ea;
+  --deep: #031117;
+  --tint: 30%;
+  --hi: #d5fbff;
+  --title: #ffc3ea;
+  --panel-r: 12px 12px 12px 12px;
+  --panel-edge: inset 0 1px 0 rgb(139 242 180 / 0.36), inset 0 24px 36px -36px rgb(255 130 214 / 0.6);
+  --sc-far: #16404c;
+  --sc-mid: #0d2a34;
+  --sc-near: #051319;
+  --sc-lit: #a9ffcb;
+  --sc-snow: #8fbcc6;
+  --sc-halo: rgb(98 240 166 / 0.26);
+  --sky:
+    radial-gradient(ellipse 60% 22% at 28% 24%, rgb(90 240 165 / 0.3), transparent 74%),
+    radial-gradient(ellipse 56% 20% at 74% 14%, rgb(232 96 200 / 0.4), transparent 74%),
+    linear-gradient(180deg, #050f1d, #0b2d3a 70%, var(--bg));
+  --panel-fill: color-mix(in srgb, var(--panel) 94%, transparent);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%238df5b5' stroke-opacity='0.32' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M108 34v32M108 34l-12 9 12 9M78 58v32M94 58v32M78 70l16 8M108 82v32M97 90l22 16M60 84l18 30M78 84l-18 30M44 92v26M44 92l-11 9 11 9'/%3E%3C/svg%3E");
+  --art-op: 0.2;
+  --art-filter: saturate(0.4) hue-rotate(110deg);
+}
+
+/* Black iron and more gold than anybody could spend. */
+[data-theme='hoard'] {
+  --bg: color-mix(in oklab, #0d0a05 95%, var(--class));
+  --panel: color-mix(in oklab, #1b160b 96%, var(--class));
+  --panel2: color-mix(in oklab, #282010 96%, var(--class));
+  --panel3: color-mix(in oklab, #382d17 95%, var(--class));
+  --border: color-mix(in oklab, #4c3d1c 95%, var(--class));
+  --border-lt: color-mix(in oklab, #84692c 95%, var(--class));
+  --seam-c: #ffd978;
+  --text: #faf0d9;
+  --bright: #fffbe8;
+  --soft: #ddd0b0;
+  --muted: #c7b88f;
+  --faint: #a89a74;
+  --gold: #ffca3a;
+  --gold-lt: #ffe28a;
+  --gold-dim: #bf9a3c;
+  --ink: #1c1302;
+  --red: #ff7a5c;
+  --red-lt: #ffa891;
+  --green: #5fd99a;
+  --green-lt: #96edbf;
+  --deep: #050301;
+  --hi: #fff0c4;
+  --title: #ffd766;
+  --panel-r: 10px;
+  --panel-edge: inset 0 0 0 1px rgb(255 202 58 / 0.3), inset 0 -30px 40px -40px rgb(255 190 40 / 0.6);
+  --sc-far: #2a200d;
+  --sc-mid: #171006;
+  --sc-near: #0a0702;
+  --sc-lit: #ff5a2a;
+  --sc-bloom: #2fbf83;
+  --sc-halo: rgb(255 190 50 / 0.34);
+  --sky: radial-gradient(ellipse 90% 46% at 50% 100%, rgb(255 180 40 / 0.36), transparent 76%), linear-gradient(180deg, #060402, #1a1206 70%, var(--bg));
+  --panel-fill: color-mix(in srgb, var(--panel) 94%, transparent);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23ffcb45' stroke-opacity='0.24' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M115 107q0 15 11 18q11-3 11-18M93 107q0 15 11 18q11-3 11-18M71 107q0 15 11 18q11-3 11-18M49 107q0 15 11 18q11-3 11-18M27 107q0 15 11 18q11-3 11-18M104 92q0 15 11 18q11-3 11-18M82 92q0 15 11 18q11-3 11-18M60 92q0 15 11 18q11-3 11-18M38 92q0 15 11 18q11-3 11-18M115 77q0 15 11 18q11-3 11-18M93 77q0 15 11 18q11-3 11-18M71 77q0 15 11 18q11-3 11-18M49 77q0 15 11 18q11-3 11-18M104 62q0 15 11 18q11-3 11-18M82 62q0 15 11 18q11-3 11-18M115 47q0 15 11 18q11-3 11-18M93 47q0 15 11 18q11-3 11-18M104 32q0 15 11 18q11-3 11-18'/%3E%3C/svg%3E");
+  --art-op: 0.22;
+  --art-filter: sepia(0.8) saturate(0.9);
 }
 
 /* ---------- on artwork a light theme keeps light words ---------- */

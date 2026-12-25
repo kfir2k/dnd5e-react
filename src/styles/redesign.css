@@ -738,8 +738,8 @@
   }
   & .ability {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 24px 48px auto var(--ctl-s);
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-rows: 48px 24px var(--ctl-s) auto var(--ctl-s);
     align-items: center;
     gap: 4px var(--s1);
     padding: 0 12px;
@@ -763,11 +763,12 @@
   }
   & .ability-icon {
     position: static;
-    grid-area: 1 / 2;
+    grid-area: 1 / 1;
     opacity: 1;
+    --seal: var(--accent);
   }
   & .ability-name {
-    grid-area: 1 / 1;
+    grid-area: 2 / 1 / auto / -1;
     padding: 0;
     font: 600 1rem/1.2 var(--f-ui);
     letter-spacing: 0;
@@ -775,13 +776,19 @@
     color: var(--text);
   }
   & .ability .mod {
-    grid-area: 2 / 1;
+    grid-area: 1 / 2 / auto / -1;
     font-size: 2rem;
     line-height: 48px;
     text-shadow: none;
   }
+  & .ab-score-l {
+    grid-area: 3 / 1;
+    font: 400 0.875rem/1.2 var(--f-ui);
+    color: var(--muted);
+  }
   & .ability input {
-    grid-area: 2 / 2;
+    grid-area: 3 / 2;
+    justify-self: end;
     width: 48px;
     height: var(--ctl-s);
     margin: 0;
@@ -791,7 +798,7 @@
     background: var(--well);
   }
   & .ab-race {
-    grid-area: 3 / 1 / auto / -1;
+    grid-area: 4 / 1 / auto / -1;
     min-height: 20px;
     margin: 0;
     font-size: 0.8125rem;
@@ -799,7 +806,7 @@
     color: var(--muted);
   }
   & .ab-temp-row {
-    grid-area: 4 / 1 / auto / -1;
+    grid-area: 5 / 1 / auto / -1;
     justify-content: space-between;
     margin: 0;
     border: 1px solid var(--line);
@@ -934,10 +941,13 @@
   & .ov-skbonus {
     order: -1;
     min-width: 36px;
-    padding-inline-start: 10px;
-    border-inline-start: 3px solid var(--ab);
     font-size: 1.05rem;
     line-height: 20px;
+  }
+  & .ov-skab {
+    order: -2;
+    --seal: var(--ab);
+    --seal-d: 28px;
   }
   & .ov-skname {
     font-size: 1rem;
@@ -945,7 +955,7 @@
   & .ov-skfx {
     grid-area: 2 / 1 / auto / -1;
     padding-block: 0 var(--s1);
-    padding-inline: 57px 0;
+    padding-inline: 80px 0;
     font-size: 0.875rem;
   }
   & .ov-skhide {
@@ -1267,9 +1277,10 @@
   }
   & .save-tile {
     display: grid;
-    grid-template-columns: 24px 28px minmax(0, 1fr);
+    grid-template-columns: 44px minmax(0, 1fr);
     align-content: start;
     align-items: center;
+    column-gap: var(--s1);
     min-height: 64px;
     padding: 0 var(--s2);
     border: 0;
@@ -1287,29 +1298,27 @@
     background: var(--lift);
   }
   & .save-icon {
-    justify-self: start;
     grid-area: 1 / 1;
-    font-size: 1rem;
-    line-height: 1;
     opacity: 1;
+    --seal: var(--ab-color);
   }
   & .save-name {
-    grid-area: 1 / 2 / auto / -1;
+    grid-area: 2 / 1 / auto / -1;
     margin: 0;
-    font: 400 1rem/24px var(--f-ui);
+    font: 600 1rem/24px var(--f-ui);
     letter-spacing: 0;
     text-transform: none;
     color: var(--text);
   }
   & .save-bonus {
-    grid-area: 2 / 1 / auto / 3;
-    font-size: 1.6rem;
-    line-height: 40px;
+    grid-area: 1 / 2;
+    font-size: 1.75rem;
+    line-height: 48px;
   }
   & .save-tag {
-    grid-area: 2 / 3;
+    grid-area: 3 / 1 / auto / -1;
     min-height: 0;
-    font: 400 0.875rem/1.2 var(--f-ui);
+    font: 400 0.875rem/1.3 var(--f-ui);
   }
   & :is(.save-fx-row, .save-tm-row) {
     grid-column: 1 / -1;
@@ -1388,17 +1397,18 @@
     content: none;
   }
   & .skill-group-head {
-    min-height: var(--ctl-s);
+    gap: var(--s1);
     margin: 0;
-    padding: 0;
+    padding: 0 0 6px;
     border-bottom: 2px solid var(--accent);
-    font: 600 1rem/1 var(--f-ui);
+    font: 700 1.1rem/1 var(--f-ui);
     letter-spacing: 0;
     text-transform: none;
   }
   & .skill-group-head .sgh-icon {
-    font-size: 1rem;
     opacity: 1;
+    --seal: var(--accent);
+    --seal-d: 32px;
   }
   & .skill-item {
     padding: 0;
@@ -1454,6 +1464,24 @@
     background: none;
   }
 }
+/* An ability's sign: its glyph on a round seal in its own colour, the first thing seen of it wherever it is named. */
+#page-overview :is(.ability-icon, .ov-skab),
+#page-skills :is(.save-icon, .sgh-icon) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--seal-d, 44px);
+  height: var(--seal-d, 44px);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--seal) 18%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--seal) 55%, transparent);
+  color: color-mix(in srgb, var(--seal), var(--text) var(--tint));
+  font-size: calc(var(--seal-d, 44px) * 0.6);
+  line-height: 1;
+}
+:is(#page-overview, #page-skills) :is(.ability-icon, .ov-skab, .save-icon, .sgh-icon) .gi {
+  display: block;
+}
 /* the ★ reminders: quiet text with the number lit */
 :is(#page-skills, #page-overview) .sk-fx {
   min-height: 28px;
@@ -1482,16 +1510,26 @@
   & .grimoire {
     display: grid;
     grid-template-columns: 272px minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     gap: 0 var(--s2);
     margin: 0;
     border: 0;
     background: none;
     box-shadow: none;
   }
+  /* Everything but the rail is the book's, each in its own row: the subclass's offer comes and goes between them. */
+  & .grim-hint {
+    grid-area: 1 / 2;
+  }
+  & .sub-offer {
+    grid-area: 2 / 2;
+  }
+  & #spellLevels {
+    grid-area: 3 / 2;
+  }
   /* the casting numbers and the slots stay beside the book while it scrolls */
   & .ledger-head {
-    grid-row: 1 / 3;
+    grid-area: 1 / 1 / -1 / auto;
     align-self: start;
     top: calc(var(--nav-h) + 16px);
     max-height: calc(100dvh - var(--nav-h) - 32px);
@@ -3291,15 +3329,6 @@
 }
 
 /* ==================== narrower screens ==================== */
-/* The longest names (Constitution, אינטליגנציה) need the icon's place from here down. */
-@container page (min-width: 681px) and (max-width: 1000px) {
-  #page-overview .ability-icon {
-    display: none;
-  }
-  #page-overview .ability-name {
-    grid-column: 1 / -1;
-  }
-}
 @container page (max-width: 899px) {
   #page-overview .ov-tiles.casts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3345,11 +3374,18 @@
   :is(#page-build, #page-combat, #page-overview) .panel {
     padding: 12px;
   }
-  #page-overview .ability-icon {
-    display: none;
+  #page-overview .ability {
+    grid-template-columns: 36px minmax(0, 1fr);
+    column-gap: 6px;
   }
-  #page-overview .ability-name {
-    grid-column: 1 / -1;
+  #page-overview .ability-icon {
+    --seal-d: 36px;
+  }
+  #page-overview .ability .mod {
+    font-size: 1.75rem;
+  }
+  #page-overview .ability input {
+    width: 44px;
   }
   #page-combat .atk-card.atk-collapsed {
     flex-wrap: wrap;
@@ -3429,8 +3465,10 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
   }
+  #page-spells .grimoire > :is(.ledger-head, .grim-hint, .sub-offer, #spellLevels) {
+    grid-area: auto;
+  }
   #page-spells .ledger-head {
-    grid-row: auto;
     top: calc(var(--nav-h) - var(--ledger-tuck, 0px));
     max-height: none;
     overflow: visible;

@@ -24,6 +24,7 @@ import '../styles/immersive.css';
 import '../styles/redesign.css';
 import '../styles/battle.css';
 import '../styles/shell.css';
+import '../styles/scenery.css';
 import '../styles/spectacle.css';
 import '../styles/dm.css';
 import '../styles/print.css';

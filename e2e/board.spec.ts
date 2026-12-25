@@ -201,3 +201,87 @@ test('a weapon is edited from its card, and a card of one’s own is written, us
   await expect(page.locator('#eqToast')).toContainText('Used Kick sand');
   await expect(row(page, 'action', 'Kick sand').locator('.bpips i.used')).toHaveCount(1);
 });
+
+test('a full bag gets the width of the board, in order of its kinds', async ({ page }) => {
+  const item = (name: string, type: string) => ({ name, type, qty: '1', desc: '', combat: true, att: false });
+  const bag = [
+    ...['Rope', 'Torch', 'Crowbar', 'Lantern', 'Tent'].map(n => item(n, 'G')),
+    ...['Potion of Healing', 'Acid', 'Oil', 'Antitoxin', 'Holy Water'].map(n => item(n, 'C')),
+    ...['Wand of Web', 'Immovable Rod', 'Cloak of Elvenkind'].map(n => item(n, 'M')),
+  ];
+  await open(page, 1366, 900, { equipment: bag });
+  const more = page.locator('.lane.ln-more');
+  const names = more.locator('.brow .bn');
+  await expect(names).toHaveCount(13);
+  await expect(names.first()).toHaveText('Acid');
+  const [lanes, wide] = [(await page.locator('#battleBoard').boundingBox())!, (await more.boundingBox())!];
+  expect(Math.abs(lanes.width - wide.width)).toBeLessThan(2);
+  expect(wide.height).toBeLessThan(500);
+  await page.setViewportSize({ width: 1366, height: 500 });
+  await expect(more).not.toBeInViewport();
+  await page.click('.bjump');
+  await expect(more).toBeInViewport();
+  // The lanes stay in view as they scroll, but never under the items.
+  const reaction = page.locator('.lane.ln-reaction');
+  const [r, m] = [(await reaction.boundingBox())!, (await more.boundingBox())!];
+  expect(r.y + r.height).toBeLessThanOrEqual(m.y);
+  await more.getByRole('button', { name: 'Magic Items' }).click();
+  await expect(names).toHaveCount(3);
+  // A search leaves it where it is.
+  await page.fill('#ckSearch', 'rope');
+  await expect(names).toHaveText(['Rope']);
+  await expect(page.locator('#battleBoard > .ln-more')).toHaveCount(1);
+  // One lane at a time on a phone: there it is a tab of its own.
+  await page.fill('#ckSearch', '');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(more).toBeHidden();
+  await page.click('.btab.t-more');
+  await expect(more).toBeVisible();
+});
+
+test('a few items stand beside the lanes', async ({ page }) => {
+  await open(page, 1366, 900, {
+    equipment: [{ name: 'Rope', type: 'G', qty: '1', desc: '', combat: true, att: false }],
+  });
+  await expect(page.locator('.bside > .ln-more .brow')).toHaveCount(1);
+  await expect(page.locator('.bjump')).toHaveCount(0);
+});
+
+test('a level with nothing left to cast it with folds to a line, and opens again', async ({ page }) => {
+  const bolt = (name: string) => ({ ...HERO.spellLevels[3].spells[0], name });
+  const levels = HERO.spellLevels.map((lv, L) =>
+    L === 3 ? { total: 2, used: 1, spells: [bolt('Fireball'), bolt('Lightning Bolt')] } : lv,
+  );
+  await open(page, 1180, 820, { spellLevels: levels });
+  const third = page.locator('.ln-action .g-sp3');
+  await expect(third.locator('.brow')).toHaveCount(2);
+  await third.locator('.bslots .pip:not(.used)').first().click();
+  await expect(third.locator('.brow')).toHaveCount(0);
+  await third.getByRole('button', { name: 'Show 2 spells' }).click();
+  await expect(third.locator('.brow')).toHaveCount(2);
+  await third.getByRole('button', { name: 'Fold' }).click();
+  await expect(third.locator('.brow')).toHaveCount(0);
+  // looked for by name, it is found whatever is left to cast it with
+  await page.fill('#ckSearch', 'fireball');
+  await expect(row(page, 'action', 'Fireball')).toHaveCount(1);
+  await page.fill('#ckSearch', '');
+  await third.locator('.bslots .pip.used').first().click();
+  await expect(third.locator('.brow')).toHaveCount(2);
+});
+
+test('a row says that casting it would end the concentration being held', async ({ page }) => {
+  await open(page, 1180, 820, { concentration: { name: 'Bless' } });
+  await expect(row(page, 'bonus', 'Hex').locator('.bconc')).toHaveText('Ends Bless');
+  await row(page, 'bonus', 'Hex').click();
+  await page.locator('#drawnCard').getByRole('button', { name: 'Cast' }).click();
+  await expect(row(page, 'bonus', 'Hex').locator('.bconc')).toHaveText('Holding');
+});
+
+test('the head of a long lane stays in sight, so its stone can be used from anywhere in it', async ({ page }) => {
+  const many = Array.from({ length: 14 }, (_, i) => weapon(`Blade ${i + 1}`, '1d6'));
+  await open(page, 1180, 820, { attacks: many });
+  await page.evaluate(() => scrollTo(0, 600));
+  await expect(stone(page, 'action')).toBeInViewport({ ratio: 0.95 });
+  await stone(page, 'action').click();
+  await expect(stone(page, 'action')).toHaveAttribute('aria-pressed', 'true');
+});

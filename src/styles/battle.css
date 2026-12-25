@@ -74,6 +74,23 @@
     transform 0.55s cubic-bezier(0.2, 0.85, 0.3, 1),
     opacity 0.35s ease-out;
 }
+.st-claw {
+  fill: var(--gold-lt);
+  stroke: color-mix(in srgb, var(--gold-dim), var(--gem-lo) 40%);
+  stroke-width: 0.75;
+  transition: fill 0.4s ease;
+}
+.st-spark {
+  fill: var(--gem-hi);
+  opacity: 0.85;
+  transition: opacity 0.3s ease;
+}
+.stone.spent .st-claw {
+  fill: var(--faint);
+}
+.stone.spent .st-spark {
+  opacity: 0;
+}
 .st-f.up {
   fill: color-mix(in oklab, var(--st), var(--gem-hi) var(--l));
 }
@@ -160,7 +177,27 @@
   cursor: default;
 }
 
+/* Combat is read at a glance, in a dim room: here nothing shows through a panel, and the place behind steps back. */
+body:has(#page-combat.active) {
+  & .scenery::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--bg) 45%, transparent);
+  }
+  & .scene-art.on {
+    opacity: calc(var(--art-op) * 0.35);
+  }
+  & .atmosphere {
+    opacity: 0.55;
+  }
+}
 #page-combat {
+  --panel-fill: var(--panel);
+  /* cut out of the dark: a line round it, and its shadow on the floor */
+  --stand:
+    0 0 0 1px color-mix(in srgb, var(--border-lt) 62%, transparent), 0 2px 5px -1px color-mix(in srgb, var(--shadow) 60%, transparent),
+    0 26px 44px -22px var(--shadow);
   background-image: none;
 
   & .cbt {
@@ -360,7 +397,7 @@
     padding: 10px 14px;
     border-radius: 14px;
     background: var(--panel-fill);
-    box-shadow: var(--panel-edge);
+    box-shadow: var(--panel-edge), var(--stand);
   }
   & .plan.making {
     position: sticky;
@@ -543,12 +580,11 @@
   }
 
   /* ==================== the board ==================== */
-  & .bb {
+  & .bcols {
     display: grid;
     grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
     align-items: start;
     gap: 16px;
-    margin-top: 14px;
   }
   & .btabs {
     display: none;
@@ -556,39 +592,28 @@
   & .bside {
     display: flex;
     flex-direction: column;
-    gap: 34px;
+    gap: 16px;
     min-width: 0;
   }
   & .lane {
     position: relative;
     isolation: isolate;
     min-width: 0;
-    padding: 0 16px 10px;
+    --lp: 16px;
+    padding: 0 var(--lp) 10px;
     border-radius: var(--panel-r);
     background: var(--rivets), var(--panel-fill);
-    box-shadow: var(--panel-edge);
+    box-shadow: var(--panel-edge), var(--stand);
   }
-  /* the light of its stone, and the edge it catches */
-  & .lane::before,
+  /* the edge that catches the light of its stone */
   & .lane::after {
     content: '';
     position: absolute;
-    z-index: -1;
+    inset: 0;
+    z-index: 4;
     border-radius: inherit;
     pointer-events: none;
     transition: opacity 0.7s ease;
-  }
-  & .lane::before {
-    inset: 0;
-    background: radial-gradient(
-      ellipse min(560px, 130%) 340px at var(--gx) 0,
-      color-mix(in srgb, var(--st) 34%, transparent),
-      color-mix(in srgb, var(--st) 9%, transparent) 55%,
-      transparent
-    );
-  }
-  & .lane::after {
-    inset: 0;
     padding: 1.5px;
     background: radial-gradient(ellipse 420px 300px at var(--gx) 0, var(--st), transparent);
     mask:
@@ -601,14 +626,48 @@
   &:dir(rtl) .lane {
     --gx: calc(100% - 48px);
   }
-  & .lane.spent::before,
   & .lane.spent::after,
-  & .ln-more::before,
   & .ln-more::after {
     opacity: 0;
   }
-  & .lane > h2 {
+  /* The head of a lane: its stone, and the light it throws, a mosaic of the stone's own cut (art.tsx). */
+  & .lane-top {
+    position: sticky;
+    top: var(--nav-h, 0px);
+    z-index: 3;
+    margin-inline: calc(-1 * var(--lp));
+    padding-inline: var(--lp);
+    border-radius: inherit;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    background: var(--panel);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ec) 34%, var(--border));
+  }
+  & .lane-top h2 {
     margin: 0;
+  }
+  & .cast {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--st) 30%, transparent), color-mix(in srgb, var(--st) 7%, transparent) 70%);
+    transition: opacity 0.7s ease;
+    pointer-events: none;
+  }
+  &:dir(rtl) .cast {
+    background: linear-gradient(-90deg, color-mix(in srgb, var(--st) 30%, transparent), color-mix(in srgb, var(--st) 7%, transparent) 70%);
+  }
+  & .cast svg {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    fill: var(--st);
+    transform: scaleX(var(--flip, 1));
+  }
+  & .spent .cast {
+    opacity: 0.1;
   }
   & .lane-h {
     display: grid;
@@ -617,8 +676,8 @@
     align-content: center;
     column-gap: 14px;
     width: 100%;
-    min-height: 66px;
-    padding: 6px 0 2px;
+    min-height: 80px;
+    padding: 6px 0;
     border: 0;
     background: none;
     color: var(--title);
@@ -628,13 +687,13 @@
   }
   & .lane-h .stone {
     grid-row: 1 / 3;
-    margin-top: -24px;
+    align-self: center;
   }
   & .lane-n {
     font: 600 1.75rem/1 var(--f-display);
   }
   & .lane-s {
-    color: var(--ec-lt);
+    color: color-mix(in oklab, var(--ec-lt), var(--text) 60%);
     font: 500 0.95rem/1.3 var(--f-ui);
   }
   & .spent :is(.lane-n, .lane-s) {
@@ -657,15 +716,17 @@
     gap: 2px;
   }
   & .bindex {
-    position: sticky;
-    top: var(--nav-h, 0px);
-    z-index: 3;
     display: flex;
     flex-wrap: wrap;
     gap: 2px;
-    margin: 10px -8px 0;
-    padding: 6px 4px;
-    border-radius: 12px;
+    margin: 0 -8px;
+    padding: 0 0 6px;
+  }
+  & .ln-item .bindex {
+    position: sticky;
+    top: var(--nav-h, 0px);
+    z-index: 3;
+    padding: 6px 0;
     background: var(--panel);
   }
   & .bindex button {
@@ -698,24 +759,48 @@
   }
 
   /* ---------- groups and rows ---------- */
-  & .bgroup {
-    margin-top: 14px;
-  }
-  & .ln-more .bgroup:first-of-type {
-    margin-top: 6px;
+  /* a part of the lane opens with a band from edge to edge, so a long lane is read by its bands */
+  & .bgroup + .bgroup {
+    margin-top: 8px;
   }
   & .bgroup h3 {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 14px;
-    min-height: 28px;
-    margin: 0;
+    min-height: 36px;
+    margin: 0 calc(-1 * var(--lp));
+    padding: 4px var(--lp);
+    background: color-mix(in srgb, var(--ec) 13%, var(--panel));
     color: var(--ec-lt);
     font: 700 1rem/1.2 var(--f-ui);
   }
   & .spent .bgroup h3 {
     color: var(--muted);
+  }
+  /* the first rows' own line goes under the band, however many stand side by side */
+  & .bgroup h3 {
+    position: relative;
+    z-index: 1;
+  }
+  & .bgroup h3 + .brows {
+    margin-top: -1px;
+  }
+  & .bfold {
+    min-height: 40px;
+    margin: -4px 0;
+    margin-inline: auto -8px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--soft);
+    font: 600 0.95rem/1 var(--f-ui);
+    cursor: pointer;
+  }
+  & .bfold:hover {
+    background: color-mix(in srgb, var(--ec) 18%, transparent);
+    color: var(--text);
   }
   & .bslots {
     gap: 12px;
@@ -761,9 +846,9 @@
   }
   & .brow {
     display: grid;
-    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     width: 100%;
     min-height: 56px;
     padding: 6px 0;
@@ -778,10 +863,11 @@
   & .bic {
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--el) 16%, transparent);
+    background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--el) 34%, var(--panel2)), color-mix(in srgb, var(--el) 11%, var(--panel2)) 72%);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--el) 46%, transparent);
     color: var(--el);
     transition:
       background 0.15s ease,
@@ -796,7 +882,7 @@
     height: 21px;
   }
   & .brow:hover .bic {
-    background: color-mix(in srgb, var(--el) 34%, transparent);
+    background: color-mix(in srgb, var(--el) 38%, var(--panel2));
     transform: scale(1.08);
   }
   & .brow:hover .bn {
@@ -842,6 +928,14 @@
     color: var(--violet-lt);
     vertical-align: -2px;
   }
+  & .bconc i {
+    margin-inline-start: 4px;
+    font: 700 0.92rem/1 var(--f-ui);
+    vertical-align: 2px;
+  }
+  & .bconc.ends {
+    color: var(--amber);
+  }
   & .bdoes {
     display: flex;
     align-items: center;
@@ -850,7 +944,11 @@
     color: var(--el);
     font: 800 1.2rem/1 var(--f-ui);
   }
+  /* the dice, on a plate of their element: a column of them is read down */
   & .bdoes > b {
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--el) 13%, var(--panel2));
     direction: ltr;
     font-weight: 800;
     white-space: nowrap;
@@ -1003,19 +1101,52 @@
 
 /* The shorter column stays while the longer one scrolls past it; --h is its height (Lanes.tsx). */
 @container page (min-width: 700px) {
-  #page-combat .bb > :is(.bside, .lane) {
+  #page-combat .bcols > :is(.bside, .lane) {
     position: sticky;
-    top: min(calc(var(--nav-h, 0px) + 32px), calc(100dvh - var(--h, 100dvh) - var(--foot, 16px)));
+    top: min(calc(var(--nav-h, 0px) + 12px), calc(100dvh - var(--h, 100dvh) - var(--foot, 16px)));
   }
+}
+/* A full bag: under both columns, as wide as the board, in as many columns as fit. */
+#page-combat .bb > .ln-more {
+  margin-top: 16px;
+}
+#page-combat .bb > .ln-more .brows {
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  column-gap: 20px;
+}
+/* the way there from beside a long lane */
+#page-combat .bjump {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--panel-r);
+  background: var(--panel-fill);
+  box-shadow: var(--panel-edge), var(--stand);
+  color: var(--text);
+  font: 700 1.08rem/1 var(--f-ui);
+  cursor: pointer;
+}
+#page-combat .bjump i {
+  color: var(--teal-lt);
+  font-style: normal;
+}
+#page-combat .bjump svg {
+  margin-inline-start: auto;
+}
+#page-combat .bjump:hover {
+  color: var(--bright);
 }
 html:not(.docked) #page-combat {
   --foot: calc(var(--dock) + 16px);
 }
 #page-combat .lane {
-  scroll-margin-top: calc(var(--nav-h, 0px) + 32px);
+  scroll-margin-top: calc(var(--nav-h, 0px) + 12px);
 }
 @container page (min-width: 1180px) {
-  #page-combat .bb {
+  #page-combat .bcols {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.25fr);
   }
   #page-combat .bside {
@@ -1023,19 +1154,22 @@ html:not(.docked) #page-combat {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto 1fr;
     align-items: start;
-    gap: 34px 16px;
+    gap: 16px;
   }
   #page-combat .bside > .ln-bonus {
     grid-row: 1 / 3;
   }
+  #page-combat .bjump {
+    grid-column: 2;
+  }
 }
 @container page (max-width: 899px) {
-  #page-combat .bb {
+  #page-combat .bcols {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     gap: 14px;
   }
   #page-combat .lane {
-    padding-inline: 14px;
+    --lp: 14px;
   }
   #page-combat .bb-under {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1046,8 +1180,10 @@ html:not(.docked) #page-combat {
 }
 /* One lane at a time; the stones on the tabs still say what is left. */
 @container page (max-width: 699px) {
-  #page-combat .bb {
+  #page-combat .bcols {
     display: block;
+  }
+  #page-combat .bb > .ln-more {
     margin-top: 0;
   }
   #page-combat .btabs {
@@ -1057,7 +1193,7 @@ html:not(.docked) #page-combat {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 2px;
-    margin-bottom: 30px;
+    margin-bottom: 12px;
     padding: 4px;
     border-radius: 14px;
     background: var(--panel);
@@ -1100,7 +1236,9 @@ html:not(.docked) #page-combat {
     color: var(--bright);
   }
   #page-combat .at-action .bside,
-  #page-combat :is(.at-bonus, .at-reaction, .at-more) > .ln-action,
+  #page-combat .bb:not(.at-more) > .ln-more,
+  #page-combat .bjump,
+  #page-combat :is(.at-bonus, .at-reaction, .at-more) .ln-action.lane,
   #page-combat .at-bonus .bside > :not(.ln-bonus),
   #page-combat .at-reaction .bside > :not(.ln-reaction),
   #page-combat .at-more .bside > :not(.ln-more) {
@@ -1110,8 +1248,12 @@ html:not(.docked) #page-combat {
     grid-template-columns: minmax(0, 1fr);
   }
   /* the tabs above are what stays in reach here */
+  #page-combat .lane-top,
   #page-combat .bindex {
-    position: static;
+    position: relative;
+    top: 0;
+  }
+  #page-combat .bindex {
     flex-wrap: nowrap;
     margin-inline: -14px;
     padding-inline: 10px;
@@ -1779,8 +1921,10 @@ html:not(.docked) #page-combat {
 
 @media (prefers-reduced-motion: reduce) {
   .st-f,
+  .st-claw,
+  .st-spark,
   .stone::before,
-  #page-combat .lane::before,
+  #page-combat .cast,
   #page-combat .lane::after {
     transition: none;
   }
@@ -1791,7 +1935,7 @@ html:not(.docked) #page-combat {
 }
 /* Between the lanes only slivers of the place behind are seen: a bright moon cut into one reads as a fault. */
 body:has(#page-combat.active) .scenery .sc-far :is(circle, .lit) {
-  opacity: 0.22;
+  opacity: 0.3;
 }
 /* a phone on its side: the numbers and the key before the picture */
 @media (max-height: 560px) {

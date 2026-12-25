@@ -66,7 +66,7 @@ export function undoRule(f: Feature) {
   if (was.combat === false) f.combat = false;
   f.news = { left: back, was: {} };
 }
-/** The player says no: the card is as they want it, and this correction isn't offered again. */
+/** The card is as the player wants it, their own words or the new rule: nothing more is said, and there is no Undo. */
 export function keepMine(f: Feature) {
   delete f.news;
 }

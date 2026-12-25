@@ -156,6 +156,7 @@ Object.assign(I18N_HE,{
   'Passive Perception':'תפיסה פסיבית',
   'Darkvision':'ראיית חושך',
   'Inspiration':'השראה',
+  'Score':'ערך',
   'Ability Scores':'ציוני תכונות',
   'Saving Throws':'הטלות הצלה',
   'Stress':'לחץ',
@@ -331,6 +332,18 @@ Object.assign(I18N_HE,{
   'Velvet, bone and garnet':'קטיפה, עצם וגרנט',
   'Clockwork':'מנגנון השעון',
   'Copper, verdigris and patience':'נחושת, ירוקת וסבלנות',
+  'Northlight':'זוהר הצפון',
+  'Standing stones under the aurora':'אבנים עומדות מתחת לזוהר',
+  'Lapis Tomb':'קבר הלאפיס',
+  'A painted night with gold stars':'לילה מצויר עם כוכבי זהב',
+  'Stormwatch':'משמר הסערה',
+  'One lamp against the whole sea':'פנס אחד מול ים שלם',
+  'Dragon’s Hoard':'אוצר הדרקון',
+  'It is asleep. Probably':'הוא ישן. כנראה',
+  'Blossom Gate':'שער הפריחה',
+  'Light: petals, plum and vermilion':'בהיר: עלי כותרת, שזיף ושני',
+  'Coral Lagoon':'לגונת האלמוגים',
+  'Light: a drowned temple at noon':'בהיר: מקדש שקוע בצהריים',
   // The old design's wording (src/classic)
   'COMPUTE AC FROM ARMOR':'חשב AC מהשריון',
   'Tap a spell to edit it · ◆ = slots remaining · 🔒 when you are done':'הקש על כישוף כדי לערוך אותו · ◆ = משבצות שנותרו · 🔒 כשסיימת',
@@ -2685,6 +2698,10 @@ Object.assign(I18N_HE,{
   'Took it back':'בוטל',
 });
 I18N_HE_RX.push(
+  // the battle board
+  [/^Show (\d+) spells$/,m=>`הצגת ${m[1]} כישופים`],
+  [/^Ends your concentration on (.+)$/,(m,tr)=>`מסיים את הריכוז שלך ב-${tr(m[1])}`],
+  [/^Ends (.+)$/,(m,tr,has)=>has(m[1])?`מסיים את ${tr(m[1])}`:null],
   [/^Take (\d+) damage$/,m=>`ספיגת ${m[1]} נזק`],
   [/^Took (\d+) damage$/,m=>`ספגת ${m[1]} נזק`],
   [/^Heal (\d+)$/,m=>`ריפוי של ${m[1]}`],
@@ -2696,6 +2713,10 @@ I18N_HE_RX.push(
 // ---- The battle board: lanes, rows, the drawn card, the plan as a chain ----
 Object.assign(I18N_HE,{
   'Yours to use':'זמינה',
+  'Can be used now':'אפשר להשתמש עכשיו',
+  'Fold':'קיפול',
+  'Holding':'בריכוז עכשיו',
+  'Concentrating on it now':'בריכוז עליו עכשיו',
   'Used. Tap to take it back':'נוצלה. הקשה מחזירה אותה',
   'Take it back':'להחזיר',
   'New turn':'תור חדש',

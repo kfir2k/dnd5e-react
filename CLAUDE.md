@@ -55,7 +55,7 @@ Node 22+ is required.
 | `src/app/` | The shell: `layout.ts` (which shape), `Tabs`, `Header` (the hero panel), `Keypad` (damage pad), `Finder` (search), `tools.tsx`, `App`; `look.ts` (which design, which theme), `themes.ts`, `LookWindow` (Appearance), `design.tsx` (the new design as one module). |
 | `src/classic/` | The old design as one module: its shell, Combat and Overview. |
 | `src/i18n/` | Language switch, the Hebrew overlay engine, `he/` dictionaries. |
-| `src/styles/` | New design: `themes.css` (every colour token, one block per theme) + `styles.css` + `immersive.css` + `redesign.css` (the ten pages and their windows) + `battle.css` (Combat) + `shell.css` (everything around a page) + `spectacle.css` (movement, character select) + `dm.css`, `print.css`, loaded in that order. `classic/`: the old design's own copies. `look.css`: the Appearance window, in both. |
+| `src/styles/` | New design: `themes.css` (every colour token, one block per theme) + `styles.css` + `immersive.css` + `redesign.css` (the ten pages and their windows) + `battle.css` (Combat) + `shell.css` (everything around a page) + `scenery.css` (the paint of the drawn places) + `spectacle.css` (movement, character select) + `dm.css`, `print.css`, loaded in that order. `classic/`: the old design's own copies. `look.css`: the Appearance window, in both. |
 | `public/` | Art and icons, served as is. |
 
 ## Verifying game data against dnd5e.wikidot.com
@@ -124,7 +124,8 @@ and stop being recognised as untouched. **Never edit a row of `FEATURE_LIB`, `RA
 **No card is ever changed or taken away by itself, edited or not** (the table asked for exactly this: people must not find their cards replaced). On load
 `updateLibraryCards()` (`rules/libUpdate.ts`) only marks a card whose row was corrected since `S.libV` (`Feature.news.left`, the fields); the card gets one quiet line, "This
 feature has a correction · See the change" (`components/RuleNews.tsx`), which opens the card and the corrected rule in two columns (`newsParts()` in `rules/ruleNews.ts`) with
-Keep mine and Replace; after Replace, Undo until the sheet is next opened. A new kind of field needs words in `PARTS` there, or nothing is offered for it. Keep it that simple.
+Keep mine and Replace. After Replace the card being read says nothing more: a toast offers Undo at once, and until the sheet is next opened the card's
+editor has Undo and Keep it (which ends it). A new kind of field needs words in `PARTS` there, or nothing is offered for it. Keep it that simple.
 Any new code that writes to a card on load is a bug (`sheet.test.ts` compares every card in `Characters/` with its file). What a card doesn't say about its action is read from its
 row when shown (`actionOf()`). `cardEdits()` in `rules/cardEdits.ts` tells an edited card apart: only an untouched one goes away when the player changes the build. Then: `npm run rules`, Hebrew for the new strings
 (`node tools/rules/hebrew.mjs "<heading>" pairs.json` → `src/i18n/he/corrections.ts`; the old entries stay for old cards), `npm run i18n`. A difference that is right as it is goes in `tools/rules/known.mjs` with its reason.
@@ -251,8 +252,8 @@ change to a shared page must leave the old branch as it is. Never import a style
 `themes.css` in `LookWindow`). Don't write `cond ? import(a) : import(b)`: the bundler then loads both designs' CSS.
 
 **Themes** (`themes.ts`, `styles/themes.css`): a theme is one block of custom properties on `[data-theme=…]`, which sits on `<html>` and on
-each swatch card (so a swatch is the theme itself, small). To add one: a row in `THEMES`, a block in `themes.css`, its two strings in
-`he/ui.ts`, then `tools/contrast.mjs`. **No page may write a colour: only tokens.** Light themes (`data-tone=light`) turn `--gold-lt`,
+each swatch card (so a swatch is the theme itself, small). To add one: a row in `THEMES`, a block in `themes.css`, a scene in
+`SCENES` (`scenery.tsx`), its two strings in `he/ui.ts` (`themes.test.ts` checks all four), then `tools/contrast.mjs` in every view. **No page may write a colour: only tokens.** Light themes (`data-tone=light`) turn `--gold-lt`,
 `--red-lt`… *darker*, so "lighter text on a dull fill of the same hue" fails there: a chosen state is `--gold` with `--ink`, or a 20%
 tint with `--gold-lt`/`--bright`. Don't dim text with `opacity`; use `--muted`/`--faint`. Anything standing on a picture stays dark in a light theme (the
 "islands" list at the end of `themes.css`). Colours that come from data go through `var(--tint)`. A theme can be one hero's own
@@ -260,9 +261,9 @@ tint with `--gold-lt`/`--bright`. Don't dim text with `opacity`; use `--muted`/`
 reduced motion; Slate has none.
 
 **The place behind the page** (new design): `components/scenery.tsx` draws each theme's landscape as three flat SVG layers from a fixed
-seed, in the `--sc-*` colours of `themes.css` (a new theme needs a scene in `SCENES` and those colours); the layers drift by a
+seed, in the `--sc-*` colours of `themes.css` (their paint is `scenery.css`, under `.scn`, because each theme's card in the Appearance window shows its place too: `<Place small/>`); the layers drift by a
 scroll-driven CSS animation, no script. `<Backdrop/>` is the same place for a screen that covers the sheet (character select, DM Screen).
-Panels let it glimmer through (`--panel-fill`), so run `tools/contrast.mjs` after touching either. While docked, `<html>` has a background
+**On Combat nothing shows through**: `#page-combat` makes `--panel-fill` solid, `--stand` cuts panels out of the dark, and the place is dimmed. Elsewhere panels let it glimmer through (`--panel-fill`), so run `tools/contrast.mjs` after touching either. While docked, `<html>` has a background
 (the scrollbar's gutter), so `body` must have none: otherwise it covers everything with a negative z-index.
 
 **Moments** (new design, `components/spectacle.tsx` + `styles/spectacle.css`): a blow or cure over the portrait (`HIT`, set by
@@ -275,7 +276,8 @@ colour. `--f-display` (Grenze Gotisch) is for names and panel titles at 1.4rem a
 else; sentence case, nothing under 13px. The rules for pages are at the top of `redesign.css`: one 8px scale (`--s1`…`--s4`), `--ctl`
 40px controls, frameless 16px panels, ruled cells instead of boxes in boxes, colour only where it means something. **A page
 asks how wide it is itself (`@container page`), never `@media` width**: the same tablet gives it very different room docked and
-upright. On Overview each save sits under its own ability, so
+upright. An ability is always shown by its seal (its glyph on a round ground of its colour; `--seal`, `--seal-d` in `redesign.css`), on Overview and Skills alike.
+On Overview each save sits under its own ability, so
 `.save-name` is hidden from sight only while the columns line up (above 680px). Spells is a sticky rail beside the book
 from 900px. A tab's lock is `EditSwitch` (`components/common.tsx`: Edit / Done). The feature filter is `ui.featQ` and overrides
 collapsed groups. `coinsInGold()` (`rules/build.ts`) is the purse in gp.
@@ -283,8 +285,11 @@ collapsed groups. `coinsInGold()` (`rules/build.ts`) is the purse in gp.
 **The battle board** (Combat, new design): ordered by what a turn asks, never by where a thing comes from. Three lanes (action, bonus action,
 reaction), each under a stone that is whole while that part of the turn is yours and shatters when it is used (`ui.spentTurn`; the stones are
 `--st-*` in `themes.css`). A row is one button that says three things in three fixed places: name, how it lands, what it does (`face()`), and has
-no controls of its own; a slot is shown once, beside its level. What isn't an action has its own place: items, "Always on" (`isPassive`), the
-standard moves at each lane's foot. Identical weapons are one row (`twinKey`); over 12 rows a lane gets an index (`ui.laneAt`). Tapping a row
+no controls of its own; a slot is shown once, beside its level. A lane's head (`.lane-top`) carries its stone and `<Cast>`, a mosaic of the stone's own cut that goes dark with it, and stays at the top while its lane
+scrolls. A spell level nothing can be cast from any more folds to a line (`Part`); a row that would end the concentration being held says so (`Conc` in `face.tsx`).
+The lanes stand in `.bcols`, which holds what is sticky off the items under it. What isn't an action has its own place: items, "Always on" (`isPassive`), the
+standard moves at each lane's foot. More than six items and others (`BESIDE` in `Lanes.tsx`) leave the side column for a panel as wide as the board, in the order of
+their kinds (`itemKinds()`), with an index once there are over 12 and a way down to it (`.bjump`) beside the lanes. Identical weapons are one row (`twinKey`); over 12 rows a lane gets an index (`ui.laneAt`). Tapping a row
 draws its card (`draw()` → `DrawnCard`, `ui.ckOpenKey` + `HAND`): **one gold key, and everything that is set rather than used behind the foot**.
 Whatever is used goes through `using(lane, fn)`, which marks the lane (once a picker it opened is answered) and lets Undo give it back
 (`ckUndo.spent`). While a plan is being made (`HAND.planning`) tapping a row adds a step. Under 700px the stones are tabs and one lane shows.

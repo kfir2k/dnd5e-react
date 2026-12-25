@@ -1112,7 +1112,7 @@ export function featureCardEditView(f: Feature, i: number) {
           placeholder="What it does..."
           value={f.desc}
         />{' '}
-        <RuleNews f={f} />
+        <RuleNews f={f} editing />
         {featSwitchView(f, i)}
         {f.combat ? (
           <div
