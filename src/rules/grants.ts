@@ -8,6 +8,7 @@ import { charClasses, classesAfterLevel, classIdByName, featureLevel, subclassOf
 import { raceInfo } from './effects';
 import { backgroundEntryToFeature, libEntryToFeature, raceEntryToFeature } from './features';
 import { dropLibSpells, grantLibSpells } from './innate';
+import { cardOrigin, isLibraryText, libRow } from './library';
 // ---------- Granted features (class / subclass / heritage) ----------
 // Choosing a class, subclass or heritage used to grant exactly nothing — you had to know to go to
 // the Features tab and search each entry out by hand, and the subclass in particular had no CRUD
@@ -132,14 +133,25 @@ export function grantedPlan(atLevel?: number, cls: string = S.classId, sub = '')
 export function grantLibEntry(key: string) {
   const parts = String(key).split(GRANT_SEP),
     name = parts[parts.length - 1];
+  // The row of that very group first: some names are used by more than one (Expertise, Channel Divinity…).
+  const own = cardOrigin({ title: name, desc: '', fx: [], source: { kind: '', grantKey: key } });
+  if (own) return libRow(own.g, own.n);
   const lib = parts[0] === 'race' ? RACE_LIB : parts[0] === 'background' ? BACKGROUND_LIB : FEATURE_LIB;
   return lib.find(e => e.n === name);
 }
 // "Still exactly what the library handed you" — safe to remove without losing anyone's work.
 export function featureIsPristine(f: Feature) {
-  const ent = grantLibEntry((f.source || {}).grantKey || '');
-  if (!ent) return false;
-  return (f.title || '') === ent.n && (f.desc || '') === (ent.d || '') && !num(f.usesUsed) && !f.combatEdited;
+  const o = f.source?.grantKey ? cardOrigin(f) : null;
+  if (!o) return false;
+  return f.title === o.n && isLibraryText(o.g, o.n, f.desc || '') && !num(f.usesUsed) && !f.combatEdited;
+}
+/** A maneuver, invocation or fighting style the player picked: theirs for as long as they still have what offered it. */
+function pickStands(key: string) {
+  const [kind, owner, sub] = key.split(GRANT_SEP);
+  const ent = grantLibEntry(key);
+  if (!ent?.pool || ent.pickCap) return false;
+  if (kind === 'race') return raceInfo()?.r.name === owner;
+  return charClasses().some(c => c.classId === owner && (kind === 'class' || c.subclass === sub));
 }
 export function syncGrantedFeatures() {
   if (!S.autoGrant) return;
@@ -147,7 +159,7 @@ export function syncGrantedFeatures() {
   const want = new Set(plan.map(p => p.key));
   S.features = S.features.filter(f => {
     const k = f.source && f.source.grantKey;
-    if (!k || want.has(k)) return true;
+    if (!k || want.has(k) || pickStands(k)) return true;
     if (featureIsPristine(f)) {
       dropLibSpells(grantLibEntry(k));
       return false;
@@ -164,7 +176,7 @@ export function syncGrantedFeatures() {
     // the library — a card the player has edited is their own customized thing now, not a stand-in
     // for the granted one, so it's left alone and a fresh copy is added alongside it instead.
     const dup = S.features.find(
-      f => !(f.source && f.source.grantKey) && (f.title || '') === p.ent.n && (f.desc || '') === (p.ent.d || ''),
+      f => !(f.source && f.source.grantKey) && f.title === p.ent.n && isLibraryText(p.ent.g, p.ent.n, f.desc || ''),
     );
     if (dup) {
       dup.source = {
@@ -203,7 +215,7 @@ export function quickAddFeature(ent: LibEntry, source: FeatureSource, key: strin
   const have = S.features.find(f => (f.source || {}).grantKey === key);
   if (have) return have;
   const dup = S.features.find(
-    f => !(f.source && f.source.grantKey) && (f.title || '') === ent.n && (f.desc || '') === (ent.d || ''),
+    f => !(f.source && f.source.grantKey) && f.title === ent.n && isLibraryText(ent.g, ent.n, f.desc || ''),
   );
   if (dup) {
     dup.source = {

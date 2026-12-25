@@ -3,7 +3,7 @@ import { computedBaseAC } from '../rules/attacks';
 import { isMulticlass, classLine as multiClassLine } from '../rules/classes';
 import { fxResists, fxStat, raceInfo } from '../rules/effects';
 import { inForm } from '../rules/forms';
-import { calc } from '../rules/hud';
+import { calc, speedText } from '../rules/hud';
 import { slotLevels } from '../rules/slots';
 import { saveTotal } from '../rules/tempMods';
 import { S } from '../store/state';
@@ -134,7 +134,7 @@ export function buildCard(): PartyCard {
     hpTemp: num(S.hpTemp),
     ac: partyAc(),
     init: String(calc('initiative')),
-    speed: (S.speed || '').trim(),
+    speed: speedText(),
     pp: num(calc('passive')),
     pi: num(calc('passiveIns')),
     pv: num(calc('passiveInv')),

@@ -30,7 +30,7 @@ import {
   multiclassUnmet,
   prereqText,
 } from '../../rules/classes';
-import { amod, raceInfo, score } from '../../rules/effects';
+import { overMaxNote, raceInfo, score } from '../../rules/effects';
 import { raceEntryIsMine } from '../../rules/features';
 import {
   GRANT_SEP,
@@ -51,7 +51,7 @@ import { ROSTER } from '../../store/roster';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
 import type { ClassDef, LibEntry } from '../../types';
-import { fmt, num } from '../../util';
+import { fmt, mod, num } from '../../util';
 import { abilityOptions } from '../build/BuildPage';
 import { wizHexRgb, wizReduced, wizTiltInit } from '../wizard/fx';
 import {
@@ -70,11 +70,16 @@ import {
   ascSub,
   ascUndo,
   ascUndoDismiss,
+  asiUp,
   canAscend,
+  conModAfter,
   forgetSpell,
+  hpFromCon,
+  hpFromFeatures,
   hpGain,
   hpRollValue,
   learnSpell,
+  maxHpNow,
   openLevelUp,
   readout,
   STAGE_META,
@@ -85,14 +90,16 @@ export function levelUpHpLineView() {
   const c = classDef(ascCls());
   if (!c) return null;
   const hd = c.hd,
-    conMod = amod('con');
+    conMod = conModAfter();
   const roll = hpRollValue();
   const gain = hpGain();
+  const older = hpFromCon();
   return (
     <>
       {`d${hd} ${roll} ${fmt(conMod)} CON = `}
       <b>{`+${gain} HP`}</b>
-      {`   (max HP ${num(S.hpMax)} → ${num(S.hpMax) + gain})`}
+      {older ? <span className="asc-con">{` ${fmt(older)} HP: your new CON on the levels before`}</span> : null}
+      {`   (max HP ${maxHpNow()} → ${maxHpNow() + gain + older + hpFromFeatures()})`}
     </>
   );
 }
@@ -638,13 +645,13 @@ const AbilityStrip = observer(() => {
   return (
     <div className="asc-abstrip">
       {ABILITIES.map(([k]) => {
-        const v = score(k),
+        const v = score(k) + asiUp(k),
           d = v - (before[k] ?? v);
         return (
           <div key={k} className={`asc-ab${d ? ' up' : ''}`}>
             <span className="asc-ab-k">{abbr3(k)}</span>
             <span className="asc-ab-v">{String(v)}</span>
-            <span className="asc-ab-d">{d ? fmt(d) : fmt(amod(k))}</span>
+            <span className="asc-ab-d">{d ? fmt(d) : fmt(mod(v))}</span>
           </div>
         );
       })}
@@ -656,6 +663,11 @@ const PowerScene = observer(() => (
     <Head eyebrow="Power" title="Choose Your Reward" lede="Sharpen what you are, or learn something new." />
     <div className="asc-panel lvlup-sec-asi">{levelUpAsiCardsView(ascClassLevel(), ascCls())}</div>
     <AbilityStrip />
+    {overMaxNote(asiUp).map(t => (
+      <p key={t} className="prep-note">
+        {t}
+      </p>
+    ))}
   </>
 ));
 

@@ -3,7 +3,7 @@ import type { SpellDef } from '../types';
 // Format: Name|Level|School|CastTime|Range|Duration|Components  (compact codes, decoded below)
 export const SP_SCHOOL: Record<string, string> ={A:'Abjuration',C:'Conjuration',D:'Divination',E:'Enchantment',V:'Evocation',I:'Illusion',N:'Necromancy',T:'Transmutation'};
 export const SP_ICON: Record<string, string> ={A:'🛡',C:'🌀',D:'🔮',E:'💫',V:'🔥',I:'🎭',N:'💀',T:'✨'};
-export const SP_TIME: Record<string, string> ={A:'1 Action',B:'1 Bonus Action',R:'1 Reaction',M1:'1 Minute',M10:'10 Minutes',H1:'1 Hour',H8:'8 Hours',H12:'12 Hours',H24:'24 Hours',S:'Special'};
+export const SP_TIME: Record<string, string> ={A:'1 Action',B:'1 Bonus Action',A8:'1 Action or 8 Hours',R:'1 Reaction',M1:'1 Minute',M10:'10 Minutes',H1:'1 Hour',H8:'8 Hours',H12:'12 Hours',H24:'24 Hours',S:'Special'};
 export const SP_DUR: Record<string, string> ={I:'Instantaneous',R1:'1 round',M1:'1 minute',M10:'10 minutes',H1:'1 hour',H6:'6 hours',H8:'8 hours',H24:'24 hours',D1:'1 day',D7:'7 days',D10:'10 days',D30:'30 days',UD:'Until dispelled',UT:'Until dispelled or triggered',SP:'Special',U1:'Up to 1 minute',U1h:'Up to 1 hour',U8h:'Up to 8 hours',I1h:'Instantaneous or 1 hour',C1:'Conc., up to 1 min',C10:'Conc., up to 10 min',C1h:'Conc., up to 1 hour',C2h:'Conc., up to 2 hours',C8h:'Conc., up to 8 hours',C24h:'Conc., up to 24 hours',C1d:'Conc., up to 1 day',C1r:'Conc., up to 1 round',C6r:'Conc., up to 6 rounds'};
 export const SPELL_RAW=`Acid Splash|0|C|A|60|I|VS
 Blade Ward|0|A|A|Self|R1|VS
@@ -265,7 +265,7 @@ Melf's Minute Meteors|3|V|A|Self 120ft|C10|VSM
 Motivational Speech|3|E|M1|60|H1|V
 Nondetection|3|A|A|Touch|H8|VSM
 Phantom Steed|3|I|M1r|30|H1|VS
-Plant Growth|3|T|A|150|I|VS
+Plant Growth|3|T|A8|150|I|VS
 Protection from Energy|3|A|A|Touch|C1h|VS
 Pulse Wave|3|V|A|Self 30ft cone|I|VS
 Remove Curse|3|A|A|Touch|I|VS
@@ -357,6 +357,7 @@ Commune with Nature|5|D|M1r|Self|I|VS
 Cone of Cold|5|V|A|Self 60ft cone|I|VSM
 Conjure Elemental|5|C|M1|90|C1h|VSM
 Conjure Volley|5|C|A|150|I|VSM
+Create Spelljamming Helm|5|T|A|Touch|I|VSM
 Contact Other Plane|5|D|M1r|Self|M1|V
 Contagion|5|N|A|Touch|D7|VS
 Control Winds|5|T|A|300|C1h|VS
@@ -413,6 +414,7 @@ Chain Lightning|6|V|A|150|I|VSM
 Circle of Death|6|N|A|150|I|VSM
 Contingency|6|V|M10|Self|D10|VSM
 Create Homunculus|6|T|H1|Touch|I|VSM
+Conjure Fey|6|C|M1|90|C1h|VS
 Create Undead|6|N|M1|10|I|VSM
 Disintegrate|6|T|A|60|I|VSM
 Drawmij's Instant Summons|6|C|M1r|Touch|UD|VSM
@@ -544,7 +546,7 @@ export function spellTagsDefault(name: string){
   if(!sp) return {castTag:'',conc:false,ritual:false};
   const ritual=sp.t.endsWith('r');
   const base=ritual?sp.t.slice(0,-1):sp.t;
-  const castTag=base==='A'?'action':base==='B'?'bonus':base==='R'?'reaction':'';
+  const castTag=base==='A'||base==='A8'?'action':base==='B'?'bonus':base==='R'?'reaction':'';
   const conc=(SP_DUR[sp.du]||'').startsWith('Conc');
   return {castTag,conc,ritual};
 }
@@ -599,7 +601,7 @@ export function spellDescDefault(name: string){
 }
 
 // ---------- Short summaries (Name|summary) — auto-fill the editable description box ----------
-export const SPELL_DESC_RAW=`Acid Splash|Hurl acid at one or two adjacent creatures; 1d6 acid damage (Dex save).
+export const SPELL_DESC_RAW=`Acid Splash|Hurl acid at one creature, or two within 5 ft. of each other; 1d6 acid damage (Dex save; 2d6 at 5th character level, 3d6 at 11th, 4d6 at 17th).
 Blade Ward|Resistance to bludgeoning, piercing, and slashing weapon damage until your next turn.
 Booming Blade|Melee attack; target is sheathed in thunder and takes 1d8 if it willingly moves before your next turn (2d8 at 5th character level, 3d8 at 11th, 4d8 at 17th).
 Chill Touch|Ghostly hand deals 1d8 necrotic and blocks healing until your next turn (2d8 at 5th character level, 3d8 at 11th, 4d8 at 17th).
@@ -950,6 +952,7 @@ Commune|Ask your deity three yes-or-no questions.
 Commune with Nature|Learn key facts about the surrounding land within 3 miles.
 Cone of Cold|60-ft cone of frost; 8d8 cold damage (Con half; +1d8 per slot level above 5th).
 Conjure Elemental|Summon an elemental bound to obey your commands (max elemental CR +1 per slot level above 5th).
+Create Spelljamming Helm|Turn an unoccupied Large or smaller chair you touch into a Spelljamming Helm; uses up a crystal rod worth 5,000 gp.
 Conjure Volley|Duplicated ammunition rains over a 40-ft radius; 8d8 (Dex half).
 Contact Other Plane|Risky contact with extraplanar intelligence; five one-word answers.
 Contagion|Inflict a crippling disease - blinding sickness, flesh rot, slimy doom, and more.
@@ -1007,6 +1010,7 @@ Chain Lightning|A bolt arcs to strike up to four targets; 10d8 lightning each (D
 Circle of Death|60-ft-radius sphere of negative energy; 8d6 necrotic (Con half; +2d6 per slot level above 6th).
 Contingency|Store a spell on yourself that casts itself when a set condition occurs.
 Create Homunculus|Craft a loyal homunculus companion from your own blood.
+Conjure Fey|Summon a fey creature, or a fey spirit in beast form, of CR 6 or lower that obeys you (max CR +1 per slot level above 6th). If you lose concentration it turns hostile instead of leaving.
 Create Undead|Raise up to three ghouls - or mightier undead at higher levels (4 ghouls with a 7th-level slot; 5 ghouls or 2 ghasts/wights with 8th; 6 ghouls, 3 ghasts/wights, or 2 mummies with 9th).
 Disintegrate|10d6+40 force damage; a creature reduced to 0 HP turns to dust (Dex save; +3d6 per slot level above 6th).
 Drawmij's Instant Summons|Mark an item; summon it to your hand from anywhere.

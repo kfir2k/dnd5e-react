@@ -170,7 +170,12 @@ export function ckRef(key: string): any {
 export function spellActionType(sp: Spell) {
   if (sp.actionType) return sp.actionType;
   const db = SPELL_DB[(sp.name || '').trim().toLowerCase()];
-  if (db) return db.t === 'A' ? 'action' : db.t === 'B' ? 'bonus' : db.t === 'R' ? 'reaction' : 'other';
+  // 'Ar' = an action, and it can be cast as a ritual too.
+  if (db)
+    return (
+      ({ A: 'action', A8: 'action', B: 'bonus', R: 'reaction' } as Record<string, string>)[db.t.replace(/r$/, '')] ||
+      'other'
+    );
   const m = (sp.meta || '').toLowerCase();
   if (m.startsWith('bonus')) return 'bonus';
   if (m.startsWith('reaction')) return 'reaction';

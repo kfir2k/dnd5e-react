@@ -128,6 +128,7 @@ export const FULL_SLOTS: number[][] =[[],
 // [ability, minimum] pairs — Fighter is "Strength 13 or Dexterity 13", Monk "Dexterity 13 and Wisdom 13".
 // Artificer from its own class page; Blood Hunter states none, so it has no entry.
 export const MC_PREREQ: Record<string, [string, number][][]> = {
+  bloodhunter: [[['int', 13]], [['str', 13], ['dex', 13]]],
   artificer:[[['int',13]]],
   barbarian:[[['str',13]]],
   bard:[[['cha',13]]],
@@ -217,10 +218,10 @@ export const RACES: Record<string, RaceDef> = {
   eladrin:{name:'Eladrin',group:'Exotic',speed:30,motm:true,dark:60},
   fairy:{name:'Fairy',group:'Exotic',speed:30,motm:true,move:'fly 30 ft.'},
   firbolg:{name:'Firbolg',group:'Exotic',speed:30,motm:true},
-  genasiair:{name:'Genasi (Air)',group:'Exotic',speed:30,motm:true},
-  genasiearth:{name:'Genasi (Earth)',group:'Exotic',speed:30,motm:true},
+  genasiair:{name:'Genasi (Air)',group:'Exotic',speed:35,motm:true,dark:60},
+  genasiearth:{name:'Genasi (Earth)',group:'Exotic',speed:30,motm:true,dark:60},
   genasifire:{name:'Genasi (Fire)',group:'Exotic',speed:30,motm:true,dark:60},
-  genasiwater:{name:'Genasi (Water)',group:'Exotic',speed:30,motm:true,move:'swim 30 ft.'},
+  genasiwater:{name:'Genasi (Water)',group:'Exotic',speed:30,motm:true,move:'swim 30 ft.',dark:60},
   githyanki:{name:'Githyanki',group:'Exotic',speed:30,motm:true},
   githzerai:{name:'Githzerai',group:'Exotic',speed:30,motm:true},
   goliath:{name:'Goliath',group:'Exotic',speed:30,motm:true},
@@ -243,8 +244,8 @@ export const RACES: Record<string, RaceDef> = {
   grung:{name:'Grung',group:'Monstrous',speed:25,bonus:{dex:2,con:1},move:'climb 25 ft.'},
   hobgoblin:{name:'Hobgoblin',group:'Monstrous',speed:30,motm:true,dark:60},
   kobold:{name:'Kobold',group:'Monstrous',speed:30,motm:true,dark:60},
-  lizardfolk:{name:'Lizardfolk',group:'Monstrous',speed:30,motm:true,move:'swim 30 ft.',dark:60},
-  minotaur:{name:'Minotaur',group:'Monstrous',speed:30,motm:true,dark:60},
+  lizardfolk:{name:'Lizardfolk',group:'Monstrous',speed:30,motm:true,move:'swim 30 ft.'},
+  minotaur:{name:'Minotaur',group:'Monstrous',speed:30,motm:true},
   orc:{name:'Orc',group:'Monstrous',speed:30,motm:true,dark:60},
   shifter:{name:'Shifter',group:'Monstrous',speed:30,motm:true,dark:60},
   yuanti:{name:'Yuan-Ti',group:'Monstrous',speed:30,motm:true,dark:60}

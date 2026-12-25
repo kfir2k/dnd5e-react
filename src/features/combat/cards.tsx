@@ -29,7 +29,7 @@ import {
 import { featMode, fxSummary, usesUnlimited } from '../../rules/effects';
 import { costLabel, costSource, stepValue } from '../../rules/features';
 import { dieNow, PACT_SLOT, slotLevelOf, slotPool } from '../../rules/slots';
-import { ordinalLevel, spellTier } from '../../rules/spells';
+import { ordinalLevel, spellDmgNow, spellTier } from '../../rules/spells';
 import { dmgTextColor } from '../../rules/weapons';
 import { S } from '../../store/state';
 import type { CkUndo } from '../../store/ui';
@@ -158,7 +158,7 @@ export function ckSpellMetaParts(card: CockpitCard) {
     resolve: resolveTxt,
     dmgType: sp.dmgType || '',
     dmgIcon: dmgIconView(sp),
-    dmg: sp.dmg ? sp.dmg : '',
+    dmg: spellDmgNow(sp),
   };
 }
 // stepIdx present → this open body is a turn-plan step, not the "Do Something" grid card.
@@ -295,7 +295,7 @@ export function ckCardOpenView(card: CockpitCard, stepIdx?: number) {
         {sp.dmg ? (
           <div className={`spell-damage${sp.dmgType === 'heal' ? ' heal' : ''}`}>
             {dmgIconView(sp)}
-            {sp.dmg}
+            {spellDmgNow(sp)}
           </div>
         ) : null}
         {sp.desc ? <div className="ck-desc">{sp.desc}</div> : null}

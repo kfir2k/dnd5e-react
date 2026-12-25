@@ -16,12 +16,14 @@ import {
   xSkills,
 } from './effects';
 import { raceTraitApplies } from './grants';
+import { cardRow } from './library';
 import { nextSessionLabel } from './notes';
 export const FX_STATS: Record<string, string> = {
   ac: 'AC',
   speed: 'Speed',
   init: 'Initiative',
   passive: 'Passive Perception',
+  passiveinv: 'Passive Investigation',
   hpmax: 'Max HP',
   vision: 'Darkvision Range',
   'ab-str': 'Strength score',
@@ -332,19 +334,11 @@ export function csFeatures() {
 }
 // Build a S.features entry from a FEATURE_LIB entry — shared by the class-feature/feat search
 // below and the Level-Up "Feat" picker further down, so both produce identically-wired entries
-// (uses, usesScale, the Tough-scales-with-level special case) instead of the two drifting apart.
+// (uses, usesScale) instead of the two drifting apart. Race traits and background features too.
 export function libEntryToFeature(ent: LibEntry, source: FeatureSource): Feature {
-  let fx: Effect[] = (ent.fx || []).map(x => ({
+  const fx: Effect[] = (ent.fx || []).map(x => ({
     ...x,
   }));
-  if (ent.n === 'Tough')
-    fx = [
-      {
-        t: 'stat',
-        stat: 'hpmax',
-        n: 2 * Math.max(1, num(S.level)),
-      },
-    ];
   const usesScale = ent.usesScale || '';
   let usesMax: number = usesScale ? (usesScaleValue(usesScale, ent.usesScaleBonus, ent) ?? 0) : ent.usesMax || 0;
   // Level-table uses (Rages, Wild Shape, Superiority dice) — kept in step by startDerived() after this.
@@ -352,15 +346,18 @@ export function libEntryToFeature(ent: LibEntry, source: FeatureSource): Feature
   if (lvUses != null) usesMax = Math.max(0, lvUses);
   // Feats carry no real level in the library (every entry is l:0, just a placeholder) — the level
   // actually taken lives on source.asiLevel instead, set by the level-up flow that called us.
-  // Class/subclass entries DO carry a real level (when this feature unlocks), so use that.
+  // Class/subclass entries DO carry a real level (when this feature unlocks), so use that. Race traits
+  // mostly don't, because they are there from 1st level; a background is picked at creation.
   const levelAt =
-    source.kind === 'feat'
-      ? source.asiLevel != null
-        ? num(source.asiLevel)
-        : null
-      : ent.l != null
-        ? num(ent.l)
-        : null;
+    source.kind === 'race' || source.kind === 'background'
+      ? num(ent.l) || 1
+      : source.kind === 'feat'
+        ? source.asiLevel != null
+          ? num(source.asiLevel)
+          : null
+        : ent.l != null
+          ? num(ent.l)
+          : null;
   const feat: Feature = {
     title: ent.n,
     desc: ent.d,
@@ -439,10 +436,17 @@ export function upgradeLibMechanics() {
   (S.features || []).forEach(f => {
     const was = num(f.mechV);
     if (was >= MECH_V) return;
-    const ent = libEntryFor(f);
+    const ent = cardRow(f);
     if (!ent) return;
     const m = libMechanics(ent);
     let changed = false;
+    // Tough and Dwarven Toughness used to be written down as the number they gave on the day they were added.
+    for (const x of ent.fx || []) {
+      if (was || x.stat !== 'hpmax' || !/LVL/.test(String(x.n))) continue;
+      const own = (f.fx || []).find(y => y.t === 'stat' && y.stat === 'hpmax' && typeof y.n === 'number');
+      const each = parseInt(String(x.n), 10) || 1;
+      if (own && num(own.n) % each === 0 && num(own.n) <= each * num(S.level)) own.n = x.n;
+    }
     // A hand-set use count stays the player's: the table/formula only moves in when the count is still one
     // the library itself would have given (or none at all).
     const mx = num(f.usesMax);
@@ -491,76 +495,9 @@ export function upgradeLibMechanics() {
     if (changed || m.mechV) f.mechV = MECH_V;
   });
 }
-function libEntryFor(f: Feature) {
-  const key = f.source?.grantKey || '';
-  const g = f.source?.className;
-  if (key) {
-    const parts = key.split('|');
-    if (parts[0] !== 'class' && parts[0] !== 'sub') return null;
-    const n = parts[parts.length - 1];
-    return FEATURE_LIB.find(e => e.n === n && e.g === g) || FEATURE_LIB.find(e => e.n === n) || null;
-  }
-  return g ? FEATURE_LIB.find(e => e.n === f.title && e.g === g) || null : null;
-}
-// Same job for RACE_LIB entries — shared by the race-trait search box below and the heritage
-// auto-grant (syncGrantedFeatures), so a trait added either way comes out identically wired.
-export function raceEntryToFeature(ent: LibEntry, source: FeatureSource): Feature {
-  // deep-copy effects; Dwarven Toughness scales with current level
-  let fx: Effect[] = (ent.fx || []).map(x => ({
-    ...x,
-  }));
-  if (ent.n === 'Dwarven Toughness (Hill Dwarf)')
-    fx = [
-      {
-        t: 'stat',
-        stat: 'hpmax',
-        n: Math.max(1, num(S.level)),
-      },
-    ];
-  // Traits like Orc's Adrenaline Rush (proficiency) or a CHA/WIS/etc-scaled one carry usesScale
-  // so their max uses stay synced to that stat automatically as you level up.
-  const usesScale = ent.usesScale || '';
-  const usesMax: number = usesScale ? (usesScaleValue(usesScale, ent.usesScaleBonus, ent) ?? 0) : ent.usesMax || 0;
-  // Most race traits are granted at creation (no `l` field, so this defaults to 1); a handful
-  // (e.g. Tiefling/Drow's later-tier spell-like traits) carry a real `l` and unlock at that level,
-  // same convention as libEntryToFeature's class-feature levelAt.
-  const levelAt = ent.l != null ? num(ent.l) : 1;
-  return {
-    title: ent.n,
-    desc: ent.d,
-    fx,
-    combat: !!ent.combat,
-    usesMax,
-    usesPer: ent.usesPer || 'short',
-    usesUsed: 0,
-    usesScale,
-    usesScaleBonus: ent.usesScaleBonus || 0,
-    levelAt,
-    source,
-  };
-}
-// Same job for BACKGROUND_LIB entries — no level-scaling special case exists for any background.
-export function backgroundEntryToFeature(ent: LibEntry, source: FeatureSource): Feature {
-  const fx = (ent.fx || []).map(x => ({
-    ...x,
-  }));
-  const usesScale = ent.usesScale || '';
-  const usesMax: number = usesScale ? (usesScaleValue(usesScale, ent.usesScaleBonus, ent) ?? 0) : ent.usesMax || 0;
-  // Same as race traits: backgrounds are picked at creation, not gained at a later level.
-  return {
-    title: ent.n,
-    desc: ent.d,
-    fx,
-    combat: !!ent.combat,
-    usesMax,
-    usesPer: ent.usesPer || 'short',
-    usesUsed: 0,
-    usesScale,
-    usesScaleBonus: ent.usesScaleBonus || 0,
-    levelAt: 1,
-    source,
-  };
-}
+// Race traits and background features are wired exactly like class features; the source says which they are.
+export const raceEntryToFeature = libEntryToFeature;
+export const backgroundEntryToFeature = libEntryToFeature;
 export function libEntryIsMine(e: LibEntry): boolean {
   if (e.g === 'Feats') return true;
   // Any of the character's classes, each at its own level (multiclass).

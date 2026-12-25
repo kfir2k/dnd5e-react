@@ -18,6 +18,7 @@ import { LevelUp } from '../features/levelup/LevelUp';
 import { MapModal } from '../features/map/MapModal';
 import { NotesPage } from '../features/notes/NotesPage';
 import { PrintSheet } from '../features/print/PrintSheet';
+import { LibNotice } from '../features/roster/LibNotice';
 import { CharSelect, SafetyBar, Settings } from '../features/roster/Roster';
 import { SkillsPage } from '../features/skills/SkillsPage';
 import { SpellPicker } from '../features/spells/SpellPicker';
@@ -113,7 +114,15 @@ export function App({ design }: { design: Design }) {
     <>
       <SheetLayer>
         <ClassAmbience />
-        <Frame notice={<SafetyBar />} pages={<Pages design={design} />} />
+        <Frame
+          notice={
+            <>
+              <LibNotice />
+              <SafetyBar />
+            </>
+          }
+          pages={<Pages design={design} />}
+        />
         <ErrorBoundary what="A window">
           <CombatOverlays />
           <Windows />

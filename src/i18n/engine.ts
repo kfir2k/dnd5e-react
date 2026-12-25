@@ -30,6 +30,7 @@ import './he/spells';
 import './he/features';
 import './he/rules';
 import './he/weapons';
+import './he/corrections';
 
 export function installHebrew() {
   const norm=(s: string)=>s.replace(/\s+/g,' ').trim();

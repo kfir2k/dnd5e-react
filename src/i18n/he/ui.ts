@@ -577,6 +577,19 @@ Object.assign(I18N_HE,{
   'has never been backed up. Saves live only in this browser, which can clear them.':'מעולם לא גובתה. השמירות נמצאות רק בדפדפן הזה, והוא עלול למחוק אותן.',
 });
 
+// ---- Rules corrected on the cards (LibNotice) ----
+Object.assign(I18N_HE,{
+  'The rules on some of this hero’s cards were corrected. What you wrote yourself was kept.':'הכללים בחלק מהכרטיסים של הגיבור תוקנו. מה שכתבת בעצמך נשמר.',
+  'Some rules were corrected. You had rewritten those cards, so they were left as they are.':'כמה כללים תוקנו. את הכרטיסים האלה שכתבת מחדש, ולכן הם נשארו כפי שהם.',
+  'What changed':'מה השתנה',
+  'Hide the list':'הסתר את הרשימה',
+  'Put the old ones back':'החזר את הקודמים',
+  'Corrected:':'תוקנו:',
+  'Added:':'נוספו:',
+  'Removed:':'הוסרו:',
+  'Your own wording, left alone. Tap one to use the new text:':'הנוסח שלך, נשאר כמו שהוא. הקש על כרטיס כדי להשתמש בנוסח החדש:',
+});
+
 // ---- Dialogs and toasts (fixed text) ----
 Object.assign(I18N_HE,{
   'OK':'אישור',
@@ -1191,6 +1204,8 @@ I18N_HE_RX.push(
   [/^No Ability Score Improvement or Feat at level (\d+) — HP only this time\. Next one's at level (\d+)\.$/,m=>`אין שיפור תכונות או כישרון ברמה ${m[1]} — רק נקודות חיים הפעם. הבא ברמה ${m[2]}.`],
   [/^Tap to choose — (.+) picks at level (\d+)$/,(m,tr)=>`הקש לבחירה — ${tr(m[1])} בוחר ברמה ${m[2]}`],
   [/^ASI → (\d+)$/,m=>`שיפור תכונות ← ${m[1]}`],
+  [/^([+-]\d+) HP: your new CON on the levels before$/,m=>`${m[1]} HP: ה-CON החדש על הרמות הקודמות`],
+  [/^(\w+) (\d+): 20 is usually the maximum$/,(m,tr)=>`${tr(m[1])} ${m[2]}: בדרך כלל המקסימום הוא 20`],
   [/^\(max HP (\d+) → (\d+)\)$/,m=>`(מקס׳ HP ${m[1]} → ${m[2]})`],
   [/^temp → (\d+)$/,m=>`זמני ← ${m[1]}`],
   // Ability card breakdown "+1 race, +2 ASI → 18": each bonus sits in its own <b>, so the words come
@@ -1231,7 +1246,7 @@ I18N_HE_RX.push(
   [/^(\d+) months ago$/,m=>`לפני ${m[1]} חודשים`],
 
   // Feature-effect chips (fxChipLabel): stat bonus, skill, save, reminders
-  [/^(AC|Speed|Initiative|Passive Perception|Max HP|Darkvision Range) ([+\u2212-]?\d+|[+\u2212-]?[A-Z][A-Z0-9+*\/()\u2212\- ]{0,24})$/,(m,tr)=>`${tr(m[1])} ${m[2]}`],
+  [/^(AC|Speed|Initiative|Passive Perception|Passive Investigation|Max HP|Darkvision Range) ([+\u2212-]?\d+|[+\u2212-]?\d*\*?[A-Z][A-Z0-9+*\/()\u2212\- ]{0,24})$/,(m,tr)=>`${tr(m[1])} ${m[2]}`],
   [/^(.+): (Proficiency|Expertise)$/,(m,tr)=>`${m[1].split(', ').map(s=>tr(s)).join(', ')}: ${tr(m[2])}`],
   [/^(.+) save proficiency$/,(m,tr)=>`מיומנות בהצלת ${tr(m[1])}`],
   [/^★ (.+) save: advantage(?: \((.+)\))?$/,(m,tr,has)=>`★ הצלת ${tr(m[1])}: יתרון${m[2]?` (${heCond(m[2],tr,has)})`:''}`],
@@ -1262,11 +1277,13 @@ Object.assign(I18N_HE,{
 I18N_HE_RX.push(
   [/^(\d+) subraces?$/,m=>heN(m[1],'תת-גזע אחד',`${m[1]} תתי-גזעים`)],
   // "10, Wis +3, trained +3" (passive Perception) and "d20 + prof +3 + STR +0" (skill roll)
+  // "30, Unarmored Movement +15" (speed)
+  [/^(\d+)((?:, .+ [+−-]\d+)+)$/,(m,tr)=>m[1]==='10'?null:`${m[1]}${m[2].split(', ').map(p=>p.replace(/^(.+) ([+−-]\d+)$/,(_,n,v)=>`${tr(n)} ${v}`)).join(', ')}`],
   [/^(10(?:, [^,]+)+)$/,(m,tr)=>m[1].split(', ').map(p=>p.replace(/^(trained|expertise|temp|advantage|disadvantage)\b/,w=>tr(w))).join(', ')],
   [/^d20 \+ prof ([+−-]\d+) \+ (.+)$/,m=>`d20 + מיומנות ${m[1]} + ${m[2]}`],
   [/^(\w+) Save DC (\d+)$/,m=>`DC הצלה ${m[2]} (${m[1]})`],
   // "1d8+4 piercing", "2d8 Fire", "1d4 Healing"
-  [/^(\d+(?:d\d+)?(?:\s?[+−-]\s?\d+)?) (piercing|slashing|bludgeoning|acid|cold|fire|force|lightning|necrotic|poison|psychic|radiant|thunder|healing)$/i,(m,tr)=>`${m[1]} ${tr(m[2].charAt(0).toUpperCase()+m[2].slice(1).toLowerCase())}`],
+  [/^((?:\d+×)?\d+(?:d\d+)?(?:\s?[+−-]\s?\d+)?) (piercing|slashing|bludgeoning|acid|cold|fire|force|lightning|necrotic|poison|psychic|radiant|thunder|healing)$/i,(m,tr)=>`${m[1]} ${tr(m[2].charAt(0).toUpperCase()+m[2].slice(1).toLowerCase())}`],
 );
 
 // ---- Rules cheatsheet: names only (conditions, actions, concepts). The one-line rule texts stay

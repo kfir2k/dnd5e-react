@@ -1,5 +1,15 @@
 import { DMG_COLOR, DMG_TYPES } from '../data/equipment';
-import { SPELL_ATTACK, spellDescDefault, spellMetaDefault, spellRulesCallout, spellTagsDefault } from '../data/spells';
+import {
+  SPELL_ATTACK,
+  SPELL_DB,
+  spellDescDefault,
+  spellMetaDefault,
+  spellRulesCallout,
+  spellTagsDefault,
+} from '../data/spells';
+import { S } from '../store/state';
+import type { Spell } from '../types';
+import { num } from '../util';
 // Spell damage/healing icon set — same tintable glyph system as AB_ICON/CLASS_ICON above, standing
 // in for what used to be a single 🔥/✨ emoji pair on the heal-toggle. Reuses the same 13 damage
 // types and colors the Attacks tab's damage-buff pills already use (DMG_TYPES/DMG_COLOR, defined
@@ -21,6 +31,22 @@ export const SPELL_DMG_TYPE_RE =
 export function spellDmgTypeFromLabel(label: string | undefined) {
   const m = (label || '').match(SPELL_DMG_TYPE_RE);
   return m ? m[1].toLowerCase() : '';
+}
+// ---------- Cantrip damage ----------
+// The sheet keeps a cantrip's first-level damage ("1d10 Fire"); what it deals grows at character levels 5, 11
+// and 17. Dice the player typed themselves are shown as typed.
+const BEAMS = /\b2 beams at 5th/;
+export function spellDmgNow(sp: Spell): string {
+  const own = (sp.dmg || '').trim();
+  const db = SPELL_DB[(sp.name || '').trim().toLowerCase()];
+  if (!own || !db || db.lv !== 0) return own;
+  const text = spellDescDefault(sp.name);
+  const base = spellRulesCallout(text).damage?.label.match(/^1d\d+/)?.[0];
+  if (!base || !own.startsWith(base) || !/at 5th character level/.test(text)) return own;
+  const L = num(S.level);
+  const n = L >= 17 ? 4 : L >= 11 ? 3 : L >= 5 ? 2 : 1;
+  if (n === 1) return own;
+  return BEAMS.test(text) ? `${n}×${own}` : own.replace(/^1d/, `${n}d`);
 }
 // Power-tier accent (mirrors the elemental accents on Ability Scores/Skills): cantrips read as
 // cool silver sparks, low-level spells arcane blue, mid-level mystic violet, and 7th-9th the

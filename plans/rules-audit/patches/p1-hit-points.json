@@ -1,0 +1,4 @@
+[
+ {"g":"Feats","n":"Tough","set":{"d":"Your hit point maximum increases by twice your character level, and by 2 more at every level after.","fx":[{"t":"stat","stat":"hpmax","n":"2*LVL"}]},"quote":"Your hit point maximum increases by an amount equal to twice your level when you gain this feat. Whenever you gain a level thereafter, your hit point maximum increases by an additional 2 hit points."},
+ {"g":"Dwarf","n":"Dwarven Toughness (Hill Dwarf)","set":{"d":"Your hit point maximum increases by 1, and by 1 more every time you gain a level.","fx":[{"t":"stat","stat":"hpmax","n":"LVL"}]},"quote":"Your hit point maximum increases by 1, and it increases by 1 every time you gain a level."}
+]

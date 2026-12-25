@@ -11,6 +11,7 @@ import { castingClasses, freeLabel, mainCaster, spellClassOf } from '../../rules
 import { classCastAbility, className } from '../../rules/classes';
 import { spellDCAtk, spellIsConc } from '../../rules/cockpit';
 import { amod, effSkill, fxSaveProf, score } from '../../rules/effects';
+import { speedText } from '../../rules/hud';
 import { saveTotal, skillTotal } from '../../rules/tempMods';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
@@ -211,7 +212,7 @@ const MainPage = observer(({ feats }: { feats: Feature[] }) => {
               {card.init}
             </Box>
             <Box label="Speed" className="ps-big">
-              {txt(S.speed)}
+              {txt(speedText())}
             </Box>
           </div>
           <Box label="Current Hit Points" className="ps-hp">

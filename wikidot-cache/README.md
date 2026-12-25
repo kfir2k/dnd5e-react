@@ -6,6 +6,9 @@ this project (see the "Verifying game data against dnd5e.wikidot.com" section of
 Purpose: avoid re-fetching the same page from the network on a future task. Before fetching a
 page from wikidot, check here first.
 
+Most pages are the site's own text, saved by `node tools/rules/fetch.mjs <slug>` (their header says "extracted by script"). Use that for new
+pages. What earlier sessions wrote by hand is kept under "Earlier notes" at the end of a page; the text above it is the site.
+
 ## Layout
 
 One subfolder per category, mirroring the site sections used in `CLAUDE.md`:

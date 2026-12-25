@@ -15,6 +15,7 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "e2e": "playwright test",
     "i18n": "node tools/i18n-check.mjs",
+    "rules": "node tools/rules/check.mjs",
     "parity": "node tools/parity/dom.mjs && node tools/parity/flows.mjs"
   },
   "dependencies": {

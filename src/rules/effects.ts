@@ -1,4 +1,5 @@
 import { ABILITIES, RACES, SKILLS } from '../data/classes-races';
+import { ARMORS } from '../data/equipment';
 import { S } from '../store/state';
 import type { Effect, Feature, LiveEffect } from '../types';
 import { fmt, mod, num } from '../util';
@@ -70,6 +71,14 @@ export function asiBonus(k: string) {
 }
 export function tempAbilityDelta(k: string) {
   return num((S.tempAbility || {})[k]);
+}
+/** The score a character grows into: without a magic or temporary bonus. `up` = an increase being picked now. */
+export const grownScore = (k: string, up = 0) => (Number(S.abilities[k]) || 0) + racialBonus(k) + asiBonus(k) + up;
+/** Growing past 20 takes something special; said beside the choice, never prevented. */
+export function overMaxNote(up: (k: string) => number = () => 0): string[] {
+  return ABILITIES.filter(([k]) => grownScore(k, up(k)) > 20).map(
+    ([k, name]) => `${name} ${grownScore(k, up(k))}: 20 is usually the maximum`,
+  );
 }
 export function score(k: string): number {
   return (Number(S.abilities[k]) || 0) + racialBonus(k) + asiBonus(k) + tempAbilityDelta(k) + fxAbility(k);
@@ -183,12 +192,21 @@ export function featFx(f: Feature): Effect[] {
   const m = featMode(f);
   return m ? [...(f.fx || []), ...(m.fx || [])] : f.fx || [];
 }
+/** Is what the sheet has equipped the armor an effect asks for (Effect.needs)? */
+export function armorFits(needs: Effect['needs']) {
+  if (!needs) return true;
+  const worn = S.equip?.armor && S.equip.armor !== 'none' ? ARMORS[S.equip.armor] : null;
+  if (needs === 'armor') return !!worn;
+  if (needs === 'no-heavy') return !worn || !/heavy/i.test(worn.n);
+  return !worn && !(needs === 'no-armor-shield' && S.equip?.shield);
+}
 export function allFx() {
   const out: LiveEffect[] = [];
   (S.features || []).forEach(f => {
     if (!featIsOn(f)) return;
     featFx(f).forEach(x => {
       if (x.side && f.sideOff) return;
+      if (!armorFits(x.needs)) return;
       out.push({
         ...x,
         src: f.title || 'Feature',

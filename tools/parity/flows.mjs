@@ -5,6 +5,8 @@
 import { characters, openApp, start } from './lib.mjs';
 
 const only = process.argv[2];
+// PART=2/4 runs the second quarter of the scenarios, so four runs side by side cover them all.
+const [part, parts] = (process.env.PART || '1/1').split('/').map(Number);
 const chars = Object.fromEntries(characters());
 const base = chars['Din Karter.json'];
 const caster = chars['Cassian Starfall.json'];
@@ -881,6 +883,7 @@ function saved() {
 }
 // The "already migrated" marks: the original sets them on the next load, the new build at once.
 const VOLATILE = new Set([
+  'libV', // the rules library's version: only the port has one
   'id',
   't',
   'buildMigrated',
@@ -943,8 +946,9 @@ async function alive(page, what) {
 const env = await start();
 let bad = 0;
 let steps = 0;
-for (const [name, [char, list]] of Object.entries(FLOWS)) {
+for (const [i, [name, [char, list]]] of Object.entries(FLOWS).entries()) {
   if (only && !name.includes(only)) continue;
+  if (i % parts !== part - 1) continue;
   const A = await openApp(env.browser, env.oldApp.url, char, { lang: process.env.PARITY_LANG || 'en' });
   const B = await openApp(env.browser, env.newApp.url, char, { lang: process.env.PARITY_LANG || 'en' });
   let shown = 0;

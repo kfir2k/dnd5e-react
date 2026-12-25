@@ -2,7 +2,7 @@ import { ARMORS } from '../data/equipment';
 import { S } from '../store/state';
 import { fmt, num } from '../util';
 import { computedBaseAC } from './attacks';
-import { hdReadout } from './build';
+import { bovHas, hdReadout } from './build';
 import { spellDCAtk } from './cockpit';
 import { activeSpeedNotes } from './conditions';
 import { allFx, amod, effSkill, fxAcBase, fxAmount, fxStat, fxStatRems, fxVal } from './effects';
@@ -22,7 +22,7 @@ export function calc(key: string): string | number {
     case 'passive':
       return passiveOf('perception', fxStat('passive'));
     case 'passiveInv':
-      return passiveOf('investigation');
+      return passiveOf('investigation', fxStat('passiveinv'));
     case 'passiveIns':
       return passiveOf('insight');
     case 'prof':
@@ -89,12 +89,38 @@ export function hudBase(k: string): string {
       ].join(', ');
     }
   }
-  return alwaysText(k).join(', ');
+  const parts = alwaysText(k);
+  // The race's own speed first, so the line adds up to the number above it.
+  if (k === 'speed' && parts.length && !bovHas('speed')) parts.unshift(String(parseInt(String(S.speed), 10) || 0));
+  return parts.join(', ');
 }
-// Speed and darkvision are typed fields, so a permanent bonus may already be in the number. Only a bonus
-// from something switched on right now (a mutagen, a stance…) is added on top, shown as "now N ft.".
+// ----- Speed -----
+// The Speed field holds the race's speed, or whatever the player typed over it. A speed typed by hand may
+// already have a permanent bonus in it (Unarmored Movement), so on top of that only something switched on
+// right now is added; over the race's own speed, every bonus is.
+export function speedNow(): number | null {
+  const base = parseInt(String(S.speed ?? ''), 10);
+  if (Number.isNaN(base)) return null;
+  const typed = bovHas('speed');
+  return allFx()
+    .filter(x => x.t === 'stat' && x.stat === 'speed' && (x.on || !typed))
+    .reduce((n, x) => n + fxVal(x), base);
+}
+/** The Speed field's text with its first number brought up to date ("30 ft., fly 60 ft." → "40 ft., fly 60 ft."). */
+export function speedText(): string {
+  const now = speedNow();
+  return String(S.speed || '')
+    .trim()
+    .replace(/^\d+/, m => (now == null ? m : String(now)));
+}
+// Darkvision is a typed field too: only a bonus from something switched on right now (a mutagen) is added on
+// top, shown as "now N ft.".
 export function hudLive(k: string): string {
-  if (k !== 'speed' && k !== 'vision') return '';
+  if (k === 'speed') {
+    const now = speedNow();
+    return now == null || now === parseInt(String(S.speed), 10) ? '' : `now ${now} ft.`;
+  }
+  if (k !== 'vision') return '';
   const live = allFx().filter(x => x.on && x.t === 'stat' && x.stat === k);
   const typed = parseInt(String(S[k] ?? ''), 10);
   if (!live.length || Number.isNaN(typed)) return '';

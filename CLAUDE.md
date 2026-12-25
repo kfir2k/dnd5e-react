@@ -18,12 +18,14 @@ Node 22+ is required.
 - `npm run e2e` = Playwright smoke tests against the production build, in both designs (projects `old`, the default, and `new`).
   `--project=new` runs one; what only one design has is tested in `shell.spec.ts`, `board.spec.ts` (new) and `look.spec.ts` (the switch, themes, effects).
 - `npm run i18n` = the Hebrew translation accuracy gate.
+- `npm run rules` = the game data against the cached Wikidot pages (names, levels, numbers). `node tools/rules/sheets.mjs <other checkout>` = what a
+  data change does to every character in `Characters/`. See "Changing game data".
 - `node tools/contrast.mjs [themes]` (after a build, with `npx vite preview --port 4173` running) = can every word be read in
   every theme; exits 1 below WCAG AA. Run it after any colour change. `VIEWS=` and `SIZE=820x1180` narrow it.
 - `npm run parity` (after a build) = same DOM, geometry and behaviour as `legacy/`, for every character in
   `Characters/`. It is the safety net of the port: a *deliberate* change of behaviour will show up as a difference —
   confirm it is the one you meant. `PARITY_LANG=he` and `PARITY_SIZE=390x844` run it in Hebrew / at another screen size;
-  `node tools/parity/flows.mjs "<part of a scenario name>"` runs one scenario (`TRACE=1` for step detail). A step that runs
+  `node tools/parity/flows.mjs "<part of a scenario name>"` runs one scenario (`TRACE=1` for step detail), `PART=2/4` a quarter of them (run the four side by side: the whole takes minutes). A step that runs
   in neither app is reported too: fix the scenario, it is no longer testing anything. **Since the redesign every screen differs
   by design**, so run `SAVED_ONLY=1 node tools/parity/flows.mjs`: it compares only the saved character (`hp and header` and `cockpit`
   drive controls that have moved; compare with an earlier build to tell new differences from old ones). Once the app has moved on far enough, retire it together with `legacy/`.
@@ -57,6 +59,9 @@ Node 22+ is required.
 | `public/` | Art and icons, served as is. |
 
 ## Verifying game data against dnd5e.wikidot.com
+
+**The players' table uses the rules as that site gives them, so the site is the rulebook** (5e 2014). Where a race page has more than one
+printing, the first one on the page is the race's own; the others are variants.
 
 The mechanical content in the `src/data/*.ts` files (classes, races, spells, items, armor/weapons,
 class features/feats) is meant to mirror the 5e SRD as published on https://dnd5e.wikidot.com —
@@ -110,7 +115,20 @@ also get their own unique option — Blessed Warrior / Druidic Warrior — that 
 Fighter at all). Fetch and check **that specific class's own page** before adding or copying a
 shared option list across classes.
 
-### WebFetch summaries can hallucinate mechanical details — verify with verbatim quotes
+### Changing game data: patches, not hand edits
+
+Every card on a sheet is a copy of its library row, so a changed row must say what it was: otherwise untouched cards on old sheets keep the old rule
+forever and stop being recognised as untouched. **Never edit a row of `FEATURE_LIB`, `RACE_LIB` or `BACKGROUND_LIB` by hand.** Write a patch
+(`plans/rules-audit/patches/*.json`: group, name, fields, and the site's own words as `quote`) and run `node tools/rules/apply.mjs patch.json`
+(`--same` while the current `LIB_V` hasn't been released). It checks the fields, rewrites the row and records the old one in `src/data/superseded.ts`.
+On load `updateLibraryCards()` (`rules/libUpdate.ts`) brings a card along wherever it still says exactly what the library used to; what the player
+changed stays, and `LibNotice` tells them once, with a way back. Then: `npm run rules`, Hebrew for the new strings (`src/i18n/he/corrections.ts`; the old
+entries stay for old cards), `npm run i18n`. A difference that is right as it is goes in `tools/rules/known.mjs` with its reason.
+
+### Quotes, not summaries
+
+Fetch pages with `node tools/rules/fetch.mjs <slug>…` (`fighter:battle-master`, `feat:tough`, `lineage:elf`): it saves the page's own text, so what is in the
+cache can be quoted. Use WebFetch only for what a script can't read.
 
 A WebFetch summary is an LLM's paraphrase of a page, not the page itself, and it can confidently
 state a rule (a uses-per-rest limit, a recharge mechanic, a duration) that simply isn't in the
@@ -129,23 +147,9 @@ trusting whichever came later.
 exists** — don't just check that the filename is there, read its actual content, since a citation
 you need might already be sitting in it. Don't re-fetch over the network something already cached.
 
-**Whenever you fetch a page from wikidot for any reason, save the complete fetched content into
-the matching subfolder as `<slug>.md` — every feature, every option, every table row on that page,
-not just the part relevant to the task in front of you.** This is not optional and not a
-judgment call: "save the extracted content actually used" has been the source of every gap found
-so far (a class page cached with only its level table and subclass list, a Fighting Style option
-skipped because that task didn't need it yet). A page is only "cached" once nothing on it would
-require a re-fetch for a *different* future task — a partial save is functionally the same as no
-save, because the next session has no way to know what was left out. Concretely, for a class page
-that means: the full level-progression table, every base-class feature's full text end to end
-(not summarized), every fighting-style/maneuver/invocation-style option list in full with its
-exact wording, and the complete subclass list — even the parts that don't matter for whatever
-you're verifying right now. If a single WebFetch call didn't return everything the page has,
-issue more calls until it's actually complete before writing the file, and say so if you're
-stopping short. When you fetch a subclass or feature page and it's not yet cached, save it in
-full too, even if the fetch was only to double-check one number. If a cached page might be stale
-for a fact you're checking, re-fetch the *whole* page and overwrite the cached copy — don't patch
-in just the one fact that changed and leave the rest as it was.
+**Whenever you fetch a page, save all of it, not the part today's task needs**: a partial page looks complete to the next session. `tools/rules/fetch.mjs` does
+that; a page saved any other way must hold every table row, feature and option in its exact words, or say what is missing. For a page that might be stale use
+`--force`, which replaces the whole of it.
 
 ## Architecture
 
@@ -229,7 +233,8 @@ open (a closed window may stay in the document: ask `windowOpen()`). `Finder.tsx
 or `'new'`, read before React renders. `main.tsx` loads one of two lazy
 modules (`app/design.tsx`, `classic/index.tsx`), each with its own stylesheets, so neither's CSS reaches the other; switching saves the
 sheet, reloads and reopens the Appearance window. Both run over the same pages, rules and saved character. **The old design is frozen: it
-looks as it did at commit de042ec, plus the Appearance row in Settings.** Where a shared page differs, it asks `pick(newValue, oldValue)` or `CLASSIC`; so a
+looks as it did at commit de042ec, plus the Appearance row in Settings, and whatever the rules need said (action and recharge badges, what a level improves,
+the corrections notice), in its own styling.** Where a shared page differs, it asks `pick(newValue, oldValue)` or `CLASSIC`; so a
 change to a shared page must leave the old branch as it is. Never import a stylesheet from a shared component (except `look.css`,
 `themes.css` in `LookWindow`). Don't write `cond ? import(a) : import(b)`: the bundler then loads both designs' CSS.
 
@@ -398,6 +403,9 @@ Knight / Arcane Trickster are `third`, from the subclass). **Pact Magic is its o
 noSlot?}` (racial, feat or item magic, Mystic Arcanum), with `Spell.ab` for its ability; rests reset it. A library row's
 `spells` (`LibSpell`) are added as such spells when its card is added from the library (`rules/innate.ts`
 `grantLibSpells`, linked by `Spell.grant`, removed with the card) — existing sheets are never changed on load.
+
+**Speed**: `S.speed` is the race's speed or what the player typed; show `speedNow()`/`speedText()` (`rules/hud.ts`), never the field. An effect can ask for armor:
+`needs: 'armor' | 'no-armor' | 'no-armor-shield' | 'no-heavy'`. A cantrip's shown damage is `spellDmgNow()`.
 
 **Migrations**: `load()` always runs `migrateAll()`. When changing the shape of persisted state, add a migration and a
 case to `src/test/sheet.test.ts`.

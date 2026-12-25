@@ -21,7 +21,7 @@ import { SlotTracker } from '../features/spells/SpellsPage';
 import { classArtSrc } from '../rules/build';
 import { usesUnlimited } from '../rules/effects';
 import { inForm } from '../rules/forms';
-import { calc } from '../rules/hud';
+import { calc, speedNow } from '../rules/hud';
 import { S } from '../store/state';
 import { eqToast, ui } from '../store/ui';
 import type { Feature } from '../types';
@@ -163,6 +163,12 @@ const Vitals = observer(() => (
       ) : null}
     </div>
     <HpBar />
+    {maxHp() === num(S.hpMax) ? null : (
+      <div className="hero-hp-more">
+        <HudFormula k="hpmax" />
+        <span>{`= ${maxHp()}`}</span>
+      </div>
+    )}
     <div className="hero-hp-keys">
       <button type="button" className="hp-key dmg one" onClick={() => changeHp(-1)} aria-label="Take 1 damage">
         −1
@@ -197,7 +203,7 @@ const Vitals = observer(() => (
 const STATS: [string, string, () => React.ReactNode][] = [
   ['ac', 'AC', () => num(S.ac)],
   ['init', 'Initiative', () => calc('initiative')],
-  ['speed', 'Speed', () => parseInt(String(S.speed), 10) || S.speed || '—'],
+  ['speed', 'Speed', () => speedNow() || S.speed || '—'],
   ['passive', 'Perception', () => calc('passive')],
 ];
 /** Tap a number to see what it is made of. */

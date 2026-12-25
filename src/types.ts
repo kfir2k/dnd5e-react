@@ -16,6 +16,8 @@ export interface Effect {
   cond?: string;
   label?: string;
   text?: string;
+  /** Counts only in this armor: 'armor', 'no-armor', 'no-armor-shield' (Monk) or 'no-heavy' (Fast Movement). */
+  needs?: 'armor' | 'no-armor' | 'no-armor-shield' | 'no-heavy';
   /** The feature's drawback (a mutagen's side effect). */
   side?: boolean;
   /** Level table [[fromLevel, amount], …]. A dmg effect's table may hold dice ('1d6') instead. */
@@ -520,6 +522,8 @@ export interface Character {
   hdSpent?: Record<string, number>;
   featureLevelsMigrated?: boolean;
   raceTraitSplitsMigrated?: boolean;
+  /** The rules library version the cards were brought up to (rules/libUpdate.ts). */
+  libV?: number;
   [k: string]: any;
 }
 

@@ -1,5 +1,7 @@
 # Verify class/race/feat text against dnd5e.wikidot.com — progress & remaining work
 
+> **Superseded 2026-12-25** by [rules-accuracy-plan.md](rules-accuracy-plan.md), which re-checked every class, race, feat and background.
+
 ## Context
 
 Ongoing task: go through `FEATURE_LIB` and `RACE_LIB` in [data-libraries.js](../data-libraries.js)

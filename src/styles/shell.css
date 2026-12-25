@@ -594,6 +594,17 @@ body::before {
   color: var(--text);
   text-shadow: none;
 }
+/* What features add to the maximum, when they do: "Tough +12 = 52". */
+.hero-hp-more {
+  display: flex;
+  gap: 6px;
+  margin-block: -4px 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.hero-hp-more .ckv-formula {
+  font-size: inherit;
+}
 .hero .chud-nums .hero-hp-max {
   font-size: 1.35rem;
   font-weight: 500;

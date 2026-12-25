@@ -4873,6 +4873,10 @@ input.ov-xp-in:hover{border-bottom-color:var(--gold-dim)}
 .sb-btn.primary{border-color:var(--gold-dim);color:var(--gold-lt);background:color-mix(in srgb,var(--gold) 12%,transparent)}
 .sb-btn.primary:hover{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 20%,transparent)}
 @media (max-width:600px){ .safety-bar{padding:8px 16px} .sb-msg{flex-basis:100%} }
+.sb-more{flex:1 0 100%;max-height:40vh;overflow:auto}
+.sb-list{margin:4px 0;color:var(--muted)}
+.sb-list>.sb-btn{margin:2px 0}
+.sb-item:not(:last-child)::after{content:" · "}
 .backup-info{display:flex;flex-direction:column;gap:2px;font-size:.88rem;color:var(--muted);margin:-4px 0 12px}
 .backup-info:empty{display:none}
 .backup-info b{color:var(--gold-lt);font-weight:600}

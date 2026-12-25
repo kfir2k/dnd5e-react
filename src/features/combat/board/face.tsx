@@ -9,7 +9,7 @@ import { ckRef, type GrantedAttack, spellDCAtk } from '../../../rules/cockpit';
 import { featMode, usesUnlimited } from '../../../rules/effects';
 import { costLabel, costSource, stepValue, usesLeft } from '../../../rules/features';
 import { dieNow } from '../../../rules/slots';
-import { SPELL_DMG_COLOR, SPELL_DMG_ICON, spellLanding } from '../../../rules/spells';
+import { SPELL_DMG_COLOR, SPELL_DMG_ICON, spellDmgNow, spellLanding } from '../../../rules/spells';
 import { dmgTextColor } from '../../../rules/weapons';
 import { S } from '../../../store/state';
 import type { CockpitCard, CustomCard, Feature, Item, Spell } from '../../../types';
@@ -54,8 +54,9 @@ export function atkParts(i: number) {
 }
 /** "3d6 Psychic" → the dice, and the word when it is a kind of damage. */
 export function spellDice(sp: Spell) {
-  const m = /^(\d+d\d+(?:\s*\+\s*\d+(?:d\d+)?)?)\s*(.*)$/i.exec((sp.dmg || '').trim());
-  return m ? { dice: m[1].replace(/\s+/g, ''), word: m[2] } : { dice: '', word: (sp.dmg || '').trim() };
+  const dmg = spellDmgNow(sp);
+  const m = /^((?:\d+×)?\d+d\d+(?:\s*\+\s*\d+(?:d\d+)?)?)\s*(.*)$/i.exec(dmg);
+  return m ? { dice: m[1].replace(/\s+/g, ''), word: m[2] } : { dice: '', word: dmg };
 }
 /** Old saves mark some healing spells only in words ("1d8 Healing"). */
 const heals = (sp: Spell) => sp.dmgType === 'heal' || /\bheal/i.test(sp.dmg || '');

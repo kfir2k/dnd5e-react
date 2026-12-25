@@ -28,7 +28,15 @@ import {
 import { classCastAbility, classDef, classLevel, className, extraEntry } from '../../rules/classes';
 import { spellDCAtk } from '../../rules/cockpit';
 import { amod } from '../../rules/effects';
-import { ordinalLevel, SPELL_DMG_ICON, SPELL_DMG_TYPES, spellFromIndex, spellTier, toRoman } from '../../rules/spells';
+import {
+  ordinalLevel,
+  SPELL_DMG_ICON,
+  SPELL_DMG_TYPES,
+  spellDmgNow,
+  spellFromIndex,
+  spellTier,
+  toRoman,
+} from '../../rules/spells';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
 import type { FreeCast, Spell } from '../../types';
@@ -138,7 +146,7 @@ function spellCardView(sp: Spell, L: number, i: number) {
   const effect = sp.dmg ? (
     <div className={`sc-effect${sp.dmgType === 'heal' ? ' heal' : ''}`}>
       {dmgIconView(sp)}
-      {sp.dmg}
+      {spellDmgNow(sp)}
     </div>
   ) : null;
   return (
@@ -224,7 +232,7 @@ export function spellModalView(sp: Spell, L: number) {
         {sp.dmg ? (
           <div className={`spell-damage${sp.dmgType === 'heal' ? ' heal' : ''}`}>
             {dmgIconView(sp)}
-            {sp.dmg}
+            {spellDmgNow(sp)}
           </div>
         ) : null}
         {sp.desc ? <p className="spell-desc-ro">{sp.desc}</p> : null}

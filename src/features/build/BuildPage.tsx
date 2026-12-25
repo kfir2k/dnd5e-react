@@ -71,7 +71,7 @@ import {
   prereqUnmet,
   primaryLevel,
 } from '../../rules/classes';
-import { flexCount, raceInfo, racialBonus, score } from '../../rules/effects';
+import { flexCount, overMaxNote, raceInfo, racialBonus, score } from '../../rules/effects';
 import { AB_NAMES } from '../../rules/features';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
@@ -945,6 +945,11 @@ const AsiPanel = observer(() => {
             : ''}
         </span>
       </p>
+      {overMaxNote().map(t => (
+        <p key={t} className="prep-note mc-warn">
+          {t}
+        </p>
+      ))}
       <div id="asiList">
         <div className="asi-grid">
           {lvls.map(L => (

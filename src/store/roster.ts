@@ -113,6 +113,12 @@ export function saveNow() {
   });
 }
 
+/** Keep what loading itself changed (corrected cards), which otherwise waits for the first edit. */
+export function saveLoaded() {
+  lastJson = '';
+  saveNow();
+}
+
 /** Any pending debounced save must land in the OLD character's slot before S is refilled. */
 export function flushSave() {
   if (saveTimer !== undefined) saveNow();

@@ -1,0 +1,10 @@
+# https://dnd5e.wikidot.com/feat:linguist
+
+Source: https://dnd5e.wikidot.com/feat:linguist
+Fetched: 2026-12-25. Complete page text, extracted by script from the page's HTML (verbatim, not a summary).
+
+Source: Player's Handbook
+You have studied languages and codes, gaining the following benefits:
+- Increase your Intelligence score by 1, to a maximum of 20.
+- You learn three languages of your choice.
+- You can ably create written ciphers. Others can't decipher a code you create unless you teach them, they succeed on an Intelligence check (DC equal to your Intelligence score + your proficiency bonus), or they use magic to decipher it.

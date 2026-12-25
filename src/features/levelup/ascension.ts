@@ -15,24 +15,26 @@ import {
   slotsFor,
 } from '../../rules/casting';
 import {
+  asiKey,
   casterKind,
   charClasses,
   classDef,
   classesAfterLevel,
   classLevel,
   className,
+  featureClassId,
   hasClass,
   subclassOf,
 } from '../../rules/classes';
 import { spellDCAtk } from '../../rules/cockpit';
-import { amod, fxStat, score } from '../../rules/effects';
+import { allFx, amod, fxStat, fxVal, score } from '../../rules/effects';
 import { ordinalLevel } from '../../rules/spells';
 import { saveTotal } from '../../rules/tempMods';
 import { ROSTER, resetView, showTab } from '../../store/roster';
 import { replaceState, S } from '../../store/state';
 import { ui } from '../../store/ui';
 import type { Character } from '../../types';
-import { num } from '../../util';
+import { mod, num } from '../../util';
 import { spellFromIndex } from '../spells/SpellsPage';
 
 // ---------- Ascension: Level Up as a staged ritual ----------
@@ -69,7 +71,7 @@ export function readout(): Readout {
   return {
     level: num(S.level),
     prof: num(S.profBonus),
-    hpMax: num(S.hpMax),
+    hpMax: maxHpNow(),
     ac: S.equip?.acAuto ? computedBaseAC() + fxStat('ac') : num(S.ac),
     dc: dc ?? null,
     atk: atk ?? null,
@@ -220,13 +222,32 @@ export function openLevelUp() {
   ui.levelUp = true;
 }
 
-/** HP the Seal will add: the die (or its average) + CON, never less than 1. */
+/** What the Ability Score Improvement picked in this Level Up adds; the sheet counts it once the level is sealed. */
+export function asiUp(k: string) {
+  const e = ASC.sealed ? null : S.asi[asiKey(ascCls(), ascClassLevel())];
+  return e?.choice === 'asi' ? (e.a === k ? 1 : 0) + (e.b === k ? 1 : 0) : 0;
+}
+/** CON modifier at the new level. */
+export const conModAfter = () => mod(score('con') + asiUp('con'));
+/** A higher CON modifier is worth 1 HP for every level already gained, too. */
+export function hpFromCon() {
+  return (conModAfter() - amod('con')) * num(S.level);
+}
+/** What features worth HP per level add for this one (Tough +2, Dwarven Toughness +1, Draconic Resilience +1). */
+export function hpFromFeatures() {
+  const cls = ascCls();
+  return allFx()
+    .filter(x => x.t === 'stat' && x.stat === 'hpmax')
+    .reduce((n, x) => {
+      const f = S.features.find(y => y.title === x.src);
+      const grows = !f || !featureClassId(f) || featureClassId(f) === cls;
+      return grows ? n + fxVal({ ...x, lvl: num(x.lvl) + 1 }) - fxVal(x) : n;
+    }, 0);
+}
+export const maxHpNow = () => num(S.hpMax) + fxStat('hpmax');
+/** HP this level gives: the die (or its average) + CON, never less than 1. */
 export function hpGain() {
-  const c = classDef(ascCls());
-  if (!c) return 0;
-  const avg = levelUpHitDieAvg(c.hd);
-  const roll = ASC.hpMode === 'roll' ? Math.max(1, Math.min(c.hd, num(ASC.hpRoll) || avg)) : avg;
-  return Math.max(1, roll + amod('con'));
+  return classDef(ascCls()) ? Math.max(1, hpRollValue() + conModAfter()) : 0;
 }
 export function hpRollValue() {
   const c = classDef(ascCls());
@@ -244,14 +265,15 @@ export function ascCancel() {
 }
 export function ascSeal() {
   if (!canAscend() || ASC.sealed) return;
-  const gain = hpGain();
+  const gain = hpGain() + hpFromCon();
+  const fromFeatures = hpFromFeatures();
   const cls = ascCls();
   gainClassLevel(cls);
   // A subclass chosen for a class joined just now (Cleric, Sorcerer, Warlock pick at 1st level).
   const row = (S.multiclass || []).find(e => e.classId === cls);
   if (ASC.sub && row && !row.subclass) row.subclass = ASC.sub;
   S.hpMax = num(S.hpMax) + gain;
-  S.hpCurrent = num(S.hpCurrent) + gain;
+  S.hpCurrent = num(S.hpCurrent) + gain + fromFeatures;
   applyBuild();
   ASC.sealed = true;
   clearGuard();
