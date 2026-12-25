@@ -2856,3 +2856,36 @@ I18N_HE_RX.push(
   [/^\+([12]) to$/,m=>`+${m[1]} ל־`],
   [/^Add (.+)$/,(m,tr,has)=>has(m[1])?`הוספת ${tr(m[1])}`:null],
 );
+Object.assign(I18N_HE,{
+  // Overview: the road of levels, the six banners, the purse
+  "Wealth":"עושר",
+  "Attunement":"חיבור",
+  "Empty":"ריק",
+  "Base":"בסיס",
+  "Level ups":"עליות ברמה",
+  "Goals":"מטרות",
+  "Saving throw":"הטלת הצלה",
+  "More hit points":"עוד נקודות פגיעה",
+  "Gets better":"משתפר",
+  "Choose a Subclass":"בחר תת-מקצוע",
+  "Ability Score or Feat":"שיפור תכונות או כישרון",
+  "Levels 1 to 20":"רמות 1 עד 20",
+  "Change it for now":"שינוי זמני",
+  "One less":"אחד פחות",
+  "One more":"אחד יותר",
+  "Mark a magic item with ✦ on the Inventory tab.":"סמן פריט קסום עם ✦ בלשונית ציוד.",
+  "No skills to show yet. Choose proficiencies on the Skills tab, or show one from the list above.":"אין עדיין כישורים להצגה. בחר מיומנויות בלשונית כישורים, או הצג אחד מהרשימה למעלה.",
+  "How hard you hit, lift, climb and push.":"כמה חזק אתה מכה, מרים, מטפס ודוחף.",
+  "How quick and quiet you are. It sets your initiative, and usually helps your Armor Class.":"כמה אתה מהיר ושקט. היא קובעת את היוזמה שלך, ובדרך כלל עוזרת ל-AC.",
+  "How much you can take. It adds hit points at every level, and keeps your concentration when you are hurt.":"כמה אתה יכול לספוג. הוא מוסיף נקודות פגיעה בכל רמה, ושומר על הריכוז שלך כשאתה נפגע.",
+  "What you know, remember and can work out.":"מה שאתה יודע, זוכר ומסוגל להסיק.",
+  "What you notice, and how steady your mind is.":"מה שאתה מבחין בו, וכמה הרוח שלך יציבה.",
+  "How strongly you come across, to people and to powers.":"כמה חזק הרושם שאתה מותיר, על אנשים ועל כוחות.",
+});
+I18N_HE_RX.push(
+  [/^Enough for level (\d+)$/,m=>`מספיק לרמה ${m[1]}`],
+  [/^(\d)(?:st|nd|rd|th)-level spells$/,m=>`כישופים ברמה ${m[1]}`],
+  [/^Proficiency \+(\d)$/,m=>`מיומנות +${m[1]}`],
+  [/^Apply −(\d+) to every d20 roll while stressed\.$/,m=>`החל −${m[1]} על כל הטלת d20 כל עוד אתה בלחץ.`],
+  [/^(\w+) ([+-]\d+), score (\d+), saving throw ([+-]\d+)(, proficient)?$/,(m,tr,has)=>has(m[1])?`${tr(m[1])} ${m[2]}, ערך ${m[3]}, הטלת הצלה ${m[4]}${m[5]?', מיומן':''}`:null],
+);

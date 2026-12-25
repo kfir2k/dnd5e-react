@@ -1,0 +1,1121 @@
+/* The Overview: who this is and the road they are on, the six banners their numbers hang from, what they are good at.
+   Loads after redesign.css, whose rules for pages it keeps (scale, controls, @container page).
+   - The banners are the one loud thing on the page. They hang on the drawn place itself, without a panel.
+   - An ability's colour is --ab, set once below; a skill flies it as a pennon, a save bears it on a shield. */
+#page-overview.active {
+  display: grid;
+  gap: var(--s2);
+}
+#page-overview {
+  & > * {
+    min-width: 0;
+  }
+  & .ab-str {
+    --ab: var(--red);
+  }
+  & .ab-dex {
+    --ab: var(--green);
+  }
+  & .ab-con {
+    --ab: var(--amber);
+  }
+  & .ab-int {
+    --ab: var(--blue);
+  }
+  & .ab-wis {
+    --ab: var(--violet-lt);
+  }
+  & .ab-cha {
+    --ab: var(--pink);
+  }
+  & .ov-seal {
+    --seal: var(--ab);
+  }
+
+  /* ---------- who this is ---------- */
+  & > .ov-identity:first-child {
+    display: block;
+    text-align: start;
+    background:
+      radial-gradient(120% 150% at 0% 0%, color-mix(in oklab, var(--class) 30%, transparent), transparent 62%),
+      var(--rivets),
+      var(--panel-fill);
+  }
+  & .ov-identity::before {
+    content: none;
+  }
+  & .ov-who {
+    display: grid;
+    grid-template-columns: auto minmax(180px, 1fr) minmax(0, 1.9fr);
+    align-items: center;
+    gap: var(--s2);
+  }
+  & .ov-crest {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 30%, color-mix(in oklab, var(--class) 46%, var(--panel)), color-mix(in oklab, var(--class) 14%, var(--panel)));
+    box-shadow:
+      inset 0 0 0 2px color-mix(in srgb, var(--class), var(--text) var(--tint)),
+      inset 0 0 0 5px var(--panel),
+      inset 0 0 0 6px color-mix(in srgb, var(--class) 50%, transparent),
+      var(--rise-s);
+    color: color-mix(in srgb, var(--class), var(--bright) 45%);
+    font: 600 2.4rem/1 var(--f-display);
+  }
+  & .ov-crest .gi {
+    font-size: 48px;
+  }
+  & .ov-title {
+    display: grid;
+    min-width: 0;
+  }
+  & .ov-id-field,
+  & .ov-xp-in {
+    width: 100%;
+    max-width: none;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font: 700 1.05rem/30px var(--f-ui);
+    letter-spacing: 0;
+    text-align: start;
+    text-overflow: ellipsis;
+    color: var(--text);
+  }
+  & .ov-title .ov-id-field:first-child {
+    height: 44px;
+    font: 600 2.1rem/44px var(--f-display);
+    color: var(--title);
+  }
+  & .ov-title #subclassOv {
+    font-weight: 500;
+    color: var(--soft);
+  }
+  & :is(.ov-id-field, .ov-xp-in):hover {
+    border-bottom-color: var(--line-2);
+  }
+  & :is(.ov-id-field, .ov-xp-in):focus {
+    border-bottom-color: var(--gold);
+  }
+  & .ov-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s1) var(--s2);
+  }
+  & .ov-fld {
+    display: block;
+    min-width: 0;
+  }
+  & .ov-fld > span:first-child {
+    display: block;
+    font-size: 0.875rem;
+    line-height: 18px;
+    color: var(--muted);
+  }
+  & .ov-fld .ckv-formula {
+    justify-content: flex-start;
+    margin: 0;
+    font: 400 0.8125rem/1.3 var(--f-ui);
+    text-align: start;
+    color: var(--muted);
+  }
+  & .ov-xp-note {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  /* ---------- the road: 20 stops; a gem for a score or a feat, a ring where proficiency rises ---------- */
+  & .rd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 4px var(--s2);
+    margin-top: var(--s2);
+    padding-top: var(--s1);
+    border-top: 1px solid var(--line);
+  }
+  & .rd-track {
+    --w: calc(100% / 20);
+    position: relative;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+  }
+  & .rd-track::before,
+  & .rd-track::after {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(50% - 2px);
+    inset-inline-start: calc(var(--w) / 2);
+    width: calc(100% - var(--w));
+    height: 4px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--hi) 14%, transparent);
+  }
+  & .rd-track::after {
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    transform: scaleX(var(--gone));
+    transform-origin: left;
+  }
+  & .rd-stop {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  & .rd-stop i {
+    display: grid;
+    place-items: center;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--hi) 32%, var(--panel));
+    font: 800 1.1rem/1 var(--f-ui);
+    transition: scale 0.18s ease;
+  }
+  & .rd-stop.ring i {
+    width: 16px;
+    height: 16px;
+    border: 3px solid color-mix(in oklab, var(--hi) 42%, var(--panel));
+    background: var(--panel);
+  }
+  & .rd-stop.gem i {
+    width: 15px;
+    height: 15px;
+    border-radius: 3px;
+    rotate: 45deg;
+    background: var(--panel);
+    box-shadow: inset 0 0 0 2.5px var(--gold-dim);
+  }
+  & .rd-stop.done i {
+    background: var(--gold);
+  }
+  & .rd-stop.done.ring i {
+    border-color: var(--gold);
+    background: var(--panel);
+  }
+  & .rd-stop.done.gem i {
+    background: var(--gold);
+    box-shadow: none;
+  }
+  & .rd-stop.here i {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(180deg, var(--gold-lt), var(--gold));
+    box-shadow: 0 0 0 4px var(--panel), 0 0 20px color-mix(in srgb, var(--gold) 60%, transparent);
+    color: var(--ink);
+  }
+  & .rd-stop:hover i {
+    scale: 1.25;
+  }
+  & .rd-stop.here:hover i {
+    scale: 1.06;
+  }
+  /* the stop being read has the words under it */
+  & .rd-stop[aria-checked='true']::after {
+    content: "";
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: calc(50% - 5px);
+    border: 5px solid transparent;
+    border-top: 0;
+    border-bottom-color: var(--gold);
+  }
+  & .rd-step {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    min-width: 0;
+    min-height: 30px;
+  }
+  & .rd-at {
+    flex: none;
+    font: 700 1rem/28px var(--f-ui);
+    color: var(--gold-lt);
+  }
+  & .rd-gifts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  & .rd-gift {
+    display: inline-flex;
+    gap: 4px;
+    padding: 0 10px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--hi) 8%, transparent);
+    font: 500 0.95rem/28px var(--f-ui);
+    color: var(--text);
+  }
+  & .rd-gift.big {
+    box-shadow: inset 0 0 0 1.5px var(--gold);
+    color: var(--gold-lt);
+  }
+  & .rd-gift.spell {
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--blue) 60%, transparent);
+    color: var(--blue-lt);
+  }
+  & .rd-gift.up {
+    padding-inline: 4px;
+    background: none;
+    color: var(--muted);
+  }
+  & .rd-gift.up i {
+    font-style: normal;
+    color: var(--green);
+  }
+  & .rd-none,
+  & .rd-next {
+    margin: 0;
+    font: 400 0.95rem/28px var(--f-ui);
+    color: var(--muted);
+  }
+
+  /* ---------- the banners ---------- */
+  & .ov-banners {
+    --gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--s2) var(--gap);
+    padding: 6px var(--s1) 0;
+  }
+  & .bn {
+    --tip: 34px;
+    position: relative;
+    display: block;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--text);
+    text-align: center;
+    cursor: pointer;
+    filter: drop-shadow(0 8px 7px color-mix(in srgb, var(--shadow) 62%, transparent));
+  }
+  /* the rod, a length of it over each banner */
+  & .bn::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset-block-start: -5px;
+    inset-inline: calc(var(--gap) / -2);
+    height: 10px;
+    background: linear-gradient(180deg, var(--gold-lt), var(--gold) 45%, var(--gold-dim));
+  }
+  & .bn:nth-child(6n + 1)::after,
+  & .bn:nth-child(6n)::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    inset-block-start: -9px;
+    inset-inline-start: calc(var(--gap) / -2 - 9px);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 28%, var(--gold-lt), var(--gold) 50%, var(--gold-dim));
+  }
+  & .bn:nth-child(6n)::after {
+    inset-inline: auto calc(var(--gap) / -2 - 9px);
+  }
+  /* cloth: a border in the ability's colour, folds of light, its colour deepest under the rod */
+  & .bn-cloth {
+    --cut: polygon(0 0, 100% 0, 100% calc(100% - var(--tip)), 50% 100%, 0 calc(100% - var(--tip)));
+    position: relative;
+    z-index: 0;
+    display: grid;
+    justify-items: center;
+    /* it starts behind the rod, so it can hang lower without coming off it */
+    margin-top: -5px;
+    padding: 27px 6px 20px;
+    clip-path: var(--cut);
+    background: color-mix(in oklab, var(--ab) 74%, var(--panel));
+    transform-origin: 50% 0;
+    transition: translate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  & .bn-cloth::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 3px 4px;
+    clip-path: var(--cut);
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--shadow) 46%, transparent), transparent 26px),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 9%,
+        color-mix(in srgb, var(--hi) 7%, transparent) 14%,
+        transparent 20% 25%,
+        color-mix(in srgb, var(--shadow) 16%, transparent) 30%,
+        transparent 34%
+      ),
+      linear-gradient(180deg, color-mix(in oklab, var(--ab) 40%, var(--panel)), color-mix(in oklab, var(--ab) 13%, var(--panel)) 78%);
+  }
+  & .bn .ov-seal {
+    --seal-d: 58px;
+  }
+  & .bn-name {
+    max-width: 100%;
+    margin-top: var(--s1);
+    font: 700 1.05rem/1.2 var(--f-ui);
+    color: var(--bright);
+  }
+  & .bn-mod {
+    direction: ltr;
+    font: 600 3.5rem/1.02 var(--f-display);
+    color: color-mix(in srgb, var(--ab), var(--bright) max(35%, var(--tint)));
+    text-shadow: 0 2px 3px color-mix(in srgb, var(--tsh) 60%, transparent);
+  }
+  & .bn-score {
+    display: flex;
+    gap: 5px;
+    font: 400 0.95rem/1.3 var(--f-ui);
+    color: var(--soft);
+  }
+  & .bn-score b {
+    font-weight: 800;
+    color: var(--bright);
+  }
+  & .bn-score i {
+    direction: ltr;
+    font-style: normal;
+    font-weight: 700;
+    color: var(--green-lt);
+  }
+  & .bn-score i.down {
+    color: var(--red-lt);
+  }
+  & .bn-save-l {
+    width: 70%;
+    margin-top: 10px;
+    padding-top: 6px;
+    border-top: 1px solid color-mix(in srgb, var(--ab) 45%, transparent);
+    font: 400 0.875rem/1.2 var(--f-ui);
+    color: var(--soft);
+  }
+  & .bn-save {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 56px;
+    margin-top: 4px;
+  }
+  & .bn-save svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  & .bn-save path {
+    fill: color-mix(in srgb, var(--deep) 55%, transparent);
+    stroke: color-mix(in srgb, var(--ab) 60%, transparent);
+    stroke-width: 2;
+  }
+  & .bn-save b {
+    position: relative;
+    direction: ltr;
+    margin-top: -6px;
+    font: 800 1.35rem/1 var(--f-ui);
+    color: var(--text);
+  }
+  & .bn-save.lit path {
+    fill: var(--ab);
+    stroke: color-mix(in srgb, var(--ab), var(--bright) 45%);
+  }
+  & .bn-save.lit b {
+    color: var(--ink);
+  }
+  & .bn-save i {
+    position: absolute;
+    inset-block-start: -4px;
+    inset-inline-end: -13px;
+    font-style: normal;
+    font-size: 0.875rem;
+    line-height: 1;
+    color: var(--gold);
+  }
+  & .bn:hover .bn-cloth {
+    translate: 0 4px;
+  }
+  & .bn.open .bn-cloth {
+    translate: 0 8px;
+    background: color-mix(in oklab, var(--ab), var(--bright) 30%);
+  }
+
+  /* ---------- what one ability does, unrolled ---------- */
+  & .ab-tray {
+    order: 4;
+    grid-column: 1 / -1;
+    margin: 6px calc(var(--s1) * -1) 0;
+    border-top: 3px solid var(--ab);
+    background:
+      linear-gradient(180deg, color-mix(in oklab, var(--ab) 16%, transparent), transparent 140px),
+      var(--rivets),
+      var(--panel-fill);
+    animation: none;
+  }
+  & .ab-tray[hidden] {
+    display: none;
+  }
+  & .ab-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+  }
+  & .ab-head h2:not(.bName) {
+    min-height: 0;
+    margin: 0;
+  }
+  & .ab-head p {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--soft);
+  }
+  & .ab-head .close-x {
+    align-self: start;
+    width: var(--ctl);
+    height: var(--ctl);
+    border-radius: var(--r);
+  }
+  & .ab-parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s4);
+    margin-top: var(--s2);
+  }
+  & .ab-parts section {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+  & .ab-parts section:first-child {
+    flex-basis: 300px;
+  }
+  & .ab-parts h3 {
+    margin: 0 0 var(--s1);
+    font: 700 1rem/1.3 var(--f-ui);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--gold-lt);
+  }
+  & .ab-sum {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--s1) 12px;
+  }
+  & .ab-cell > span {
+    display: block;
+    font-size: 0.875rem;
+    line-height: 20px;
+    color: var(--muted);
+  }
+  & .ab-cell b {
+    direction: ltr;
+    display: block;
+    font: 700 1.25rem/var(--ctl) var(--f-ui);
+    color: var(--green-lt);
+  }
+  & .ab-cell.down b {
+    color: var(--red-lt);
+  }
+  & .ab-cell.tot {
+    padding-inline-start: 12px;
+    border-inline-start: 1px solid var(--line-2);
+  }
+  & .ab-cell.tot b {
+    color: var(--bright);
+  }
+  & .ab-cell input {
+    width: 60px;
+    height: var(--ctl);
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--line-2);
+    background: var(--well);
+    font: 700 1.25rem/1 var(--f-ui);
+    text-align: center;
+    color: var(--text);
+  }
+  & .ab-over {
+    line-height: var(--ctl);
+    color: var(--red);
+  }
+  & .ab-temp {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  & .ab-temp button {
+    width: var(--ctl);
+    height: var(--ctl);
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r);
+    background: var(--lift);
+    font: 700 1.1rem/1 var(--f-ui);
+    color: var(--text);
+  }
+  & .ab-temp .ab-temp-val {
+    border-color: transparent;
+    background: none;
+  }
+  & .ab-save {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+  & .ab-save .bn-save {
+    width: 60px;
+    height: 64px;
+    margin: 0;
+  }
+  & .ab-save .bn-save b {
+    font-size: 1.55rem;
+  }
+  & .ab-prof {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: var(--ctl);
+    padding: 0 14px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r);
+    background: var(--lift);
+    font: 600 1rem/1 var(--f-ui);
+    color: var(--text);
+  }
+  & .ab-prof i {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px var(--muted);
+  }
+  & .ab-prof[aria-pressed='true'] {
+    border-color: var(--ab);
+    background: color-mix(in srgb, var(--ab) 16%, transparent);
+  }
+  & .ab-prof[aria-pressed='true'] i {
+    background: var(--ab);
+    box-shadow: inset 0 0 0 2px var(--ab), inset 0 0 0 4px var(--panel);
+  }
+  & .ab-from {
+    margin: var(--s1) 0 0;
+    font-size: 0.95rem;
+    color: var(--green-lt);
+  }
+  & .ab-notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  & .ab-skills {
+    display: grid;
+    gap: 2px;
+  }
+  & .ab-skills button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    padding: 0 var(--s1);
+    margin-inline: calc(var(--s1) * -1);
+    border: 0;
+    border-radius: var(--r);
+    background: none;
+    font: 500 1rem/1.2 var(--f-ui);
+    text-align: start;
+    color: var(--soft);
+  }
+  & .ab-skills button:hover {
+    background: var(--lift);
+  }
+  & .ab-skills b {
+    direction: ltr;
+    min-width: 2.2ch;
+    font-weight: 800;
+    text-align: end;
+    color: var(--text);
+  }
+  & .ab-skills .on {
+    font-weight: 700;
+    color: var(--text);
+  }
+  & .ov-pips {
+    display: inline-flex;
+    flex: none;
+    gap: 5px;
+    padding-inline: 2px;
+  }
+  & .ov-pips i {
+    width: 8px;
+    height: 8px;
+    rotate: 45deg;
+    background: var(--gold);
+  }
+
+  /* ---------- skills, each a pennon of its ability ---------- */
+  & .ov-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s1) var(--s2);
+    margin-bottom: 12px;
+  }
+  & .ov-head h2:not(.bName) {
+    margin: 0;
+  }
+  & .ov-head select.add-btn {
+    width: auto;
+    max-width: 100%;
+    padding-inline: 12px;
+  }
+  /* the theme's drawing signs this panel: the first one is full to its corners */
+  & .ov-skills-panel {
+    background:
+      var(--panel-art) var(--art-side) bottom / 120px auto no-repeat,
+      var(--rivets),
+      var(--panel-fill);
+  }
+  & .pn-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(256px, 1fr));
+    align-items: start;
+    gap: var(--s1) 12px;
+  }
+  & .pn {
+    --point: 18px;
+    position: relative;
+    z-index: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 32px;
+    align-items: center;
+    min-height: 50px;
+    padding-inline: 0 var(--point);
+  }
+  & .pn::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    clip-path: polygon(0 0, calc(100% - var(--point)) 0, 100% 50%, calc(100% - var(--point)) 100%, 0 100%);
+    background: linear-gradient(
+      90deg,
+      var(--ab) 0 4px,
+      color-mix(in oklab, var(--ab) 36%, var(--panel)) 4px,
+      color-mix(in oklab, var(--ab) 9%, var(--panel))
+    );
+    transform: scaleX(var(--flip));
+    transition: filter 0.18s ease;
+  }
+  & .pn:hover::before {
+    filter: brightness(1.12);
+  }
+  & .pn-go {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 50px;
+    padding: 0;
+    padding-inline-start: 14px;
+    border: 0;
+    background: none;
+    font: 700 1.05rem/1.2 var(--f-ui);
+    text-align: start;
+    color: var(--text);
+  }
+  & .pn .ov-seal {
+    --seal-d: 32px;
+  }
+  & .pn-go b {
+    direction: ltr;
+    min-width: 2.1ch;
+    font: 800 1.5rem/1 var(--f-ui);
+    color: var(--bright);
+  }
+  & .pn.fav .pn-name {
+    font-weight: 500;
+  }
+  & .pn .ov-skfx {
+    grid-area: 2 / 1 / auto / -1;
+    padding-block: 0 10px;
+    padding-inline: 56px 0;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--soft);
+  }
+  & .ov-skhide {
+    grid-area: 1 / 2;
+    width: 32px;
+    height: 40px;
+    margin: 0;
+    color: var(--soft);
+  }
+  & .ov-passive {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px var(--s3);
+    margin: 14px 0 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  & .ov-passive b {
+    font-size: 1.05rem;
+    color: var(--text);
+  }
+
+  /* ---------- the last row: as many as there are, always filling it ---------- */
+  & .ov-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+  }
+  & .ov-row > .panel {
+    flex: 1 1 240px;
+  }
+  & .fx-addrow {
+    margin-top: var(--s2);
+  }
+  & .fx-addrow input {
+    height: var(--ctl);
+  }
+  & .stress-panel h2 {
+    text-align: start;
+  }
+  & .st-dial {
+    --ring: var(--gold);
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    gap: var(--s2);
+  }
+  & .st-dial.mid {
+    --ring: var(--ember);
+  }
+  & .st-dial.high {
+    --ring: var(--red);
+  }
+  & .st-face {
+    position: relative;
+    flex: 0 1 148px;
+  }
+  & .st-face svg {
+    display: block;
+    width: 100%;
+    transform: scaleX(var(--flip));
+  }
+  & .st-face path {
+    fill: none;
+    stroke: color-mix(in srgb, var(--hi) 14%, transparent);
+    stroke-width: 11;
+  }
+  & .st-face path.on {
+    stroke: var(--ring);
+  }
+  & .st-num {
+    direction: ltr;
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -2px;
+    font-size: 0.95rem;
+    text-align: center;
+    color: var(--muted);
+  }
+  & .st-num b {
+    font: 600 2.5rem/1 var(--f-display);
+    color: var(--text);
+  }
+  & .stress-btn {
+    flex: none;
+    width: var(--ctl);
+    height: var(--ctl);
+    border-color: var(--line-2);
+    border-radius: var(--r);
+    background: var(--lift);
+  }
+  & .stress-panel .prep-note {
+    margin: 12px 0 0;
+    text-align: center;
+  }
+
+  & .pu-go {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: start;
+    color: var(--muted);
+  }
+  & .pu-total {
+    display: block;
+    font: 400 1rem/1.1 var(--f-ui);
+  }
+  & .pu-total b {
+    font: 600 2.5rem/1 var(--f-display);
+    color: var(--gold-lt);
+  }
+  & .pu-coins {
+    display: flex;
+    justify-content: space-between;
+    max-width: 320px;
+    margin-top: 14px;
+  }
+  & .pu-coin {
+    --m: color-mix(in srgb, var(--c), var(--text) var(--tint));
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+  }
+  /* struck metal: a rim, a sunk field, light from above */
+  & .pu-coin i {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(160deg, color-mix(in oklab, var(--m) 48%, var(--panel)), color-mix(in oklab, var(--m) 16%, var(--panel)) 70%);
+    box-shadow:
+      inset 0 0 0 2px var(--m),
+      inset 0 0 0 4px var(--panel),
+      inset 0 0 0 5px color-mix(in srgb, var(--m) 55%, transparent),
+      var(--rise-s);
+    font: 800 0.875rem/1 var(--f-ui);
+    color: var(--bright);
+  }
+  & .pu-coin b {
+    font: 700 1.05rem/1 var(--f-ui);
+    color: var(--text);
+  }
+  & .pu-coin.none i {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--line-2);
+    color: var(--muted);
+  }
+  & .pu-coin.none b {
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  & .ov-attuned small {
+    font: 700 1rem/1 var(--f-ui);
+    color: var(--gold-lt);
+  }
+  & .ov-attuned small.over {
+    color: var(--red);
+  }
+  & .ov-attuned ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .ov-attuned li {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    min-height: 38px;
+    font: 600 1rem/1.25 var(--f-ui);
+    color: var(--text);
+  }
+  /* a setting for a gem: empty, or with the item's light in it */
+  & .ov-attuned li i {
+    justify-self: center;
+    width: 18px;
+    height: 18px;
+    rotate: 45deg;
+    border-radius: 3px;
+    background: linear-gradient(135deg, var(--violet-lt), var(--violet) 60%);
+    box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--violet), 0 0 14px color-mix(in srgb, var(--violet) 60%, transparent);
+  }
+  & .ov-attuned li.free {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  & .ov-attuned li.free i {
+    background: var(--well);
+    box-shadow: 0 0 0 1.5px var(--line-2);
+  }
+  & .ov-attuned li.over {
+    color: var(--red);
+  }
+
+  /* ---------- in their own words ---------- */
+  & .ov-whisper {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--s2) var(--s3);
+  }
+  & .ov-whisper-line {
+    margin: 0;
+    padding: 0;
+    padding-inline-start: 14px;
+    border-inline-start: 3px solid color-mix(in srgb, var(--class) 70%, var(--panel));
+    font-size: 1.05rem;
+    font-style: normal;
+    line-height: 1.45;
+    color: var(--text);
+    cursor: pointer;
+  }
+  & .ov-whisper-line b {
+    display: block;
+    font: 700 0.95rem/1.4 var(--f-ui);
+    letter-spacing: 0;
+    color: var(--gold-lt);
+  }
+}
+[dir='rtl'] #page-overview .rd-track::after {
+  background: linear-gradient(270deg, var(--gold-dim), var(--gold));
+  transform-origin: right;
+}
+
+/* ---------- they swing down from the rod as the page comes in ---------- */
+@keyframes bn-hang {
+  from {
+    opacity: 0;
+    transform: perspective(700px) rotateX(-78deg);
+  }
+  45% {
+    opacity: 1;
+    transform: perspective(700px) rotateX(16deg);
+  }
+  72% {
+    transform: perspective(700px) rotateX(-6deg);
+  }
+}
+#pages > #page-overview.active .bn-cloth {
+  animation: bn-hang 0.75s ease-out backwards;
+}
+#page-overview .bn:nth-child(2) .bn-cloth {
+  animation-delay: 45ms;
+}
+#page-overview .bn:nth-child(3) .bn-cloth {
+  animation-delay: 90ms;
+}
+#page-overview .bn:nth-child(4) .bn-cloth {
+  animation-delay: 135ms;
+}
+#page-overview .bn:nth-child(5) .bn-cloth {
+  animation-delay: 180ms;
+}
+#page-overview .bn:nth-child(6) .bn-cloth {
+  animation-delay: 225ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  #pages > #page-overview.active .bn-cloth {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ---------- narrower ---------- */
+@container page (max-width: 820px) {
+  #page-overview .ov-who {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  #page-overview .ov-facts {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(6, auto);
+    justify-content: space-between;
+  }
+  #page-overview .rd {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* two rods of three; what is unrolled comes under its own */
+@container page (max-width: 680px) {
+  #page-overview .ov-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-content: stretch;
+  }
+  #page-overview .ov-banners {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 22px;
+  }
+  #page-overview .bn:nth-child(n + 4) {
+    order: 3;
+  }
+  #page-overview .ab-tray.r1 {
+    order: 2;
+  }
+  #page-overview .bn:nth-child(3n + 1)::after,
+  #page-overview .bn:nth-child(3n)::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    inset-block-start: -9px;
+    inset-inline: calc(var(--gap) / -2 - 9px) auto;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 28%, var(--gold-lt), var(--gold) 50%, var(--gold-dim));
+  }
+  #page-overview .bn:nth-child(3n)::after {
+    inset-inline: auto calc(var(--gap) / -2 - 9px);
+  }
+}
+@container page (max-width: 560px) {
+  #page-overview .panel {
+    padding: 12px;
+  }
+  #page-overview .ov-skills-panel {
+    background: var(--rivets), var(--panel-fill);
+  }
+  #page-overview .ov-crest {
+    width: 64px;
+    height: 64px;
+  }
+  #page-overview .ov-crest .gi {
+    font-size: 36px;
+  }
+  #page-overview .ov-title .ov-id-field:first-child {
+    font-size: 1.7rem;
+  }
+  #page-overview .rd-stop.here i {
+    width: 28px;
+    height: 28px;
+    font-size: 0.95rem;
+  }
+  #page-overview .rd-stop.gem i {
+    width: 11px;
+    height: 11px;
+  }
+  #page-overview .rd-stop.ring i {
+    width: 13px;
+    height: 13px;
+  }
+  #page-overview .rd-stop:not(.here, .gem, .ring) i {
+    width: 7px;
+    height: 7px;
+  }
+  #page-overview .rd-step {
+    display: block;
+  }
+  #page-overview .pn-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

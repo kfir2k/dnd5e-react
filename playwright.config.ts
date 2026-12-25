@@ -6,7 +6,7 @@ export default defineConfig({
   // The old design is what everybody starts with; the new one is chosen in Settings. Both carry the same sheet and the same
   // DM Screen, so those tests run in both; what only one of them has is tested there.
   projects: [
-    { name: 'old', testIgnore: /(shell|board)\.spec/ },
+    { name: 'old', testIgnore: /(shell|board|overview)\.spec/ },
     {
       name: 'new',
       testIgnore: /look\.spec/,

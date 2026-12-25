@@ -172,6 +172,8 @@ export function resetView() {
   ui.bagSel = null;
   ui.fxDraft = {};
   ui.noteSel = null;
+  ui.ovAb = '';
+  ui.ovLevel = 0;
   ui.noteReading = false;
   ui.classPicker = !S.classId;
   ui.racePicker = !S.raceId;

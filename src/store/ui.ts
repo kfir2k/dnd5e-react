@@ -98,6 +98,11 @@ export const ui = observable({
   /** The "your own form" editor inside the beast picker (index into S.forms, or -1 for a new one). */
   formEdit: null as number | null,
   turnWiz: null as TurnStep[] | null,
+  // overview
+  /** The ability whose banner is unrolled, '' = none. */
+  ovAb: '',
+  /** The stop on the road being read, 0 = the next level. */
+  ovLevel: 0,
   // skills
   profModal: false,
   tmCompose: false,

@@ -1,17 +1,22 @@
 import { observer } from 'mobx-react-lite';
+import { Fragment } from 'react';
 import { gi } from '../components/common';
-import { BindInput, Field } from '../components/fields';
+import { BindInput, Field, Pick } from '../components/fields';
+import { AB_ICON } from '../components/glyphs';
 import { SubclassField } from '../components/suggest';
 import { ABILITIES, asiLevels, CLASS_COLOR, CLASS_ICON, CLASSES, XP_THRESHOLDS } from '../data/classes-races';
 import { ConcentrationLine, StatesList } from '../features/combat/extras';
-import { AbilityCard, AddState, SkillChips, stepStress, Wealth, Whisper } from '../features/overview/OverviewPage';
-import { SaveTiles } from '../features/skills/SkillsPage';
+import { AddState, stepStress, Whisper } from '../features/overview/OverviewPage';
+import { addSkillChip, hideSkill, type ShownSkill, shownSkills, unpinSkill } from '../features/overview/shown';
+import { clearTempAbility, SaveTiles, skillInlineFxView, stepTempAbility } from '../features/skills/SkillsPage';
 import { SlotTracker } from '../features/spells/SpellsPage';
-import { STRESS_MAX } from '../rules/build';
+import { attuneLimit, coinsInGold, STRESS_MAX } from '../rules/build';
 import { isMulticlass, primaryLevel } from '../rules/classes';
+import { amod, asiBonus, fxAbility, racialBonus, score, tempAbilityDelta } from '../rules/effects';
 import { calc } from '../rules/hud';
+import { showTab } from '../store/roster';
 import { S } from '../store/state';
-import { num } from '../util';
+import { fmt, num } from '../util';
 import { CombatHud } from './CombatHud';
 
 // ---------- Overview identity banner: crest, level-up outlook, XP ----------
@@ -100,6 +105,178 @@ const XpTracker = observer(({ lvl }: { lvl: number }) => {
         </>
       ) : null}
     </>
+  );
+});
+// ---------- trained-skill chips: proficient/expertise, plus pinned favorites ----------
+// Every chip can be hidden from this card (✕); hidden and pinned ones come back through "+ Show a skill…" (shown.ts).
+const SkillChips = observer(() => {
+  const { trained, hidden, pinned, pickable } = shownSkills();
+  // Feature effects read straight off the chip's own line ("+3 or +6 if ★ Natural Explorer")
+  // via skillInlineFxView — plain text, always visible, nothing to tap open. That's the whole
+  // point of this card: everything relevant to the skill in one glance.
+  // Each row's background carries a faint fade in its own ability's color — the exact same
+  // STR/DEX/CON/INT/WIS/CHA accents the Skills tab colors its ability groups with — so a skill's
+  // governing ability reads at a glance here too, without needing a legend.
+  const chipHtml = (r: ShownSkill) => {
+    const fx = skillInlineFxView(r.k, r.ab);
+    return (
+      <div key={r.k} className={`ov-skrow ab-${r.ab}`}>
+        <button className="ov-skchip" onClick={() => showTab('skills')}>
+          <span className="ov-skname">{r.label}</span>
+          <span className="ov-skbonus">{fmt(r.b)}</span>
+          <span className="ov-skdots">{r.eff === 2 ? '●●' : '●'}</span>
+        </button>
+        {fx ? <span className="ov-skfx">{fx}</span> : null}
+        <button className="ov-skhide" onClick={() => hideSkill(r.k)} title="Hide from Overview">
+          ✕
+        </button>
+      </div>
+    );
+  };
+  const pinHtml = (r: ShownSkill) => {
+    const fx = skillInlineFxView(r.k, r.ab);
+    return (
+      <div key={r.k} className={`ov-skrow fav ab-${r.ab}`}>
+        <span className="ov-skchip fav">
+          <span className="ov-skpin" title="Pinned — not currently trained">
+            ◈
+          </span>
+          <span className="ov-skname">{r.label}</span>
+          <span className="ov-skbonus">{fmt(r.b)}</span>
+        </span>
+        {fx ? <span className="ov-skfx">{fx}</span> : null}
+        <button className="ov-skhide" onClick={() => unpinSkill(r.k)} title="Unpin from Overview">
+          ✕
+        </button>
+      </div>
+    );
+  };
+  const rows =
+    trained.length + pinned.length ? (
+      <>
+        {trained.map(chipHtml)}
+        {pinned.map(pinHtml)}
+      </>
+    ) : null;
+  const addOptions = (
+    <>
+      {hidden.map((r, ix) => (
+        <option key={ix} value={`h:${r.k}`}>{`${r.label} (trained, hidden)`}</option>
+      ))}
+      {pickable.map(({ k, label }) => (
+        <option key={k} value={`p:${k}`}>
+          {label}
+        </option>
+      ))}
+    </>
+  );
+  return (
+    <>
+      {rows || (
+        <p className="prep-note" style={{ margin: '0 0 6px' }}>
+          No skills shown — pick proficiencies on the Skills tab, or add one below.
+        </p>
+      )}
+      {hidden.length + pickable.length ? (
+        <Pick className="add-btn" onPick={addSkillChip}>
+          <option value="">+ Show a skill…</option>
+          {addOptions}
+        </Pick>
+      ) : null}
+    </>
+  );
+});
+const Wealth = observer(() => {
+  const attuned = S.equipment.filter(e => e.att && (e.name || '').trim());
+  return (
+    <>
+      <div className="ov-wealth-total">
+        {coinsInGold().toLocaleString()}
+        <span>{' gp equiv.'}</span>
+      </div>
+      <div className="ov-wealth-coins">
+        {['cp', 'sp', 'ep', 'gp', 'pp'].map((c, ix) => (
+          <span key={ix}>{`${num(S.money[c])} ${c.toUpperCase()}`}</span>
+        ))}
+      </div>
+      <div className="ov-attune-head">
+        {'✦ Attunement '}
+        <b className={attuned.length > attuneLimit() ? 'ov-attune-over' : ''}>{`${attuned.length}/${attuneLimit()}`}</b>
+      </div>
+      {attuned.length ? (
+        <ul className="ov-attune-list">
+          {attuned.map((e, ix) => (
+            <li key={ix}>{e.name}</li>
+          ))}
+        </ul>
+      ) : (
+        <p
+          className="prep-note"
+          style={{
+            margin: '0',
+          }}
+        >
+          Nothing attuned — flag a Magic item with ✦ on the Inventory tab.
+        </p>
+      )}
+    </>
+  );
+});
+const AbilityCard = observer(({ k, label }: { k: string; label: string }) => {
+  const rb = racialBonus(k);
+  const ab = asiBonus(k);
+  const tp = tempAbilityDelta(k);
+  const fb = fxAbility(k);
+  const tot = score(k);
+  const tone = (n: number) => ({ color: n < 0 ? 'var(--red)' : 'var(--green)' });
+  const parts: [string, string, number][] = [];
+  if (rb) parts.push([`+${rb}`, 'race', 0]);
+  if (ab) parts.push([`+${ab}`, 'ASI', 0]);
+  if (tp) parts.push([fmt(tp), 'temp', tp]);
+  if (fb) parts.push([fmt(fb), 'active', fb]);
+  return (
+    <div className={`ability ab-${k}${tp < 0 ? ' temp-down' : ''}${tp > 0 ? ' temp-up' : ''}`}>
+      <div className="ability-icon">{gi(AB_ICON[k])}</div>
+      <div className="ability-name">{label}</div>
+      <div className="mod">{fmt(amod(k))}</div>
+      <BindInput path={`abilities.${k}`} type="number" />
+      <div className="ab-race">
+        {/* One text node per label, tail included, so the Hebrew overlay sees whole phrases. */}
+        {parts.map(([v, label, n], i) => (
+          <Fragment key={label}>
+            <b style={n ? tone(n) : undefined}>{v}</b>
+            {` ${label}${i < parts.length - 1 ? ', ' : ` → ${tot}`}`}
+          </Fragment>
+        ))}
+        {tot - Math.max(0, fb) > 20 ? (
+          <>
+            {' '}
+            <span style={{ color: 'var(--red)' }}>over 20!</span>
+          </>
+        ) : null}
+      </div>
+      <div className="ab-temp-row" title="Temporary adjustment — poison, ability drain, a buff spell…">
+        <button
+          type="button"
+          className="ab-temp-btn"
+          onClick={() => stepTempAbility(k, -1)}
+          title="Apply −1 (e.g. ability damage)"
+        >
+          −
+        </button>
+        <button type="button" className="ab-temp-val" onClick={() => clearTempAbility(k)} title="Tap to clear">
+          {tp ? fmt(tp) : '±0'}
+        </button>
+        <button
+          type="button"
+          className="ab-temp-btn"
+          onClick={() => stepTempAbility(k, 1)}
+          title="Apply +1 (e.g. a temporary buff)"
+        >
+          +
+        </button>
+      </div>
+    </div>
   );
 });
 const StressPanel = observer(() => {

@@ -16,7 +16,7 @@ Node 22+ is required.
   `npm run preview` (serve that build).
 - `npm run check` = types, lint and format (Biome), unit tests (Vitest). Run it before calling a change done.
 - `npm run e2e` = Playwright smoke tests against the production build, in both designs (projects `old`, the default, and `new`).
-  `--project=new` runs one; what only one design has is tested in `shell.spec.ts`, `board.spec.ts` (new) and `look.spec.ts` (the switch, themes, effects).
+  `--project=new` runs one; what only one design has is tested in `shell.spec.ts`, `board.spec.ts`, `overview.spec.ts` (new) and `look.spec.ts` (the switch, themes, effects).
 - `npm run i18n` = the Hebrew translation accuracy gate.
 - `npm run rules` = the game data against the cached Wikidot pages (names, levels, numbers). `node tools/rules/sheets.mjs <other checkout>` = what a
   data change does to every character in `Characters/`. See "Changing game data".
@@ -55,7 +55,7 @@ Node 22+ is required.
 | `src/app/` | The shell: `layout.ts` (which shape), `Tabs`, `Header` (the hero panel), `Keypad` (damage pad), `Finder` (search), `tools.tsx`, `App`; `look.ts` (which design, which theme), `themes.ts`, `LookWindow` (Appearance), `design.tsx` (the new design as one module). |
 | `src/classic/` | The old design as one module: its shell, Combat and Overview. |
 | `src/i18n/` | Language switch, the Hebrew overlay engine, `he/` dictionaries. |
-| `src/styles/` | New design: `themes.css` (every colour token, one block per theme) + `styles.css` + `immersive.css` + `redesign.css` (the ten pages and their windows) + `battle.css` (Combat) + `shell.css` (everything around a page) + `scenery.css` (the paint of the drawn places) + `spectacle.css` (movement, character select) + `depth.css` (how far things stand from the page, windows) + `dm.css`, `print.css`, loaded in that order. `classic/`: the old design's own copies. `look.css`: the Appearance window, in both. |
+| `src/styles/` | New design: `themes.css` (every colour token, one block per theme) + `styles.css` + `immersive.css` + `redesign.css` (the pages and their windows) + `overview.css` (Overview) + `battle.css` (Combat) + `shell.css` (everything around a page) + `scenery.css` (the paint of the drawn places) + `spectacle.css` (movement, character select) + `depth.css` (how far things stand from the page, windows) + `dm.css`, `print.css`, loaded in that order. `classic/`: the old design's own copies. `look.css`: the Appearance window, in both. |
 | `public/` | Art and icons, served as is. |
 
 ## Verifying game data against dnd5e.wikidot.com
@@ -285,11 +285,15 @@ colour. `--f-display` (Grenze Gotisch) is for names and panel titles at 1.4rem a
 else; sentence case, nothing under 13px. The rules for pages are at the top of `redesign.css`: one 8px scale (`--s1`…`--s4`), `--ctl`
 40px controls, frameless 16px panels, ruled cells instead of boxes in boxes, colour only where it means something. **A page
 asks how wide it is itself (`@container page`), never `@media` width**: the same tablet gives it very different room docked and
-upright. An ability is always shown by its seal (its glyph on a round ground of its colour; `--seal`, `--seal-d` in `redesign.css`), on Overview and Skills alike.
-A save on Overview is a key of its own that reads like
-a trained skill (seal, number, name), lit in its ability's colour only when proficient. Spells is a sticky rail beside the book
+upright. An ability is always shown by its seal (its glyph on a round ground of its colour; `--seal`, `--seal-d` in `redesign.css`), on Overview and Skills alike. Spells is a sticky rail beside the book
 from 900px. A tab's lock is `EditSwitch` (`components/common.tsx`: Edit / Done). The feature filter is `ui.featQ` and overrides
 collapsed groups. `coinsInGold()` (`rules/build.ts`) is the purse in gp.
+
+**Overview** (new design, `features/overview/`, `styles/overview.css`): the abilities are **six banners** hanging from a rod on the drawn place itself, with no panel (`Banners.tsx`): seal, modifier, the
+whole score (bonuses included), and the save on a shield, filled only when proficient. A banner has no controls; tapping it (`ui.ovAb`) unrolls one panel under its row with the sum behind the score, the temporary change,
+the save's proficiency and that ability's skills. A trained skill is a pennon in its ability's colour (`--ab`), the best first; which ones show is `shown.ts`, shared with the old design. Above them, **the road**
+(`Road.tsx`, `rules/road.ts`): 20 stops, a gem for a score increase, feat or subclass, a ring where proficiency rises; the chosen stop (`ui.ovLevel`, 0 = the next level) says what it brings. It only reads:
+on a multiclass sheet, levels ahead assume the first class goes on, and levels behind say nothing of classes. The last row is a flex row, so any number of tiles fills it. The old Overview's own cards are in `classic/OverviewPage.tsx`.
 
 **Depth** (new design, `styles/depth.css`, last word on it): four heights, the same in every theme: a field is `--sunk`, a panel has the theme's `--panel-r` and `--panel-edge` with
 `--crown` and `--rise`, a card on it `--rise-s`, the rail and the hero `--front`. A new surface joins the lists there instead of bringing a shadow or a radius of its own (Combat's lanes keep

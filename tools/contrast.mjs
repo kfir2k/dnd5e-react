@@ -33,6 +33,7 @@ const edit = (lock, sel) => p =>
   p.evaluate(([l, s]) => document.querySelector(s)?.offsetParent || document.querySelector(l).click(), [lock, sel]);
 const VIEWS = {
   overview: [tab('overview')],
+  'an ability': [tab('overview'), press('.bn.ab-dex')],
   build: [tab('build')],
   combat: [tab('combat')],
   skills: [tab('skills')],

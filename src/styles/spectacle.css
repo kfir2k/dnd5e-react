@@ -35,11 +35,6 @@
   isolation: isolate;
 }
 
-/* the scenery glimmers behind this number too */
-#page-overview .ab-temp-val {
-  color: var(--soft);
-}
-
 /* ---------- a pip gives its light away ---------- */
 .pip {
   position: relative;
