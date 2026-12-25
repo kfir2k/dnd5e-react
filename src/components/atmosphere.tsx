@@ -37,6 +37,8 @@ const KIND: Record<Air, { n: number; r: [number, number]; colors: string[]; glow
   aurora: { n: 0, r: [0, 0], colors: ['#5cf0a4', '#46d8e0', '#e660c8'] },
   glints: { n: 34, r: [3, 9], colors: ['#ffe28a'] },
   butterflies: { n: 13, r: [6, 11], colors: ['#f59ab5', '#f7c873', '#9fb6f0', '#ffffff'] },
+  steam: { n: 13, r: [34, 80], colors: ['#ffe9c4', '#e8c088'] },
+  gulls: { n: 5, r: [8, 15], colors: ['#fff3dc'] },
 };
 
 /** A soft round light, drawn once. */
@@ -134,18 +136,21 @@ function run(canvas: HTMLCanvasElement, air: Air, colors?: string[]) {
 
   const draw = (t: number, dt: number) => {
     g.clearRect(0, 0, w, h);
-    if (air === 'gears') {
+    if (air === 'gears' || air === 'steam') {
+      const metal = air === 'gears' ? kind.colors : ['#f0bd5c', '#c98a3a'];
       g.lineWidth = 1.5;
       WHEELS.forEach((o, i) => {
+        // where the place has wheels of its own, only the one in the far corner turns
+        if (air === 'steam' && i < 2) return;
         g.save();
         g.translate(o.x * w + (o.dx || 0), o.y * h + (o.dy || 0));
         g.rotate((o.dir * t * 1.4) / o.teeth);
         g.globalAlpha = 0.34;
-        g.strokeStyle = kind.colors[o.c];
+        g.strokeStyle = metal[o.c];
         g.stroke(wheels[i]);
         g.restore();
       });
-      return;
+      if (air === 'gears') return;
     }
     if (air === 'aurora') {
       const STEP = 10;
@@ -281,6 +286,31 @@ function run(canvas: HTMLCanvasElement, air: Air, colors?: string[]) {
           g.lineTo(s.x + Math.cos((i * TAU) / 8) * q, y + Math.sin((i * TAU) / 8) * q);
         }
         g.fill();
+      } else if (air === 'steam') {
+        // out of a chimney small and thick, and gone before it gets anywhere
+        const up = 1 - s.y / h;
+        s.y -= dt * 30 * s.v;
+        s.x += dt * (10 + wave * 14) * (0.3 + up);
+        stamp(s, s.x, s.y, s.r * (0.6 + 2.2 * up), 0.26 * Math.min(1, 5 * up) * Math.max(0, 1 - up * 1.15));
+      } else if (air === 'gulls') {
+        s.x += dt * 26 * s.v;
+        const y = h * (0.05 + 0.5 * (s.y / h)) + wave * 14;
+        // a few beats, then a long glide
+        const beat = Math.sin(t * 6 * s.v + s.p) * Math.max(0, Math.sin(t * 0.5 * s.v + s.p));
+        g.strokeStyle = kind.colors[0];
+        g.lineWidth = 2;
+        g.lineCap = 'round';
+        g.globalAlpha = 0.8;
+        g.beginPath();
+        g.moveTo(s.x - s.r * 1.5, y - s.r * (0.1 + 0.5 * beat));
+        g.quadraticCurveTo(s.x - s.r * 0.6, y - s.r * (0.55 + 0.4 * beat), s.x, y);
+        g.quadraticCurveTo(
+          s.x + s.r * 0.6,
+          y - s.r * (0.55 + 0.4 * beat),
+          s.x + s.r * 1.5,
+          y - s.r * (0.1 + 0.5 * beat),
+        );
+        g.stroke();
       } else if (air === 'stars') {
         stamp(s, s.x, s.y, s.r * 2.4, 0.55 + 0.45 * Math.sin(t * s.v * 1.3 + s.p));
       } else {

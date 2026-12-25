@@ -211,3 +211,114 @@
   stroke-width: 5;
   stroke-linejoin: round;
 }
+/* the cover of a book: gilt pressed into hide, and the same press without gold */
+.scn .tooled {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  opacity: 0.62;
+  filter: drop-shadow(0 1.5px 0 var(--sc-near));
+}
+.scn .tooled.wide {
+  stroke-width: 6;
+}
+.scn .tooled.blind {
+  stroke: var(--sc-near);
+  opacity: 0.55;
+  filter: drop-shadow(0 1.5px 0 var(--sc-far));
+}
+.scn .leaf {
+  opacity: 0.6;
+}
+.scn .seam {
+  fill: none;
+  stroke: var(--sc-lit);
+  stroke-width: 4;
+  stroke-dasharray: 15 9;
+  opacity: 0.6;
+}
+/* cast brass, and what is cut into it */
+.scn .brass {
+  fill: color-mix(in oklab, var(--gold) 58%, var(--sc-near));
+  stroke: color-mix(in oklab, var(--gold) 86%, #fff);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.scn .etch {
+  fill: none;
+  stroke: var(--sc-near);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
+.scn .etch.dot {
+  fill: var(--gold);
+}
+.scn .spoke {
+  fill: none;
+  stroke: color-mix(in oklab, var(--gold) 58%, var(--sc-near));
+}
+.scn .pipe.brass-pipe {
+  stroke: color-mix(in oklab, var(--gold) 44%, var(--sc-near));
+  stroke-width: 15;
+}
+/* cloth, rope, and the light on a hull */
+.scn .hull {
+  fill: var(--sc-bloom, var(--sc-mid));
+}
+.scn .sheen {
+  fill: var(--sc-lit);
+  opacity: 0.26;
+}
+.scn .line.rope {
+  stroke: var(--sc-near);
+  stroke-width: 2.5;
+  opacity: 0.75;
+}
+.scn .strip {
+  fill: var(--sc-lit);
+  opacity: 0.24;
+}
+.scn .glitter {
+  fill: none;
+  stroke: var(--sc-disc);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.scn .cave {
+  fill: var(--sc-near);
+  opacity: 0.55;
+}
+.scn .mark {
+  fill: var(--sc-near);
+  stroke: var(--sc-near);
+  stroke-width: 2;
+}
+.scn .plank {
+  fill: color-mix(in oklab, var(--sc-far) 70%, var(--sc-near));
+}
+.scn .near.sand {
+  fill: color-mix(in oklab, var(--sc-far) 34%, var(--sc-near));
+}
+/* a field of it, shaded a little further off */
+.scn .snowfield {
+  fill: var(--sc-snow, #fff);
+}
+.scn .snowfield.deep {
+  fill: color-mix(in oklab, var(--sc-snow, #fff) 74%, var(--sc-far));
+}
+.scn .cold {
+  fill: color-mix(in oklab, var(--sc-snow, #fff) 42%, var(--sc-far));
+}
+.scn .lit.glow {
+  filter: drop-shadow(0 0 12px var(--sc-lit));
+}
+.scn .smoke {
+  fill: none;
+  stroke: var(--sc-snow, #fff);
+  stroke-width: 13;
+  stroke-linecap: round;
+  opacity: 0.45;
+}

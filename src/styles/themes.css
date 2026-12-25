@@ -11,7 +11,8 @@
    - loose                   behind words that stand on the drawn place itself, where that is too busy to read on
    - deep, shade, hi, shadow, tsh   a sunk well, a darkening, a lift, a cast shadow, a shadow behind words
    - amber                   Constitution, a warning: yellow whatever the accent is
-   - panel-art, rivets       what is drawn on a panel, in its far bottom corner; panel-fill lets the backdrop glimmer through
+   - panel-art, rivets       what is drawn on a panel, in its far bottom corner, and what is fixed on it (rivets, stitches, rope, snow: any
+                             background layers); panel-fill lets the backdrop glimmer through
    - st-action, st-bonus, st-reaction   the three stones over Combat's lanes; gem-hi, gem-lo the light and dark of a facet.
                              Things, not words: they stay themselves in every theme
    - sc-…                    the drawn place (components/scenery.tsx); sc-bloom only where something flowers there,
@@ -1207,6 +1208,222 @@
   --art-op: 0.4;
   --art-filter: grayscale(1) contrast(1.3) brightness(1.25);
   color-scheme: light;
+}
+
+/* A book somebody bound by hand: hide, waxed thread, gilt. The panels are sewn on. */
+[data-theme='tome'] {
+  --hide: url('../assets/leather.webp') 0 0 / 256px;
+  --bg: color-mix(in oklab, #3d2315 96%, var(--class));
+  --panel: color-mix(in oklab, #4a2b1a 97%, var(--class));
+  --panel2: color-mix(in oklab, #593521 97%, var(--class));
+  --panel3: color-mix(in oklab, #6b4229 96%, var(--class));
+  --border: color-mix(in oklab, #74492e 96%, var(--class));
+  --border-lt: color-mix(in oklab, #a87850 96%, var(--class));
+  --seam-c: #f0c48e;
+  --text: #fbf0de;
+  --bright: #fffaf0;
+  --soft: #ecdac0;
+  --muted: #e2ccae;
+  --faint: #d8c0a0;
+  --gold: #ebbb52;
+  --gold-lt: #fbdc94;
+  --gold-dim: #cfa257;
+  --ink: #241205;
+  --red: #ffa48f;
+  --red-lt: #ffc2b3;
+  --green: #a9dc9a;
+  --green-lt: #c8edbc;
+  --teal: #86ddca;
+  --teal-lt: #b3ede0;
+  --blue: #92caf2;
+  --blue-lt: #bfe0f8;
+  --violet: #cbb6f6;
+  --violet-lt: #ddcffb;
+  --pink: #f8a4cd;
+  --pink-lt: #fcc6e0;
+  --ember: #ffa25e;
+  --ember-lt: #ffd6a0;
+  --amber: #f3c26a;
+  --deep: #1c0e06;
+  --hi: #ffe6c6;
+  --tint: 42%;
+  --loose: color-mix(in srgb, var(--bg) 82%, transparent);
+  --title: #fbdc94;
+  --panel-r: 9px;
+  --panel-edge: inset 0 1px 0 rgb(255 214 160 / 0.28), inset 0 0 26px -8px rgb(20 8 2 / 0.75), 0 3px 10px -3px rgb(16 6 0 / 0.8);
+  --thread: #d9a968 0 7px, transparent 7px 12px;
+  --rivets:
+    repeating-linear-gradient(90deg, var(--thread)) 12px 5px / calc(100% - 24px) 1.5px no-repeat,
+    repeating-linear-gradient(90deg, var(--thread)) 12px calc(100% - 5px) / calc(100% - 24px) 1.5px no-repeat,
+    repeating-linear-gradient(var(--thread)) 5px 12px / 1.5px calc(100% - 24px) no-repeat,
+    repeating-linear-gradient(var(--thread)) calc(100% - 5px) 12px / 1.5px calc(100% - 24px) no-repeat, var(--hide);
+  --sc-far: #6e4329;
+  --sc-mid: #55311d;
+  --sc-near: #29150a;
+  --sc-lit: #e6bd80;
+  --sc-halo: rgb(255 210 140 / 0.2);
+  --sky: var(--hide), radial-gradient(ellipse 80% 74% at 50% 42%, #7d4b2d, transparent 78%), linear-gradient(#4c2b19, #3a2013);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23f3c878' stroke-opacity='0.3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M80 40L114 60V98L80 118 46 98V60zM80 58L62 90H98zM80 58V40M80 58L46 60M80 58L114 60M62 90L46 60M62 90L46 98M62 90L80 118M98 90L114 60M98 90L114 98M98 90L80 118M14 118q0-22 22-22M8 118q0-28 28-28M118 16q-22 0-22 22M118 10q-28 0-28 28'/%3E%3C/svg%3E");
+  --art-op: 0.26;
+  --art-filter: sepia(0.75) saturate(0.9);
+}
+
+/* Iron, brass and an amber sky full of traffic. */
+[data-theme='skyport'] {
+  --bg: color-mix(in oklab, #1b1a19 96%, var(--class));
+  --panel: color-mix(in oklab, #272726 96%, var(--class));
+  --panel2: color-mix(in oklab, #343230 96%, var(--class));
+  --panel3: color-mix(in oklab, #45413b 95%, var(--class));
+  --border: color-mix(in oklab, #55493a 95%, var(--class));
+  --border-lt: color-mix(in oklab, #8c7347 95%, var(--class));
+  --seam-c: #e6bd74;
+  --text: #f8eedd;
+  --bright: #fffaef;
+  --soft: #ddd0bb;
+  --muted: #cbbda5;
+  --faint: #b9a98f;
+  --gold: #e8b04a;
+  --gold-lt: #ffd687;
+  --gold-dim: #b98f4a;
+  --ink: #1d1204;
+  --red: #ff8f73;
+  --red-lt: #ffb5a1;
+  --green: #92d3a0;
+  --green-lt: #b7e5c0;
+  --teal: #7ed8c8;
+  --ember: #ff9440;
+  --deep: #0c0b0a;
+  --hi: #ffe9c6;
+  --loose: color-mix(in srgb, var(--bg) 85%, transparent);
+  --title: #ffa94f;
+  --f-display: 'Binder Capitals', Georgia, serif;
+  --panel-r: 14px 3px 14px 3px;
+  /* a brass bezel around an iron plate */
+  --panel-edge: inset 0 0 0 2px #a67c35, inset 0 1px 0 2px rgb(255 226 160 / 0.4), inset 0 0 0 4px #0d0b09, 0 6px 14px -8px #000;
+  --rivets:
+    radial-gradient(circle at calc(100% - 13px) 13px, #ffe0a0 0 1px, #a87c34 3.4px, #0d0b09 4px, transparent 4.6px),
+    radial-gradient(circle at 13px calc(100% - 13px), #ffe0a0 0 1px, #a87c34 3.4px, #0d0b09 4px, transparent 4.6px);
+  --sc-far: #8a5426;
+  --sc-mid: #4a2b16;
+  --sc-near: #17100b;
+  --sc-lit: #ffd27a;
+  --sc-bloom: #8e3b22;
+  --sc-disc: #ffe0a3;
+  --sc-halo: rgb(255 214 130 / 0.55);
+  --sky: linear-gradient(180deg, #33211a 0%, #7a4522 36%, #cf8336 66%, #e9ad5a 86%, #b9702e 100%);
+  --panel-fill: color-mix(in srgb, var(--panel) 96%, transparent);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23f0bd5c' stroke-opacity='0.3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M46 78a34 34 0 1 1 68 0a34 34 0 1 1 -68 0M52 78a28 28 0 1 1 56 0a28 28 0 1 1 -56 0M77 78a3 3 0 1 1 6 0a3 3 0 1 1 -6 0M78 75L62 58M56 90l6-3M53 78h7M56 66l6 3M66 55l3 6M80 51v7M94 55l-3 6M104 66l-6 3M107 78h-7M104 90l-6-3M70 98h20M74 112v14M86 112v14M46 78H28q-8 0-8 8v40M46 86h-14q-4 0-4 4v36M16 100h16'/%3E%3C/svg%3E");
+  --art-op: 0.22;
+  --art-filter: sepia(0.85) saturate(1.1);
+}
+
+/* Black sails with the sun behind them. */
+[data-theme='corsair'] {
+  --bg: color-mix(in oklab, #123339 96%, var(--class));
+  --panel: color-mix(in oklab, #17434a 96%, var(--class));
+  --panel2: color-mix(in oklab, #1f525a 96%, var(--class));
+  --panel3: color-mix(in oklab, #2a646c 95%, var(--class));
+  --border: color-mix(in oklab, #33707a 95%, var(--class));
+  --border-lt: color-mix(in oklab, #5c9ba2 95%, var(--class));
+  --seam-c: #f0cf98;
+  --text: #f9f1e0;
+  --bright: #fffdf4;
+  --soft: #dbe3d8;
+  --muted: #cddbd3;
+  --faint: #bdcfc8;
+  --gold: #ffc94d;
+  --gold-lt: #ffe08f;
+  --gold-dim: #d0a75a;
+  --ink: #231502;
+  --red: #ffb3a0;
+  --red-lt: #ffd0c4;
+  --green: #a1e2a3;
+  --green-lt: #c2efc2;
+  --teal: #8fe6da;
+  --teal-lt: #bbf2ea;
+  --blue: #97d0f7;
+  --blue-lt: #c2e4fb;
+  --violet: #ccbcfa;
+  --violet-lt: #ddd2fc;
+  --pink: #f9a9d0;
+  --pink-lt: #fcc8e1;
+  --ember: #ffa45c;
+  --deep: #071a1e;
+  --hi: #fff0d0;
+  --tint: 52%;
+  --loose: color-mix(in srgb, var(--bg) 85%, transparent);
+  --title: #ffc2a3;
+  --panel-r: 5px;
+  --panel-edge: inset 0 0 0 1px rgb(255 214 150 / 0.16), 0 8px 18px -10px rgb(40 8 4 / 0.9);
+  /* a rope along the top, and the seams between the planks */
+  --rivets:
+    repeating-linear-gradient(118deg, #7d5a30 0 2px, #d9ae6c 3px 6px, #b0854a 7px 9px) 0 0 / 100% 5px no-repeat,
+    linear-gradient(rgb(4 18 20 / 0.55), rgb(4 18 20 / 0.55)) 0 5px / 100% 2px no-repeat,
+    repeating-linear-gradient(transparent 0 57px, rgb(4 20 24 / 0.3) 57px 58.5px, rgb(255 236 200 / 0.05) 58.5px 60px);
+  --sc-far: #a5492f;
+  --sc-mid: #1c5a60;
+  --sc-near: #1d1214;
+  --sc-lit: #ffd884;
+  --sc-snow: #2c1a1e;
+  --sc-bloom: #fbeed3;
+  --sc-disc: #ffd98a;
+  --sc-halo: rgb(255 200 110 / 0.6);
+  --sky: linear-gradient(180deg, #4a1f3a 0%, #98343a 30%, #e0683a 54%, #f7a650 70%, #1f6068 78%);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23ffd07a' stroke-opacity='0.28' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M82 40v72M74 32a8 8 0 1 1 16 0a8 8 0 1 1 -16 0M66 52h32M44 86q4 30 38 32 34-2 38-32M44 86l-7 11M44 86l11 6M120 86l-11 6M120 86l7 11M96 34q22 6 14 24t-24 18-22 22 6 22'/%3E%3C/svg%3E");
+  --art-op: 0.22;
+  --art-filter: sepia(0.6) saturate(1.2) hue-rotate(-14deg);
+}
+
+/* Green under white, and one lit window. */
+[data-theme='evergreen'] {
+  --bg: color-mix(in oklab, #143a28 96%, var(--class));
+  --panel: color-mix(in oklab, #19482f 96%, var(--class));
+  --panel2: color-mix(in oklab, #21583b 96%, var(--class));
+  --panel3: color-mix(in oklab, #2c6a49 95%, var(--class));
+  --border: color-mix(in oklab, #357654 95%, var(--class));
+  --border-lt: color-mix(in oklab, #66a583 95%, var(--class));
+  --seam-c: #d8f2e2;
+  --text: #f3fbf4;
+  --bright: #ffffff;
+  --soft: #d8e9dc;
+  --muted: #cde2d3;
+  --faint: #bed7c6;
+  --gold: #ffd16e;
+  --gold-lt: #ffe5a6;
+  --gold-dim: #d2b267;
+  --ink: #221702;
+  --red: #ffb6aa;
+  --red-lt: #ffd3cb;
+  --green: #a5ecab;
+  --green-lt: #c6f5c9;
+  --teal: #92ead8;
+  --teal-lt: #bff4e9;
+  --blue: #9fd4fa;
+  --blue-lt: #c8e7fc;
+  --violet: #d0c1fb;
+  --violet-lt: #e1d6fd;
+  --pink: #fbb0d5;
+  --pink-lt: #fdcde4;
+  --ember: #ffad68;
+  --deep: #081c12;
+  --hi: #eafff2;
+  --tint: 52%;
+  --loose: color-mix(in srgb, var(--bg) 88%, transparent);
+  --title: #ffffff;
+  --panel-r: 14px;
+  --panel-edge: inset 0 0 0 1px rgb(222 250 232 / 0.14), 0 10px 20px -14px rgb(2 20 10 / 0.9);
+  /* it has snowed on the panels too */
+  --rivets: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='12'%3E%3Cpath d='M0 0H170V4Q160 3 150 6T126 7 108 4 88 8 66 10 48 5 28 7 12 6 0 4z' fill='%23a9cfb8'/%3E%3Cpath d='M0 0H170V2.6Q160 1.6 150 4.6T126 5.6 108 2.6 88 6.6 66 8.4 48 3.6 28 5.6 12 4.6 0 2.6z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 170px 12px repeat-x;
+  --sc-far: #4f9470;
+  --sc-mid: #226243;
+  --sc-near: #0c3320;
+  --sc-lit: #ffcf6b;
+  --sc-snow: #f1f9f4;
+  --sc-halo: rgb(255 238 196 / 0.7);
+  --sky: linear-gradient(180deg, #2b6b5a 0%, #6fb092 34%, #cfe3bd 60%, #f8e3b4 76%, #dcebe0 100%);
+  --panel-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23dcf7e4' stroke-opacity='0.3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M122 30Q92 44 66 72T28 120M108 38l-20-14M108 38l4 24M94 48L70 34M94 48l6 26M80 60L54 48M80 60l8 28M67 73L40 64M67 73l8 28M55 87L28 80M55 87l8 26M44 101L20 97M44 101l5 18M98 74q-7 3-7 13t7 15q7-5 7-15t-7-13M92 84h12M92 92h12'/%3E%3C/svg%3E");
+  --art-op: 0.24;
+  --art-filter: saturate(0.6) hue-rotate(50deg);
 }
 
 /* ---------- on artwork a light theme keeps light words ---------- */

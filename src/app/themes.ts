@@ -27,7 +27,9 @@ export type Air =
   | 'sand'
   | 'aurora'
   | 'glints'
-  | 'butterflies';
+  | 'butterflies'
+  | 'steam'
+  | 'gulls';
 
 export const THEMES: Theme[] = [
   { id: 'slate', name: 'Slate & Brass', note: 'Quiet stone, the hero’s own colour' },
@@ -43,6 +45,16 @@ export const THEMES: Theme[] = [
   { id: 'lapis', name: 'Lapis Tomb', note: 'A painted night with gold stars', air: 'sand' },
   { id: 'storm', name: 'Stormwatch', note: 'One lamp against the whole sea', air: 'rain' },
   { id: 'hoard', name: 'Dragon’s Hoard', note: 'It is asleep. Probably', air: 'glints' },
+  {
+    id: 'tome',
+    name: 'Leather Tome',
+    note: 'Brown hide, waxed thread and gilt',
+    air: 'dust',
+    airColors: ['#f0c46a', '#ffe2a6'],
+  },
+  { id: 'skyport', name: 'Skyport', note: 'Steampunk: brass, steam and airships', air: 'steam' },
+  { id: 'corsair', name: 'Black Sails', note: 'Pirates, doubloons and a red sunset', air: 'gulls' },
+  { id: 'evergreen', name: 'Snowy Pines', note: 'Green firs under fresh snow', air: 'snow' },
   {
     id: 'blossom',
     name: 'Blossom Gate',

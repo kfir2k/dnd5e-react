@@ -253,7 +253,7 @@ change to a shared page must leave the old branch as it is. Never import a style
 
 **Themes** (`themes.ts`, `styles/themes.css`): a theme is one block of custom properties on `[data-theme=…]`, which sits on `<html>` and on
 each swatch card (so a swatch is the theme itself, small). To add one: a row in `THEMES`, a block in `themes.css`, a scene in
-`SCENES` (`scenery.tsx`), its two strings in `he/ui.ts` (`themes.test.ts` checks all four), then `tools/contrast.mjs` in every view. The picker groups them by `THEME_SETS` (dark, light, and `set: 'pastel' | 'contrast'`); `airColors` recolours a theme's weather.
+`SCENES` (`scenery.tsx`), its two strings in `he/ui.ts` (`themes.test.ts` checks all four), then `tools/contrast.mjs` in every view. The picker groups them by `THEME_SETS` (dark, light, and `set: 'pastel' | 'contrast'`); `airColors` recolours a theme's weather. `--rivets` holds any background layers fixed on a panel (stitches, rope, snow); the hide of Leather Tome is `src/assets/leather.webp`, shadow only, so any colour can lie under it.
 Words that stand on the place itself, outside any panel, get `background: var(--loose)`: transparent, except where a theme's place is too busy to read on. **No page may write a colour: only tokens.** Light themes (`data-tone=light`) turn `--gold-lt`,
 `--red-lt`… *darker*, so "lighter text on a dull fill of the same hue" fails there: a chosen state is `--gold` with `--ink`, or a 20%
 tint with `--gold-lt`/`--bright`. Don't dim text with `opacity`; use `--muted`/`--faint`. Anything standing on a picture stays dark in a light theme (the

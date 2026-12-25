@@ -693,7 +693,7 @@ body:has(#page-combat.active) {
     font: 600 1.75rem/1 var(--f-display);
   }
   & .lane-s {
-    color: color-mix(in oklab, var(--ec-lt), var(--text) 60%);
+    color: color-mix(in oklab, var(--ec-lt), var(--text) 76%);
     font: 500 0.95rem/1.3 var(--f-ui);
   }
   & .spent :is(.lane-n, .lane-s) {

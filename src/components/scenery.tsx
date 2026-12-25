@@ -1260,6 +1260,336 @@ const SCENES: Record<string, (r: Rng) => Scene> = {
       </>,
     ];
   },
+  // The place is the cover itself: hide, blind tooling, gilt, and iron where it would wear.
+  tome: () => {
+    const [l, t, w, h] = [330, 60, 940, 780];
+    const box = (o: number) =>
+      `M${l + o + 30} ${t + o}H${l + w - o - 30}q0 30 30 30V${t + h - o - 30}q-30 0-30 30H${l + o + 30}q0-30-30-30V${t + o + 30}q30 0 30-30z`;
+    // a net of diamonds, pressed without gold
+    const cells = (f: (x: number, y: number) => string) =>
+      Array.from({ length: 48 }, (_, i) => f(l + 85 + (i % 8) * 110, t + 115 + Math.floor(i / 8) * 110)).join('');
+    const net = cells((x, y) => `M${x} ${y - 55}l55 55-55 55-55-55z`);
+    const buds = cells((x, y) => `M${x} ${y - 13}q3 10 13 13-10 3-13 13-3-10-13-13 10-3 13-13z`);
+    const [cx, cy] = [800, 520];
+    const petal = (g: number, a: number, b: number, q: number) => {
+      const p = (k: number, d: number) => `${n(cx + Math.sin(g + d) * k)} ${n(cy - Math.cos(g + d) * k)}`;
+      return `M${p(a, 0)}Q${p((a + b) / 2, q)} ${p(b, 0)}Q${p((a + b) / 2, -q)} ${p(a, 0)}z`;
+    };
+    const turn = (k: number, f: (g: number) => string) =>
+      Array.from({ length: k }, (_, i) => f((i * Math.PI * 2) / k)).join('');
+    const hex = (k: number) =>
+      Array.from({ length: 6 }, (_, i) => [
+        n(cx + Math.sin((i * Math.PI) / 3) * k),
+        n(cy - Math.cos((i * Math.PI) / 3) * k),
+      ]);
+    const [o, f] = [hex(98), [0, 2, 4].map(i => hex(56)[i])];
+    // the die: its nearest face, and what runs from it to the rim
+    const die =
+      `M${o.map(p => p.join(' ')).join('L')}zM${f.map(p => p.join(' ')).join('L')}z` +
+      f
+        .map((p, i) => [2 * i + 5, 2 * i, 2 * i + 1].map(k => `M${p.join(' ')}L${o[k % 6].join(' ')}`).join(''))
+        .join('');
+    const corner =
+      'M0 0H190Q176 26 146 28 156 58 128 66 112 74 98 62 104 92 78 100 88 112 74 128 66 156 28 146 26 176 0 190z';
+    const spots = [
+      [l - 26, t - 26, 1, 1],
+      [l + w + 26, t - 26, -1, 1],
+      [l - 26, t + h + 26, 1, -1],
+      [l + w + 26, t + h + 26, -1, -1],
+    ];
+    return [
+      <>
+        <path className="far" d={box(0) + box(-22)} fillRule="evenodd" />
+        <path className="tooled blind" d={net} />
+        <path className="tooled" d={box(0) + box(12)} />
+        <path className="tooled wide" d={box(-22)} />
+        <path className="gild leaf" d={buds} />
+      </>,
+      <>
+        <circle className="mid" cx={cx} cy={cy} r="236" />
+        <path className="tooled wide" d={disc(cx, cy, 236) + disc(cx, cy, 134)} />
+        <path className="tooled" d={disc(cx, cy, 224) + disc(cx, cy, 146) + die} />
+        <path className="gild leaf" d={turn(12, g => petal(g, 150, 218, 0.17))} />
+        <path className="tooled" d={turn(12, g => petal(g + Math.PI / 12, 152, 208, 0.13))} />
+      </>,
+      <>
+        {[180, 1420].map(x => (
+          <g key={x}>
+            <path className="near" d={`M${x - 46}-20h92V920h-92z`} />
+            <path className="seam" d={`M${x - 36}-20V920M${x + 36}-20V920`} />
+            <path
+              className="brass"
+              fillRule="evenodd"
+              d={`M${x - 62} 560h124v112h-124zM${x - 42} 580v72h84v-72zM${x - 7} 566h14v66h-14z`}
+            />
+          </g>
+        ))}
+        {spots.map(([x, y, a, b]) => (
+          <g key={`${x} ${y}`} transform={`translate(${x} ${y}) scale(${a} ${b})`}>
+            <path className="brass" d={corner} />
+            <path className="etch" d="M14 14H150Q128 40 108 40 118 70 88 74 70 88 74 88 70 118 40 108 40 128 14 150z" />
+            <path className="etch dot" d={disc(26, 26, 6) + disc(128, 24, 5) + disc(24, 128, 5) + disc(72, 72, 5)} />
+          </g>
+        ))}
+      </>,
+    ];
+  },
+  // Steam up, moorings off, and the whole city smells of hot brass.
+  skyport: r => {
+    const stacks = (y: number, count: number, lo: number, hi: number) =>
+      Array.from({ length: count }, (_, i) => {
+        const [x, w, h] = [(i + 0.5 + (r() - 0.5) * 0.6) * (W / count), 40 + r() * 50, lo + r() * (hi - lo)];
+        const t = n(y - h);
+        if (i % 3 === 0)
+          return `M${n(x - w * 0.3)} ${y}L${n(x - w * 0.19)} ${t}h${n(w * 0.38)}L${n(x + w * 0.3)} ${y}zM${n(x - w * 0.27)} ${n(t - 12)}h${n(w * 0.54)}v14h${n(-w * 0.54)}z`;
+        if (i % 3 === 1)
+          return `M${n(x - w / 2)} ${y}V${t}a${n(w / 2)} ${n(w / 2)} 0 0 1 ${n(w)} 0V${y}zM${n(x - 2)} ${n(t - w * 0.95)}h4v${n(w * 0.5)}h-4z`;
+        return `M${n(x - w * 0.7)} ${y}V${t}l${n(w * 0.7)} ${n(-w * 0.5)}l${n(w * 0.7)} ${n(w * 0.5)}V${y}z`;
+      }).join('') + `M-20 ${y - 4}H1620V920H-20z`;
+    // drawn around the middle of its own envelope
+    const ship = {
+      gas: 'M-300 6C-262-70-120-104 24-104 176-104 292-62 322 0 292 62 176 104 24 104-120 104-262 70-300 6z',
+      ribs: 'M-190-72Q-150 0-190 74M-90-96Q-54 0-90 98M24-104Q48 0 24 104M136-97Q148 0 136 97M234-70Q238 0 234 72M-292-6Q20-44 316-6M-292 16Q20 50 316 14',
+      fins: 'M-210-60L-344-134-322-30-268-10zM-210 66L-344 138-322 36-268 16zM-268-9L-352-16V24L-268 18z',
+      car: 'M-96 150H118L148 168 122 206Q110 218 88 218H-66Q-90 216-100 198zM-126 162l26 8v22l-26 8zM-62 218h22v12h-22zM54 218h22v12H54z',
+      ropes: 'M-150 86L-84 150M-60 100L-40 150M70 102L60 150M170 88L112 150M-134 146v70',
+      lamps:
+        'M-70 170h22v20h-22zM-36 170h22v20h-22zM-2 170h22v20H-2zM32 170h22v20H32zM66 170h22v20H66zM104 174l20 0-10 16h-10z',
+    };
+    const wheel = (x: number, y: number, k: number, teeth: number) =>
+      `M${Array.from({ length: teeth * 4 }, (_, i) => {
+        const g = ((i + 0.5) / (teeth * 4)) * Math.PI * 2;
+        const q = i % 4 < 2 ? k : k * 0.86;
+        return `${n(x + Math.cos(g) * q)} ${n(y + Math.sin(g) * q)}`;
+      }).join('L')}z${disc(x, y, k * 0.62)}${disc(x, y, k * 0.2)}`;
+    const spokes = (x: number, y: number, k: number) =>
+      Array.from({ length: 6 }, (_, i) => {
+        const g = (i * Math.PI) / 3 + 0.2;
+        return `M${n(x + Math.cos(g) * k * 0.18)} ${n(y + Math.sin(g) * k * 0.18)}L${n(x + Math.cos(g) * k * 0.66)} ${n(y + Math.sin(g) * k * 0.66)}`;
+      }).join('');
+    const wheels = [
+      [70, 850, 190, 26],
+      [330, 890, 100, 14],
+      [1540, 860, 170, 24],
+      [1306, 896, 92, 13],
+    ];
+    return [
+      <>
+        <circle className="halo" cx="1180" cy="560" r="330" />
+        <circle className="planet" cx="1180" cy="590" r="120" />
+        <g className="far" transform="translate(420 470) scale(0.46)">
+          <path d={ship.gas + ship.car} />
+          <path d={ship.fins} />
+          <path className="line" d={ship.ropes} />
+        </g>
+        <g className="far" transform="translate(1390 380) scale(-0.26 0.26)">
+          <path d={ship.gas + ship.car} />
+          <path d={ship.fins} />
+        </g>
+        <path className="far" d={stacks(770, 23, 50, 210)} />
+      </>,
+      <>
+        <path className="mid" d={stacks(850, 13, 40, 170)} />
+        <path className="lit dim" d={windows(r, 260, 850, 300, 90, 8) + windows(r, 1300, 850, 400, 90, 9)} />
+        <g transform="translate(860 566) scale(0.98)">
+          <path className="line rope" d={ship.ropes} />
+          <path className="hull" d={ship.fins} />
+          <path className="hull" d={ship.gas} />
+          <path
+            className="sheen"
+            d="M-262-22C-206-74-84-96 24-96 158-96 262-62 304-14 200-54 60-66-60-58-150-52-216-40-262-22z"
+          />
+          <path className="line rope" d={ship.ribs} />
+          <path className="near" d={ship.car} />
+          <path className="lit" d={ship.lamps} />
+        </g>
+      </>,
+      <>
+        <path className="near" d="M-20 868H1620V920H-20z" />
+        {wheels.map(([x, y, k, teeth]) => (
+          <g key={x}>
+            <path className="brass" fillRule="evenodd" d={wheel(x, y, k, teeth)} />
+            <path className="spoke" strokeWidth={k * 0.1} d={spokes(x, y, k)} />
+          </g>
+        ))}
+        <path className="pipe brass-pipe" d="M470 920v-26q0-20 20-20H1120q20 0 20 20v26" />
+        <path className="brass" d="M600 858h14v32h-14zM800 858h14v32h-14zM1000 858h14v32h-14z" />
+      </>,
+    ];
+  },
+  // The flag goes up at the last possible moment.
+  corsair: r => {
+    const sail = (x: number, y: number, a: number, b: number, h: number) =>
+      `M${x - a} ${y}Q${x} ${y + 9} ${x + a} ${y}Q${n(x + b + 26)} ${n(y + h * 0.55)} ${x + b} ${y + h}Q${x} ${n(y + h - 26)} ${x - b} ${y + h}Q${n(x - b + 22)} ${n(y + h * 0.5)} ${x - a} ${y}z`;
+    const sails =
+      sail(-128, -348, 34, 46, 84) +
+      sail(-128, -256, 48, 58, 98) +
+      sail(0, -458, 40, 56, 86) +
+      sail(0, -364, 60, 92, 232) +
+      sail(126, -398, 36, 48, 84) +
+      sail(126, -306, 50, 66, 116) +
+      'M166-158Q230-190 306-186L144-352Q176-250 166-158z';
+    const hull =
+      'M-238-158L-166-152-154-106-44-98 88-98 102-120 192-126 262-150Q240-60 160 6L-178 6Q-222-60-238-158zM196-134L338-196 340-190 214-120z' +
+      'M-132-372h8v276h-8zM-5-486h10v390h-10zM122-420h8v310h-8z';
+    const rig =
+      'M-128-372L-226-156M-128-372L-52-100M0-486L-120-112M0-486L102-122M126-420L30-100M126-420L336-192M0-486L126-420';
+    const skull = 'M-34 4C-40-34-22-52 0-52S40-34 34 4L22 12V28H-22V12z';
+    const bones = 'M-56-46l100 78 8-4-100-78zM56-46L-44 32l-8-4 100-78z';
+    const socket = 'M-20-14a9 10 0 1 0 14 2zM20-14a9 10 0 1 1-14 2zM0 2l-5 9h10zM-11 18v10M0 18v10M11 18v10';
+    const water = (y: number, step: number, s: number) => {
+      let d = `M-40 920V${y}`;
+      for (let x = -40; x < W + step; x += step)
+        d += `q${n(step * 0.3)} ${n(-14 * s)} ${n(step * 0.5)} 0t${n(step * 0.5)} 0`;
+      return `${d}V920z`;
+    };
+    const palm = (x: number, y: number, h: number, lean: number) =>
+      `M${x - h * 0.05} ${y}Q${n(x + lean * 0.1)} ${n(y - h * 0.5)} ${x + lean} ${n(y - h)}h${n(h * 0.045)}Q${n(x + lean * 0.3)} ${n(y - h * 0.5)} ${n(x + h * 0.06)} ${y}z` +
+      [-3, -2.45, -1.8, -1.1, -0.5, 0.05]
+        .map(g => {
+          const [dx, dy] = [Math.cos(g) * h * 0.56, Math.sin(g) * h * 0.3];
+          return `M${n(x + lean)} ${n(y - h)}q${n(dx * 0.5)} ${n(dy - h * 0.14)} ${n(dx)} ${n(dy + h * 0.12)}q${n(-dx * 0.42)} ${n(-h * 0.1 - dy * 0.3)} ${n(-dx)} ${n(-dy - h * 0.12)}z`;
+        })
+        .join('');
+    const [sx, sy] = [980, 800];
+    const beach = 'M-20 920V806Q160 782 330 824T640 884 760 920z';
+    return [
+      <>
+        <circle className="halo" cx="700" cy="640" r="360" />
+        <circle className="planet" cx="700" cy="640" r="150" />
+        <path
+          className="strip"
+          d="M200 430q160-22 330 0 120 12 260-4-150 26-300 20T200 430zM900 500q180-20 380 2-190 20-380-2zM40 560q170-18 300 0-150 16-300 0zM1010 330q200-24 460 0-240 22-460 0z"
+        />
+        {/* an island that is, from the right side, a face */}
+        <path
+          className="far"
+          d="M1180 690L1204 640Q1190 560 1240 508 1300 462 1376 480 1440 500 1450 570 1462 616 1442 640L1452 690zM1130 690q90-26 200-22t310 22z"
+        />
+        <path
+          className="cave"
+          d="M1250 590q22-34 52-8 6 34-24 44-28-4-28-36zM1350 580q30-26 52 6 0 34-28 40-28-8-24-46zM1322 640l16-26 14 26zM1270 690v-24h110v24z"
+        />
+      </>,
+      <>
+        <path className="mid" d={water(690, 120, 0.5)} />
+        <path
+          className="glitter"
+          d={Array.from({ length: 16 }, (_, i) => {
+            const k = 26 + r() * 80;
+            return `M${n(700 - k + (r() - 0.5) * 60)} ${704 + i * 9}h${n(k * 2)}`;
+          }).join('')}
+        />
+        <g transform={`translate(${sx} ${sy}) rotate(-2)`}>
+          <path className="line rope" d={rig} />
+          <path className="near" d={hull} />
+          <path className="snow" d={sails} />
+          <path className="near" d="M0-484q34-20 62-6t58-8l-8 42q-30 16-58 4t-54 8z" />
+          <path className="bloom" transform="translate(0 -236) scale(1.25)" d={bones} fillRule="nonzero" />
+          <path className="bloom" transform="translate(0 -236) scale(1.25)" d={skull} />
+          <path className="mark" transform="translate(0 -236) scale(1.25)" d={socket} />
+          <path className="bloom" transform="translate(58 -470) scale(0.24)" d={bones} />
+          <path className="bloom" transform="translate(58 -470) scale(0.24)" d={skull} />
+          <path
+            className="lit"
+            d="M-222-138h12v16h-12zM-202-137h12v16h-12zM-182-136h12v16h-12zM-120-70h10v10h-10zM-70-68h10v10h-10zM-20-68h10v10h-10zM30-68h10v10H30zM80-70h10v10H80zM130-78h10v10h-10z"
+          />
+        </g>
+        <path className="mid" d={water(806, 170, 0.8)} />
+        <path className="glitter" d="M860 822h150M1040 828h120M700 836h90M1200 846h170M760 858h70" />
+      </>,
+      <>
+        <path className="near" d={water(866, 230, 1)} />
+        <path className="near sand" d={beach} />
+        <path className="near" d={palm(120, 830, 400, 90) + palm(40, 830, 300, -40)} />
+        <g transform="translate(430 842) rotate(5)">
+          <ellipse className="halo" cx="0" cy="-40" rx="90" ry="50" />
+          <path className="plank" d="M-62-46H62V8H-62zM-66-58Q-66-112-20-116H50Q74-112 70-76L62-64z" />
+          <path className="gild" d="M-56-48q8-16 20-10 6-14 20-6 8-14 22-4 10-12 22 0 12-8 26 20z" />
+          <path className="gild leaf" d="M-62-46h124v7H-62zM-40-46h8V8h-8zM32-46h8V8h-8zM-10-48H10v24H-10z" />
+        </g>
+        <path
+          className="gild"
+          d={[492, 510, 520, 546, 366, 352]
+            .map((x, i) => `M${x - 8} ${852 + (i % 3) * 7}a8 3.4 0 1 0 16 0 8 3.4 0 1 0-16 0z`)
+            .join('')}
+        />
+        <path className="near" d="M280 836l30-92 7 2-28 93zM296 762l40 13-3 8-40-13z" />
+      </>,
+    ];
+  },
+  // It snowed all night, and nobody has been out yet but the deer.
+  evergreen: r => {
+    const fir = (x: number, y: number, h: number) => {
+      let [g, s] = [`M${n(x - h * 0.022)} ${n(y - h * 0.12)}h${n(h * 0.044)}V${n(y + 6)}h${n(-h * 0.044)}z`, ''];
+      for (let i = 4; i >= 0; i--) {
+        const t = y - h + i * h * 0.158;
+        const k = h * (0.095 + 0.043 * i);
+        const b = t + h * 0.25;
+        const v = b - t;
+        g += `M${n(x)} ${n(t)}Q${n(x + k * 0.3)} ${n(t + v * 0.66)} ${n(x + k)} ${n(b)}Q${n(x + k * 0.6)} ${n(b - v * 0.02)} ${n(x + k * 0.36)} ${n(b + v * 0.1)}Q${n(x + k * 0.1)} ${n(b - v * 0.02)} ${n(x - k * 0.2)} ${n(b + v * 0.12)}Q${n(x - k * 0.5)} ${n(b - v * 0.04)} ${n(x - k)} ${n(b)}Q${n(x - k * 0.3)} ${n(t + v * 0.66)} ${n(x)} ${n(t)}z`;
+        // the snow lies on what shows of this branch, thick on the weather side
+        const e = i ? 0.62 : 0.02;
+        const p = i ? k * 0.36 : 0;
+        s +=
+          `M${n(x - p)} ${n(t + v * e)}Q${n(x - k * 0.46)} ${n(t + v * 0.8)} ${n(x - k)} ${n(b)}Q${n(x - k * 0.74)} ${n(b - v * 0.02)} ${n(x - k * 0.62)} ${n(b - v * 0.13)}Q${n(x - k * 0.44)} ${n(b - v * 0.02)} ${n(x - k * 0.3)} ${n(b - v * 0.17)}Q${n(x - k * 0.1)} ${n(b - v * 0.06)} ${n(x + k * 0.04)} ${n(b - v * 0.26)}Q${n(x + p * 0.2)} ${n(t + v * (e + 0.1))} ${n(x - p)} ${n(t + v * e)}z` +
+          `M${n(x + k)} ${n(b)}Q${n(x + k * 0.6)} ${n(t + v * 0.84)} ${n(x + k * 0.42)} ${n(t + v * 0.72)}Q${n(x + k * 0.46)} ${n(b - v * 0.1)} ${n(x + k)} ${n(b)}z`;
+      }
+      return { g, s };
+    };
+    const wood = (p: number[], count: number, lo: number, hi: number, from = -20, to = W + 20) => {
+      const all = Array.from({ length: count }, (_, i) => {
+        const x = from + ((i + 0.5 + (r() - 0.5) * 0.8) / count) * (to - from);
+        return fir(x, at(p, x) + 10, lo + r() * (hi - lo));
+      });
+      return { g: all.map(f => f.g).join(''), s: all.map(f => f.s).join('') };
+    };
+    const [a, b, c] = [heights(r, 640, 130, 0.5), heights(r, 764, 70, 0.45), heights(r, 850, 40, 0.42)];
+    const [w1, w2, w3] = [wood(a, 34, 80, 150), wood(b, 15, 150, 250), wood(b, 7, 200, 300, 1150, 1640)];
+    const front = [
+      [40, 520],
+      [200, 380],
+      [330, 270],
+      [1290, 300],
+      [1420, 420],
+      [1560, 540],
+    ].map(([x, h]) => fir(x, at(c, x) + 16, h));
+    const [hx, hy] = [820, 800];
+    return [
+      <>
+        <circle className="halo" cx="900" cy="560" r="330" />
+        <path className="cold" d={ground(a)} />
+        <path className="far" d={w1.g} />
+        <path className="far snow" d={w1.s} />
+      </>,
+      <>
+        <path className="mid" d={w2.g + w3.g} />
+        <path className="mid snow" d={w2.s + w3.s} />
+        <path className="snowfield deep" d={ground(b.map(v => v + 26))} />
+        {/* somebody lives here, and the fire is lit */}
+        <path className="near" d={`M${hx - 74} ${hy}v-66l74-58 74 58v66zM${hx + 34} ${hy - 104}h22v-50h-22z`} />
+        <path
+          className="snowfield"
+          d={`M${hx - 98} ${hy - 54}Q${hx - 50} ${hy - 100} ${hx} ${hy - 142}Q${hx + 50} ${hy - 100} ${hx + 98} ${hy - 54}q-12 8-22-4L${hx} ${hy - 116} ${hx - 76} ${hy - 58}q-10 12-22 4zM${hx + 30} ${hy - 154}h30v-9q-15-8-30 0z`}
+        />
+        <path
+          className="lit glow"
+          d={`M${hx - 50} ${hy - 48}h28v28h-28zM${hx + 20} ${hy - 48}h28v28H${hx + 20}zM${hx - 12} ${hy}v-40h22v40z`}
+        />
+        <path className="smoke" d={`M${hx + 45} ${hy - 168}q-16-30 4-56t-2-60q-14-24 10-52`} />
+      </>,
+      <>
+        <path className="near" d={front.map(f => f.g).join('')} />
+        <path className="near snow" d={front.map(f => f.s).join('')} />
+        <path className="snowfield" d={ground(c)} />
+        <path
+          className="near"
+          transform={`translate(1010 ${n(at(c, 1040) - 78)})`}
+          d="M8 26Q30 18 62 24L74 4 72-10 88-18 104-12 116-4 112 2 98 4 88 32Q88 46 82 50L84 88H78L74 56 64 52Q44 54 26 50L22 66 26 88H20L14 66 12 88H6L6 60Q-2 40 8 26zM80-16Q66-34 70-56L73-56Q72-42 78-32 76-44 84-54L86-52Q81-40 84-18zM90-16Q96-36 90-56L93-57Q98-46 97-34 102-42 112-46L113-43Q100-36 94-16z"
+        />
+      </>,
+    ];
+  },
 };
 const DEPTH = ['far', 'mid', 'near'] as const;
 
