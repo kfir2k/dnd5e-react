@@ -1747,7 +1747,7 @@
   & .spell-card.editable .sc-head {
     padding-inline-end: 20px;
   }
-  & :is(.sc-head, .sc-meta, .sc-effect, .sc-warn) {
+  & :is(.sc-head, .sc-meta, .sc-badges, .sc-effect, .sc-warn) {
     margin: 0;
   }
   & .sc-name {
@@ -1757,7 +1757,7 @@
     gap: 2px 10px;
     font-size: 0.875rem;
   }
-  & .sc-meta .sp-pill {
+  & :is(.sc-meta, .kb-row) .sp-pill {
     padding: 0;
     border: 0;
     background: none;

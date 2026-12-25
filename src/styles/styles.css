@@ -3130,6 +3130,22 @@ select.sc-input{-webkit-appearance:none;appearance:none;cursor:pointer}
 .pill-bonus{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 45%,transparent)}
 .pill-react{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
 .pill-cast{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 45%,transparent)}
+/* What a card is, at a glance (components/badges.tsx): a shape and a word; then what is left and what it costs. */
+.sp-pill.kb{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.kb::before{content:'';flex:none;width:9px;height:9px;background:currentColor;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.kb.pill-bonus::before{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.kb.pill-react::before{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.kb.pill-free::before{clip-path:none;width:8px;height:8px;border-radius:50%;background:none;box-shadow:inset 0 0 0 2px currentColor}
+.kb.pill-passive::before{clip-path:none;height:3px;border-radius:2px}
+.pill-free{color:var(--soft);border-color:var(--border-lt)}
+.pill-passive{color:var(--muted);border-color:var(--border-lt)}
+.kb-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;margin:2px 0 7px}
+.kb-row .sp-pill{padding:0;border:0;background:none;font-size:.875rem;letter-spacing:0;text-transform:none}
+.kb-fact{color:var(--soft);font-size:.875rem}
+.kb-fact:not(:first-child)::before{content:'·';margin-inline-end:10px;color:var(--muted)}
+.locked-desc.cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.kb-more{align-self:flex-start;min-height:32px;margin:0 0 4px;padding:0 2px;border:0;background:none;color:var(--gold-lt);font:inherit;font-size:.875rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sc-badges{display:flex;flex-wrap:wrap;gap:5px 6px;margin:0 0 5px}
 .pill-conc{color:var(--violet-lt);border-color:color-mix(in srgb,var(--violet-lt) 45%,transparent)}
 .pill-item{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent)}
 .pill-ritual{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent)}

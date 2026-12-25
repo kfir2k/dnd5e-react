@@ -419,6 +419,10 @@ feature. `spellUses` = once its spell is on the sheet, the spell counts the uses
 list with All spells one tap away; a spell from elsewhere is marked, never refused. Domain, oath and circle spells are `SUBCLASS_SPELLS` read by `rules/subclassSpells.ts`:
 they are added with `Spell.always` (always prepared, not counted) and offered once to older sheets. `spellDmgAt(sp, slot)` is the damage at a slot, `''` when the text isn't sure.
 
+**At a glance** (`rules/describe.ts`, drawn by `components/badges.tsx` in both designs): what a card takes (Action, Bonus Action, Reaction, No action, Passive: a
+shape and a word, never colour alone), what is left, when it comes back, what it costs. A store others draw on (Ki) names no action; a card the player wrote says
+nothing until they set it. Long rules are cut at three lines with "Full rule".
+
 **Speed**: `S.speed` is the race's speed or what the player typed; show `speedNow()`/`speedText()` (`rules/hud.ts`), never the field. An effect can ask for armor:
 `needs: 'armor' | 'light' | 'no-armor' | 'no-armor-shield' | 'no-heavy'` (`light` = light or none). A cantrip's shown damage is `spellDmgNow()`.
 

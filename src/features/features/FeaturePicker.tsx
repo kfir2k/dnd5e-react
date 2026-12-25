@@ -1,5 +1,6 @@
 import { observer } from 'mobx-react-lite';
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { KindBadges } from '../../components/badges';
 import { CloseX, Modal } from '../../components/common';
 import { dialogOpen, uiConfirm } from '../../components/dialogs';
 import { Field } from '../../components/fields';
@@ -7,6 +8,7 @@ import { BACKGROUND_LIB } from '../../data/backgrounds';
 import { CLASSES } from '../../data/classes-races';
 import { FEATURE_LIB, RACE_LIB } from '../../data/libraries';
 import { charClasses } from '../../rules/classes';
+import { kindsOf, rowLimits } from '../../rules/describe';
 import { fxDescribe } from '../../rules/effects';
 import {
   backgroundEntryIsMine,
@@ -119,10 +121,8 @@ export function addFromLibrary(p: { e: LibEntry; kind: Kind }) {
 function badges(e: LibEntry): string[] {
   const out: string[] = [];
   if (e.optional) out.push('Optional');
-  if (e.combat) out.push('⚔ Combat');
   if (e.toggle) out.push('◉ Switch');
-  if (e.usesLv || e.usesMax || e.usesScale) out.push(`Uses per ${e.usesPer === 'long' ? 'long' : 'short'} rest`);
-  if (e.costFrom) out.push(`Costs ${e.costFrom}`);
+  out.push(...rowLimits(e));
   if (e.choices?.length) out.push('Asks you to choose');
   if (e.pool && e.pickCap) out.push(`Choose ${e.poolLabel || 'options'}`);
   return out;
@@ -343,8 +343,9 @@ const FeaturePreview = ({ e }: { e: LibEntry }) => {
   const tags = badges(e);
   return (
     <div className="fp-preview">
-      {tags.length ? (
+      {tags.length || kindsOf(e).length ? (
         <div className="fp-badges">
+          <KindBadges f={e} />
           {tags.map(b => (
             <span key={b} className="fp-badge">
               {b}

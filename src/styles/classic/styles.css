@@ -3258,6 +3258,22 @@ select.sc-input{-webkit-appearance:none;appearance:none;cursor:pointer}
 .pill-bonus{color:#e8c25b;border-color:rgba(232,194,91,.45)}
 .pill-react{color:#e0876f;border-color:rgba(224,135,111,.45)}
 .pill-cast{color:#7db8e8;border-color:rgba(125,184,232,.45)}
+/* What a card is, at a glance (components/badges.tsx): a shape and a word; then what is left and what it costs. */
+.sp-pill.kb{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.kb::before{content:'';flex:none;width:9px;height:9px;background:currentColor;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.kb.pill-bonus::before{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.kb.pill-react::before{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.kb.pill-free::before{clip-path:none;width:8px;height:8px;border-radius:50%;background:none;box-shadow:inset 0 0 0 2px currentColor}
+.kb.pill-passive::before{clip-path:none;height:3px;border-radius:2px}
+.pill-free{color:#cfc3a6;border-color:var(--border-lt)}
+.pill-passive{color:#a99c80;border-color:var(--border-lt)}
+.kb-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;margin:2px 0 7px}
+.kb-row .sp-pill{font-size:.76rem;letter-spacing:0;text-transform:none}
+.kb-fact{color:#c9bc9c;font-size:.76rem}
+.kb-fact:not(:first-child)::before{content:'·';margin-inline-end:10px;color:#a99c80}
+.locked-desc.cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.kb-more{align-self:flex-start;min-height:32px;margin:0 0 4px;padding:0 2px;border:0;background:none;color:var(--gold-lt);font:inherit;font-size:.76rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sc-badges{display:flex;flex-wrap:wrap;gap:5px 6px;margin:0 0 5px}
 .pill-conc{color:#b9a3ec;border-color:rgba(185,163,236,.45)}
 .pill-item{color:#6fd0c4;border-color:rgba(111,208,196,.45)}
 .pill-ritual{color:#6fd0c4;border-color:rgba(111,208,196,.45)}

@@ -2,6 +2,7 @@ import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import { Children, useLayoutEffect, useRef, useState } from 'react';
 import { CLASSIC, pick } from '../../app/look';
+import { KindBadge } from '../../components/badges';
 import { CloseX, EditSwitch, gi, Modal } from '../../components/common';
 import { Area, Field, Pick } from '../../components/fields';
 import { dmgIconView, resolveIconView } from '../../components/glyphs';
@@ -27,6 +28,7 @@ import {
 } from '../../rules/casting';
 import { classCastAbility, classDef, classLevel, className, extraEntry, subclassOf } from '../../rules/classes';
 import { spellDCAtk } from '../../rules/cockpit';
+import type { Kind } from '../../rules/describe';
 import { amod } from '../../rules/effects';
 import {
   ordinalLevel,
@@ -96,8 +98,10 @@ function spellBadgesView(sp: Spell, L: number, withHigh = false) {
   else if (multiCaster() && id) out.push(<span className="sp-own">{className(id)}</span>);
   if (sp.free) out.push(<span className="sp-own sp-free">{freeLabel(sp.free)}</span>);
   if (sp.always) out.push(<span className="sp-own sp-always">{alwaysWord(sp)}</span>);
-  if (withHigh) {
-    out.push(spellHighView(sp, L));
+  // The read window has its own Ritual pill, beside Concentration.
+  if (sp.ritual && !withHigh) out.push(<span className="sp-own sp-ritual">Ritual</span>);
+  if (withHigh) out.push(spellHighView(sp, L));
+  if ((sp.name || '').trim()) {
     const off = id && !sp.always && !sp.free ? offListNote(sp.name || '', id, subclassOf(id)) : '';
     if (off) out.push(<span className="sp-own">{off}</span>);
   }
@@ -119,9 +123,9 @@ function spellHighView(sp: Spell, L: number) {
 // entry can carry pills too.
 export function spellTagsView(sp: Spell) {
   const out: ReactNode[] = [];
-  if (sp.castTag === 'action') out.push(<span className="sp-pill pill-action">Action</span>);
-  else if (sp.castTag === 'bonus') out.push(<span className="sp-pill pill-bonus">Bonus Action</span>);
-  else if (sp.castTag === 'reaction') out.push(<span className="sp-pill pill-react">Reaction</span>);
+  if (sp.castTag === 'action') out.push(<KindBadge kind="action" />);
+  else if (sp.castTag === 'bonus') out.push(<KindBadge kind="bonus" />);
+  else if (sp.castTag === 'reaction') out.push(<KindBadge kind="reaction" />);
   if (sp.conc) out.push(<span className="sp-pill pill-conc">Concentration</span>);
   if (sp.ritual) out.push(<span className="sp-pill pill-ritual">Ritual</span>);
   return out.length ? <>{Children.toArray(out)}</> : null;
@@ -139,13 +143,9 @@ function spellCardView(sp: Spell, L: number, i: number) {
   // Spelled out, not abbreviated to a bare letter — a player scanning mid-combat shouldn't have
   // to decode a badge (or hover a tooltip that doesn't exist on a tablet) to know Action from
   // Reaction. Same .sp-pill/.pill-* the modal already uses, so the color coding matches too.
-  const actWord = ({ action: 'Action', bonus: 'Bonus Action', reaction: 'Reaction' } as Record<string, string>)[
-    sp.castTag
-  ];
-  const actPill = actWord ? (
-    <span className={`sp-pill pill-${sp.castTag === 'reaction' ? 'react' : sp.castTag}`}>{actWord}</span>
-  ) : null;
+  const actPill = ['action', 'bonus', 'reaction'].includes(sp.castTag) ? <KindBadge kind={sp.castTag as Kind} /> : null;
   const meta = [rg, du].filter(Boolean).join(' · ');
+  const badges = spellBadgesView(sp, L);
   const effect = sp.dmg ? (
     <div className={`sc-effect${sp.dmgType === 'heal' ? ' heal' : ''}`}>
       {dmgIconView(sp)}
@@ -166,8 +166,8 @@ function spellCardView(sp: Spell, L: number, i: number) {
       <div className="sc-head">
         {dot}
         <span className="sc-name">{sp.name || 'Unnamed spell'}</span>
-        {spellBadgesView(sp, L)}
       </div>
+      {badges ? <div className="sc-badges">{badges}</div> : null}
       {spellTooHigh(sp, L) ? <div className="sc-warn">{spellHighView(sp, L)}</div> : null}
       {actPill || meta ? (
         <div className="sc-meta">

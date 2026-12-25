@@ -1798,6 +1798,7 @@ I18N_HE_RX.push(
   [/^Add "(.+)"$/,(m,tr)=>`להוסיף את "${tr(m[1])}"`],
   [/^"(.+)" is already on your sheet\. Add another copy\?$/,(m,tr)=>`"${tr(m[1])}" כבר בגיליון שלך. להוסיף עותק נוסף?`],
   [/^🔒 Unlocks at level (\d+)$/,m=>`🔒 נפתח ברמה ${m[1]}`],
+  [/^Costs (\d+(?:–\d+)?) (.+)$/,(m,tr,has)=>has(m[2])?`עולה ${m[1]} ${tr(m[2])}`:null],
   [/^Costs (.+)$/,(m,tr,has)=>has(m[1])?`עולה ${tr(m[1])}`:null],
   [/^Choose (.+)$/,(m,tr,has)=>has(m[1])?`בחירת ${tr(m[1])}`:null],
   [/^(\d+) more — keep typing to narrow the list\.$/,m=>`עוד ${m[1]} — אפשר להמשיך להקליד כדי לצמצם את הרשימה.`],
@@ -2760,3 +2761,10 @@ Object.assign(I18N_HE,{
   "✓ Added":"✓ נוסף",
 });
 I18N_HE_RX.push([/^(\d)(?:st|nd|rd|th)-level spells are now open to you$/,m=>`כישופים ברמה ${m[1]} פתוחים מעכשיו`]);
+Object.assign(I18N_HE,{
+  // What a card is, at a glance (components/badges.tsx)
+  "Passive":"פסיבי",
+  "No action":"ללא פעולה",
+  "Full rule":"הכלל המלא",
+  "Show less":"הצג פחות",
+});

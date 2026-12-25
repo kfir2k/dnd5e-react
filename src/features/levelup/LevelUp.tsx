@@ -1,6 +1,7 @@
 import { observer } from 'mobx-react-lite';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { KindBadges } from '../../components/badges';
 import { gi, replay, useEscape } from '../../components/common';
 import { dialogOpen, uiConfirm } from '../../components/dialogs';
 import { FeatChoices } from '../../components/FeatChoices';
@@ -32,6 +33,7 @@ import {
   multiclassUnmet,
   prereqText,
 } from '../../rules/classes';
+import { rowLimits } from '../../rules/describe';
 import { overMaxNote, raceInfo, score } from '../../rules/effects';
 import { raceEntryIsMine } from '../../rules/features';
 import {
@@ -236,7 +238,16 @@ export function levelUpFeatCardView(p: any, newLevel: number) {
         <div className="lvlup-feat-body">
           <b>{ent.n}</b>
           {isCD ? <span className="lvlup-cd-tag">⚡ New Channel Divinity option</span> : null}
-          {ent.optional ? <span className="lvlup-cd-tag">Optional</span> : null} <small>{ent.d || ''}</small>
+          {ent.optional ? <span className="lvlup-cd-tag">Optional</span> : null}
+          <span className="kb-row">
+            <KindBadges f={ent} />
+            {rowLimits(ent).map(t => (
+              <span key={t} className="kb-fact">
+                {t}
+              </span>
+            ))}
+          </span>
+          <small>{ent.d || ''}</small>
         </div>
         <button
           type="button"

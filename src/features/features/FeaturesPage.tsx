@@ -3,6 +3,7 @@ import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import { Fragment, useRef, useState } from 'react';
 import { CLASSIC } from '../../app/look';
+import { FeatureFacts, RuleText } from '../../components/badges';
 import { EditSwitch, useClickAway } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
 import { FeatChoices } from '../../components/FeatChoices';
@@ -641,7 +642,8 @@ export function featureCardLockedView(f: Feature, i: number) {
             {f.combat ? <span className="cf-tag">⚔</span> : null}
           </div>
         </div>
-        {f.desc ? <div className="locked-desc">{f.desc}</div> : null}
+        <FeatureFacts f={f} />
+        {f.desc ? <RuleText text={f.desc} /> : null}
         <FeatChoices f={f} />
         {featSwitchView(f, i)}
         {chips.length ? <div className="fx-chip-row">{chips}</div> : null}

@@ -1,7 +1,7 @@
 import { observable, toJS, when } from 'mobx';
 import { atkSummary } from '../../../rules/attacks';
 import { ckPlan, ckRef, cockpitCards } from '../../../rules/cockpit';
-import { usesUnlimited } from '../../../rules/effects';
+import { isPassiveCard } from '../../../rules/describe';
 import { costSource, usesLeft } from '../../../rules/features';
 import { PACT_SLOT } from '../../../rules/slots';
 import { ordinalLevel } from '../../../rules/spells';
@@ -45,16 +45,7 @@ export interface Board {
 function isPassive(c: CockpitCard) {
   if (c.kind !== 'ft' || c.types.some(t => t !== 'other')) return false;
   const f: Feature = ckRef(c.key);
-  return !(
-    f.toggle ||
-    num(f.usesMax) > 0 ||
-    usesUnlimited(f) ||
-    costSource(f) ||
-    f.step ||
-    f.slotDice ||
-    f.slotRecover ||
-    f.slotConvert
-  );
+  return isPassiveCard(f);
 }
 /** Two weapons are one row only when nothing on them differs. */
 function twinKey(c: CockpitCard) {

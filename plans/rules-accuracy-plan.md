@@ -180,6 +180,9 @@ One shared description of a card (`rules/describe.ts`): kind, cost, uses left, r
 
 *Done when:* both designs are checked at 1180×820, 820×1180 and 390×844, in English and Hebrew, and `tools/contrast.mjs` passes in every theme.
 
+**Done 2026-12-25**, checked at 1180×820, 820×1180 and 390×844 in both languages; contrast passes in all nine themes. Left out: the source book on each card
+(the rows don't hold it, except where the text names a setting book).
+
 ### Phase 7. More content
 By D1 and D3: missing feats, lineages and variants, backgrounds. Independent of the rest, so it can be cut or spread out.
 
