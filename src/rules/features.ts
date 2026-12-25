@@ -1,9 +1,11 @@
+import { toJS } from 'mobx';
 import { BACKGROUNDS } from '../data/backgrounds';
 import { ABILITIES, CLASS_COLOR, CLASSES, SKILLS } from '../data/classes-races';
 import { FEATS, FEATURE_LIB } from '../data/libraries';
 import { S } from '../store/state';
 import type { Attack, Effect, Feature, FeatureSource, LibEntry, Note } from '../types';
 import { num } from '../util';
+import { cardEdits, followed, sameValue } from './cardEdits';
 import { charClasses, classLevel, subclassOf } from './classes';
 import {
   fmtAmount,
@@ -15,7 +17,7 @@ import {
   usesUnlimited,
   xSkills,
 } from './effects';
-import { raceTraitApplies } from './grants';
+import { heritageHas } from './grants';
 import { cardRow } from './library';
 import { nextSessionLabel } from './notes';
 export const FX_STATS: Record<string, string> = {
@@ -55,7 +57,9 @@ export function fxChipLabel(x: Effect) {
           : kind === 'dprof'
             ? 'proficiency boost'
             : kind === 'flat'
-              ? fmtAmount(x.n)
+              ? x.dice
+                ? `+${x.dice}`
+                : fmtAmount(x.n)
               : 'note';
     return `★ ${xSkills(x)
       .map(s => SKILL_NAMES[s])
@@ -438,13 +442,19 @@ const MECH_KEYS = [
   ['slotRecover', 2],
   ['rounds', 3],
 ] as const;
+// A card the player has made their own gains nothing by itself: what it lacks is offered on it (Feature.news).
 export function upgradeLibMechanics() {
   (S.features || []).forEach(f => {
     const was = num(f.mechV);
-    if (was >= MECH_V) return;
+    if (was >= MECH_V || f.ownRule) return;
     const ent = cardRow(f);
     if (!ent) return;
     const m = libMechanics(ent);
+    if (cardEdits(f).includes('d')) {
+      offerMechanics(f, ent, was);
+      return;
+    }
+    const old = toJS(f);
     let changed = false;
     // Tough and Dwarven Toughness used to be written down as the number they gave on the day they were added.
     for (const x of ent.fx || []) {
@@ -468,6 +478,25 @@ export function upgradeLibMechanics() {
       if (ent.usesPer) f.usesPer = ent.usesPer;
       changed = true;
     }
+    for (const x of ent.fx || []) {
+      // A flat bonus the library has since turned into a level table (Unarmored Movement +10 → +10…+30 ft.):
+      // the card's own bonus moves over only while it still holds the library's old first-level amount.
+      if (was < 2 && Array.isArray(x.lv) && x.t === 'stat') {
+        const own = (f.fx || []).find(y => y.t === 'stat' && y.stat === x.stat && !y.lv);
+        if (own && num(own.n) === num(x.lv[0]?.[1])) {
+          own.lv = x.lv.map(r => r.slice());
+          delete own.n;
+          changed = true;
+        }
+      }
+    }
+    // Its own numbers are brought up above; anything else that isn't the library's makes it the player's card.
+    // Fewer effects than the row has is only its age.
+    const older = f.fx.every(x => (ent.fx || []).some(y => sameValue(x, y)));
+    if (cardEdits(f).some(k => k !== 'fx' || !older)) {
+      offerMechanics(f, ent, was);
+      return;
+    }
     for (const [k, v] of MECH_KEYS)
       if (was < v && m[k] != null && f[k] == null) {
         (f as any)[k] = m[k];
@@ -487,19 +516,21 @@ export function upgradeLibMechanics() {
         f.fx.push({ ...x });
         changed = true;
       }
-      // A flat bonus the library has since turned into a level table (Unarmored Movement +10 → +10…+30 ft.):
-      // the card's own bonus moves over only while it still holds the library's old first-level amount.
-      if (was < 2 && Array.isArray(x.lv) && x.t === 'stat') {
-        const own = (f.fx || []).find(y => y.t === 'stat' && y.stat === x.stat && !y.lv);
-        if (own && num(own.n) === num(x.lv[0]?.[1])) {
-          own.lv = x.lv.map(r => r.slice());
-          delete own.n;
-          changed = true;
-        }
-      }
     }
     if (changed || m.mechV) f.mechV = MECH_V;
+    followed(f, old);
   });
+}
+/** What the row has and an edited card lacks, for the player to take or leave. */
+function offerMechanics(f: Feature, ent: LibEntry, was: number) {
+  const lacks: string[] = MECH_KEYS.filter(([k, v]) => was < v && ent[k] != null && f[k] == null).map(([k]) => k);
+  if (was < 1 && ent.toggle && !f.toggle) lacks.push('toggle', ...(ent.ends ? ['ends'] : []));
+  if (ent.actionType && !f.actionType) lacks.push('actionType');
+  if ((ent.usesLv || ent.usesScale || ent.usesMax) && !num(f.usesMax) && !f.usesScale && !f.usesLv) lacks.push('uses');
+  if ((ent.fx || []).some(x => num(NEW_FX[x.t]) > was && !f.fx.some(y => y.t === x.t))) lacks.push('fx');
+  if (!lacks.length) return;
+  f.mechV = MECH_V;
+  f.news = { left: lacks, was: {} };
 }
 // Race traits and background features are wired exactly like class features; the source says which they are.
 export const raceEntryToFeature = libEntryToFeature;
@@ -516,11 +547,11 @@ export function libEntryIsMine(e: LibEntry): boolean {
 export function raceEntryIsMine(e: LibEntry) {
   const ri = raceInfo();
   if (!ri) return false;
-  return e.g === ri.r.name && raceTraitApplies(e.n, (ri.sub && ri.sub.name) || '');
+  return e.g === ri.r.name && heritageHas(e.n, ri.sub);
 }
 export function backgroundEntryIsMine(e: LibEntry) {
   const bg = BACKGROUNDS[S.backgroundId];
-  return !!bg && e.g === bg.name;
+  return !!bg && (e.g === bg.name || e.g === 'Any Background');
 }
 // ---------- Add buttons (attacks / equipment / features / notes) ----------
 export const ADD_TEMPLATES = {

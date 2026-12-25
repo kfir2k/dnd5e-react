@@ -33,7 +33,7 @@ import {
   tempAbilityDelta,
   xSkills,
 } from '../../rules/effects';
-import { raceTraitApplies } from '../../rules/grants';
+import { heritageHas } from '../../rules/grants';
 import { calc } from '../../rules/hud';
 import {
   saveTotal,
@@ -338,7 +338,7 @@ function skillBudgets(): Budget[] {
   if (ri)
     for (const e of RACE_LIB) {
       const rspec = RACE_SKILL_CHOICES[e.n];
-      if (!rspec || e.g !== ri.r.name || !raceTraitApplies(e.n, (ri.sub && ri.sub.name) || '')) continue;
+      if (!rspec || e.g !== ri.r.name || !heritageHas(e.n, ri.sub)) continue;
       // One of several traits to pick from (Half-Elf Versatility): only if it is the one on the sheet.
       if (e.pool && !S.raceSkillPicks[e.n]?.length && !S.features.some(f => f.title === e.n)) continue;
       out.push({

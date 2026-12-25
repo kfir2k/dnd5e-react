@@ -4,6 +4,7 @@ import { ARMORS, WEAPONS } from '../../data/equipment';
 import { ITEM_DB, PACKS } from '../../data/items';
 import { FEATURE_LIB } from '../../data/libraries';
 import { subclassNamesForClass } from '../../rules/buildSub';
+import { raceFixedBonus, raceFlexAmounts } from '../../rules/effects';
 import { backgroundEntryToFeature, libEntryToFeature, raceEntryToFeature } from '../../rules/features';
 import { grantedPlan } from '../../rules/grants';
 import { grantLibSpells } from '../../rules/innate';
@@ -98,17 +99,14 @@ export function wizSubObj() {
   return r && r.subs ? r.subs[WIZ.subraceId] : null;
 }
 export function wizFlexCount() {
-  const r = wizRaceObj();
-  if (!r) return 0;
-  return wizSubObj()?.flex || r.flex || 0;
+  return raceFlexAmounts(wizRaceObj(), wizSubObj()).length;
 }
 export function wizRaceBonus(k: string) {
   const r = wizRaceObj();
   if (!r) return 0;
   const sub = wizSubObj();
-  let b = ((r.bonus && r.bonus[k]) || 0) + ((sub && sub.bonus && sub.bonus[k]) || 0);
-  if (wizFlexCount() > 0 && WIZ.flexBonus.includes(k)) b += 1;
-  return b;
+  const i = WIZ.flexBonus.indexOf(k);
+  return raceFixedBonus(r, sub, k) + ((i >= 0 && raceFlexAmounts(r, sub)[i]) || 0);
 }
 export function wizAbTotal(k: string) {
   return WIZ.ab[k] + wizRaceBonus(k);
@@ -180,7 +178,7 @@ export function wizStepReady(i: number) {
     case 1: {
       if (!WIZ.raceId) return false;
       const r = wizRaceObj();
-      if (r.subs && !WIZ.subraceId) return false;
+      if (r.subs && !r.subs[WIZ.subraceId]) return false;
       if (wizFlexCount() > 0) {
         const picks = WIZ.flexBonus.filter(Boolean);
         if (picks.length < wizFlexCount() || new Set(picks).size < picks.length) return false;

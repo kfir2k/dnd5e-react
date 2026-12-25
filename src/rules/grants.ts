@@ -2,8 +2,9 @@ import { BACKGROUND_LIB, BACKGROUNDS } from '../data/backgrounds';
 import { CLASSES } from '../data/classes-races';
 import { FEATURE_LIB, RACE_LIB } from '../data/libraries';
 import { S } from '../store/state';
-import type { Feature, FeatureSource, LibEntry } from '../types';
+import type { Feature, FeatureSource, LibEntry, SubraceDef } from '../types';
 import { num } from '../util';
+import { cardEdits } from './cardEdits';
 import { charClasses, classesAfterLevel, classIdByName, featureLevel, subclassOf } from './classes';
 import { raceInfo } from './effects';
 import { backgroundEntryToFeature, libEntryToFeature, raceEntryToFeature } from './features';
@@ -22,7 +23,9 @@ import { cardOrigin, isLibraryText, libRow } from './library';
 // subclass swap), but one you've *edited* is only unlinked — it stays on the sheet as a plain
 // feature, because deleting someone's writing to tidy up is never the right trade.
 export const GRANT_SEP = '|';
-export const GENERIC_SUB_WORDS = new Set(['elf', 'dwarf', 'halfling', 'human', 'gnome', 'orc', 'aasimar', 'of', 'the']);
+export const GENERIC_SUB_WORDS = new Set(
+  'elf dwarf halfling human gnome orc aasimar of the mark plane shift guide tome s and'.split(' '),
+);
 // Race traits mark subrace-only entries with a parenthetical suffix — "Fleet of Foot (Wood Elf)",
 // "Elf Weapon Training (High/Wood Elf)". Unmarked traits belong to everyone; a marked one is
 // granted only when the chosen subrace shares a distinctive word with the marker, so a High Elf
@@ -42,6 +45,9 @@ export function raceTraitApplies(name: string, subName: string) {
   const sub = new Set(words(subName));
   return words(marker).some(w => sub.has(w));
 }
+/** Does this trait of the hero's race belong to the chosen heritage: marked for it, and not one a variant replaces? */
+export const heritageHas = (name: string, sub: SubraceDef | null | undefined) =>
+  !sub?.drops?.includes(name) && raceTraitApplies(name, sub?.name || '');
 /** One thing the build entitles you to. */
 export interface Grant {
   key: string;
@@ -99,10 +105,9 @@ export function grantedPlan(atLevel?: number, cls: string = S.classId, sub = '')
   }
   const ri = raceInfo();
   if (ri) {
-    const g = ri.r.name,
-      subName = (ri.sub && ri.sub.name) || '';
+    const g = ri.r.name;
     RACE_LIB.forEach(e => {
-      if (e.g === g && num(e.l || 1) <= L && notPoolOnly(e) && raceTraitApplies(e.n, subName))
+      if (e.g === g && num(e.l || 1) <= L && notPoolOnly(e) && heritageHas(e.n, ri.sub))
         out.push({
           key: ['race', g, e.n].join(GRANT_SEP),
           ent: e,
@@ -117,7 +122,7 @@ export function grantedPlan(atLevel?: number, cls: string = S.classId, sub = '')
   const bg = BACKGROUNDS[S.backgroundId];
   if (bg) {
     BACKGROUND_LIB.forEach(e => {
-      if (e.g === bg.name)
+      if (e.g === bg.name && !e.optional)
         out.push({
           key: ['background', bg.name, e.n].join(GRANT_SEP),
           ent: e,
@@ -159,9 +164,9 @@ export function grantLibEntry(key: string) {
 }
 // "Still exactly what the library handed you" — safe to remove without losing anyone's work.
 export function featureIsPristine(f: Feature) {
-  const o = f.source?.grantKey ? cardOrigin(f) : null;
-  if (!o) return false;
-  return f.title === o.n && isLibraryText(o.g, o.n, f.desc || '') && !num(f.usesUsed) && !f.combatEdited;
+  if (!f.source?.grantKey || !cardOrigin(f)) return false;
+  // A condition or a listing set on Combat is the player's writing too.
+  return !cardEdits(f).length && !num(f.usesUsed) && !f.combatEdited && !f.cond && !f.actionTypes?.length;
 }
 /** A maneuver, invocation, fighting style or optional feature the player picked: theirs for as long as they still have what offered it. */
 function pickStands(key: string) {

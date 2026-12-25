@@ -82,7 +82,8 @@ export interface LibChoice {
   attack?: boolean;
   /** 'spell': how the picked one is cast (without a slot, n times a rest). */
   give?: Omit<LibSpell, 's'>;
-  /** 'row': the pool whose option is picked and becomes a card of its own (a maneuver for Martial Adept). */
+  /** 'row': the pool whose option is picked and becomes a card of its own (a maneuver for Martial Adept). Without a
+   *  pool it is a feat: one of those named in `of`, or any (a Variant Human's). */
   pool?: string;
 }
 export interface FeatureSource {
@@ -161,6 +162,18 @@ export interface Feature {
   /** Decisions made on the card, and what was picked under each one's label. */
   choices?: LibChoice[];
   chosen?: Record<string, string[]>;
+  news?: RuleNews;
+  /** The player was offered the library's newer rule and kept this one: later corrections ask as well. */
+  ownRule?: boolean;
+}
+/** The card's rule was corrected in the library: what is offered, or what was replaced (rules/ruleNews.ts). */
+export interface RuleNews {
+  /** Library fields the new rule would change on a card the player had edited: offered, never applied by itself. */
+  left: string[];
+  /** What the card said before the new rule was taken, by card field (null = nothing). */
+  was: Record<string, unknown>;
+  /** An untouched card that followed the correction by itself on load. */
+  auto?: boolean;
 }
 export interface SlotDice {
   /** Dice with a 1st-level slot ('2d8'). */
@@ -588,7 +601,17 @@ export interface SubraceDef {
   speed?: number;
   dark?: number;
   flex?: number;
+  /** Its scores replace the race's (its fixed ones and any free pick) instead of adding to them. */
+  own?: boolean;
+  flexBy?: number[];
+  /** As a race's: +2 to one score and +1 to another, or three +1s. */
+  motm?: boolean;
+  /** Another way to move, instead of the race's; '' = none. */
+  move?: string;
+  /** Traits of the race this one doesn't have (it replaces them), by row name. */
+  drops?: string[];
 }
+/** A race's own printing, when only variants have a name, is the subrace with the empty id: no save changes. */
 export interface RaceDef {
   name: string;
   group: string;
@@ -597,6 +620,8 @@ export interface RaceDef {
   dark?: number;
   subs?: Record<string, SubraceDef>;
   flex?: number;
+  /** Free picks of other sizes than +1 each: Custom Lineage's single +2 is [2]. */
+  flexBy?: number[];
   motm?: boolean;
   move?: string;
 }
@@ -655,6 +680,8 @@ export interface LibEntry {
   cost?: number;
   costFrom?: string;
   fills?: string;
+  /** Spells it adds to the lists of the character's classes (a dragonmark, a Ravnica guild): not given, only learnable. */
+  adds?: string[];
   /** The uses are those of the spell it gives: once that is on the Spells tab, only the spell counts them. */
   spellUses?: boolean;
   state?: string;

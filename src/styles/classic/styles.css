@@ -3273,6 +3273,17 @@ select.sc-input{-webkit-appearance:none;appearance:none;cursor:pointer}
 .kb-fact:not(:first-child)::before{content:'·';margin-inline-end:10px;color:#a99c80}
 .locked-desc.cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .kb-more{align-self:flex-start;min-height:32px;margin:0 0 4px;padding:0 2px;border:0;background:none;color:var(--gold-lt);font:inherit;font-size:.76rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* A card whose rule was corrected (components/RuleNews.tsx): one line, one button. Two sheets = there is a newer rule;
+   an arrow up = the card has it. A shape and words, never colour alone. */
+.rn{--rn:#9cc3e6;display:flex;align-items:center;gap:8px;margin:6px 0 8px;padding-block:4px;padding-inline:10px 4px;border:1px solid color-mix(in srgb,var(--rn) 45%,transparent);border-radius:6px;background:color-mix(in srgb,var(--rn) 9%,transparent);color:var(--text);font-size:.84rem}
+.rn.offer{--rn:#e0b15a}
+.rn-mark{flex:none;width:12px;height:12px;background:var(--rn);clip-path:polygon(50% 0,100% 50%,70% 50%,70% 100%,30% 100%,30% 50%,0 50%)}
+.offer>.rn-mark{clip-path:polygon(0 0,70% 0,70% 24%,100% 24%,100% 100%,30% 100%,30% 76%,0 76%)}
+.rn-say{flex:1;min-width:0}
+.rn-key{flex:none;min-height:40px;padding:4px 14px;border:1px solid var(--border-lt);border-radius:6px;background:transparent;color:var(--text);font:600 1em/1.3 'Crimson Pro',Georgia,serif;letter-spacing:0;text-transform:none;cursor:pointer}
+.rn-key:hover{border-color:var(--gold);color:var(--gold-lt)}
+.offer>.rn-key{border-color:var(--gold);background:var(--gold);color:var(--ink)}
+.offer>.rn-key:hover{border-color:var(--gold-lt);background:var(--gold-lt);color:var(--ink)}
 .sc-badges{display:flex;flex-wrap:wrap;gap:5px 6px;margin:0 0 5px}
 .pill-conc{color:#b9a3ec;border-color:rgba(185,163,236,.45)}
 .pill-item{color:#6fd0c4;border-color:rgba(111,208,196,.45)}

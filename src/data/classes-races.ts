@@ -183,7 +183,10 @@ export function pactSlots(l: number){
 
 // ---------- Race / lineage data (dnd5e.wikidot.com/lineage) ----------
 // bonus = fixed ability bonuses; flex = number of free +1s (Half-Elf, Variant Human);
-// motm = Monsters of the Multiverse lineage: player chooses +2 to one score and +1 to another;
+// motm = Monsters of the Multiverse lineage: player chooses +2 to one score and +1 to another, or three +1s;
+// subs = subraces and other printings. The race itself is the first printing on its page; where only the others
+// have a name it is the subrace with the empty id, so sheets from before keep it. `own` = its scores replace the
+// race's, `drops` = traits it doesn't have or has in its own words (rows marked "(…)" with a word of its name).
 // move = extra movement mode (fly/swim/climb), shown in the build note
 // dark = darkvision range in feet (0/omitted = none); subrace "dark" overrides the race default
 // (e.g. Drow get 120 instead of the base Elf's 60) — drives the Vitals "Darkvision" tile.
@@ -191,81 +194,233 @@ export const RACES: Record<string, RaceDef> = {
   // — Common —
   dwarf:{name:'Dwarf',group:'Common',speed:25,bonus:{con:2},dark:60,subs:{
     hill:{name:'Hill Dwarf',bonus:{wis:1}},
-    mountain:{name:'Mountain Dwarf',bonus:{str:2}}}},
+    mountain:{name:'Mountain Dwarf',bonus:{str:2}},
+    warding:{name:'Mark of Warding Dwarf',bonus:{int:1}},
+    kaladesh:{name:'Kaladesh Dwarf',bonus:{wis:1},drops:['Dwarven Combat Training','Tool Proficiency','Stonecunning']}}},
   elf:{name:'Elf',group:'Common',speed:30,bonus:{dex:2},dark:60,subs:{
     high:{name:'High Elf',bonus:{int:1}},
     wood:{name:'Wood Elf',bonus:{wis:1},speed:35},
-    drow:{name:'Drow (Dark Elf)',bonus:{cha:1},dark:120}}},
+    drow:{name:'Drow (Dark Elf)',bonus:{cha:1},dark:120},
+    pallid:{name:'Pallid Elf',bonus:{wis:1}},
+    shadow:{name:'Mark of Shadow Elf',bonus:{cha:1}},
+    vahadar:{name:'Vahadar Elf',bonus:{wis:1}},
+    tajuru:{name:'Tajuru Elf',own:true,bonus:{wis:2,cha:1}},
+    joraga:{name:'Joraga Elf',own:true,bonus:{wis:2,dex:1},speed:35},
+    muldaya:{name:'Mul Daya Elf',own:true,bonus:{wis:2,str:1},dark:120}}},
   halfling:{name:'Halfling',group:'Common',speed:25,bonus:{dex:2},subs:{
     lightfoot:{name:'Lightfoot Halfling',bonus:{cha:1}},
-    stout:{name:'Stout Halfling',bonus:{con:1}}}},
+    stout:{name:'Stout Halfling',bonus:{con:1}},
+    ghostwise:{name:'Ghostwise Halfling',bonus:{wis:1}},
+    lotusden:{name:'Lotusden Halfling',bonus:{wis:1}},
+    hospitality:{name:'Mark of Hospitality Halfling',bonus:{cha:1}},
+    healing:{name:'Mark of Healing Halfling',bonus:{wis:1}}}},
   human:{name:'Human',group:'Common',speed:30,bonus:{},subs:{
     standard:{name:'Standard (+1 all)',bonus:{str:1,dex:1,con:1,int:1,wis:1,cha:1}},
-    variant:{name:'Variant Human',bonus:{},flex:2}}},
-  dragonborn:{name:'Dragonborn',group:'Common',speed:30,bonus:{str:2,cha:1}},
+    variant:{name:'Variant Human',bonus:{},flex:2},
+    finding:{name:'Mark of Finding Human',own:true,bonus:{wis:2,con:1},dark:60},
+    handling:{name:'Mark of Handling Human',own:true,bonus:{wis:2},flex:1},
+    making:{name:'Mark of Making Human',own:true,bonus:{int:2},flex:1},
+    passage:{name:'Mark of Passage Human',own:true,bonus:{dex:2},flex:1,speed:35},
+    sentinel:{name:'Mark of Sentinel Human',own:true,bonus:{con:2,wis:1}},
+    keldon:{name:'Keldon Human',own:true,bonus:{str:2,con:1}},
+    kessig:{name:'Kessig Human',own:true,bonus:{dex:1,wis:1},speed:40},
+    nephalia:{name:'Nephalia Human',own:true,bonus:{int:1,cha:1}},
+    stensia:{name:'Stensia Human',own:true,bonus:{str:1,con:1}}}},
+  dragonborn:{name:'Dragonborn',group:'Common',speed:30,bonus:{str:2,cha:1},subs:{
+    '':{name:'Dragonborn'},
+    draconblood:{name:'Draconblood Dragonborn',own:true,bonus:{int:2,cha:1},dark:60,drops:['Damage Resistance','Draconic Ancestry']},
+    ravenite:{name:'Ravenite Dragonborn',own:true,bonus:{str:2,con:1},dark:60,drops:['Damage Resistance','Draconic Ancestry']},
+    chromatic:{name:'Chromatic Dragonborn',own:true,drops:['Draconic Ancestry','Breath Weapon','Damage Resistance'],motm:true},
+    metallic:{name:'Metallic Dragonborn',own:true,drops:['Draconic Ancestry','Breath Weapon','Damage Resistance'],motm:true},
+    gem:{name:'Gem Dragonborn',own:true,drops:['Draconic Ancestry','Breath Weapon','Damage Resistance'],motm:true}}},
   gnome:{name:'Gnome',group:'Common',speed:25,bonus:{int:2},dark:60,subs:{
     forest:{name:'Forest Gnome',bonus:{dex:1}},
-    rock:{name:'Rock Gnome',bonus:{con:1}}}},
-  halfelf:{name:'Half-Elf',group:'Common',speed:30,bonus:{cha:2},flex:2,dark:60},
-  halforc:{name:'Half-Orc',group:'Common',speed:30,bonus:{str:2,con:1},dark:60},
-  tiefling:{name:'Tiefling',group:'Common',speed:30,bonus:{cha:2,int:1},dark:60},
+    rock:{name:'Rock Gnome',bonus:{con:1}},
+    scribing:{name:'Mark of Scribing Gnome',bonus:{cha:1}}}},
+  halfelf:{name:'Half-Elf',group:'Common',speed:30,bonus:{cha:2},flex:2,dark:60,subs:{
+    '':{name:'Half-Elf'},
+    detection:{name:'Mark of Detection Half-Elf',own:true,bonus:{wis:2},flex:1,drops:['Half-Elf Versatility','Skill Versatility','Elf Weapon Training','Cantrip','Fleet of Foot','Mask of the Wild','Drow Magic','Swim Speed']},
+    storm:{name:'Mark of Storm Half-Elf',own:true,bonus:{cha:2,dex:1},drops:['Half-Elf Versatility','Skill Versatility','Elf Weapon Training','Cantrip','Fleet of Foot','Mask of the Wild','Drow Magic','Swim Speed']}}},
+  halforc:{name:'Half-Orc',group:'Common',speed:30,bonus:{str:2,con:1},dark:60,subs:{
+    '':{name:'Half-Orc'},
+    finding:{name:'Mark of Finding Half-Orc',own:true,bonus:{wis:2,con:1},drops:['Menacing','Relentless Endurance','Savage Attacks']}}},
+  tiefling:{name:'Tiefling',group:'Common',speed:30,bonus:{cha:2,int:1},dark:60,subs:{
+    '':{name:'Tiefling'},
+    baalzebul:{name:'Baalzebul Tiefling',own:true,bonus:{cha:2,int:1},drops:['Infernal Legacy','Infernal Legacy — Hellish Rebuke','Infernal Legacy — Darkness']},
+    dispater:{name:'Dispater Tiefling',own:true,bonus:{cha:2,dex:1},drops:['Infernal Legacy','Infernal Legacy — Hellish Rebuke','Infernal Legacy — Darkness']},
+    fierna:{name:'Fierna Tiefling',own:true,bonus:{cha:2,wis:1},drops:['Infernal Legacy','Infernal Legacy — Hellish Rebuke','Infernal Legacy — Darkness']},
+    glasya:{name:'Glasya Tiefling',own:true,bonus:{cha:2,dex:1},drops:['Infernal Legacy','Infernal Legacy — Hellish Rebuke','Infernal Legacy — Darkness']},
+    levistus:{name:'Levistus Tiefling',own:true,bonus:{cha:2,con:1},drops:['Infernal Legacy','Infernal Legacy — Hellish Rebuke','Infernal Legacy — Darkness']},
+    mammon:{name:'Mammon Tiefling',own:true,bonus:{cha:2,int:1},drops:['Infernal Legacy','Infernal Legacy — Hellish Rebuke','Infernal Legacy — Darkness']},
+    mephistopheles:{name:'Mephistopheles Tiefling',own:true,bonus:{cha:2,int:1},drops:['Infernal Legacy','Infernal Legacy — Hellish Rebuke','Infernal Legacy — Darkness']},
+    zariel:{name:'Zariel Tiefling',own:true,bonus:{cha:2,str:1},drops:['Infernal Legacy','Infernal Legacy — Hellish Rebuke','Infernal Legacy — Darkness']},
+    feral:{name:'Feral Tiefling',own:true,bonus:{dex:2,int:1}},
+    devilstongue:{name:'Devil\'s Tongue Tiefling',drops:['Infernal Legacy','Infernal Legacy — Hellish Rebuke','Infernal Legacy — Darkness']},
+    feraldevilstongue:{name:'Feral Devil\'s Tongue Tiefling',own:true,bonus:{dex:2,int:1},drops:['Infernal Legacy','Infernal Legacy — Hellish Rebuke','Infernal Legacy — Darkness']},
+    hellfire:{name:'Hellfire Tiefling',drops:['Infernal Legacy — Hellish Rebuke']},
+    feralhellfire:{name:'Feral Hellfire Tiefling',own:true,bonus:{dex:2,int:1},drops:['Infernal Legacy — Hellish Rebuke']},
+    winged:{name:'Winged Tiefling',move:'fly 30 ft.',drops:['Infernal Legacy','Infernal Legacy — Hellish Rebuke','Infernal Legacy — Darkness']},
+    feralwinged:{name:'Feral Winged Tiefling',own:true,bonus:{dex:2,int:1},move:'fly 30 ft.',drops:['Infernal Legacy','Infernal Legacy — Hellish Rebuke','Infernal Legacy — Darkness']}}},
   // — Exotic —
-  aarakocra:{name:'Aarakocra',group:'Exotic',speed:30,motm:true,move:'fly = walking speed'},
-  aasimar:{name:'Aasimar',group:'Exotic',speed:30,motm:true,dark:60},
-  changeling:{name:'Changeling',group:'Exotic',speed:30,motm:true},
-  deepgnome:{name:'Deep Gnome',group:'Exotic',speed:30,motm:true,dark:120},
-  duergar:{name:'Duergar',group:'Exotic',speed:30,motm:true,dark:120},
-  eladrin:{name:'Eladrin',group:'Exotic',speed:30,motm:true,dark:60},
+  aarakocra:{name:'Aarakocra',group:'Exotic',speed:30,motm:true,move:'fly = walking speed',subs:{
+    '':{name:'Aarakocra'},
+    ee:{name:'Aarakocra (Elemental Evil)',own:true,bonus:{dex:2,wis:1},speed:25,move:'fly 50 ft.',drops:['Flight','Talons','Wind Caller']}}},
+  aasimar:{name:'Aasimar',group:'Exotic',speed:30,motm:true,dark:60,subs:{
+    '':{name:'Aasimar'},
+    protector:{name:'Protector Aasimar (Volo\'s)',own:true,bonus:{cha:2,wis:1},drops:['Healing Hands','Celestial Revelation','Necrotic Shroud','Radiant Consumption','Radiant Soul']},
+    scourge:{name:'Scourge Aasimar (Volo\'s)',own:true,bonus:{cha:2,con:1},drops:['Healing Hands','Celestial Revelation','Necrotic Shroud','Radiant Consumption','Radiant Soul']},
+    fallen:{name:'Fallen Aasimar (Volo\'s)',own:true,bonus:{cha:2,str:1},drops:['Healing Hands','Celestial Revelation','Necrotic Shroud','Radiant Consumption','Radiant Soul']}}},
+  changeling:{name:'Changeling',group:'Exotic',speed:30,motm:true,subs:{
+    '':{name:'Changeling'},
+    eberron:{name:'Changeling (Eberron)',own:true,bonus:{cha:2},flex:1,drops:['Shapechanger','Changeling Instincts','Creature Type']}}},
+  deepgnome:{name:'Deep Gnome',group:'Exotic',speed:30,motm:true,dark:120,subs:{
+    '':{name:'Deep Gnome'},
+    ee:{name:'Deep Gnome (Elemental Evil)',own:true,bonus:{int:2,dex:1},speed:25,drops:['Gift of the Svirfneblin — Disguise Self','Gift of the Svirfneblin — Nondetection','Gnomish Magic Resistance','Svirfneblin Camouflage']}}},
+  duergar:{name:'Duergar',group:'Exotic',speed:30,motm:true,dark:120,subs:{
+    '':{name:'Duergar'},
+    scag:{name:'Duergar (Sword Coast)',own:true,bonus:{con:2,str:1},speed:25,drops:['Duergar Magic — Enlarge/Reduce','Duergar Magic — Invisibility','Dwarven Resilience','Psionic Fortitude']}}},
+  eladrin:{name:'Eladrin',group:'Exotic',speed:30,motm:true,dark:60,subs:{
+    '':{name:'Eladrin'},
+    mtof:{name:'Eladrin (Mordenkainen\'s)',own:true,bonus:{dex:2,cha:1},drops:['Trance','Fey Step']}}},
   fairy:{name:'Fairy',group:'Exotic',speed:30,motm:true,move:'fly 30 ft.'},
-  firbolg:{name:'Firbolg',group:'Exotic',speed:30,motm:true},
-  genasiair:{name:'Genasi (Air)',group:'Exotic',speed:35,motm:true,dark:60},
-  genasiearth:{name:'Genasi (Earth)',group:'Exotic',speed:30,motm:true,dark:60},
-  genasifire:{name:'Genasi (Fire)',group:'Exotic',speed:30,motm:true,dark:60},
-  genasiwater:{name:'Genasi (Water)',group:'Exotic',speed:30,motm:true,move:'swim 30 ft.',dark:60},
-  githyanki:{name:'Githyanki',group:'Exotic',speed:30,motm:true},
-  githzerai:{name:'Githzerai',group:'Exotic',speed:30,motm:true},
-  goliath:{name:'Goliath',group:'Exotic',speed:30,motm:true},
+  firbolg:{name:'Firbolg',group:'Exotic',speed:30,motm:true,subs:{
+    '':{name:'Firbolg'},
+    volo:{name:'Firbolg (Volo\'s)',own:true,bonus:{wis:2,str:1},drops:['Firbolg Magic','Firbolg Magic — Disguise Self','Hidden Step']}}},
+  genasiair:{name:'Genasi (Air)',group:'Exotic',speed:35,motm:true,dark:60,subs:{
+    '':{name:'Genasi (Air)'},
+    ee:{name:'Air Genasi (Elemental Evil)',own:true,bonus:{con:2,dex:1},speed:30,dark:0,drops:['Darkvision','Lightning Resistance','Mingle with the Wind','Mingle with the Wind — Feather Fall','Mingle with the Wind — Levitate']}}},
+  genasiearth:{name:'Genasi (Earth)',group:'Exotic',speed:30,motm:true,dark:60,subs:{
+    '':{name:'Genasi (Earth)'},
+    ee:{name:'Earth Genasi (Elemental Evil)',own:true,bonus:{con:2,str:1},dark:0,drops:['Darkvision','Earth Walk','Merge with Stone','Merge with Stone — Pass Without Trace']}}},
+  genasifire:{name:'Genasi (Fire)',group:'Exotic',speed:30,motm:true,dark:60,subs:{
+    '':{name:'Genasi (Fire)'},
+    ee:{name:'Fire Genasi (Elemental Evil)',own:true,bonus:{con:2,int:1},drops:['Reach to the Blaze','Reach to the Blaze — Burning Hands','Reach to the Blaze — Flame Blade']}}},
+  genasiwater:{name:'Genasi (Water)',group:'Exotic',speed:30,motm:true,move:'swim 30 ft.',dark:60,subs:{
+    '':{name:'Genasi (Water)'},
+    ee:{name:'Water Genasi (Elemental Evil)',own:true,bonus:{con:2,wis:1},dark:0,drops:['Darkvision','Call to the Wave','Call to the Wave — Create or Destroy Water','Call to the Wave — Water Walk']}}},
+  githyanki:{name:'Githyanki',group:'Exotic',speed:30,motm:true,subs:{
+    '':{name:'Githyanki'},
+    mtof:{name:'Githyanki (Mordenkainen\'s)',own:true,bonus:{str:2,int:1},drops:['Astral Knowledge','Githyanki Psionics','Githyanki Psionics — Jump','Githyanki Psionics — Misty Step','Psychic Resilience']}}},
+  githzerai:{name:'Githzerai',group:'Exotic',speed:30,motm:true,subs:{
+    '':{name:'Githzerai'},
+    mtof:{name:'Githzerai (Mordenkainen\'s)',own:true,bonus:{wis:2,int:1},drops:['Githzerai Psionics','Githzerai Psionics — Shield','Githzerai Psionics — Detect Thoughts','Psychic Resilience']}}},
+  goliath:{name:'Goliath',group:'Exotic',speed:30,motm:true,subs:{
+    '':{name:'Goliath'},
+    ee:{name:'Goliath (Elemental Evil)',own:true,bonus:{str:2,con:1},drops:['Stone\'s Endurance']}}},
   hadozee:{name:'Hadozee',group:'Exotic',speed:30,motm:true,move:'climb = walking speed'},
   harengon:{name:'Harengon',group:'Exotic',speed:30,motm:true},
-  kenku:{name:'Kenku',group:'Exotic',speed:30,motm:true},
+  kenku:{name:'Kenku',group:'Exotic',speed:30,motm:true,subs:{
+    '':{name:'Kenku'},
+    volos:{name:'Kenku (Volo\'s)',own:true,bonus:{dex:2,wis:1},drops:['Expert Duplication','Kenku Recall','Mimicry']}}},
   locathah:{name:'Locathah',group:'Exotic',speed:30,bonus:{str:2,dex:1},move:'swim 30 ft.'},
   owlin:{name:'Owlin',group:'Exotic',speed:30,motm:true,move:'fly = walking speed',dark:120},
-  satyr:{name:'Satyr',group:'Exotic',speed:35,motm:true},
-  seaelf:{name:'Sea Elf',group:'Exotic',speed:30,motm:true,move:'swim 30 ft.',dark:60},
-  shadarkai:{name:'Shadar-Kai',group:'Exotic',speed:30,motm:true,dark:60},
-  tabaxi:{name:'Tabaxi',group:'Exotic',speed:30,motm:true,move:'climb 30 ft.',dark:60},
-  tortle:{name:'Tortle',group:'Exotic',speed:30,motm:true},
-  triton:{name:'Triton',group:'Exotic',speed:30,motm:true,move:'swim 30 ft.',dark:60},
+  satyr:{name:'Satyr',group:'Exotic',speed:35,motm:true,subs:{
+    '':{name:'Satyr'},
+    theros:{name:'Satyr (Theros)',own:true,bonus:{cha:2,dex:1},drops:['Ram','Magic Resistance']}}},
+  seaelf:{name:'Sea Elf',group:'Exotic',speed:30,motm:true,move:'swim 30 ft.',dark:60,subs:{
+    '':{name:'Sea Elf'},
+    mtof:{name:'Sea Elf (Mordenkainen\'s)',own:true,bonus:{dex:2,con:1},drops:['Fey Ancestry','Trance','Child of the Sea']}}},
+  shadarkai:{name:'Shadar-Kai',group:'Exotic',speed:30,motm:true,dark:60,subs:{
+    '':{name:'Shadar-Kai'},
+    mtof:{name:'Shadar-Kai (Mordenkainen\'s)',own:true,bonus:{dex:2,con:1},drops:['Fey Ancestry','Trance','Blessing of the Raven Queen']}}},
+  tabaxi:{name:'Tabaxi',group:'Exotic',speed:30,motm:true,move:'climb 30 ft.',dark:60,subs:{
+    '':{name:'Tabaxi'},
+    volos:{name:'Tabaxi (Volo\'s)',own:true,bonus:{dex:2,cha:1},move:'climb 20 ft.',drops:['Cat\'s Claws']}}},
+  tortle:{name:'Tortle',group:'Exotic',speed:30,motm:true,subs:{
+    '':{name:'Tortle'},
+    package:{name:'Tortle (Tortle Package)',own:true,bonus:{str:2,wis:1},drops:['Claws','Natural Armor','Nature\'s Intuition']}}},
+  triton:{name:'Triton',group:'Exotic',speed:30,motm:true,move:'swim 30 ft.',dark:60,subs:{
+    '':{name:'Triton'},
+    volos:{name:'Triton (Volo\'s)',own:true,bonus:{str:1,con:1,cha:1},drops:['Amphibious','Control Air and Water','Control Air and Water — Gust of Wind','Control Air and Water — Water Walk','Emissary of the Sea']}}},
   verdan:{name:'Verdan',group:'Exotic',speed:30,bonus:{cha:2,con:1}},
   // — Monstrous —
-  bugbear:{name:'Bugbear',group:'Monstrous',speed:30,motm:true,dark:60},
-  centaur:{name:'Centaur',group:'Monstrous',speed:40,motm:true},
-  goblin:{name:'Goblin',group:'Monstrous',speed:30,motm:true,dark:60},
+  bugbear:{name:'Bugbear',group:'Monstrous',speed:30,motm:true,dark:60,subs:{
+    '':{name:'Bugbear'},
+    volo:{name:'Bugbear (Volo\'s)',own:true,bonus:{str:2,dex:1},drops:['Fey Ancestry','Sneaky','Surprise Attack']}}},
+  centaur:{name:'Centaur',group:'Monstrous',speed:40,motm:true,subs:{
+    '':{name:'Centaur'},
+    ravnica:{name:'Centaur (Ravnica)',own:true,bonus:{str:2,wis:1},drops:['Hooves']}}},
+  goblin:{name:'Goblin',group:'Monstrous',speed:30,motm:true,dark:60,subs:{
+    '':{name:'Goblin'},
+    volo:{name:'Goblin (Volo\'s)',own:true,bonus:{dex:2,con:1},drops:['Fey Ancestry','Fury of the Small']},
+    dankwood:{name:'Dankwood Goblin',own:true,bonus:{dex:2,wis:1},drops:['Fey Ancestry','Fury of the Small']},
+    ixalan:{name:'Goblin (Ixalan)',own:true,bonus:{dex:2},speed:25,move:'climb 25 ft.',drops:['Fey Ancestry','Fury of the Small','Nimble Escape']},
+    grotag:{name:'Grotag Goblin (Zendikar)',own:true,bonus:{con:2},speed:25,drops:['Fey Ancestry','Fury of the Small','Nimble Escape']},
+    lavastep:{name:'Lavastep Goblin (Zendikar)',own:true,bonus:{con:2},speed:25,drops:['Fey Ancestry','Fury of the Small','Nimble Escape']},
+    tuktuk:{name:'Tuktuk Goblin (Zendikar)',own:true,bonus:{con:2},speed:25,drops:['Fey Ancestry','Fury of the Small','Nimble Escape']}}},
   grung:{name:'Grung',group:'Monstrous',speed:25,bonus:{dex:2,con:1},move:'climb 25 ft.'},
-  hobgoblin:{name:'Hobgoblin',group:'Monstrous',speed:30,motm:true,dark:60},
-  kobold:{name:'Kobold',group:'Monstrous',speed:30,motm:true,dark:60},
-  lizardfolk:{name:'Lizardfolk',group:'Monstrous',speed:30,motm:true,move:'swim 30 ft.'},
-  minotaur:{name:'Minotaur',group:'Monstrous',speed:30,motm:true},
-  orc:{name:'Orc',group:'Monstrous',speed:30,motm:true,dark:60},
-  shifter:{name:'Shifter',group:'Monstrous',speed:30,motm:true,dark:60},
-  yuanti:{name:'Yuan-Ti',group:'Monstrous',speed:30,motm:true,dark:60}
+  hobgoblin:{name:'Hobgoblin',group:'Monstrous',speed:30,motm:true,dark:60,subs:{
+    '':{name:'Hobgoblin'},
+    volos:{name:'Hobgoblin (Volo\'s)',own:true,bonus:{con:2,int:1},drops:['Fey Ancestry','Fey Gift','Fortune from the Many']}}},
+  kobold:{name:'Kobold',group:'Monstrous',speed:30,motm:true,dark:60,subs:{
+    '':{name:'Kobold'},
+    volo:{name:'Kobold (Volo\'s)',own:true,bonus:{dex:2},drops:['Draconic Cry','Kobold Legacy','Craftiness','Defiance','Draconic Sorcery']}}},
+  lizardfolk:{name:'Lizardfolk',group:'Monstrous',speed:30,motm:true,move:'swim 30 ft.',subs:{
+    '':{name:'Lizardfolk'},
+    volos:{name:'Lizardfolk (Volo\'s)',own:true,bonus:{con:2,wis:1},drops:['Bite','Swim Speed','Hungry Jaws','Hunter\'s Lore']}}},
+  minotaur:{name:'Minotaur',group:'Monstrous',speed:30,motm:true,subs:{
+    '':{name:'Minotaur'},
+    ravnica:{name:'Minotaur (Ravnica)',own:true,bonus:{str:2,con:1},drops:['Labyrinthine Recall']},
+    amonkhet:{name:'Minotaur (Amonkhet)',own:true,bonus:{str:2,con:1},drops:['Horns','Goring Rush','Hammering Horns','Labyrinthine Recall']}}},
+  orc:{name:'Orc',group:'Monstrous',speed:30,motm:true,dark:60,subs:{
+    '':{name:'Orc'},
+    volo:{name:'Orc (Volo\'s)',own:true,bonus:{str:2,con:1},drops:['Adrenaline Rush','Relentless Endurance']},
+    ixalan:{name:'Orc (Ixalan)',own:true,bonus:{str:2,con:1},drops:['Adrenaline Rush','Powerful Build']}}},
+  shifter:{name:'Shifter',group:'Monstrous',speed:30,motm:true,dark:60,subs:{
+    '':{name:'Shifter'},
+    beasthide:{name:'Beasthide Shifter (Eberron)',own:true,bonus:{con:2,str:1},drops:['Bestial Instincts','Shifting']},
+    longtooth:{name:'Longtooth Shifter (Eberron)',own:true,bonus:{str:2,dex:1},drops:['Bestial Instincts','Shifting']},
+    swiftstride:{name:'Swiftstride Shifter (Eberron)',own:true,bonus:{dex:2,cha:1},drops:['Bestial Instincts','Shifting']},
+    wildhunt:{name:'Wildhunt Shifter (Eberron)',own:true,bonus:{wis:2},drops:['Bestial Instincts','Shifting']}}},
+  yuanti:{name:'Yuan-Ti',group:'Monstrous',speed:30,motm:true,dark:60,subs:{
+    '':{name:'Yuan-Ti'},
+    volos:{name:'Yuan-Ti (Volo\'s)',own:true,bonus:{cha:2,int:1},drops:['Serpentine Spellcasting','Serpentine Spellcasting — Suggestion','Magic Resistance','Poison Resilience']}}},
+  kender:{name:'Kender',group:'Dragonlance',speed:30,motm:true},
+  kalashtar:{name:'Kalashtar',group:'Eberron',speed:30,bonus:{wis:2,cha:1}},
+  warforged:{name:'Warforged',group:'Eberron',speed:30,bonus:{con:2},flex:1},
+  aetherborn:{name:'Aetherborn',group:'Plane Shift',speed:30,bonus:{cha:2},flex:2,dark:60},
+  aven:{name:'Aven',group:'Plane Shift',speed:25,bonus:{dex:2},move:'fly 30 ft.',subs:{ibis:{name:'Ibis-Headed Aven',bonus:{int:1}},hawk:{name:'Hawk-Headed Aven',bonus:{wis:2}}}},
+  khenra:{name:'Khenra',group:'Plane Shift',speed:35,bonus:{dex:2,str:1}},
+  kor:{name:'Kor',group:'Plane Shift',speed:30,bonus:{dex:2,wis:1},move:'climb 30 ft.'},
+  merfolk:{name:'Merfolk',group:'Plane Shift',speed:30,bonus:{cha:1},move:'swim 30 ft.',subs:{green:{name:'Green Merfolk',bonus:{wis:2}},blue:{name:'Blue Merfolk',bonus:{int:2}},emeria:{name:'Emeria Merfolk',bonus:{wis:2}},ula:{name:'Ula Merfolk',bonus:{int:2}},cosi:{name:'Cosi Merfolk',bonus:{cha:1,int:1}}}},
+  naga:{name:'Naga',group:'Plane Shift',speed:30,bonus:{con:2,int:1}},
+  siren:{name:'Siren',group:'Plane Shift',speed:25,bonus:{cha:2},move:'fly 30 ft.'},
+  vampire:{name:'Vampire',group:'Plane Shift',speed:30,bonus:{cha:2,int:1},dark:60,subs:{'':{name:'Vampire'},zendikar:{name:'Vampire (Zendikar)',drops:['Bloodthirst','Feast of Blood']}}},
+  dhampir:{name:'Dhampir',group:'Ravenloft',speed:35,motm:true,dark:60,move:'climb = walking speed'},
+  hexblood:{name:'Hexblood',group:'Ravenloft',speed:30,motm:true,dark:60},
+  reborn:{name:'Reborn',group:'Ravenloft',speed:30,motm:true},
+  loxodon:{name:'Loxodon',group:'Ravnica',speed:30,bonus:{con:2,wis:1}},
+  simichybrid:{name:'Simic Hybrid',group:'Ravnica',speed:30,bonus:{con:2},flex:1,dark:60},
+  vedalken:{name:'Vedalken',group:'Ravnica',speed:30,bonus:{int:2,wis:1},subs:{'':{name:'Vedalken'},kaladesh:{name:'Vedalken (Kaladesh)',drops:['Vedalken Dispassion','Tireless Precision','Partially Amphibious']}}},
+  elfastral:{name:'Astral Elf',group:'Spelljammer',speed:30,motm:true,dark:60},
+  autognome:{name:'Autognome',group:'Spelljammer',speed:30,motm:true},
+  giff:{name:'Giff',group:'Spelljammer',speed:30,motm:true,move:'swim = walking speed'},
+  plasmoid:{name:'Plasmoid',group:'Spelljammer',speed:30,motm:true,dark:60},
+  thrikreen:{name:'Thri-kreen',group:'Spelljammer',speed:30,motm:true,dark:60},
+  leonin:{name:'Leonin',group:'Theros',speed:35,bonus:{con:2,str:1},dark:60},
+  custom:{name:'Custom Lineage',group:'Custom',speed:30,flexBy:[2]}
 };
 
 // Short data-driven trait chips for the Build screen's heritage picker — built straight from
-// RACES so all 47 lineages get an accurate line without hand-writing 47 blurbs.
+// RACES so every lineage gets an accurate line without hand-writing blurbs.
 export function raceFlavorChips(raceId: string, subraceId: string){
   const r=RACES[raceId]; if(!r) return [];
   const sub=r.subs?r.subs[subraceId]:null;
   const chips=[r.group+' lineage','Speed '+((sub&&sub.speed)||r.speed)+' ft.'];
   const bonus: Record<string, number>={};
-  Object.entries(r.bonus||{}).forEach(([k,v])=>bonus[k]=(bonus[k]||0)+v);
+  if(!(sub&&sub.own)) Object.entries(r.bonus||{}).forEach(([k,v])=>bonus[k]=(bonus[k]||0)+v);
   Object.entries((sub&&sub.bonus)||{}).forEach(([k,v])=>bonus[k]=(bonus[k]||0)+v);
   Object.entries(bonus).forEach(([k,v])=>chips.push('+'+v+' '+k.toUpperCase()));
-  if(r.motm) chips.push('+2/+1 (your choice)');
-  else if((sub&&sub.flex)||r.flex) chips.push('+'+((sub&&sub.flex)||r.flex)+' (your choice)');
+  if((sub&&sub.motm)||(r.motm&&!(sub&&sub.own))) chips.push('+2/+1 (your choice)');
+  else {
+    const free=(sub&&sub.flexBy)||(!(sub&&sub.own)&&r.flexBy)||[(sub&&sub.flex)||(!(sub&&sub.own)&&r.flex)||0];
+    const n=free.reduce((a,b)=>a+b,0);
+    if(n) chips.push('+'+n+' (your choice)');
+  }
   const dark=(sub&&sub.dark!=null)?sub.dark:(r.dark||0);
   if(dark>0) chips.push('Darkvision '+dark+' ft.');
-  if(r.move) chips.push(r.move[0].toUpperCase()+r.move.slice(1));
+  const move=(sub&&sub.move)??r.move;
+  if(move) chips.push(move[0].toUpperCase()+move.slice(1));
   return chips;
 }
 
@@ -299,6 +454,30 @@ export const RACE_IMG: Record<string, string> ={
   genasiair:'tiefling',genasiearth:'tiefling',genasifire:'tiefling',genasiwater:'tiefling',
   // borrowed — anthro
   tabaxi:'harengon',
+  kender:'halfling',
+  kalashtar:'human',
+  warforged:'halforc',
+  aetherborn:'shadarkai',
+  aven:'owlin',
+  khenra:'harengon',
+  kor:'elf',
+  merfolk:'lizardfolk',
+  naga:'lizardfolk',
+  siren:'owlin',
+  vampire:'human',
+  dhampir:'shadarkai',
+  hexblood:'eladrin',
+  reborn:'human',
+  loxodon:'halforc',
+  simichybrid:'human',
+  vedalken:'human',
+  elfastral:'elf',
+  autognome:'gnome',
+  giff:'halforc',
+  plasmoid:'githzerai',
+  thrikreen:'lizardfolk',
+  leonin:'human',
+  custom:'human'
 };
 
 // Alternate art a player can pick per character (Build tab → the small swatches on each banner;

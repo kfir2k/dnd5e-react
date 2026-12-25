@@ -1,7 +1,7 @@
 import { ABILITIES, RACES, SKILLS } from '../data/classes-races';
 import { ARMORS } from '../data/equipment';
 import { S } from '../store/state';
-import type { Effect, Feature, LibChoice, LiveEffect } from '../types';
+import type { Effect, Feature, LibChoice, LiveEffect, RaceDef, SubraceDef } from '../types';
 import { fmt, mod, num } from '../util';
 import { bovHas } from './build';
 import { earnedAsiKeys, featureLevel } from './classes';
@@ -18,34 +18,38 @@ export function raceInfo() {
     sub,
   };
 }
-export function flexCount() {
-  const ri = raceInfo();
-  if (!ri) return 0;
-  if (ri.r.motm) return 2; // MotM lineages: choose a +2 and a +1
-  return (ri.sub && ri.sub.flex) || ri.r.flex || 0;
+/** What each free pick of a heritage is worth. `three` = a MotM lineage taken as +1/+1/+1 instead of +2/+1. */
+export function raceFlexAmounts(r?: RaceDef | null, sub?: SubraceDef | null, three = false): number[] {
+  if (!r) return [];
+  const own = sub?.own;
+  if (sub?.flexBy) return sub.flexBy;
+  if (sub?.motm || (r.motm && !own)) return three ? [1, 1, 1] : [2, 1];
+  if (r.flexBy && !own) return r.flexBy;
+  return Array(sub?.flex || (own ? 0 : r.flex) || 0).fill(1);
 }
+/** The fixed part of a heritage's bonus to one ability. */
+export const raceFixedBonus = (r: RaceDef, sub: SubraceDef | null | undefined, k: string) =>
+  (sub?.own ? 0 : r.bonus?.[k] || 0) + (sub?.bonus?.[k] || 0);
+/** May this heritage take three +1s instead of a +2 and a +1? */
+export const flexThree = () => {
+  const ri = raceInfo();
+  return !!ri && (!!ri.sub?.motm || (!!ri.r.motm && !ri.sub?.own));
+};
+export function flexAmounts() {
+  const ri = raceInfo();
+  return raceFlexAmounts(ri?.r, ri?.sub, S.flexBonus.length === 3);
+}
+export const flexCount = () => flexAmounts().length;
 // What the lineage data itself grants.
 export function racialBonusRules(k: string) {
   const ri = raceInfo();
   if (!ri) return 0;
-  if (ri.r.motm) {
-    // flexBonus[0] gets +2, flexBonus[1] gets +1
-    let b = 0;
-    if (S.flexBonus[0] === k) b += 2;
-    if (S.flexBonus[1] === k && S.flexBonus[1] !== S.flexBonus[0]) b += 1;
-    return b;
-  }
-  let b = ((ri.r.bonus && ri.r.bonus[k]) || 0) + ((ri.sub && ri.sub.bonus && ri.sub.bonus[k]) || 0);
-  if (flexCount() > 0 && S.flexBonus.includes(k)) b += 1;
-  return b;
+  // The same ability picked twice counts once, as the first (bigger) pick.
+  const i = S.flexBonus.indexOf(k);
+  return raceFixedBonus(ri.r, ri.sub, k) + ((i >= 0 && flexAmounts()[i]) || 0);
 }
-// What actually applies. RACES carries one canonical spread per lineage — Tiefling is +2 CHA
-// +1 INT, which is really the Asmodeus bloodline — but the variant bloodlines just move that
-// third point somewhere else (Dispater +1 DEX, Zariel +1 STR, and so on for a dozen more).
-// Fanning all 47 lineages out into every published variant would be a lot of near-identical
-// data for something a player can state in one line, so the whole spread is instead one
-// overridable field: take it over in Build ▸ Customize and type what your bloodline, uncommon
-// lineage or DM actually gave you. Same override rule as every other build-derived value.
+// What actually applies: the whole spread is one overridable field. Take it over in Build ▸ Customize and
+// type what your lineage or DM actually gave you. Same override rule as every other build-derived value.
 export function racialBonus(k: string) {
   const ov = bovHas('raceBonus') && S.buildOverride.raceBonus;
   return ov ? num(ov[k]) : racialBonusRules(k);
@@ -455,7 +459,7 @@ export function fxDescribe(f: Feature): { text: string; side: boolean }[] {
         if (!sk) return;
         if (x.kind === 'adv' || x.kind === 'dis')
           push(`${x.kind === 'dis' ? 'Disadvantage' : 'Advantage'} on ${sk} checks${when}`, x);
-        else if (x.kind === 'flat') push(`${fmtAmount(x.n)} to ${sk} checks${when}`, x);
+        else if (x.kind === 'flat') push(`${x.dice ? `+${x.dice}` : fmtAmount(x.n)} to ${sk} checks${when}`, x);
         else push(`Proficiency boost on ${sk} checks${when}`, x);
       } else if (x.t === 'atknote') {
         if (x.kind === 'crit') {
@@ -607,6 +611,7 @@ export function noteMath(k: string, ab: string, x: Effect) {
       : eff >= 1
         ? `roll ${fmt(amod(ab) + 2 * P)} instead of ${fmt(base)} (proficiency doubled)`
         : `roll ${fmt(amod(ab) + 1 * P)} instead of ${fmt(base)} (situational proficiency, +${fmt(P)})`;
+  if (kind === 'flat' && x.dice) return `roll ${fmt(base)} + ${x.dice}`;
   if (kind === 'flat') return `roll ${fmt(base + fxAmount(x.n))} instead of ${fmt(base)}`;
   return x.text || ''; // old free-text reminders
 }
@@ -620,6 +625,6 @@ export function noteBadge(k: string, ab: string, x: Effect) {
   if (kind === 'adv') return 'adv';
   if (kind === 'dis') return 'dis';
   if (kind === 'dprof') return eff >= 2 ? null : fmt(amod(ab) + (eff >= 1 ? 2 : 1) * P);
-  if (kind === 'flat') return fmt(amod(ab) + skillProf(k, ab) + fxAmount(x.n));
+  if (kind === 'flat') return x.dice ? `+${x.dice}` : fmt(amod(ab) + skillProf(k, ab) + fxAmount(x.n));
   return x.text || null;
 }

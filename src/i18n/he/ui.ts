@@ -579,15 +579,19 @@ Object.assign(I18N_HE,{
 
 // ---- Rules corrected on the cards (LibNotice) ----
 Object.assign(I18N_HE,{
-  'The rules on some of this hero’s cards were corrected. What you wrote yourself was kept.':'הכללים בחלק מהכרטיסים של הגיבור תוקנו. מה שכתבת בעצמך נשמר.',
-  'Some rules were corrected. You had rewritten those cards, so they were left as they are.':'כמה כללים תוקנו. את הכרטיסים האלה שכתבת מחדש, ולכן הם נשארו כפי שהם.',
+  'The rules on some of this hero’s cards were corrected. Cards you had changed yourself were left alone.':'הכללים בחלק מהכרטיסים של הגיבור תוקנו. כרטיסים ששינית בעצמך לא נגענו בהם.',
+  'Some rules were corrected. You had changed those cards, so they were left as they are.':'כמה כללים תוקנו. את הכרטיסים האלה שינית בעצמך, ולכן הם נשארו כפי שהם.',
+  'Yours, left alone:':'שלך, נשארו כפי שהם:',
+  // On the card itself (RuleNews)
+  'This feature has a correction':'יש תיקון ליכולת הזו',
+  'Updated to the corrected rule':'עודכן לכלל המתוקן',
+  'Replace?':'להחליף?',
   'What changed':'מה השתנה',
   'Hide the list':'הסתר את הרשימה',
   'Put the old ones back':'החזר את הקודמים',
   'Corrected:':'תוקנו:',
   'Added:':'נוספו:',
   'Removed:':'הוסרו:',
-  'Your own wording, left alone. Tap one to use the new text:':'הנוסח שלך, נשאר כמו שהוא. הקש על כרטיס כדי להשתמש בנוסח החדש:',
 });
 
 // ---- Dialogs and toasts (fixed text) ----
@@ -2768,3 +2772,15 @@ Object.assign(I18N_HE,{
   "Full rule":"הכלל המלא",
   "Show less":"הצג פחות",
 });
+Object.assign(I18N_HE,{
+  // Heritages: their free picks, and lineages by setting
+  "Flexible Bonus — +2 to one ability":"בונוס גמיש — +2 לתכונה אחת",
+  "Flexible Bonus — +1 to one ability":"בונוס גמיש — +1 לתכונה אחת",
+  "Flexible Bonus — +1 to three different abilities":"בונוס גמיש — +1 לשלוש תכונות שונות",
+  "+2 and +1":"+2 ו־+1",
+  "Three +1":"שלוש פעמים +1",
+});
+I18N_HE_RX.push(
+  [/^\+([12]) to$/,m=>`+${m[1]} ל־`],
+  [/^Add (.+)$/,(m,tr,has)=>has(m[1])?`הוספת ${tr(m[1])}`:null],
+);

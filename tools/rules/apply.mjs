@@ -42,6 +42,7 @@ const KEYS = new Set([
   'optional',
   'fills',
   'spellUses',
+  'adds',
   ...USES,
   ...ON_CARD,
 ]);
@@ -66,7 +67,7 @@ const CHOICE_KEYS = {
   skill: ['of', 'opts'],
   opt: ['opts'],
   spell: ['of', 'lv', 'lists', 'listFrom', 'schools', 'ritual', 'attack', 'give'],
-  row: ['pool'],
+  row: ['pool', 'of'],
 };
 const problems = [];
 const check = (row, where) => {
@@ -102,6 +103,7 @@ const check = (row, where) => {
       ab: k => ABS.includes(k),
       skill: k => SKILL_KEYS.has(k),
       spell: k => SPELL_DB[k.toLowerCase()]?.n === k,
+      row: k => !!find('Feats', k),
     };
     for (const k of c.of || []) if (!known[c.kind]?.(k)) bad(`choice of "${k}"`);
     if (c.kind === 'spell' && !c.of && !Number.isInteger(c.lv)) bad(`choice "${c.label}" needs a spell level`);
@@ -111,6 +113,7 @@ const check = (row, where) => {
     if (c.give && Object.keys(c.give).some(k => !['lv', 'n', 'per', 'ab', 'noSlot'].includes(k)))
       bad(`choice "${c.label}" gives`);
   }
+  for (const s of row.adds || []) if (SPELL_DB[s.toLowerCase()]?.n !== s) bad(`adds "${s}"`);
   if (row.optional && row.pool) bad('optional and from a pool');
   if (/[“”]|\s\s/.test(row.d || '')) bad('curly double quotes or double spaces in the text');
 };

@@ -188,6 +188,11 @@ By D1 and D3: missing feats, lineages and variants, backgrounds. Independent of 
 
 ---
 
+**Done 2026-12-25.** 64 backgrounds, 24 lineages and 88 variants (523 rows), each checked against its page by a second reader; a race's first printing is its own and the
+others are picked beside it on Build. Edited cards: never changed by a correction, one "Replace?" button with Undo (`rules/cardEdits.ts`, `components/RuleNews.tsx`).
+Left as text: Curse Specialist's extra Blood Maledict, Profane Soul's slots, Sorcerous Restoration, damage tied to one weapon (Crimson Rite, Elemental Cleaver), conditional
+resistances on the damage pad, the source book on each card, Custom Lineage's darkvision (set by hand on Build). New lineages have no portraits of their own and aren't in the wizard's short list.
+
 ## 4. Who does what
 
 | Work | Model |

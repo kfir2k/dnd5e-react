@@ -1,7 +1,7 @@
 import { observer } from 'mobx-react-lite';
 import { ABILITIES, SKILLS } from '../data/classes-races';
 import { choicesLeft, effSkill, openChoices, picksOf } from '../rules/effects';
-import { rowPicks, setPick, spellPicks } from '../rules/picks';
+import { onlyAnswer, rowPicks, setPick, spellPicks } from '../rules/picks';
 import type { Feature, LibChoice } from '../types';
 import { Pick } from './fields';
 
@@ -38,6 +38,13 @@ export const FeatChoices = observer(({ f }: { f: Feature }) => {
           <span className="fc-lbl">{c.label}</span>
           {Array.from({ length: c.n || 1 }, (_, i) => {
             const v = picksOf(f, c)[i] || '';
+            const only = v ? '' : onlyAnswer(f, c);
+            if (only)
+              return (
+                <button key={i} type="button" className="add-btn" onClick={() => setPick(f, c, i, only)}>
+                  {`Add ${only}`}
+                </button>
+              );
             return (
               <Pick key={i} className="fc-sel" value={v} onPick={x => setPick(f, c, i, x)} aria-label={c.label}>
                 <option value="">Choose…</option>

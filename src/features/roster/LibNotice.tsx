@@ -1,6 +1,6 @@
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
-import { canPutBack, clearLibNote, LIB_NOTE, putBackLibraryCards, useLibraryText } from '../../rules/libUpdate';
+import { canPutBack, clearLibNote, LIB_NOTE, putBackLibraryCards } from '../../rules/libUpdate';
 import { saveLoaded } from '../../store/roster';
 
 /** Said once after a rules correction reached this sheet's cards: what changed, and the way back. */
@@ -29,8 +29,8 @@ export const LibNotice = observer(() => {
       <span className="sb-ico">📖</span>
       <span className="sb-msg">
         {n
-          ? 'The rules on some of this hero’s cards were corrected. What you wrote yourself was kept.'
-          : 'Some rules were corrected. You had rewritten those cards, so they were left as they are.'}
+          ? 'The rules on some of this hero’s cards were corrected. Cards you had changed yourself were left alone.'
+          : 'Some rules were corrected. You had changed those cards, so they were left as they are.'}
       </span>
       <button className="sb-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? 'Hide the list' : 'What changed'}
@@ -48,16 +48,7 @@ export const LibNotice = observer(() => {
           {list('Corrected:', updated)}
           {list('Added:', added)}
           {list('Removed:', removed)}
-          {kept.length ? (
-            <p className="sb-list">
-              <b>Your own wording, left alone. Tap one to use the new text:</b>{' '}
-              {[...new Set(kept)].map((t, i) => (
-                <button key={i} className="sb-btn" onClick={() => useLibraryText(t)}>
-                  {t}
-                </button>
-              ))}
-            </p>
-          ) : null}
+          {list('Yours, left alone:', kept)}
         </div>
       ) : null}
     </div>

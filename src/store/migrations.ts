@@ -5,7 +5,7 @@ import { BUILD_FIELDS, bovBlank, bovHas } from '../rules/build';
 import { pactFor } from '../rules/casting';
 import { STATE_PRESETS } from '../rules/conditions';
 import { fxSkillGrant, raceInfo } from '../rules/effects';
-import { GRANT_SEP, grantLibEntry, raceTraitApplies } from '../rules/grants';
+import { GRANT_SEP, grantLibEntry, heritageHas } from '../rules/grants';
 import type { Attack } from '../types';
 import { genId, num } from '../util';
 import { S } from './state';
@@ -96,9 +96,7 @@ export function migrateRaceSkillPicks() {
   if (!S.raceSkillPicks || typeof S.raceSkillPicks !== 'object') S.raceSkillPicks = {};
   const ri = raceInfo();
   if (!ri) return;
-  const raceEntries = RACE_LIB.filter(
-    e => e.g === ri.r.name && RACE_SKILL_CHOICES[e.n] && raceTraitApplies(e.n, (ri.sub && ri.sub.name) || ''),
-  );
+  const raceEntries = RACE_LIB.filter(e => e.g === ri.r.name && RACE_SKILL_CHOICES[e.n] && heritageHas(e.n, ri.sub));
   raceEntries.forEach(e => {
     if (Array.isArray(S.raceSkillPicks[e.n]) && S.raceSkillPicks[e.n].length) return; // already has picks
     const rspec = RACE_SKILL_CHOICES[e.n],

@@ -71,7 +71,16 @@ import {
   prereqUnmet,
   primaryLevel,
 } from '../../rules/classes';
-import { flexCount, overMaxNote, raceInfo, racialBonus, score } from '../../rules/effects';
+import {
+  flexAmounts,
+  flexCount,
+  flexThree,
+  overMaxNote,
+  raceFixedBonus,
+  raceInfo,
+  racialBonus,
+  score,
+} from '../../rules/effects';
 import { AB_NAMES } from '../../rules/features';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
@@ -208,6 +217,11 @@ function pickSubrace(id: string) {
   S.flexBonus = ['', ''];
   applyBuild();
 }
+/** A lineage's +2 and +1, or three times +1: the length of the picks says which. */
+function pickSpread(len: number) {
+  S.flexBonus = Array.from({ length: len }, (_, i) => S.flexBonus[i] || '');
+  applyBuild();
+}
 function pickFlex(i: number, k: string) {
   S.flexBonus[i] = k;
   applyBuild();
@@ -217,11 +231,16 @@ const HeritagePicks = observer(() => {
   // Hidden while the ability bonuses are set by hand in Customize — the pills would still light up but change
   // nothing, since racialBonus() reads the override instead.
   const n = bovHas('raceBonus') ? 0 : flexCount();
-  const motm = r && r.motm;
+  const worth = flexAmounts();
   const ri = raceInfo();
   // can't pick an ability with a fixed racial bonus, or the same ability twice
-  const fixed = (k: string) =>
-    motm || !ri ? false : ((ri.r.bonus && ri.r.bonus[k]) || 0) + ((ri.sub && ri.sub.bonus && ri.sub.bonus[k]) || 0) > 0;
+  const fixed = (k: string) => !!ri && raceFixedBonus(ri.r, ri.sub, k) > 0;
+  const says =
+    worth[0] === 2
+      ? n > 1
+        ? '+2 to one ability, +1 to another'
+        : '+2 to one ability'
+      : ['+1 to one ability', '+1 to two different abilities', '+1 to three different abilities'][n - 1];
   return (
     <>
       <div className="fld" id="subraceFld" style={r?.subs ? undefined : { display: 'none' }}>
@@ -242,32 +261,45 @@ const HeritagePicks = observer(() => {
         </div>
       </div>
       <div className="fld flex-fld" id="flexFld" style={n > 0 ? undefined : { display: 'none' }}>
-        <span id="flexLbl">
-          {motm
-            ? 'Flexible Bonus — +2 to one ability, +1 to another'
-            : 'Flexible Bonus — +1 to two different abilities'}
-        </span>
+        <span id="flexLbl">{`Flexible Bonus — ${says}`}</span>
+        {flexThree() ? (
+          <div className="bPillRow">
+            {([2, 3] as const).map(len => (
+              <button
+                key={len}
+                type="button"
+                className={`bPill ${n === len ? 'active' : ''}`}
+                aria-pressed={n === len}
+                onClick={() => pickSpread(len)}
+              >
+                {len === 2 ? '+2 and +1' : 'Three +1'}
+              </button>
+            ))}
+          </div>
+        ) : null}
         <div className="bPillRow" id="flexPills">
           {Array.from(
             {
               length: n,
             },
             (_, i) => {
-              const label = motm ? (i === 0 ? '+2 to' : '+1 to') : '+1 (choice ' + (i + 1) + ')';
+              const label = n > 1 && worth[0] === 1 ? '+1 (choice ' + (i + 1) + ')' : `+${worth[i]} to`;
               return (
                 <div key={i} className="bFlexGroup">
                   <span className="bFlexGroupLbl">{label}</span>
-                  {ABILITIES.filter(([k]) => !fixed(k) && S.flexBonus[1 - i] !== k).map(([k, l]) => (
-                    <button
-                      key={k}
-                      type="button"
-                      className={`bPill ${S.flexBonus[i] === k ? 'active' : ''}`}
-                      onClick={() => pickFlex(i, k)}
-                      title={l}
-                    >
-                      {abbr3(k)}
-                    </button>
-                  ))}
+                  {ABILITIES.filter(([k]) => !fixed(k) && !S.flexBonus.some((v, j) => v === k && j !== i)).map(
+                    ([k, l]) => (
+                      <button
+                        key={k}
+                        type="button"
+                        className={`bPill ${S.flexBonus[i] === k ? 'active' : ''}`}
+                        onClick={() => pickFlex(i, k)}
+                        title={l}
+                      >
+                        {abbr3(k)}
+                      </button>
+                    ),
+                  )}
                 </div>
               );
             },
@@ -317,7 +349,9 @@ const BuildNote = observer(() => {
   if (ri) {
     const bs = ABILITIES.filter(([k]) => racialBonus(k) > 0).map(([k]) => `+${racialBonus(k)} ${abbr3(k)}`);
     const dv = val('vision');
-    const parts = [`${T(val('speed'))}${mark('speed')}${ri.r.move ? ' (' + ri.r.move + ')' : ''}`];
+    const parts = [
+      `${T(val('speed'))}${mark('speed')}${(ri.sub?.move ?? ri.r.move) ? ` (${ri.sub?.move ?? ri.r.move})` : ''}`,
+    ];
     if (dv && dv !== 'None') parts.push(`${T('darkvision')} ${T(dv)}${mark('vision')}`);
     notes.push(
       <>

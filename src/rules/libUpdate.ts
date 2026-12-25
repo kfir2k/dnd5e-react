@@ -3,15 +3,18 @@ import { LIB_V, type Past } from '../data/superseded';
 import { S } from '../store/state';
 import type { Feature, LibEntry } from '../types';
 import { num } from '../util';
-import { libEntryToFeature } from './features';
+import { cardEdits, changedBy, followed, freshCard, rowValue, says, setField, unlikeRow } from './cardEdits';
+import { upgradeLibMechanics } from './features';
 import { syncGrantedFeatures } from './grants';
-import { cardOrigin, cardRow, isLibraryText, libRow, rowPast, textHash } from './library';
+import { cardOrigin, libRow, rowPast } from './library';
+import { dropSeenNews } from './ruleNews';
 import { addSubclassSpells } from './subclassSpells';
 // ---------- Corrections to the rules library, brought to the cards already on a sheet ----------
 // Every card is the sheet's own copy. When a library row is corrected, its earlier wording and mechanics are
-// recorded in data/superseded.ts; on load a card follows the correction wherever it still says exactly what
-// the library used to say, and keeps whatever the player changed. Uses spent, switches and links stay as they
-// are. S.libV remembers the version a sheet was brought up to, so each correction is offered once: a player
+// recorded in data/superseded.ts; on load a card nobody touched follows the correction. A card the player changed in
+// any way (cardEdits.ts) is left exactly as it is, and offers the new rule instead: `Feature.news` holds what is
+// offered and what was replaced, and components/RuleNews.tsx shows it on the card. Uses spent, switches and links
+// stay as they are. S.libV remembers the version a sheet was brought up to, so each correction comes once: a player
 // who then goes back to the old value keeps it.
 
 /** What the last load changed, for the notice above the page. Never saved. */
@@ -19,85 +22,21 @@ export const LIB_NOTE = observable({
   updated: [] as string[],
   added: [] as string[],
   removed: [] as string[],
-  /** Cards the player wrote over, whose rule has changed since. */
+  /** Cards the player changed, whose rule has changed since: left alone, with an offer on the card. */
   kept: [] as string[],
 });
-let before: { features: unknown; spellLevels: unknown } | null = null;
+let before: { features: unknown; spellLevels: unknown; moved: number[] } | null = null;
 
-/** Library fields that have another name on a card. */
-const CARD_FIELD: Record<string, string> = { ends: 'toggleEnds' };
-const USES = ['usesMax', 'usesPer', 'usesScale', 'usesScaleBonus', 'usesLv'] as const;
-
-/** One text per value whatever the key order; "nothing" is written many ways on older cards. */
-function same(a: unknown, b: unknown): boolean {
-  const flat = (v: any): any => {
-    if (v == null || v === '' || v === 0 || v === false) return null;
-    if (Array.isArray(v)) return v.length ? v.map(flat) : null;
-    if (typeof v !== 'object') return v;
-    const ks = Object.keys(v).filter(k => flat(v[k]) != null);
-    return ks.length ? ks.sort().map(k => [k, flat(v[k])]) : null;
-  };
-  return JSON.stringify(flat(a)) === JSON.stringify(flat(b));
-}
-/** Effects in any order. */
-const sameFx = (a: any[] | undefined, b: any[] | undefined) => {
-  const left = (b || []).slice();
-  return (
-    (a || []).length === left.length &&
-    (a || []).every(x => {
-      const i = left.findIndex(y => same(x, y));
-      if (i >= 0) left.splice(i, 1);
-      return i >= 0;
-    })
-  );
-};
-function sameUses(f: Feature, was: any): boolean {
-  if (!was) return !num(f.usesMax) && !f.usesScale && !f.usesLv;
-  if (!f.usesPerLv && (f.usesPer || 'short') !== (was.usesPer || 'short')) return false;
-  if (was.usesLv) return same(f.usesLv, was.usesLv);
-  if (f.usesLv) return false;
-  if (was.usesScale) return f.usesScale === was.usesScale && num(f.usesScaleBonus) === num(was.usesScaleBonus);
-  return !f.usesScale && num(f.usesMax) === num(was.usesMax);
-}
-
-function takeField(f: any, fresh: any, k: string) {
-  if (k === 'uses') {
-    for (const u of USES) {
-      if (fresh[u] === undefined) delete f[u];
-      else f[u] = fresh[u];
-    }
-    f.usesUsed = Math.min(num(f.usesUsed), num(f.usesMax));
-    return;
+/** Bring an untouched card up to its row. */
+function followRow(f: Feature, row: LibEntry, past: Past[]) {
+  const fresh = freshCard(f, row);
+  const old = toJS(f);
+  for (const k of changedBy(past)) {
+    if (says(f, k, k === 'd' ? row.d : rowValue(row, k))) continue;
+    // Only over a value the library itself had: a mechanic it always had and the card lacks stays away.
+    if (k === 'd' || past.some(p => p.m?.[k]?.some(o => says(f, k, o)))) setField(f, k, fresh);
   }
-  const field = CARD_FIELD[k] || k;
-  if (fresh[field] === undefined) delete f[field];
-  else f[field] = fresh[field];
-  if (k === 'toggle') {
-    if (f.toggle) f.on = !!f.on;
-    else delete f.on;
-  }
-}
-/** Bring one card up to its row. True when something on it changed. */
-function followRow(f: Feature, row: LibEntry, past: Past[]): boolean {
-  let changed = false;
-  if (f.desc !== row.d && past.some(p => p.d?.includes(textHash(f.desc || '')))) {
-    f.desc = row.d;
-    changed = true;
-  }
-  const olds: Record<string, unknown[]> = {};
-  for (const p of past) for (const k of Object.keys(p.m || {})) olds[k] = [...(olds[k] || []), ...p.m![k]];
-  if (Object.keys(olds).length) {
-    const fresh: any = libEntryToFeature(row, { ...toJS(f.source!) });
-    for (const [k, was] of Object.entries(olds)) {
-      const own = (f as any)[CARD_FIELD[k] || k];
-      const match = (o: any) => (k === 'uses' ? sameUses(f, o) : k === 'fx' ? sameFx(own, o || []) : same(own, o));
-      const now = k === 'uses' ? sameUses(f, fresh.usesMax || fresh.usesScale || fresh.usesLv ? fresh : null) : false;
-      if (now || !was.some(match) || (k !== 'uses' && same(own, fresh[CARD_FIELD[k] || k]))) continue;
-      takeField(f, fresh, k);
-      changed = true;
-    }
-  }
-  return changed;
+  followed(f, old);
 }
 
 /** Run on every load; does nothing once the sheet is at the library's version. */
@@ -105,29 +44,49 @@ export function updateLibraryCards() {
   const since = num(S.libV);
   before = null;
   Object.assign(LIB_NOTE, { updated: [], added: [], removed: [], kept: [] });
-  if (since >= LIB_V) return;
-  const snap = { features: toJS(S.features), spellLevels: toJS(S.spellLevels) };
+  dropSeenNews();
+  if (since >= LIB_V) {
+    upgradeLibMechanics();
+    return;
+  }
+  const snap = { features: toJS(S.features), spellLevels: toJS(S.spellLevels), moved: [] as number[] };
   const updated: string[] = [];
   const kept: string[] = [];
-  for (const f of S.features) {
+  // The newer mechanics first, then corrections to what the library already said.
+  upgradeLibMechanics();
+  for (const [i, f] of S.features.entries()) {
     let o = cardOrigin(f);
     if (!o) continue;
-    let changed = false;
+    let renamed = false;
     const past = rowPast(o.g, o.n, since);
     const to = past.find(p => p.to)?.to;
     if (to) {
-      if (f.title === o.n) f.title = to;
+      const named = f.title;
+      const own = named !== o.n;
       const key = f.source!.grantKey;
       if (key) f.source!.grantKey = [...key.split('|').slice(0, -1), to].join('|');
       o = { g: o.g, n: to };
       past.push(...rowPast(o.g, to, since));
-      changed = true;
+      f.title = to;
+      renamed = !own && !f.ownRule && !cardEdits(f).length;
+      if (!renamed) f.title = named;
     }
     const row = libRow(o.g, o.n);
-    if (!row || !past.length) continue;
-    changed = followRow(f, row, past) || changed;
-    if (changed) updated.push(f.title);
-    if (past.some(p => p.d) && !isLibraryText(o.g, o.n, f.desc || '')) kept.push(f.title);
+    if (!row) continue;
+    if (f.ownRule || cardEdits(f).length) {
+      // The player's own: nothing on it moves. The card offers what the rule changed, for them to decide.
+      const unlike = unlikeRow(f, row);
+      const left = [...new Set([...(f.news?.left || []), ...changedBy(past).filter(k => unlike.includes(k))])];
+      if (left.length) {
+        f.news = { left, was: toJS(f.news?.was) || {} };
+        kept.push(f.title);
+      }
+      continue;
+    }
+    if (past.length) followRow(f, row, past);
+    if (!renamed && !f.news) continue;
+    updated.push(f.title);
+    snap.moved.push(i);
   }
   const names = () => S.features.map(f => f.title).filter(Boolean);
   const had = names();
@@ -154,16 +113,9 @@ export function putBackLibraryCards() {
   runInAction(() => {
     S.features = was.features as Feature[];
     S.spellLevels = was.spellLevels as typeof S.spellLevels;
+    // Going back is a decision about these cards: later corrections ask first.
+    for (const i of was.moved) S.features[i].ownRule = true;
     clearLibNote();
-  });
-}
-/** One card the player had written over: take the library's words after all. */
-export function useLibraryText(title: string) {
-  runInAction(() => {
-    const f = S.features.find(x => x.title === title);
-    const row = f && cardRow(f);
-    if (row) f.desc = row.d;
-    LIB_NOTE.kept = LIB_NOTE.kept.filter(t => t !== title);
   });
 }
 export function clearLibNote() {

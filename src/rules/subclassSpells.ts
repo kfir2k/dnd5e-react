@@ -4,6 +4,7 @@ import { S } from '../store/state';
 import type { Spell } from '../types';
 import { spellIsClass } from './casting';
 import { charClasses, classDef, className } from './classes';
+import { cardRow } from './library';
 import { spellFromIndex } from './spells';
 
 // ---------- Class spell lists, and the spells a subclass adds ----------
@@ -119,6 +120,7 @@ export function classSpellList(classId: string, sub = ''): Set<string> | null {
     for (const [k, rows] of Object.entries(def.lists))
       if (!k || !v || k === v) for (const [, ...names] of rows) for (const n of names) out.add(n);
   }
+  for (const f of S.features) for (const n of cardRow(f)?.adds || []) out.add(n);
   return out;
 }
 /** "Not on the Cleric list", or '' when it is, or when nothing can be said. */

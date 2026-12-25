@@ -136,9 +136,15 @@ function subclasses() {
 
 // ---------- Races: speed and darkvision ----------
 // The table plays by the site: where a page gives more than one printing, the first is the race's own.
+const RACE_PAGES = { elfastral: 'elf-astral', custom: 'custom' };
 function races() {
+  const pages = new Set(Object.entries(D.RACES).map(([id, r]) => RACE_PAGES[id] || key(r.name).replace(/ /g, '-')));
+  for (const f of files('races')) {
+    const slug = f.replace('.md', '');
+    if (slug !== 'lineage-index' && !pages.has(slug)) diff('races', slug, 'no lineage of that name');
+  }
   for (const [id, r] of Object.entries(D.RACES)) {
-    const slug = D.RACE_PAGES?.[id] || key(r.name).replace(/ /g, '-');
+    const slug = RACE_PAGES[id] || key(r.name).replace(/ /g, '-');
     if (!has(`races/${slug}.md`)) {
       diff('races', r.name, `no page "${slug}"`);
       continue;
@@ -210,9 +216,27 @@ function lists() {
   for (const f of files('feats')) if (!feats.has(title(f))) diff('feats', title(f), 'no feat of that name');
   const rows = new Set(D.FEATURE_LIB.filter(e => e.g === 'Feats').map(e => key(e.n)));
   for (const f of feats) if (!rows.has(f)) diff('feats', f, 'named, but has no rules text');
-  const bgs = new Set(Object.values(D.BACKGROUNDS).map(b => key(b.name)));
-  for (const f of files('backgrounds'))
-    if (!bgs.has(title(f))) diff('backgrounds', title(f), 'no background of that name');
+  const bgs = new Map(Object.values(D.BACKGROUNDS).map(b => [key(b.name), b]));
+  const skillName = new Map(D.SKILLS.map(([k, n]) => [k, n]));
+  for (const f of files('backgrounds')) {
+    const b = bgs.get(title(f));
+    if (!b) {
+      diff('backgrounds', title(f), 'no background of that name');
+      continue;
+    }
+    // What is fixed on the page must be the app's, and the app must have nothing the line doesn't name.
+    const page = read(`backgrounds/${f}`);
+    const line = /Skill Proficiencies: ?(.+)/.exec(page)?.[1] || '';
+    const named = [...skillName].filter(([, n]) => line.includes(n)).map(([k]) => k);
+    const free = /choice|choose|choosing|one of|two of|from among/i.test(line);
+    if ((!b.skillNote && b.skills.some(k => !named.includes(k))) || (!free && named.length !== b.skills.length))
+      diff('backgrounds', `${b.name} skills`, `app ${b.skills.join(', ')}, site: ${line}`);
+    if (free && !b.skillNote) diff('backgrounds', `${b.name} skills`, `a choice the app doesn't mention: ${line}`);
+    const gp = [
+      ...(/Equipment:(.+)/.exec(page)?.[1] || '').matchAll(/(?:containing|with|and|of) (\d+) ?(?:gp|gold)/gi),
+    ].pop()?.[1];
+    if (gp && +gp !== b.gold) diff('backgrounds', `${b.name} gold`, `app ${b.gold}, site ${gp}`);
+  }
 }
 
 const ALL = { spells, classes, subclasses, races, gear, lists };

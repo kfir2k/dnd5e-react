@@ -883,6 +883,7 @@ function saved() {
 }
 // The "already migrated" marks: the original sets them on the next load, the new build at once.
 const VOLATILE = new Set([
+  'news', // a card saying its rule was corrected
   'libV', // the rules library's version: only the port has one
   'id',
   't',

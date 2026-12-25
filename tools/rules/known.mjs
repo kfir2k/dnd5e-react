@@ -34,6 +34,11 @@ export const KNOWN = [
     why: 'misspelled on the page (Scrivener, Transposition)',
   },
   { id: 'feats: dwarven resilience', why: 'the site’s address for the page of Dwarven Fortitude' },
-  { id: 'backgrounds: optional features', why: 'an index page, not a background' },
+  { id: 'backgrounds: optional features', why: 'an index page: its features are the "Any Background" rows' },
+  {
+    id: 'backgrounds: dissenter',
+    why: 'a feature that replaces the Initiate’s or the Vizier’s: an optional row there',
+  },
+  { id: /^backgrounds: .* heroic chronicle$/, why: 'tables for writing a backstory, not a background' },
   { id: /^gear: (Net|Unarmed Strike)$/, why: 'no damage die in the site’s table' },
 ];

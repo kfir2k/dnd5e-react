@@ -23,6 +23,7 @@ import { fxDescribe, fxResists, fxStat, fxSummary, usesUnlimited } from '../rule
 import { costLabel, fxChipLabel, libEntryToFeature, restEndsToggles, stepValue } from '../rules/features';
 import { formLimitNote, inForm, wildShapeLimits } from '../rules/forms';
 import { optionalPlan, quickAddFeature } from '../rules/grants';
+import { newsKind, undoRule } from '../rules/ruleNews';
 import { canBurnSlot, canCreateSlot, dieNow, recoverFits, recoverMaxLv, slotDiceAt } from '../rules/slots';
 import { migrateAll, startDerived } from '../store/migrate';
 import { defaultState, replaceState, S } from '../store/state';
@@ -225,7 +226,31 @@ describe('Druid: Wild Shape', () => {
   });
 });
 
+const libText = (n: string) => FEATURE_LIB.find(e => e.n === n)!.d;
 describe('older saved cards', () => {
+  it('a card whose text the player wrote gains nothing by itself: the new parts are offered on it', () => {
+    use({
+      classId: 'barbarian',
+      level: 3,
+      features: [
+        {
+          title: 'Rage',
+          desc: 'Our table rages differently.',
+          fx: [],
+          combat: true,
+          usesMax: 0,
+          source: { kind: 'class', classId: 'barbarian', className: 'Barbarian', grantKey: 'class|barbarian|Rage' },
+        },
+      ],
+    });
+    const rage = S.features[0];
+    expect([rage.toggle, rage.usesMax, rage.fx.length]).toEqual([undefined, 0, 0]);
+    expect(newsKind(rage)).toBe('offer');
+    undoRule(rage);
+    migrateAll();
+    expect([rage.toggle, rage.news]).toEqual([undefined, undefined]);
+  });
+
   it('a Rage card saved before it was a switch is brought up to date once', () => {
     use({
       classId: 'barbarian',
@@ -233,7 +258,7 @@ describe('older saved cards', () => {
       features: [
         {
           title: 'Rage',
-          desc: 'x',
+          desc: libText('Rage'),
           fx: [{ t: 'savenote', ab: 'str', cond: 'while raging' }],
           combat: true,
           usesMax: 0,
@@ -260,7 +285,7 @@ describe('older saved cards', () => {
       features: [
         {
           title: 'Rage',
-          desc: 'x',
+          desc: libText('Rage'),
           fx: [{ t: 'savenote', ab: 'str', cond: 'while raging' }],
           toggle: true,
           cost: 1,
@@ -282,7 +307,7 @@ describe('older saved cards', () => {
       features: [
         {
           title: 'Ki',
-          desc: 'x',
+          desc: libText('Ki'),
           fx: [],
           combat: true,
           usesMax: 0,
@@ -290,13 +315,13 @@ describe('older saved cards', () => {
         },
         {
           title: 'Unarmored Movement',
-          desc: 'x',
+          desc: libText('Unarmored Movement'),
           fx: [{ t: 'stat', stat: 'speed', n: 10 }],
           source: { kind: 'class', classId: 'monk', className: 'Monk', grantKey: 'class|monk|Unarmored Movement' },
         },
         {
           title: 'Lay on Hands',
-          desc: 'x',
+          desc: libText('Lay on Hands'),
           fx: [],
           combat: true,
           usesMax: 0,

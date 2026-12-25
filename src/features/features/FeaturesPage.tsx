@@ -9,6 +9,7 @@ import { uiConfirm } from '../../components/dialogs';
 import { FeatChoices } from '../../components/FeatChoices';
 import { Area, BindArea, Field, Pick } from '../../components/fields';
 import { AB_COLOR } from '../../components/glyphs';
+import { RuleNews } from '../../components/RuleNews';
 import { ABILITIES, SKILLS } from '../../data/classes-races';
 import { LANGUAGES, PROFICIENCIES } from '../../data/libraries';
 import { classLevel } from '../../rules/classes';
@@ -643,6 +644,7 @@ export function featureCardLockedView(f: Feature, i: number) {
           </div>
         </div>
         <FeatureFacts f={f} />
+        <RuleNews f={f} />
         {f.desc ? <RuleText text={f.desc} /> : null}
         <FeatChoices f={f} />
         {featSwitchView(f, i)}
@@ -1110,6 +1112,7 @@ export function featureCardEditView(f: Feature, i: number) {
           placeholder="What it does..."
           value={f.desc}
         />{' '}
+        <RuleNews f={f} />
         {featSwitchView(f, i)}
         {f.combat ? (
           <div

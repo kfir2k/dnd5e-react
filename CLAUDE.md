@@ -121,9 +121,19 @@ Every card on a sheet is a copy of its library row, so a changed row must say wh
 forever and stop being recognised as untouched. **Never edit a row of `FEATURE_LIB`, `RACE_LIB` or `BACKGROUND_LIB` by hand.** Write a patch
 (`plans/rules-audit/patches/*.json`: group, name, fields, and the site's own words as `quote`) and run `node tools/rules/apply.mjs patch.json`
 (`--same` while the current `LIB_V` hasn't been released). It checks the fields, rewrites the row and records the old one in `src/data/superseded.ts`.
-On load `updateLibraryCards()` (`rules/libUpdate.ts`) brings a card along wherever it still says exactly what the library used to; what the player
-changed stays, and `LibNotice` tells them once, with a way back. Then: `npm run rules`, Hebrew for the new strings
+On load `updateLibraryCards()` (`rules/libUpdate.ts`) brings along a card **nobody touched** (it says "Updated", with Undo, until the sheet is next opened).
+**A card the player changed in any way is never changed, not even its other fields** (`cardEdits()` in `rules/cardEdits.ts` compares every field with today's row and
+all it said before), and isn't taken away when the build changes. It gets one line and one button, "This feature has a correction · Replace?", then "Undo" (`Feature.news`,
+`rules/ruleNews.ts`, `components/RuleNews.tsx`). Keep it that simple: the table asked for exactly this. Undo sets `ownRule`, so later corrections ask too. Any new code that
+writes to a card on load must check `cardEdits()` first. Then: `npm run rules`, Hebrew for the new strings
 (`node tools/rules/hebrew.mjs "<heading>" pairs.json` → `src/i18n/he/corrections.ts`; the old entries stay for old cards), `npm run i18n`. A difference that is right as it is goes in `tools/rules/known.mjs` with its reason.
+
+**New entries** (a background, a lineage, a variant): a batch file `{backgrounds, races, subs, rows}` → `node tools/rules/entries.mjs batch.json` (the tables), then `apply.mjs --same batch.patch.json` (its rows).
+
+**Variants of a lineage** (`RACES[id].subs`): the race's own rows are the first printing on its page; every other printing or bloodline is a sub. Where only the others have a
+name, the first printing is the sub with the **empty id** (`'': {name}`), so older sheets need no migration. `own` = its scores replace the race's; `drops` = the race's rows it
+doesn't have; its own rows carry a word of its name in brackets ("Radiant Soul (Protector)"; `heritageHas()` in `rules/grants.ts`, common words don't count). Free picks are
+`raceFlexAmounts()`: `flex` +1s, `flexBy` other sizes, `motm` +2/+1 or three +1s (then `S.flexBonus` has three places).
 
 ### Quotes, not summaries
 
@@ -207,7 +217,7 @@ Wild Shape picker), `onTempHp`. Effect kinds read live: `dmg` (added to matching
 filters, `once` = once per turn), `atknote` (★ on attacks), `resist`, `attack` (a granted attack card), `acbase`
 (unarmored AC formula), `savebonus` (a flat number on saves), `halfprof`, `immune`, `move` (fly, swim, climb; without `n` it is the walking
 speed), and the stats `init`, `passive`, `vision`, `attune`… Amounts take `min`, `abs`, `up` (round up). Every switch goes through `switchFeature()` (`features/features/switches.ts`). Older saved
-cards gain new library mechanics once on load (`upgradeLibMechanics()`, marked by `mechV`). Beast forms: `rules/forms.ts`,
+cards gain new library mechanics once on load (`upgradeLibMechanics()`, marked by `mechV`; offered, not added, on a card the player changed). Beast forms: `rules/forms.ts`,
 `S.shape`/`S.forms` (both optional — written only once used), SRD stat blocks in `src/data/beasts.ts`, the form card and
 pickers in `combat/FormCard.tsx`.
 
@@ -411,7 +421,7 @@ noSlot?}` (racial, feat or item magic, Mystic Arcanum), with `Spell.ab` for its 
 **Choices on a card** (`LibEntry.choices`, answered in `f.chosen[label]`, asked by `components/FeatChoices.tsx` in both designs, `rules/picks.ts`): `ab`, `skill`,
 `opt` change numbers (`$` in the choice's `fx` = the pick); `spell` puts a spell on the Spells tab (from a list, a school, or named outright); `row` puts a pool's
 option on the sheet as its own card (`source.by` = the card it came from, not counted against the class's own number). Change a pick only through `setPick()`,
-delete a card with `dropCardExtras()`: what it brought goes with it. `from` = the level it is asked at; `cardsAsking()` = what is still open. The label is the key: never
+delete a card with `dropCardExtras()`: what it brought goes with it. `row` without a pool picks a feat (those in `of`, or any). A row's `adds` = spells it puts on the class's list (dragonmarks, guilds). `from` = the level it is asked at; `cardsAsking()` = what is still open. The label is the key: never
 rename it. `optional: true` (Tasha's optional features) = offered, marked, never added by itself. `fills: '<title>'` = its uses also pay for what costs that
 feature. `spellUses` = once its spell is on the sheet, the spell counts the uses.
 

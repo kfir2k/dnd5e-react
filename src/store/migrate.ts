@@ -6,7 +6,6 @@ import { dropForeignSkillPicks, dropUnearnedAsi } from '../rules/build';
 import { featureLevel } from '../rules/classes';
 import { normalizeCockpit } from '../rules/cockpit';
 import { fxStat, lvAt, usesLvValue, usesScaleValue } from '../rules/effects';
-import { upgradeLibMechanics } from '../rules/features';
 import { updateLibraryCards } from '../rules/libUpdate';
 import { spellDmgTypeFromLabel } from '../rules/spells';
 import { num } from '../util';
@@ -62,8 +61,6 @@ function normalize() {
     if (e.att == null) e.att = false;
   }
   for (const f of S.features) f.fx = f.fx || [];
-  // The newer mechanics first, then corrections to what the library already said.
-  upgradeLibMechanics();
   updateLibraryCards();
   // Older saves only stored {name,prep}; fill the editable fields from the spell index. From then on
   // every one of these is fully owned by the player.

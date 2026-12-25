@@ -34,7 +34,7 @@ import {
   hasClass,
   isCustomClass,
 } from './classes';
-import { flexCount, fxStat, raceInfo, racialBonus, racialBonusRules } from './effects';
+import { flexAmounts, flexCount, fxStat, raceInfo, racialBonus, racialBonusRules } from './effects';
 import { AB_NAMES, libEntryToFeature } from './features';
 import { syncGrantedFeatures } from './grants';
 import { syncSubclassSpells } from './subclassSpells';
@@ -152,10 +152,15 @@ export function liveRaceChips() {
   });
   const picked = S.flexBonus.filter(Boolean).length;
   if (!bovHas('raceBonus') && flexCount() > picked)
-    chips.push(ri.r.motm ? '+2/+1 (your choice)' : '+' + (flexCount() - picked) + ' (your choice)');
+    chips.push(
+      flexAmounts()[0] === 2 && flexCount() > 1
+        ? '+2/+1 (your choice)'
+        : `+${flexAmounts()[0] * (flexCount() - picked)} (your choice)`,
+    );
   const dv = (S.vision || '').trim();
   if (dv && dv.toLowerCase() !== 'none') chips.push('Darkvision ' + dv);
-  if (ri.r.move) chips.push(ri.r.move[0].toUpperCase() + ri.r.move.slice(1));
+  const move = ri.sub?.move ?? ri.r.move;
+  if (move) chips.push(move[0].toUpperCase() + move.slice(1));
   return chips;
 }
 // Plain-text summary for the Character tab's Background picker — no chips/badges, just sentences,
