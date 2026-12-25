@@ -18,6 +18,7 @@ const SCENES: Record<string, (r: Rng) => Scene> = {
   graphite: () => NOWHERE,
   midnight: () => NOWHERE,
   plum: () => NOWHERE,
+  walnut: () => NOWHERE,
   paper: () => NOWHERE,
   sky: () => NOWHERE,
   peach: () => NOWHERE,

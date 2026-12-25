@@ -1643,6 +1643,36 @@
   --art-op: 0;
 }
 
+/* Brown into black, and gold on it: the titles, the accent and a hairline round each panel. */
+[data-theme='walnut'] {
+  --bg: #170f08;
+  --panel: #2a1c11;
+  --panel2: #362517;
+  --panel3: #46311f;
+  --border: #59402a;
+  --border-lt: #8a673f;
+  --seam-c: #e0bd78;
+  --text: #f6ecdc;
+  --bright: #fff8ea;
+  --soft: #e0d0b8;
+  --muted: #cdba9d;
+  --faint: #b8a383;
+  --gold: #e2b04a;
+  --gold-lt: #f7d587;
+  --gold-dim: #ad8845;
+  --ink: #1c1107;
+  --amber: #f0a860;
+  --deep: #0f0904;
+  --hi: #ffe9c2;
+  --title: #f3cf80;
+  --face: var(--f-ui);
+  --panel-r: 12px;
+  --panel-edge: inset 0 0 0 1px rgb(226 176 74 / 0.34);
+  --panel-fill: color-mix(in srgb, var(--panel) 86%, transparent);
+  --sky: linear-gradient(180deg, #7a4f24 0%, #3a2413 55%, #150d07 100%);
+  --art-op: 0;
+}
+
 /* White on grey. The accent is ink. Light. */
 [data-theme='paper'] {
   --bg: #e6e8ea;

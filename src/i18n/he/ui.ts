@@ -400,6 +400,8 @@ Object.assign(I18N_HE,{
   'Dark blue, fading to black':'כחול כהה שנמוג לשחור',
   'Plum':'שזיף',
   'Dark purple, fading to black':'סגול כהה שנמוג לשחור',
+  'Walnut & Gold':'אגוז וזהב',
+  'Dark brown and gold, fading to black':'חום כהה וזהב, נמוג לשחור',
   'Paper':'נייר',
   'Light: plain white and grey':'בהיר: לבן ואפור נקיים',
   'Sky':'שמיים',

@@ -76,6 +76,7 @@ export const THEMES: Theme[] = [
   { id: 'graphite', name: 'Graphite', note: 'One plain dark grey', set: 'simple' },
   { id: 'midnight', name: 'Midnight', note: 'Dark blue, fading to black', set: 'simple' },
   { id: 'plum', name: 'Plum', note: 'Dark purple, fading to black', set: 'simple' },
+  { id: 'walnut', name: 'Walnut & Gold', note: 'Dark brown and gold, fading to black', set: 'simple' },
   { id: 'paper', name: 'Paper', note: 'Light: plain white and grey', light: true, set: 'simple' },
   { id: 'sky', name: 'Sky', note: 'Light: blue fading to white', light: true, set: 'simple' },
   { id: 'peach', name: 'Peach', note: 'Light: warm orange fading to cream', light: true, set: 'simple' },
