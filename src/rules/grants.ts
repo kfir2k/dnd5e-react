@@ -9,7 +9,7 @@ import { charClasses, classesAfterLevel, classIdByName, featureLevel, subclassOf
 import { raceInfo } from './effects';
 import { backgroundEntryToFeature, libEntryToFeature, raceEntryToFeature } from './features';
 import { dropLibSpells, grantLibSpells } from './innate';
-import { cardOrigin, isLibraryText, libRow } from './library';
+import { cardOrigin, isLibraryName, isLibraryText, libRow } from './library';
 // ---------- Granted features (class / subclass / heritage) ----------
 // Choosing a class, subclass or heritage used to grant exactly nothing — you had to know to go to
 // the Features tab and search each entry out by hand, and the subclass in particular had no CRUD
@@ -176,14 +176,15 @@ function pickStands(key: string) {
   if (kind === 'race') return raceInfo()?.r.name === owner;
   return charClasses().some(c => c.classId === owner && (kind === 'class' || c.subclass === sub));
 }
-export function syncGrantedFeatures() {
+/** `keep`: only add. A card the build no longer gives stays, unlinked: opening a sheet never takes a card away. */
+export function syncGrantedFeatures(keep = false) {
   if (!S.autoGrant) return;
   const plan = grantedPlan();
   const want = new Set(plan.map(p => p.key));
   S.features = S.features.filter(f => {
     const k = f.source && f.source.grantKey;
     if (!k || want.has(k) || pickStands(k)) return true;
-    if (featureIsPristine(f)) {
+    if (!keep && featureIsPristine(f)) {
       dropLibSpells(grantLibEntry(k));
       return false;
     }
@@ -199,7 +200,10 @@ export function syncGrantedFeatures() {
     // the library — a card the player has edited is their own customized thing now, not a stand-in
     // for the granted one, so it's left alone and a fresh copy is added alongside it instead.
     const dup = S.features.find(
-      f => !(f.source && f.source.grantKey) && f.title === p.ent.n && isLibraryText(p.ent.g, p.ent.n, f.desc || ''),
+      f =>
+        !(f.source && f.source.grantKey) &&
+        isLibraryName(p.ent.g, p.ent.n, f.title) &&
+        isLibraryText(p.ent.g, p.ent.n, f.desc || ''),
     );
     if (dup) {
       dup.source = {
@@ -238,7 +242,10 @@ export function quickAddFeature(ent: LibEntry, source: FeatureSource, key: strin
   const have = S.features.find(f => (f.source || {}).grantKey === key);
   if (have) return have;
   const dup = S.features.find(
-    f => !(f.source && f.source.grantKey) && f.title === ent.n && isLibraryText(ent.g, ent.n, f.desc || ''),
+    f =>
+      !(f.source && f.source.grantKey) &&
+      isLibraryName(ent.g, ent.n, f.title) &&
+      isLibraryText(ent.g, ent.n, f.desc || ''),
   );
   if (dup) {
     dup.source = {

@@ -3,7 +3,7 @@ import type { Past } from '../data/superseded';
 import type { Feature, LibEntry } from '../types';
 import { num } from '../util';
 import { libEntryToFeature } from './features';
-import { cardOrigin, isLibraryText, libRow, rowPast } from './library';
+import { cardOrigin, isLibraryName, isLibraryText, libRow, oldNames, rowPast } from './library';
 
 // ---------- Has the player touched this card? ----------
 // A card is a copy of its library row, so "touched" means: something on it is neither what the row says now nor
@@ -57,11 +57,12 @@ export function says(f: Feature, k: string, v: any): boolean {
   return k === 'fx' ? sameFx(own, v || []) : sameValue(own, v);
 }
 /** The row's own value of a field, as `says` takes it. */
-export const rowValue = (row: LibEntry, k: string) => (k === 'uses' ? row : (row as any)[k]);
+const rowValue = (row: LibEntry, k: string) => (k === 'uses' ? row : (row as any)[k]);
 
-/** Everything on the card that differs from what its row says today. */
+/** Everything on the card that differs from what its row says today ('title' only where the row itself was renamed). */
 export function unlikeRow(f: Feature, row: LibEntry): string[] {
   return [
+    ...(oldNames(row.g, row.n).includes(f.title) ? ['title'] : []),
     ...(f.desc === row.d ? [] : ['d']),
     ...MECHANICS.filter(k => (k === 'form' ? !!f.form !== !!row.form : !says(f, k, rowValue(row, k)))),
   ];
@@ -74,11 +75,12 @@ export function cardEdits(f: Feature): string[] {
   if (!o || !row) return [];
   const past = rowPast(o.g, o.n);
   const out = unlikeRow(f, row).filter(k => {
+    if (k === 'title') return false;
     if (k === 'd') return !isLibraryText(o.g, o.n, f.desc || '');
     if (k === 'uses' ? !hasUses(f) : flat((f as any)[cardFieldName(k)]) == null) return false;
     return !past.some(p => p.m?.[k]?.some(was => says(f, k, was)));
   });
-  if (f.title !== o.n) out.push('title');
+  if (!isLibraryName(o.g, o.n, f.title)) out.push('title');
   return out;
 }
 
@@ -108,12 +110,3 @@ export function setField(f: any, k: string, from: any) {
 }
 /** The card as the row would make it today. */
 export const freshCard = (f: Feature, row: LibEntry) => libEntryToFeature(row, { ...toJS(f.source!) });
-/** An untouched card has just followed its row: it says so, and keeps what it said before (Feature.news). */
-export function followed(f: Feature, old: Feature) {
-  const was: Record<string, unknown> = {};
-  for (const k of ['d', ...MECHANICS])
-    if (!says(f, k, k === 'uses' ? old : (old as any)[cardFieldName(k)]))
-      for (const x of fieldsOf(k)) was[x] = (old as any)[x] ?? null;
-  // What it said before an earlier correction not seen yet is the older one.
-  if (Object.keys(was).length) f.news = { left: [], was: { ...was, ...toJS(f.news?.was) }, auto: true };
-}

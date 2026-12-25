@@ -317,3 +317,59 @@ test('multiclass: add a class on Build, level it up, and the sheet follows', asy
   await page.click('#tab-build');
   await expect(page.locator('#mcPanel .asi-h-sub')).toHaveText('Fighter 5 / Wizard 2');
 });
+
+test('a corrected rule changes no card by itself: it is shown beside the card, and the player decides', async ({
+  page,
+}) => {
+  const old = 'One additional action, once per short/long rest (twice at lvl 17).';
+  const surge = (title: string, desc: string) => ({
+    title,
+    desc,
+    fx: [],
+    combat: true,
+    usesMax: 1,
+    usesPer: 'short',
+    source: { kind: 'class', classId: 'fighter', className: 'Fighter', grantKey: 'class|fighter|Action Surge' },
+  });
+  const hero = {
+    name: 'Old Sheet',
+    classId: 'fighter',
+    level: 3,
+    featuresLocked: true,
+    features: [surge('Action Surge', old)],
+  };
+  await page.addInitScript(h => {
+    if (localStorage.getItem('dnd5e-binder-roster-v1')) return;
+    localStorage.setItem('dnd5e-binder-char-t1', JSON.stringify(h));
+    localStorage.setItem('dnd5e-binder-roster-v1', '{"list":["t1"],"active":"t1","meta":{"t1":{"t":0}}}');
+  }, hero);
+  await page.goto('/');
+  await expect(page.locator('#libNotice')).toContainText('Your cards were not changed');
+  await page.click('#libNotice >> text=Got it');
+  await page.click('#tab-features');
+  const features = page.locator('#page-features');
+  await expect(features).toContainText(old);
+  // Side by side, whatever the width of the card.
+  await features.getByRole('button', { name: 'See the change' }).click();
+  const box = page.locator('.rn-modal');
+  const [mine, rule] = [box.locator('.rn-side').nth(0), box.locator('.rn-side').nth(1)];
+  await expect(mine).toHaveText(old);
+  await expect(rule).toContainText('only once on the same turn');
+  const [a, b] = [(await mine.boundingBox())!, (await rule.boundingBox())!];
+  expect(Math.abs(a.y - b.y)).toBeLessThan(4);
+  expect(b.x).toBeGreaterThan(a.x + 50);
+  // Replace, and back.
+  await box.getByRole('button', { name: 'Replace' }).click();
+  await expect(features).toContainText('only once on the same turn');
+  await features.getByRole('button', { name: 'Undo' }).click();
+  await expect(features).toContainText(old);
+  // Keep mine: it isn't asked again.
+  await features.getByRole('button', { name: 'See the change' }).click();
+  await box.getByRole('button', { name: 'Keep mine' }).click();
+  await expect(page.locator('.rn')).toHaveCount(0);
+  await expect(page.locator('#saveStatus')).toHaveText('saved');
+  await page.reload();
+  await page.click('#tab-features');
+  await expect(features).toContainText(old);
+  await expect(page.locator('.rn')).toHaveCount(0);
+});

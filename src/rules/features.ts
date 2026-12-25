@@ -1,11 +1,9 @@
-import { toJS } from 'mobx';
 import { BACKGROUNDS } from '../data/backgrounds';
 import { ABILITIES, CLASS_COLOR, CLASSES, SKILLS } from '../data/classes-races';
 import { FEATS, FEATURE_LIB } from '../data/libraries';
 import { S } from '../store/state';
 import type { Attack, Effect, Feature, FeatureSource, LibEntry, Note } from '../types';
 import { num } from '../util';
-import { cardEdits, followed, sameValue } from './cardEdits';
 import { charClasses, classLevel, subclassOf } from './classes';
 import {
   fmtAmount,
@@ -18,7 +16,6 @@ import {
   xSkills,
 } from './effects';
 import { heritageHas } from './grants';
-import { cardRow } from './library';
 import { nextSessionLabel } from './notes';
 export const FX_STATS: Record<string, string> = {
   ac: 'AC',
@@ -389,8 +386,12 @@ export function libEntryToFeature(ent: LibEntry, source: FeatureSource): Feature
   Object.assign(feat, libMechanics(ent));
   return feat;
 }
+/** The mechanics a new card is made with (Feature.mechV); older cards lack some of them (libUpdate.ts). */
+const MECH_V = 3;
+/** Effect kinds, and the mechanics version that introduced them. */
+export const NEW_FX: Record<string, number> = { dmg: 1, atknote: 1, resist: 1, attack: 1, acbase: 1 };
 // The optional mechanics a library entry can carry beyond uses/effects (see Feature in types.ts) —
-// deep-copied so the sheet owns its own copy. Shared with the load-time upgrade of older cards.
+// deep-copied so the sheet owns its own copy.
 export function libMechanics(ent: LibEntry): Partial<Feature> {
   const out: Partial<Feature> = {};
   if (ent.usesLv) out.usesLv = ent.usesLv.map(r => r.slice());
@@ -412,125 +413,6 @@ export function libMechanics(ent: LibEntry): Partial<Feature> {
   if (ent.choices) out.choices = structuredClone(ent.choices);
   if (Object.keys(out).length || (ent.fx || []).some(x => x.t in NEW_FX)) out.mechV = MECH_V;
   return out;
-}
-// ----- Bringing older cards up to date -----
-// A sheet keeps its own copy of every feature from the day it was added, so a card granted before
-// the library learned a mechanic (Rage as a switch with a rage count and +2 damage) would never get
-// it. On load, a card still tied to its library entry gains what it is missing — only fields it has
-// no value for, and the newer effect kinds it has none of — once; mechV marks it done, so anything
-// the player then removes stays removed.
-// Version 2 (Monk, Sorcerer, Paladin, Cleric, Bard, Battle Master): formula and level-table uses, the
-// recharge rest by level, the die on the card, chosen costs, slot spending/conversion/recovery.
-// Version 3 (Encounter Clock): how many rounds a switch lasts (Rage, Reckless Attack, Starry Form…).
-const MECH_V = 3;
-/** Effect kinds, and the mechanics version that introduced them (only newer ones are added to a card). */
-const NEW_FX: Record<string, number> = { dmg: 1, atknote: 1, resist: 1, attack: 1, acbase: 1 };
-/** Card fields, and the version that introduced them. */
-const MECH_KEYS = [
-  ['cost', 1],
-  ['costFrom', 1],
-  ['state', 1],
-  ['modes', 1],
-  ['step', 1],
-  ['form', 1],
-  ['onTempHp', 1],
-  ['usesPerLv', 2],
-  ['dieLv', 2],
-  ['costOpts', 2],
-  ['slotDice', 2],
-  ['slotConvert', 2],
-  ['slotRecover', 2],
-  ['rounds', 3],
-] as const;
-// A card the player has made their own gains nothing by itself: what it lacks is offered on it (Feature.news).
-export function upgradeLibMechanics() {
-  (S.features || []).forEach(f => {
-    const was = num(f.mechV);
-    if (was >= MECH_V || f.ownRule) return;
-    const ent = cardRow(f);
-    if (!ent) return;
-    const m = libMechanics(ent);
-    if (cardEdits(f).includes('d')) {
-      offerMechanics(f, ent, was);
-      return;
-    }
-    const old = toJS(f);
-    let changed = false;
-    // Tough and Dwarven Toughness used to be written down as the number they gave on the day they were added.
-    for (const x of ent.fx || []) {
-      if (was || x.stat !== 'hpmax' || !/LVL/.test(String(x.n))) continue;
-      const own = (f.fx || []).find(y => y.t === 'stat' && y.stat === 'hpmax' && typeof y.n === 'number');
-      const each = parseInt(String(x.n), 10) || 1;
-      if (own && num(own.n) % each === 0 && num(own.n) <= each * num(S.level)) own.n = x.n;
-    }
-    // A hand-set use count stays the player's: the table/formula only moves in when the count is still one
-    // the library itself would have given (or none at all).
-    const mx = num(f.usesMax);
-    const libCount = !mx || mx === num(ent.usesMax);
-    if (was < 1 && m.usesLv && f.usesLv == null && (libCount || m.usesLv.some(r => r[1] === mx))) {
-      f.usesLv = m.usesLv;
-      if (ent.usesPer) f.usesPer = ent.usesPer;
-      changed = true;
-    }
-    if (was < 2 && ent.usesScale && !f.usesScale && !f.usesLv && libCount) {
-      f.usesScale = ent.usesScale;
-      f.usesScaleBonus = ent.usesScaleBonus || 0;
-      if (ent.usesPer) f.usesPer = ent.usesPer;
-      changed = true;
-    }
-    for (const x of ent.fx || []) {
-      // A flat bonus the library has since turned into a level table (Unarmored Movement +10 → +10…+30 ft.):
-      // the card's own bonus moves over only while it still holds the library's old first-level amount.
-      if (was < 2 && Array.isArray(x.lv) && x.t === 'stat') {
-        const own = (f.fx || []).find(y => y.t === 'stat' && y.stat === x.stat && !y.lv);
-        if (own && num(own.n) === num(x.lv[0]?.[1])) {
-          own.lv = x.lv.map(r => r.slice());
-          delete own.n;
-          changed = true;
-        }
-      }
-    }
-    // Its own numbers are brought up above; anything else that isn't the library's makes it the player's card.
-    // Fewer effects than the row has is only its age.
-    const older = f.fx.every(x => (ent.fx || []).some(y => sameValue(x, y)));
-    if (cardEdits(f).some(k => k !== 'fx' || !older)) {
-      offerMechanics(f, ent, was);
-      return;
-    }
-    for (const [k, v] of MECH_KEYS)
-      if (was < v && m[k] != null && f[k] == null) {
-        (f as any)[k] = m[k];
-        changed = true;
-      }
-    if (was < 1 && ent.toggle && !f.toggle) {
-      f.toggle = true;
-      f.on = false;
-      if (ent.ends) f.toggleEnds = ent.ends;
-      changed = true;
-    }
-    if (ent.actionType && !f.actionType) f.actionType = ent.actionType;
-    if (!f.combat && ent.combat && changed) f.combat = true;
-    const have = new Set((f.fx || []).map(x => x.t));
-    for (const x of ent.fx || []) {
-      if (num(NEW_FX[x.t]) > was && !have.has(x.t)) {
-        f.fx.push({ ...x });
-        changed = true;
-      }
-    }
-    if (changed || m.mechV) f.mechV = MECH_V;
-    followed(f, old);
-  });
-}
-/** What the row has and an edited card lacks, for the player to take or leave. */
-function offerMechanics(f: Feature, ent: LibEntry, was: number) {
-  const lacks: string[] = MECH_KEYS.filter(([k, v]) => was < v && ent[k] != null && f[k] == null).map(([k]) => k);
-  if (was < 1 && ent.toggle && !f.toggle) lacks.push('toggle', ...(ent.ends ? ['ends'] : []));
-  if (ent.actionType && !f.actionType) lacks.push('actionType');
-  if ((ent.usesLv || ent.usesScale || ent.usesMax) && !num(f.usesMax) && !f.usesScale && !f.usesLv) lacks.push('uses');
-  if ((ent.fx || []).some(x => num(NEW_FX[x.t]) > was && !f.fx.some(y => y.t === x.t))) lacks.push('fx');
-  if (!lacks.length) return;
-  f.mechV = MECH_V;
-  f.news = { left: lacks, was: {} };
 }
 // Race traits and background features are wired exactly like class features; the source says which they are.
 export const raceEntryToFeature = libEntryToFeature;

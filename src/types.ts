@@ -163,17 +163,13 @@ export interface Feature {
   choices?: LibChoice[];
   chosen?: Record<string, string[]>;
   news?: RuleNews;
-  /** The player was offered the library's newer rule and kept this one: later corrections ask as well. */
-  ownRule?: boolean;
 }
 /** The card's rule was corrected in the library: what is offered, or what was replaced (rules/ruleNews.ts). */
 export interface RuleNews {
-  /** Library fields the new rule would change on a card the player had edited: offered, never applied by itself. */
+  /** Library fields the corrected rule would change: offered beside what the card says, never applied by itself. */
   left: string[];
   /** What the card said before the new rule was taken, by card field (null = nothing). */
   was: Record<string, unknown>;
-  /** An untouched card that followed the correction by itself on load. */
-  auto?: boolean;
 }
 export interface SlotDice {
   /** Dice with a 1st-level slot ('2d8'). */

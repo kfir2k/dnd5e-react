@@ -4,6 +4,7 @@ import type { Cockpit, CockpitCard, Spell } from '../types';
 import { fmt, num } from '../util';
 import { mainCaster, spellAbilityOf, spellMod, spellModKey, spellNeedsPrep } from './casting';
 import { amod, bestAb, fxAtkDmg, fxAttacks, fxDice, fxVal } from './effects';
+import { actionOf } from './library';
 // ⚔ Combat tab panel — pulls in every feature flagged "Show in Combat". Kept deliberately compact:
 // one slim row per feature (name + pips), no card, no always-visible description — tap a row to
 // unfold its text only if you need the reminder, tap a pip to track a use. Nothing to skim past.
@@ -264,7 +265,7 @@ export function cockpitCards() {
     // added by hand for something the DM granted — always earns a spot here under its own Feats
     // filter, action-usable or not: "what feats do I have" is exactly what you want mid-fight.
     if (!f.combat && !isFeat) return;
-    const types = ckTypesOf(f, f.actionType, num(f.usesMax) > 0 ? 'action' : 'other');
+    const types = ckTypesOf(f, actionOf(f), num(f.usesMax) > 0 ? 'action' : 'other');
     add({
       key: 'ft:' + gi,
       kind: 'ft',

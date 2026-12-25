@@ -145,8 +145,7 @@ export function migrateFeatureLevels() {
 // spell); each is now three separate RACE_LIB entries so the 3rd/5th-level unlock actually shows
 // up as its own "What You Gain" card at the level-up screen. The base entry keeps the same name,
 // so an existing character's card is still linked (same grantKey) but its stored description is
-// the old combined text — rewrite it to match the new cantrip-only entry so it stops showing
-// stale "cast Hellish Rebuke/Darkness" text on what's now a 1st-level-only card. The two newly
+// the old combined text — the card offers the new cantrip-only entry in its place. The two newly
 // split higher-tier cards aren't created here — they're backfilled the normal way, either by
 // syncGrantedFeatures() if S.autoGrant is on, or by the player adding them from Features search.
 export function migrateRaceTraitSplits() {
@@ -160,7 +159,7 @@ export function migrateRaceTraitSplits() {
     const key = (f.source || {}).grantKey;
     if (!splitKeys.includes(key || '')) return;
     const ent = grantLibEntry(key!);
-    if (ent && f.desc !== ent.d) f.desc = ent.d;
+    if (ent && f.desc !== ent.d) f.news = { left: ['d'], was: {} };
   });
 }
 // Notes predate tags/session (the Session Timeline layout) — backfill both on any older save

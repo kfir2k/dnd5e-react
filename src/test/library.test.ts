@@ -10,7 +10,7 @@ import { libEntryToFeature } from '../rules/features';
 import { featureIsPristine, quickAddFeature, syncGrantedFeatures } from '../rules/grants';
 import { rowKey, textHash } from '../rules/library';
 import { canPutBack, LIB_NOTE, putBackLibraryCards } from '../rules/libUpdate';
-import { newsKind, takeRule, undoRule } from '../rules/ruleNews';
+import { keepMine, newsKind, newsParts, takeRule, undoRule, wordChanges } from '../rules/ruleNews';
 import { migrateAll, startDerived } from '../store/migrate';
 import { defaultState, replaceState, S } from '../store/state';
 import type { Character, Feature } from '../types';
@@ -36,6 +36,7 @@ const card = (over: Partial<Feature>): Feature => ({
   usesPer: 'short',
   usesUsed: 0,
   usesScale: '',
+  levelAt: 1,
   source: { kind: 'class', classId: 'fighter', className: 'Fighter', grantKey: 'class|fighter|Second Wind' },
   ...over,
 });
@@ -52,74 +53,116 @@ afterEach(() => {
 });
 
 describe('library corrections', () => {
-  it('replaces the library’s own old wording and mechanics, and keeps what is spent', () => {
-    const now = row('Fighter', 'Second Wind');
+  it('changes nothing on any card by itself, edited or not: the correction is offered', () => {
     pretend({ d: [textHash('Old words.')], m: { uses: [{ usesMax: 3, usesPer: 'short' }], actionType: [null] } });
-    use({ classId: 'fighter', level: 3, features: [card({ usesMax: 3, usesUsed: 1 })] });
-    const f = feat('Second Wind');
-    expect(f.desc).toBe(now.d);
-    expect(f.actionType).toBe(now.actionType);
-    expect(f.usesMax).toBe(1);
-    expect(f.usesUsed).toBe(1);
-    expect(LIB_NOTE.updated).toEqual(['Second Wind']);
-    expect(S.libV).toBe(LIB_V);
-  });
-  it('keeps the player’s words and numbers, and says so', () => {
-    pretend({ d: [textHash('Old words.')], m: { uses: [{ usesMax: 3, usesPer: 'short' }] } });
-    use({ classId: 'fighter', level: 3, features: [card({ desc: 'My own words.', usesMax: 5, usesPer: 'long' })] });
-    const f = feat('Second Wind');
-    expect(f.desc).toBe('My own words.');
-    expect(f.usesMax).toBe(5);
-    expect(LIB_NOTE.kept).toEqual(['Second Wind']);
-    expect(LIB_NOTE.updated).toEqual([]);
-  });
-  it('leaves an edited card alone entirely: also the parts the player didn’t change', () => {
-    pretend({ d: [textHash('Old words.')], m: { uses: [{ usesMax: 3, usesPer: 'short' }], actionType: [null] } });
-    const mine = [
+    const cards = [
+      { usesMax: 3, usesUsed: 1 }, // nobody touched it
       { usesMax: 5 }, // only the uses are the player's
       { usesMax: 3, desc: 'Old words, and mine.' },
       { usesMax: 3, fx: [{ t: 'stat', stat: 'ac', n: 1 }] },
       { usesMax: 3, actionType: 'reaction' },
+      { usesMax: 3, title: 'Breather', source: card({}).source },
     ];
-    for (const m of mine) {
+    for (const m of cards) {
       use({ classId: 'fighter', level: 3, features: [card(m as Partial<Feature>)] });
-      const { news, ...now } = clone(feat('Second Wind'));
-      expect(now).toMatchObject(clone(card(m as Partial<Feature>)));
-      expect(newsKind(feat('Second Wind'))).toBe('offer');
+      const { news, ...now } = clone(S.features[0]);
+      expect(now).toEqual(clone(card(m as Partial<Feature>)));
+      expect(newsKind(S.features[0])).toBe('offer');
       expect(news!.left).toContain('d');
+      expect(LIB_NOTE.offers).toEqual([now.title]);
+      expect(S.libV).toBe(LIB_V);
     }
   });
-  it('replaces only when told to, and Undo gives back what was there', () => {
+  it('shows what the card says beside the corrected rule', () => {
+    const now = row('Fighter', 'Second Wind');
+    pretend({ d: [textHash('Old words.')], m: { uses: [{ usesMax: 3, usesPer: 'long' }] } });
+    use({ classId: 'fighter', level: 3, features: [card({ usesMax: 3, usesPer: 'long' })] });
+    expect(newsParts(feat('Second Wind'))).toEqual([
+      { label: 'What it says', text: true, mine: ['Old words.'], rule: [now.d] },
+      { label: 'Uses and cost', text: false, mine: ['3 uses', 'Long rest'], rule: ['1 use', 'Short rest'] },
+    ]);
+  });
+  it('marks the words that differ, on both sides, and gives up on unrelated texts', () => {
+    expect(wordChanges('regain 1d10 HP once', 'regain 1d10 + level HP')).toEqual([
+      [
+        ['regain 1d10 HP ', false],
+        ['once', true],
+      ],
+      [
+        ['regain 1d10 ', false],
+        ['+ level ', true],
+        ['HP', false],
+      ],
+    ]);
+    expect(wordChanges('My very own words here', 'Something else entirely, by the book')).toBeNull();
+  });
+  it('replaces only when told to; Undo gives back what was there, and the offer', () => {
     pretend({ d: [textHash('Old words.')], m: { uses: [{ usesMax: 3, usesPer: 'short' }] } });
-    use({ classId: 'fighter', level: 3, features: [card({ desc: 'My own words.', usesMax: 5, usesUsed: 2 })] });
+    const was = card({ desc: 'My own words.', usesMax: 5, usesUsed: 2, combat: false });
+    use({ classId: 'fighter', level: 3, features: [was] });
     const f = feat('Second Wind');
     takeRule(f);
-    expect([f.desc, f.usesMax, newsKind(f)]).toEqual([row('Fighter', 'Second Wind').d, 1, 'updated']);
+    expect([f.desc, f.usesMax, f.usesUsed, f.combat, newsKind(f)]).toEqual([
+      row('Fighter', 'Second Wind').d,
+      1,
+      1,
+      true,
+      'taken',
+    ]);
     undoRule(f);
-    expect([f.desc, f.usesMax, f.news]).toEqual(['My own words.', 5, undefined]);
-    // A correction that comes later asks again.
-    S.libV = 0;
-    migrateAll();
-    expect([f.desc, newsKind(f)]).toEqual(['My own words.', 'offer']);
+    const { news: _, ...now } = clone(f);
+    expect(now).toEqual(clone(was));
+    expect(newsKind(f)).toBe('offer');
   });
-  it('says so on an untouched card it updated, until the sheet is next opened, and Undo sticks', () => {
+  it('says "Replaced" until the sheet is next opened', () => {
     pretend({ d: [textHash('Old words.')] });
     use({ classId: 'fighter', level: 3, features: [card({ usesMax: 1 })] });
-    expect(newsKind(feat('Second Wind'))).toBe('updated');
-    const saved = clone(S) as unknown as Record<string, unknown>;
-    undoRule(feat('Second Wind'));
-    expect(feat('Second Wind').desc).toBe('Old words.');
-    migrateAll();
-    expect(feat('Second Wind').desc).toBe('Old words.');
-    use(saved);
+    takeRule(feat('Second Wind'));
+    use(clone(S) as unknown as Record<string, unknown>);
     expect(feat('Second Wind').news).toBeUndefined();
     expect(feat('Second Wind').desc).toBe(row('Fighter', 'Second Wind').d);
   });
-  it('keeps offering across a reload', () => {
+  it('keeps offering across a reload; "Keep mine" ends it until the next correction', () => {
     pretend({ d: [textHash('Old words.')] });
-    use({ classId: 'fighter', level: 3, features: [card({ desc: 'Mine.' })] });
+    use({ classId: 'fighter', level: 3, features: [card({})] });
     use(clone(S) as unknown as Record<string, unknown>);
     expect(newsKind(feat('Second Wind'))).toBe('offer');
+    keepMine(feat('Second Wind'));
+    use(clone(S) as unknown as Record<string, unknown>);
+    expect([feat('Second Wind').desc, newsKind(feat('Second Wind'))]).toEqual(['Old words.', null]);
+    use({ ...(clone(S) as unknown as Record<string, unknown>), libV: LIB_V - 1 });
+    expect([feat('Second Wind').desc, newsKind(feat('Second Wind'))]).toEqual(['Old words.', 'offer']);
+  });
+  it('gives a card an earlier version replaced by itself back, and offers the rule instead', () => {
+    const f = { ...fresh(), news: { left: [], was: { desc: 'Old words.' }, auto: true } };
+    use({ classId: 'fighter', level: 3, libV: LIB_V, features: [f] });
+    expect([feat('Second Wind').desc, newsKind(feat('Second Wind'))]).toEqual(['Old words.', 'offer']);
+  });
+  it('offers a renamed row its new name, on the same card', () => {
+    const hob = (over: object) => ({
+      title: 'Saving Face',
+      desc: 'Old words.',
+      fx: [],
+      source: { kind: 'race', raceName: 'Hobgoblin', ...over },
+    });
+    for (const src of [{ grantKey: 'race|Hobgoblin|Saving Face' }, {}]) {
+      use({ raceId: 'hobgoblin', level: 3, features: [hob(src)] });
+      expect(S.features).toHaveLength(1);
+      expect(S.features[0]).toMatchObject({ title: 'Saving Face', desc: 'Old words.' });
+      expect(newsParts(S.features[0])[0]).toMatchObject({ mine: ['Saving Face'], rule: ['Fortune from the Many'] });
+    }
+  });
+  it('opening a sheet never takes a card away, also one whose row is gone or no longer given', () => {
+    const race = { kind: 'race', raceName: 'Orc' };
+    const features = [
+      { title: 'Aggressive', desc: 'x', fx: [], source: { ...race, grantKey: 'race|Orc|Aggressive' } },
+      fresh(),
+    ];
+    use({ classId: 'wizard', raceId: 'orc', level: 3, autoGrant: true, features });
+    expect(S.features.map(f => f.title)).toEqual(expect.arrayContaining(['Aggressive', 'Second Wind']));
+    S.level = 4;
+    syncGrantedFeatures();
+    expect(S.features.map(f => f.title)).toEqual(expect.arrayContaining(['Aggressive', 'Second Wind']));
   });
   it('never takes an edited card away when the build no longer gives it', () => {
     const own = [
@@ -135,20 +178,12 @@ describe('library corrections', () => {
       expect(!!feat('Second Wind')).toBe(Object.keys(m).length > 0);
     }
   });
-  it('offers a correction once: going back to the old value sticks', () => {
-    pretend({ d: [textHash('Old words.')] });
-    use({ classId: 'fighter', level: 3, libV: LIB_V, features: [card({})] });
-    expect(feat('Second Wind').desc).toBe('Old words.');
-    expect(canPutBack()).toBe(false);
-  });
-  it('can put the old cards back', () => {
-    pretend({ d: [textHash('Old words.')] });
-    use({ classId: 'fighter', level: 3, features: [card({})] });
+  it('can take out what was added on opening', () => {
+    use({ classId: 'fighter', level: 3, autoGrant: true, features: [fresh()] });
+    expect(LIB_NOTE.added).toContain('Action Surge');
     expect(canPutBack()).toBe(true);
     putBackLibraryCards();
-    expect(feat('Second Wind').desc).toBe('Old words.');
-    migrateAll();
-    expect(feat('Second Wind').desc).toBe('Old words.');
+    expect(S.features.map(f => f.title)).toEqual(['Second Wind']);
   });
   it('still knows an untouched card by its old wording', () => {
     pretend({ d: [textHash('Old words.')] });
@@ -159,7 +194,7 @@ describe('library corrections', () => {
     pretend({ d: [textHash('Old words.')] });
     use({ classId: 'fighter', level: 3, features: [card({ source: undefined })] });
     expect(feat('Second Wind').desc).toBe('Old words.');
-    expect(LIB_NOTE.updated).toEqual([]);
+    expect(LIB_NOTE.offers).toEqual([]);
   });
   it('remembers only rows that exist, or are marked as gone', () => {
     const keys = new Set([...FEATURE_LIB, ...RACE_LIB, ...BACKGROUND_LIB].map(e => rowKey(e.g, e.n)));
@@ -211,9 +246,11 @@ describe('hit points per level', () => {
     use({ classId: 'fighter', level: 6, features: [dwarf] });
     expect(fxStat('hpmax')).toBe(6);
   });
-  it('a card frozen at the level it was added at catches up; a number the player chose stays', () => {
+  it('a card frozen at the level it was added at stays, and is offered the rule', () => {
     const at = (n: number) => ({ ...tough(), mechV: undefined, fx: [{ t: 'stat', stat: 'hpmax', n }] });
     use({ classId: 'fighter', level: 9, features: [at(8)] });
+    expect(fxStat('hpmax')).toBe(8);
+    takeRule(feat('Tough'));
     expect(fxStat('hpmax')).toBe(18);
     use({ classId: 'fighter', level: 9, features: [at(25)] });
     expect(fxStat('hpmax')).toBe(25);

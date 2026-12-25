@@ -305,14 +305,14 @@ describe('saves', () => {
       if (k in raw) expect(now[k]).toEqual(raw[k]);
     expect((now.features as unknown[]).length).toBe(raw.features.length);
     expect((now.equipment as unknown[]).length).toBe(raw.equipment.length);
-    // A card the player had changed is exactly as they left it; the correction is only offered.
+    // Every card, edited or not, is exactly as it was saved; a corrected rule is only offered.
     S.features.forEach((f, i) => {
-      if (f.news?.left.length)
-        for (const [k, v] of Object.entries(raw.features[i]))
-          if (k !== 'source') expect([k, toJS((f as any)[k])]).toEqual([k, v]);
+      const { source: _, news: _n, ...was } = raw.features[i];
+      const { source: _s, news: _m, ...is } = toJS(f);
+      if (was.levelAt === undefined) delete is.levelAt; // older cards never said at which level they came
+      expect(is).toEqual(was);
     });
-    // A second pass over an upgraded sheet changes nothing ("Updated" is said only once).
-    for (const f of S.features) if (f.news && !f.news.left.length) delete f.news;
+    // A second pass over the same sheet changes nothing.
     const once = JSON.stringify(S);
     use(JSON.parse(once));
     expect(JSON.stringify(S)).toBe(once);

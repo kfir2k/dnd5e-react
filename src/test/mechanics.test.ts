@@ -23,7 +23,7 @@ import { fxDescribe, fxResists, fxStat, fxSummary, usesUnlimited } from '../rule
 import { costLabel, fxChipLabel, libEntryToFeature, restEndsToggles, stepValue } from '../rules/features';
 import { formLimitNote, inForm, wildShapeLimits } from '../rules/forms';
 import { optionalPlan, quickAddFeature } from '../rules/grants';
-import { newsKind, undoRule } from '../rules/ruleNews';
+import { keepMine, newsKind, takeRule } from '../rules/ruleNews';
 import { canBurnSlot, canCreateSlot, dieNow, recoverFits, recoverMaxLv, slotDiceAt } from '../rules/slots';
 import { migrateAll, startDerived } from '../store/migrate';
 import { defaultState, replaceState, S } from '../store/state';
@@ -228,7 +228,7 @@ describe('Druid: Wild Shape', () => {
 
 const libText = (n: string) => FEATURE_LIB.find(e => e.n === n)!.d;
 describe('older saved cards', () => {
-  it('a card whose text the player wrote gains nothing by itself: the new parts are offered on it', () => {
+  it('a card gains nothing by itself, whoever wrote it: the new parts are offered on it', () => {
     use({
       classId: 'barbarian',
       level: 3,
@@ -246,12 +246,12 @@ describe('older saved cards', () => {
     const rage = S.features[0];
     expect([rage.toggle, rage.usesMax, rage.fx.length]).toEqual([undefined, 0, 0]);
     expect(newsKind(rage)).toBe('offer');
-    undoRule(rage);
+    keepMine(rage);
     migrateAll();
     expect([rage.toggle, rage.news]).toEqual([undefined, undefined]);
   });
 
-  it('a Rage card saved before it was a switch is brought up to date once', () => {
+  it('a Rage card saved before it was a switch is brought up to date when the player takes it', () => {
     use({
       classId: 'barbarian',
       level: 3,
@@ -267,10 +267,11 @@ describe('older saved cards', () => {
       ],
     });
     const rage = S.features[0];
+    expect([rage.toggle, rage.usesMax, rage.fx.length]).toEqual([undefined, 0, 1]);
+    takeRule(rage);
     expect(rage.toggle).toBe(true);
     expect(rage.usesMax).toBe(3);
     expect(rage.fx.some(x => x.t === 'dmg')).toBe(true);
-    expect(rage.mechV).toBe(3);
     expect(rage.rounds).toBe(10);
     // Something the player removes afterwards stays removed.
     rage.fx = rage.fx.filter(x => x.t !== 'resist');
@@ -278,7 +279,7 @@ describe('older saved cards', () => {
     expect(rage.fx.some(x => x.t === 'resist')).toBe(false);
   });
 
-  it('a card brought up to version 1 does not get back what the player removed when version 2 runs', () => {
+  it('a card isn’t offered what an earlier version gave it and the player removed', () => {
     use({
       classId: 'barbarian',
       level: 3,
@@ -294,13 +295,12 @@ describe('older saved cards', () => {
         },
       ],
     });
-    expect(S.features[0].fx.some(x => x.t === 'resist')).toBe(false);
-    expect(S.features[0].mechV).toBe(3);
-    // Version 3 adds only what is new in it: the duration.
-    expect(S.features[0].rounds).toBe(10);
+    // Only what is newer than its mechanics: the duration.
+    expect(S.features[0].news?.left).toContain('rounds');
+    expect(S.features[0].news?.left).not.toContain('fx');
   });
 
-  it('older Lay on Hands, Ki and Unarmored Movement cards gain the pool formula and the speed table', () => {
+  it('older Lay on Hands, Ki and Unarmored Movement cards are offered the pool formula and the speed table', () => {
     use({
       classId: 'monk',
       level: 6,
@@ -329,6 +329,8 @@ describe('older saved cards', () => {
         },
       ],
     });
+    expect([feat('Ki').usesMax, fxStat('speed')]).toEqual([0, 10]);
+    S.features.forEach(takeRule);
     expect(feat('Ki').usesMax).toBe(6);
     expect(feat('Ki').usesPer).toBe('short');
     expect(fxStat('speed')).toBe(15);

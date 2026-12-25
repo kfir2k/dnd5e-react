@@ -108,6 +108,7 @@ Order: make corrections safe → fix what is wrong for everyone → correct the 
    Hebrew strings to redo. Old Hebrew entries stay, for old saves.
 
 *Done when:* a sheet exported today loads with the same choices, uses and edits; an untouched card updates; an edited one doesn't.
+*Since 25 December 2026:* untouched cards no longer update by themselves either; every correction is only offered (Phase 7).
 
 **Done 2026-12-25.** `src/data/superseded.ts`, `src/rules/library.ts`, `src/rules/libUpdate.ts`, `LibNotice.tsx`; `tools/rules/` (`fetch`, `check` = `npm run rules`,
 `apply`, `sheets`). The cache is verbatim. The check also covers armor and weapons, which the audit had not: they agree with the site.
@@ -189,7 +190,7 @@ By D1 and D3: missing feats, lineages and variants, backgrounds. Independent of 
 ---
 
 **Done 2026-12-25.** 64 backgrounds, 24 lineages and 88 variants (523 rows), each checked against its page by a second reader; a race's first printing is its own and the
-others are picked beside it on Build. Edited cards: never changed by a correction, one "Replace?" button with Undo (`rules/cardEdits.ts`, `components/RuleNews.tsx`).
+others are picked beside it on Build. No card, edited or not, is changed by a correction: it shows both side by side, with Keep mine, Replace and Undo (`rules/ruleNews.ts`, `components/RuleNews.tsx`).
 Left as text: Curse Specialist's extra Blood Maledict, Profane Soul's slots, Sorcerous Restoration, damage tied to one weapon (Crimson Rite, Elemental Cleaver), conditional
 resistances on the damage pad, the source book on each card, Custom Lineage's darkvision (set by hand on Build). New lineages have no portraits of their own and aren't in the wizard's short list.
 

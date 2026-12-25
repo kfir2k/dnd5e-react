@@ -117,15 +117,16 @@ shared option list across classes.
 
 ### Changing game data: patches, not hand edits
 
-Every card on a sheet is a copy of its library row, so a changed row must say what it was: otherwise untouched cards on old sheets keep the old rule
-forever and stop being recognised as untouched. **Never edit a row of `FEATURE_LIB`, `RACE_LIB` or `BACKGROUND_LIB` by hand.** Write a patch
+Every card on a sheet is a copy of its library row, so a changed row must say what it was: otherwise older cards can't be offered the correction
+and stop being recognised as untouched. **Never edit a row of `FEATURE_LIB`, `RACE_LIB` or `BACKGROUND_LIB` by hand.** Write a patch
 (`plans/rules-audit/patches/*.json`: group, name, fields, and the site's own words as `quote`) and run `node tools/rules/apply.mjs patch.json`
 (`--same` while the current `LIB_V` hasn't been released). It checks the fields, rewrites the row and records the old one in `src/data/superseded.ts`.
-On load `updateLibraryCards()` (`rules/libUpdate.ts`) brings along a card **nobody touched** (it says "Updated", with Undo, until the sheet is next opened).
-**A card the player changed in any way is never changed, not even its other fields** (`cardEdits()` in `rules/cardEdits.ts` compares every field with today's row and
-all it said before), and isn't taken away when the build changes. It gets one line and one button, "This feature has a correction · Replace?", then "Undo" (`Feature.news`,
-`rules/ruleNews.ts`, `components/RuleNews.tsx`). Keep it that simple: the table asked for exactly this. Undo sets `ownRule`, so later corrections ask too. Any new code that
-writes to a card on load must check `cardEdits()` first. Then: `npm run rules`, Hebrew for the new strings
+**No card is ever changed or taken away by itself, edited or not** (the table asked for exactly this: people must not find their cards replaced). On load
+`updateLibraryCards()` (`rules/libUpdate.ts`) only marks a card whose row was corrected since `S.libV` (`Feature.news.left`, the fields); the card gets one quiet line, "This
+feature has a correction · See the change" (`components/RuleNews.tsx`), which opens the card and the corrected rule in two columns (`newsParts()` in `rules/ruleNews.ts`) with
+Keep mine and Replace; after Replace, Undo until the sheet is next opened. A new kind of field needs words in `PARTS` there, or nothing is offered for it. Keep it that simple.
+Any new code that writes to a card on load is a bug (`sheet.test.ts` compares every card in `Characters/` with its file). What a card doesn't say about its action is read from its
+row when shown (`actionOf()`). `cardEdits()` in `rules/cardEdits.ts` tells an edited card apart: only an untouched one goes away when the player changes the build. Then: `npm run rules`, Hebrew for the new strings
 (`node tools/rules/hebrew.mjs "<heading>" pairs.json` → `src/i18n/he/corrections.ts`; the old entries stay for old cards), `npm run i18n`. A difference that is right as it is goes in `tools/rules/known.mjs` with its reason.
 
 **New entries** (a background, a lineage, a variant): a batch file `{backgrounds, races, subs, rows}` → `node tools/rules/entries.mjs batch.json` (the tables), then `apply.mjs --same batch.patch.json` (its rows).
@@ -217,7 +218,7 @@ Wild Shape picker), `onTempHp`. Effect kinds read live: `dmg` (added to matching
 filters, `once` = once per turn), `atknote` (★ on attacks), `resist`, `attack` (a granted attack card), `acbase`
 (unarmored AC formula), `savebonus` (a flat number on saves), `halfprof`, `immune`, `move` (fly, swim, climb; without `n` it is the walking
 speed), and the stats `init`, `passive`, `vision`, `attune`… Amounts take `min`, `abs`, `up` (round up). Every switch goes through `switchFeature()` (`features/features/switches.ts`). Older saved
-cards gain new library mechanics once on load (`upgradeLibMechanics()`, marked by `mechV`; offered, not added, on a card the player changed). Beast forms: `rules/forms.ts`,
+cards are offered the mechanics they lack like any correction (`olderCardLacks()`, `libUpdate.ts`), never given them. Beast forms: `rules/forms.ts`,
 `S.shape`/`S.forms` (both optional — written only once used), SRD stat blocks in `src/data/beasts.ts`, the form card and
 pickers in `combat/FormCard.tsx`.
 

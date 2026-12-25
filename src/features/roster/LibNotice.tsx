@@ -3,12 +3,11 @@ import { useState } from 'react';
 import { canPutBack, clearLibNote, LIB_NOTE, putBackLibraryCards } from '../../rules/libUpdate';
 import { saveLoaded } from '../../store/roster';
 
-/** Said once after a rules correction reached this sheet's cards: what changed, and the way back. */
+/** Said once, after the rules library was corrected: which cards have a correction to look at. No card was changed. */
 export const LibNotice = observer(() => {
   const [open, setOpen] = useState(false);
-  const { updated, added, removed, kept } = LIB_NOTE;
-  const n = updated.length + added.length + removed.length;
-  if (!n && !kept.length) return null;
+  const { offers, added } = LIB_NOTE;
+  if (!offers.length && !added.length) return null;
   const done = () => {
     clearLibNote();
     saveLoaded();
@@ -28,16 +27,16 @@ export const LibNotice = observer(() => {
     <div className="safety-bar" id="libNotice" role="status">
       <span className="sb-ico">📖</span>
       <span className="sb-msg">
-        {n
-          ? 'The rules on some of this hero’s cards were corrected. Cards you had changed yourself were left alone.'
-          : 'Some rules were corrected. You had changed those cards, so they were left as they are.'}
+        {offers.length
+          ? 'Some rules were corrected. Your cards were not changed: on Features, each one shows you the change and you decide.'
+          : 'The rules library has something new for this hero, and it was added. Your cards were not changed.'}
       </span>
       <button className="sb-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? 'Hide the list' : 'What changed'}
+        {open ? 'Hide the list' : 'Which ones'}
       </button>
       {canPutBack() ? (
         <button className="sb-btn" onClick={putBackLibraryCards}>
-          Put the old ones back
+          Take out what was added
         </button>
       ) : null}
       <button className="sb-btn primary" onClick={done}>
@@ -45,10 +44,8 @@ export const LibNotice = observer(() => {
       </button>
       {open ? (
         <div className="sb-more">
-          {list('Corrected:', updated)}
+          {list('With a correction:', offers)}
           {list('Added:', added)}
-          {list('Removed:', removed)}
-          {list('Yours, left alone:', kept)}
         </div>
       ) : null}
     </div>

@@ -3,7 +3,7 @@ import type { Feature, LibEntry } from '../types';
 import { num } from '../util';
 import { usesUnlimited } from './effects';
 import { costLabel, costSource, usesLeft } from './features';
-import { cardRow } from './library';
+import { actionOf, cardRow } from './library';
 
 // ---------- What a card says at a glance ----------
 // One description of a feature for every page and both designs: what it takes to use it, how much of it is left,
@@ -39,7 +39,9 @@ export function isPassiveCard(f: Card): boolean {
 }
 /** What part of the turn it takes. A card the player wrote says it only once they have (nothing is guessed). */
 export function kindsOf(f: Card): Kind[] {
-  const types = (f as Feature).actionTypes?.length ? (f as Feature).actionTypes! : [f.actionType || ''];
+  const types = (f as Feature).actionTypes?.length
+    ? (f as Feature).actionTypes!
+    : ['g' in f ? f.actionType || '' : actionOf(f as Feature)];
   const turn = types.filter((t): t is Kind => t === 'action' || t === 'bonus' || t === 'reaction');
   if (turn.length) return turn;
   const ours = 'g' in f || !!cardRow(f as Feature);
