@@ -271,6 +271,11 @@ scroll-driven CSS animation, no script. `<Backdrop/>` is the same place for a sc
 (`data-wound` on `<html>`), the marker that slides between tabs, panels rising in, the hall of heroes. Transform and opacity only,
 `pointer-events: none`, `aria-hidden`, and nothing at all with reduced motion: they repeat what the numbers say, never say it alone.
 
+**How things open** (new design, `components/opening.ts`): what opens comes out of what was tapped, and only as the answer to a tap (a click listener remembers it): never on
+load, on a tab shown again, on filtering or on a key. A window flies out of its card (`useFlyOut`, in `Modal`), an editor in the page unfolds (`useUnfold`; a weapon from its strip's height), Edit/Done
+turns the cards over, the item drawer's fields rise. The first piece (the name) isn't faded: it comes along. A new inline editor needs only `ref={useUnfold(open)}`. Heights are
+animated here, the one exception to "transform and opacity only", under half a second; fields can be typed in meanwhile.
+
 **Look** (the default theme, Slate): slate, bone, brass, blood; every surface leans a little to `--class`, the hero's class
 colour. `--f-display` (Grenze Gotisch) is for names and panel titles at 1.4rem and up, `--f-ui` (Alegreya Sans) for everything
 else; sentence case, nothing under 13px. The rules for pages are at the top of `redesign.css`: one 8px scale (`--s1`…`--s4`), `--ctl`

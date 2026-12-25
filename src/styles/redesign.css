@@ -334,7 +334,11 @@
     border-radius: var(--r);
     font: 600 0.9rem/1 var(--f-ui);
   }
+  /* how the bonus is split, then a row of abilities for each part of it */
   & .flex-fld .bPillRow {
+    margin: 0 0 12px;
+  }
+  & .flex-fld #flexPills {
     display: grid;
     gap: var(--s1);
     margin: 0;
@@ -542,6 +546,8 @@
     margin-bottom: var(--s2);
   }
   & .atk-card {
+    /* "Edit weapon" scrolls here: not under the hero's bar */
+    scroll-margin-top: calc(var(--nav-h, 0px) + 12px);
     margin-bottom: var(--s1);
     border: 1px solid var(--line);
     border-radius: var(--r);

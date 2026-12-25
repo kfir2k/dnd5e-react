@@ -1,10 +1,11 @@
 import { observer } from 'mobx-react-lite';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { CLASSIC, pick } from '../../app/look';
 import { CloseX, gi, Modal, useFocusOnOpen } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
 import { Area, BindArea, Field, Pick } from '../../components/fields';
 import { dmgTypeIconView } from '../../components/glyphs';
+import { arrive, forgetTap, unfold, useChange, useUnfold } from '../../components/opening';
 import { ATK_STATS, BUFF_PRESETS, DMG_COLOR, DMG_TYPES, WEAPONS } from '../../data/equipment';
 import { atkSummary } from '../../rules/attacks';
 import { ck } from '../../rules/cockpit';
@@ -169,6 +170,9 @@ const AttackRow = observer(({ a, i }: { a: Attack; i: number }) => {
   const isCustom = a.weapon === 'custom' || !WEAPONS[a.weapon];
   const icon = gi(isCustom ? 'sp-attack.svg' : c.w && c.w.rng ? 'class-ranger.svg' : 'class-fighter.svg');
   const open = ui.atkOpen.has(i) || !(a.name || '').trim();
+  // The strip and the setup form are one element, so either way it grows or shrinks from what it was.
+  const box = useRef<HTMLDivElement>(null);
+  useChange(open, () => unfold(box.current, open));
   const dCol = dmgTextColor(c.dmgType),
     dIcon = dmgTypeIconView(c.dmgType);
   const roll = (
@@ -217,7 +221,7 @@ const AttackRow = observer(({ a, i }: { a: Attack; i: number }) => {
     ));
     const note = (a.note || '').trim();
     return (
-      <div className="atk-card atk-collapsed">
+      <div ref={box} className="atk-card atk-collapsed">
         <div className="atk-mini-head" onClick={() => toggleAttackOpen(i)} title="Tap for full editing">
           <span className="atk-icon">{icon}</span>
           <span className="atk-mini-id">
@@ -311,7 +315,7 @@ const AttackRow = observer(({ a, i }: { a: Attack; i: number }) => {
     </label>
   );
   return (
-    <div className="atk-card atk-open">
+    <div ref={box} className="atk-card atk-open">
       <div className="atk-head">
         <button
           className="atk-collapse"
@@ -517,80 +521,86 @@ const AttackRow = observer(({ a, i }: { a: Attack; i: number }) => {
 });
 
 /** The Attacks panel: one card per weapon, collapsed to a glance-only strip until opened. */
-export const AttacksPanel = observer(() => (
-  <div className={`panel ck-atk-panel ck-collapsible${pick(ui.atkPanel, ck().atkOpen) ? ' open' : ''}`} id="ckAtkPanel">
-    <h2
-      id="ckAtkHead"
-      onClick={() => {
-        if (CLASSIC) ck().atkOpen = !ck().atkOpen;
-        else ui.atkPanel = !ui.atkPanel;
-      }}
+export const AttacksPanel = observer(() => {
+  const body = useUnfold<HTMLDivElement>(ui.atkPanel);
+  return (
+    <div
+      className={`panel ck-atk-panel ck-collapsible${pick(ui.atkPanel, ck().atkOpen) ? ' open' : ''}`}
+      id="ckAtkPanel"
     >
-      {pick('Edit weapons', '⚔ Attacks')}
-    </h2>
-    <div className="ck-atk-body ck-collapsible-body">
-      <button
-        type="button"
-        className={`atk-legend-btn${ui.atkLegend ? ' open' : ''}`}
-        id="atkLegendBtn"
+      <h2
+        id="ckAtkHead"
         onClick={() => {
-          ui.atkLegend = !ui.atkLegend;
+          if (CLASSIC) ck().atkOpen = !ck().atkOpen;
+          else ui.atkPanel = !ui.atkPanel;
         }}
       >
-        ⓘ How to read this
-      </button>
-      <div className="atk-legend" id="atkLegend" hidden={!ui.atkLegend}>
-        <p>
-          <b>To hit</b>
-          {' is your attack roll bonus; '}
-          <b>Damage</b>
-          {' is the formula you roll if it lands.'}
-        </p>
-        <p>
-          <b>Magic bonus</b>
-          {" is a magic weapon's flat +N, added to both To hit and Damage. "}
-          <b>Extra to hit</b>
-          {' only changes whether you hit (Bless, a fighting style); '}
-          <b>Extra damage</b>
-          {
-            " only changes how much you deal (Dueling, a DM boost) — split apart so one doesn't silently affect the other."
-          }
-        </p>
-        <p>
-          Tags under the weapon's name (Finesse, Versatile, Heavy, ...) describe its built-in rules — tap one to read
-          what it means. The Versatile tag also switches your die between one- and two-handed.
-        </p>
-        <p>
-          <b>+ Add buff…</b>
-          {' in the Buffs section layers on anything extra — its '}
-          <i>Quick add</i>
-          {' group is a one-tap magic bonus or elemental damage type, its '}
-          <i>Presets</i>
-          {
-            " group covers named effects (Sneak Attack, Hunter's Mark, ...), and Custom lets you build your own. Whatever you add shows up as its own on/off switch, never deleted just by disabling it."
-          }
-        </p>
+        {pick('Edit weapons', '⚔ Attacks')}
+      </h2>
+      <div ref={body} className="ck-atk-body ck-collapsible-body">
+        <button
+          type="button"
+          className={`atk-legend-btn${ui.atkLegend ? ' open' : ''}`}
+          id="atkLegendBtn"
+          onClick={() => {
+            ui.atkLegend = !ui.atkLegend;
+          }}
+        >
+          ⓘ How to read this
+        </button>
+        <div className="atk-legend" id="atkLegend" hidden={!ui.atkLegend}>
+          <p>
+            <b>To hit</b>
+            {' is your attack roll bonus; '}
+            <b>Damage</b>
+            {' is the formula you roll if it lands.'}
+          </p>
+          <p>
+            <b>Magic bonus</b>
+            {" is a magic weapon's flat +N, added to both To hit and Damage. "}
+            <b>Extra to hit</b>
+            {' only changes whether you hit (Bless, a fighting style); '}
+            <b>Extra damage</b>
+            {
+              " only changes how much you deal (Dueling, a DM boost) — split apart so one doesn't silently affect the other."
+            }
+          </p>
+          <p>
+            Tags under the weapon's name (Finesse, Versatile, Heavy, ...) describe its built-in rules — tap one to read
+            what it means. The Versatile tag also switches your die between one- and two-handed.
+          </p>
+          <p>
+            <b>+ Add buff…</b>
+            {' in the Buffs section layers on anything extra — its '}
+            <i>Quick add</i>
+            {' group is a one-tap magic bonus or elemental damage type, its '}
+            <i>Presets</i>
+            {
+              " group covers named effects (Sneak Attack, Hunter's Mark, ...), and Custom lets you build your own. Whatever you add shows up as its own on/off switch, never deleted just by disabling it."
+            }
+          </p>
+        </div>
+        <div id="attackList">
+          {S.attacks.map((a, i) => (
+            <AttackRow key={i} a={a} i={i} />
+          ))}
+        </div>
+        <button className="add-btn" onClick={addAttack}>
+          + Add attack
+        </button>{' '}
+        <label
+          className="fld"
+          style={{
+            marginTop: '14px',
+          }}
+        >
+          <span>Additional notes</span>{' '}
+          <BindArea path="atkNotes" placeholder="Ammunition, special attack options, spell attack reminders..." />
+        </label>
       </div>
-      <div id="attackList">
-        {S.attacks.map((a, i) => (
-          <AttackRow key={i} a={a} i={i} />
-        ))}
-      </div>
-      <button className="add-btn" onClick={addAttack}>
-        + Add attack
-      </button>{' '}
-      <label
-        className="fld"
-        style={{
-          marginTop: '14px',
-        }}
-      >
-        <span>Additional notes</span>{' '}
-        <BindArea path="atkNotes" placeholder="Ammunition, special attack options, spell attack reminders..." />
-      </label>
     </div>
-  </div>
-));
+  );
+});
 function toggleAttackOpen(i: number) {
   if (!ui.atkOpen.delete(i)) ui.atkOpen.add(i);
 }
@@ -605,9 +615,11 @@ function deleteAttack(i: number) {
 }
 export function addAttack() {
   S.attacks.push(ADD_TEMPLATES.attacks());
-  requestAnimationFrame(() =>
-    document.querySelector<HTMLInputElement>('#attackList .atk-card:last-child .atk-combo')?.focus(),
-  );
+  requestAnimationFrame(() => {
+    const card = document.querySelector<HTMLElement>('#attackList .atk-card:last-child');
+    unfold(card);
+    card?.querySelector<HTMLInputElement>('.atk-combo')?.focus();
+  });
 }
 // The name box is both the weapon picker and the name: typing a name that exactly matches a built-in
 // weapon locks in that weapon's die and stat; anything else is a custom weapon.
@@ -711,11 +723,15 @@ export const WeaponModal = observer(() => {
 });
 /** The new design: from a weapon's card to the place where it is set up. */
 export function editAttack(i: number) {
+  // At its full height at once, or the page would scroll to where it was before it unfolded.
+  forgetTap();
   ui.atkPanel = true;
   ui.atkOpen.add(i);
   requestAnimationFrame(() => {
-    const card = document.querySelectorAll('#attackList > .atk-card')[i];
-    card?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    card?.querySelector<HTMLInputElement>('.atk-combo')?.focus({ preventScroll: true });
+    const card = document.querySelectorAll<HTMLElement>('#attackList > .atk-card')[i];
+    if (!card) return;
+    card.scrollIntoView({ block: card.offsetHeight > innerHeight * 0.7 ? 'start' : 'center', behavior: 'smooth' });
+    arrive(card);
+    card.querySelector<HTMLInputElement>('.atk-combo')?.focus({ preventScroll: true });
   });
 }

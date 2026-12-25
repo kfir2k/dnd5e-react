@@ -9,6 +9,7 @@ import { uiConfirm } from '../../components/dialogs';
 import { FeatChoices } from '../../components/FeatChoices';
 import { Area, BindArea, Field, Pick } from '../../components/fields';
 import { AB_COLOR } from '../../components/glyphs';
+import { unfold, useChange } from '../../components/opening';
 import { RuleNews } from '../../components/RuleNews';
 import { ABILITIES, SKILLS } from '../../data/classes-races';
 import { LANGUAGES, PROFICIENCIES } from '../../data/libraries';
@@ -554,7 +555,9 @@ function addBlank(source: FeatureSource) {
   S.features.push({ ...ADD_TEMPLATES.features(), source });
   requestAnimationFrame(() => {
     const els = document.querySelectorAll<HTMLInputElement>('#featureList input.feature-title');
-    els[els.length - 1]?.focus();
+    const last = els[els.length - 1];
+    unfold(last?.closest<HTMLElement>('.feature-card') ?? null);
+    last?.focus();
   });
 }
 const FeatureList = observer(() => (
@@ -1243,9 +1246,15 @@ export function featureCardEditView(f: Feature, i: number) {
     </div>
   );
 }
-const FeatureCard = observer(({ f, i }: { f: Feature; i: number }) =>
-  S.featuresLocked ? featureCardLockedView(f, i) : featureCardEditView(f, i),
-);
+const FeatureCard = observer(({ f, i }: { f: Feature; i: number }) => {
+  // Its effect editor, when one opens on this card.
+  const d = ui.fxDraft[i];
+  useChange(!!(d?.t || d?._pickerOpen), now => {
+    const rows = document.querySelectorAll<HTMLElement>(`#featureList [data-featidx="${i}"] .fx-addrow`);
+    if (now) unfold([...rows].at(-1) ?? null);
+  });
+  return S.featuresLocked ? featureCardLockedView(f, i) : featureCardEditView(f, i);
+});
 interface Row {
   f: Feature;
   i: number;

@@ -154,3 +154,66 @@ test("the spells a subclass offers don't push the book under the casting numbers
   await expect(page.locator('.sub-offer')).toHaveCount(0);
   await beside();
 });
+
+// What a tap opens comes out of what was tapped (components/opening.ts). Counts what a script animates, not the stylesheets.
+const moving = (page: Page, tap: string, within: string) =>
+  page.evaluate(
+    async ([tap, within]) => {
+      document.querySelector<HTMLElement>(tap)?.click();
+      await new Promise(requestAnimationFrame);
+      const el = document.querySelector(within);
+      return (el?.getAnimations({ subtree: true }) ?? []).filter(
+        a => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition),
+      ).length;
+    },
+    [tap, within],
+  );
+const weapon = async (page: Page) => {
+  await open(page, 1180, 820);
+  await page.click('#tab-combat');
+  await page.click('#ckAtkHead');
+  await page.click('#ckAtkPanel .add-btn');
+  await page.locator('.atk-combo').last().fill('Rapier');
+};
+
+test('a weapon unfolds from its strip, can be typed in while it does, and is still when its page is shown again', async ({
+  page,
+}) => {
+  await weapon(page);
+  const card = page.locator('#attackList .atk-card').last();
+  const last = '#attackList .atk-card:last-child';
+  expect(await moving(page, `${last} .atk-collapse`, last)).toBeGreaterThan(0);
+  await expect(card).toHaveClass(/atk-collapsed/);
+  const strip = (await card.boundingBox())!.height;
+
+  expect(await moving(page, `${last} .atk-mini-head`, last)).toBeGreaterThan(3);
+  await card.locator('.atk-note').fill('Silvered');
+  await expect(card.locator('.atk-note')).toHaveValue('Silvered');
+  await expect.poll(async () => (await card.boundingBox())!.height).toBeGreaterThan(strip * 3);
+
+  // Once it has come to rest.
+  await expect.poll(() => moving(page, '#nothing', '#attackList')).toBe(0);
+  await page.click('#tab-notes');
+  expect(await moving(page, '#tab-combat', '#attackList')).toBe(0);
+});
+
+test('an editor window flies out of its card; the pencil turns the cards over', async ({ page }) => {
+  await open(page, 1180, 820);
+  await page.click('#tab-features');
+  if (await page.locator('#featuresLockBtn.locked').count()) await page.click('#featuresLockBtn');
+  expect(await moving(page, '#featuresLockBtn', '#featureList')).toBeGreaterThan(0);
+  await expect(page.locator('#featuresLockBtn')).toHaveClass(/locked/);
+  await page.click('#heroMore, #settingsBtn');
+  await expect(page.locator('.modal-bg.open .modal')).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect(await moving(page, '#settingsBtn', '.modal-bg.open')).toBeGreaterThan(2);
+});
+
+test('with reduced motion nothing that opens moves', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await weapon(page);
+  const last = '#attackList .atk-card:last-child';
+  expect(await moving(page, `${last} .atk-collapse`, last)).toBe(0);
+  expect(await moving(page, `${last} .atk-mini-head`, last)).toBe(0);
+  expect(await moving(page, '#settingsBtn', '.modal-bg.open')).toBe(0);
+});

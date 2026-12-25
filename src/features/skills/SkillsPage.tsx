@@ -6,6 +6,7 @@ import { pick } from '../../app/look';
 import { CloseX, gi, intersperse, Modal } from '../../components/common';
 import { Field, Pick } from '../../components/fields';
 import { AB_COLOR, AB_ICON } from '../../components/glyphs';
+import { useUnfold } from '../../components/opening';
 import {
   ABILITIES,
   CLASS_COLOR,
@@ -852,6 +853,7 @@ export function addConditionByName(raw: string) {
 }
 const TempModsPanel = observer(() => {
   const chips = tempModChips();
+  const box = useUnfold<HTMLDivElement>(ui.tmCompose);
   return (
     <div className={`panel tm-panel${chips.length || ui.tmCompose ? '' : pick(' tm-idle', '')}`} id="tmPanel">
       <h2>
@@ -875,7 +877,7 @@ const TempModsPanel = observer(() => {
       <div className="tm-active" id="tmActive">
         {chips.length ? chips : <p className="tm-empty">Nothing temporary right now — every roll is clean.</p>}
       </div>
-      <div className="tm-compose" id="tmCompose" hidden={!ui.tmCompose}>
+      <div ref={box} className="tm-compose" id="tmCompose" hidden={!ui.tmCompose}>
         {ui.tmCompose ? <TmCompose /> : null}
       </div>
     </div>

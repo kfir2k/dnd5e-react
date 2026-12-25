@@ -2,6 +2,7 @@ import { type CSSProperties, Fragment, type ReactNode, useEffect, useRef } from 
 import { createPortal } from 'react-dom';
 import { CLASSIC, pick } from '../app/look';
 import { asset } from '../util';
+import { turnCards, useChange, useFlyOut } from './opening';
 
 /** A small line-drawn icon (24×24, stroke only, current text colour): a path `d`, or shapes as children. */
 export function LineIcon({ d, size = 20, children }: { d?: string; size?: number; children?: ReactNode }) {
@@ -29,17 +30,28 @@ export const EditSwitch = ({
   id,
   title,
   onClick,
-}: Record<'id' | 'title', string> & { locked: boolean; onClick: () => void }) => (
-  <button type="button" className={`lock-toggle${locked ? ' locked' : ''}`} id={id} title={title} onClick={onClick}>
-    {pick(
-      <>
-        <LineIcon size={16} d={locked ? 'M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14 6.5l3.5 3.5' : 'M4.5 12.5l5 5 10-11'} />
-        <span>{locked ? 'Edit' : 'Done'}</span>
-      </>,
-      locked ? '🔒' : '🔓',
-    )}
-  </button>
-);
+}: Record<'id' | 'title', string> & { locked: boolean; onClick: () => void }) => {
+  const ref = useRef<HTMLButtonElement>(null);
+  useChange(locked, back => turnCards(ref.current?.closest('.tab-page'), back));
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={`lock-toggle${locked ? ' locked' : ''}`}
+      id={id}
+      title={title}
+      onClick={onClick}
+    >
+      {pick(
+        <>
+          <LineIcon size={16} d={locked ? 'M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14 6.5l3.5 3.5' : 'M4.5 12.5l5 5 10-11'} />
+          <span>{locked ? 'Edit' : 'Done'}</span>
+        </>,
+        locked ? '🔒' : '🔓',
+      )}
+    </button>
+  );
+};
 
 /**
  * A CSS-masked glyph icon (see .gi in the stylesheet): paints in the current text color, or in `color`.
@@ -111,6 +123,7 @@ export function Modal({
   children: ReactNode;
 }) {
   useEscape(open, onClose);
+  const box = useFlyOut<HTMLDivElement>(open);
   return createPortal(
     <div
       className={`modal-bg${bgClass ? ` ${bgClass}` : ''}${open ? ' open' : ''}`}
@@ -118,7 +131,7 @@ export function Modal({
       onClick={e => e.target === e.currentTarget && onClose()}
     >
       {open ? (
-        <div className={className} role="dialog" aria-modal="true" aria-labelledby={labelledBy} style={style}>
+        <div ref={box} className={className} role="dialog" aria-modal="true" aria-labelledby={labelledBy} style={style}>
           {children}
         </div>
       ) : null}

@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { LineIcon, useEscape } from '../../../components/common';
 import { Area, Field } from '../../../components/fields';
+import { useUnfold } from '../../../components/opening';
 import { spellDetailView } from '../../../components/spellDetail';
 import { RULES_DB } from '../../../data/rules';
 import { splitMeta } from '../../../data/spells';
@@ -403,12 +404,12 @@ const BODY: Record<string, React.ComponentType<{ card: CockpitCard; go: Do }>> =
 };
 
 /** Set once and left alone: the lanes it stands in, when it applies, and for a card of one's own, everything. */
-const CardSettings = observer(({ card }: { card: CockpitCard }) => {
+const CardSettings = observer(({ card, box }: { card: CockpitCard; box: React.Ref<HTMLDivElement> }) => {
   const o = ckRef(card.key);
   if (!o || card.kind === 'va') return null;
   const own = card.kind === 'cc' ? S.customCards[card.i] : null;
   return (
-    <div className="dc-set">
+    <div ref={box} className="dc-set">
       {own ? (
         <>
           <Field
@@ -566,6 +567,7 @@ export const DrawnCard = observer(() => {
   const box = useRef<HTMLDivElement>(null);
   const [burning, setBurning] = useState(false);
   const [set, setSet] = useState(false);
+  const setBox = useUnfold<HTMLDivElement>(set);
   const back = useRef<Element | null>(null);
   const close = () => {
     ui.ckOpenKey = null;
@@ -733,7 +735,7 @@ export const DrawnCard = observer(() => {
               )}
             </div>
           ) : null}
-          {card && set && step == null ? <CardSettings card={card} /> : null}
+          {card && set && step == null ? <CardSettings card={card} box={setBox} /> : null}
         </div>
       </div>
     </div>,

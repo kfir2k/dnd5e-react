@@ -6,6 +6,7 @@ import { pick } from '../../app/look';
 import { LineIcon, useEscape } from '../../components/common';
 import { dialogOpen, uiAlert, uiConfirm } from '../../components/dialogs';
 import { Area, Field } from '../../components/fields';
+import { useFlyOut } from '../../components/opening';
 import { MEDIA, readImage } from '../../store/media';
 import { deliverFile } from '../../store/roster';
 import { cssUrl, dateStamp, genId } from '../../util';
@@ -554,6 +555,7 @@ const Dossier = observer(({ b }: { b: Beast }) => {
 });
 export const BestiaryModal = observer(() => {
   const b = getBeast(view.open);
+  const box = useFlyOut<HTMLDivElement>(!!b);
   useEscape(!!b, () => {
     if (!dialogOpen()) close();
   });
@@ -563,7 +565,7 @@ export const BestiaryModal = observer(() => {
       id="bsModal"
       onClick={e => e.target === e.currentTarget && close()}
     >
-      <div className="modal bs-modal" id="bsPanel">
+      <div ref={box} className="modal bs-modal" id="bsPanel">
         {b ? <Dossier key={b.id} b={b} /> : null}
       </div>
     </div>,

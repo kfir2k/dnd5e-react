@@ -5,6 +5,7 @@ import { CLASSIC, pick } from '../../app/look';
 import { intersperse, replay } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
 import { Field, Pick } from '../../components/fields';
+import { useUnfold } from '../../components/opening';
 import { FeatField, openSuggest, SubclassField } from '../../components/suggest';
 import {
   ABILITIES,
@@ -283,7 +284,7 @@ const HeritagePicks = observer(() => {
               length: n,
             },
             (_, i) => {
-              const label = n > 1 && worth[0] === 1 ? '+1 (choice ' + (i + 1) + ')' : `+${worth[i]} to`;
+              const label = CLASSIC && n > 1 && worth[0] === 1 ? '+1 (choice ' + (i + 1) + ')' : `+${worth[i]} to`;
               return (
                 <div key={i} className="bFlexGroup">
                   <span className="bFlexGroupLbl">{label}</span>
@@ -705,7 +706,7 @@ function setOv<K extends keyof ClassOverrides>(e: ClassEntry, k: K, v: ClassOver
   else e.ov[k] = v;
   applyBuild();
 }
-const McCustomize = observer(({ e }: { e: ClassEntry }) => {
+const McCustomize = observer(({ e, box }: { e: ClassEntry; box: React.Ref<HTMLDivElement> }) => {
   const ov = e.ov || {};
   const base = CLASSES[e.classId];
   const baseCast = castWord(baseCasterKind(e.classId, e.subclass));
@@ -723,7 +724,7 @@ const McCustomize = observer(({ e }: { e: ClassEntry }) => {
     ) : null;
   const saves = ov.saves || [];
   return (
-    <div className="mc-custom">
+    <div ref={box} className="mc-custom">
       <label className="mc-cfld">
         <span>Name</span>
         <Field
@@ -821,6 +822,7 @@ function askRemoveClass(e: ClassEntry) {
 const McRow = observer(({ e }: { e: ClassEntry }) => {
   const c = { name: className(e.classId) };
   const open = ui.mcOpen === e.classId;
+  const box = useUnfold<HTMLDivElement>(open);
   const custom = isCustomClass(e.classId);
   const need = subclassLevel(e.classId);
   const mp = MC_PROFS[e.classId];
@@ -872,7 +874,7 @@ const McRow = observer(({ e }: { e: ClassEntry }) => {
           ✕
         </button>
       </div>
-      {open ? <McCustomize e={e} /> : null}
+      {open ? <McCustomize e={e} box={box} /> : null}
       <label className="fld bFld sug-wrap">
         <span>{e.subclass && !custom && num(e.level) < need ? `Subclass (normally level ${need})` : 'Subclass'}</span>
         <SubclassField
@@ -1038,6 +1040,7 @@ const AsiPanel = observer(() => {
   );
 });
 export const BuildPage = observer(() => {
+  const customBox = useUnfold<HTMLDivElement>(!!S.buildCustomOpen);
   const c = CLASSES[S.classId];
   const ri = raceInfo();
   const accent = CLASS_COLOR[S.classId] || '#c9a227';
@@ -1287,7 +1290,12 @@ export const BuildPage = observer(() => {
           >
             {S.buildCustomOpen ? '✕ Done customizing' : '✎ Customize defaults'}
           </button>
-          <div className="bCustomBody" id="buildCustomBody" style={S.buildCustomOpen ? undefined : { display: 'none' }}>
+          <div
+            ref={customBox}
+            className="bCustomBody"
+            id="buildCustomBody"
+            style={S.buildCustomOpen ? undefined : { display: 'none' }}
+          >
             <Customize />
           </div>
         </div>

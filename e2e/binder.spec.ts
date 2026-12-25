@@ -355,9 +355,12 @@ test('a corrected rule changes no card by itself: it is shown beside the card, a
   const [mine, rule] = [box.locator('.rn-side').nth(0), box.locator('.rn-side').nth(1)];
   await expect(mine).toHaveText(old);
   await expect(rule).toContainText('only once on the same turn');
-  const [a, b] = [(await mine.boundingBox())!, (await rule.boundingBox())!];
-  expect(Math.abs(a.y - b.y)).toBeLessThan(4);
-  expect(b.x).toBeGreaterThan(a.x + 50);
+  // Once the window has come to rest: in the new design it turns as it opens.
+  await expect(async () => {
+    const [a, b] = [(await mine.boundingBox())!, (await rule.boundingBox())!];
+    expect(Math.abs(a.y - b.y)).toBeLessThan(4);
+    expect(b.x).toBeGreaterThan(a.x + 50);
+  }).toPass({ timeout: 3000 });
   // Replace, and back.
   await box.getByRole('button', { name: 'Replace' }).click();
   await expect(features).toContainText('only once on the same turn');

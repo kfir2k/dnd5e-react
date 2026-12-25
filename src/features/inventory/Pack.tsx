@@ -6,6 +6,7 @@ import { pick } from '../../app/look';
 import { CloseX, Modal, useFocusOnOpen } from '../../components/common';
 import { Area, BindArea, Field } from '../../components/fields';
 import { eqIcon } from '../../components/glyphs';
+import { useRise } from '../../components/opening';
 import { ITEM_DB, ITEM_TYPES, KITS, PACKS } from '../../data/items';
 import { addPackItem, eqSnapshot, ITEM_TYPE_COLOR, parseBulkEqLine } from '../../rules/inventory';
 import { S } from '../../store/state';
@@ -286,6 +287,7 @@ export const ItemDrawer = observer(() => {
   const at = ui.eqDrawer;
   const idx = at?.idx ?? null;
   const nameRef = useRef<HTMLInputElement>(null);
+  const single = useRise<HTMLDivElement>(!!at);
   useEffect(() => {
     if (!at) return;
     const it = at.idx == null ? null : S.equipment[at.idx];
@@ -342,7 +344,7 @@ export const ItemDrawer = observer(() => {
             Paste a list
           </button>
         </div>
-        <div className="eq-drawer-body" id="eqSinglePane" style={{ display: bulk ? 'none' : 'flex' }}>
+        <div ref={single} className="eq-drawer-body" id="eqSinglePane" style={{ display: bulk ? 'none' : 'flex' }}>
           <div className="eq-field big">
             <label>Name</label>
             <Field
