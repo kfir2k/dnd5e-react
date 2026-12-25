@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { LineIcon, useEscape } from '../../../components/common';
 import { Area, Field } from '../../../components/fields';
-import { useUnfold } from '../../../components/opening';
+import { comesFrom, endLeaving, useFlyOut, useUnfold } from '../../../components/opening';
 import { spellDetailView } from '../../../components/spellDetail';
 import { RULES_DB } from '../../../data/rules';
 import { splitMeta } from '../../../data/spells';
@@ -564,10 +564,13 @@ export const DrawnCard = observer(() => {
   const card = key && !move ? cockpitCards().find(x => x.key === key) : undefined;
   const gone = key && step != null && !card && !move ? ckPlan().steps[step]?.name : '';
   const open = !!(card || move || gone);
-  const box = useRef<HTMLDivElement>(null);
+  // It flies out below, by its key: one card can follow another.
+  const box = useFlyOut<HTMLDivElement>(open, el => {
+    if (drawnFrom) comesFrom(el, drawnFrom);
+  });
   const [burning, setBurning] = useState(false);
   const [set, setSet] = useState(false);
-  const setBox = useUnfold<HTMLDivElement>(set);
+  const [setBox, setHere] = useUnfold<HTMLDivElement>(set);
   const back = useRef<Element | null>(null);
   const close = () => {
     ui.ckOpenKey = null;
@@ -580,6 +583,7 @@ export const DrawnCard = observer(() => {
     setBurning(false);
     const el = box.current;
     if (!open || !el) return;
+    endLeaving();
     back.current = document.activeElement;
     el.focus({ preventScroll: true });
     const from = drawnFrom;
@@ -735,7 +739,7 @@ export const DrawnCard = observer(() => {
               )}
             </div>
           ) : null}
-          {card && set && step == null ? <CardSettings card={card} box={setBox} /> : null}
+          {card && setHere && step == null ? <CardSettings card={card} box={setBox} /> : null}
         </div>
       </div>
     </div>,

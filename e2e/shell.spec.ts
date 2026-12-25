@@ -184,6 +184,7 @@ test('a weapon unfolds from its strip, can be typed in while it does, and is sti
   const last = '#attackList .atk-card:last-child';
   expect(await moving(page, `${last} .atk-collapse`, last)).toBeGreaterThan(0);
   await expect(card).toHaveClass(/atk-collapsed/);
+  await expect.poll(async () => (await card.boundingBox())!.height).toBeLessThan(120); // folded
   const strip = (await card.boundingBox())!.height;
 
   expect(await moving(page, `${last} .atk-mini-head`, last)).toBeGreaterThan(3);
@@ -216,4 +217,52 @@ test('with reduced motion nothing that opens moves', async ({ page }) => {
   expect(await moving(page, `${last} .atk-collapse`, last)).toBe(0);
   expect(await moving(page, `${last} .atk-mini-head`, last)).toBe(0);
   expect(await moving(page, '#settingsBtn', '.modal-bg.open')).toBe(0);
+});
+
+test('what closes folds away and is gone: the weapons, how to read them, a window', async ({ page }) => {
+  await weapon(page);
+  await page.click('#atkLegendBtn');
+  await expect(page.locator('#atkLegend')).toBeVisible();
+  expect(await moving(page, '#atkLegendBtn', '#ckAtkPanel')).toBeGreaterThan(0);
+  await expect(page.locator('#atkLegend')).toBeHidden();
+  // Opened again before it is shut: it stays.
+  await page.click('#atkLegendBtn');
+  await moving(page, '#atkLegendBtn', '#ckAtkPanel');
+  await moving(page, '#atkLegendBtn', '#ckAtkPanel');
+  await page.waitForTimeout(600);
+  await expect(page.locator('#atkLegend')).toBeVisible();
+  await page.locator('#atkLegend').click(); // not inert
+
+  // A weapon folds with what was typed, and leaves no copy behind.
+  const last = '#attackList .atk-card:last-child';
+  expect(await moving(page, `${last} .atk-collapse`, last)).toBeGreaterThan(0);
+  await expect(page.locator('#attackList .atk-combo')).toHaveCount(0);
+
+  expect(await moving(page, '#ckAtkHead', '#ckAtkPanel')).toBeGreaterThan(0);
+  await expect(page.locator('#attackList')).toBeHidden();
+
+  await page.click('#settingsBtn');
+  await page.locator('.modal-bg.open .close-x').click();
+  await expect(page.locator('.modal')).toHaveCount(0);
+  await page.click('#settingsBtn');
+  await expect(page.locator('.modal-bg.open .modal')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.modal')).toHaveCount(0);
+});
+
+test('features: By Level takes the cards to their new places, and a group folds', async ({ page }) => {
+  await open(page, 1180, 820);
+  await page.click('#tab-features');
+  if (await page.locator('#featuresLockBtn.locked').count()) await page.click('#featuresLockBtn');
+  const by = (n: number) => `#featuresViewToggle button:nth-child(${n})`;
+  await page.waitForTimeout(1000); // so that only the switch moves
+  expect(await moving(page, by(2), '#featureList')).toBeGreaterThan(0);
+  await expect(page.locator('.fv-tl-node').first()).toBeVisible();
+  await page.click(by(1));
+  const cards = page.locator('.fv-group-clip').first();
+  await expect(cards).toBeVisible();
+  expect(await moving(page, '.fv-group-head', '#featureList')).toBeGreaterThan(0);
+  await expect.poll(async () => (await cards.boundingBox())!.height).toBe(0);
+  await page.locator('.fv-group-head').first().click();
+  await expect.poll(async () => (await cards.boundingBox())!.height).toBeGreaterThan(40);
 });

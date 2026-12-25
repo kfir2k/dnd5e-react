@@ -853,7 +853,7 @@ export function addConditionByName(raw: string) {
 }
 const TempModsPanel = observer(() => {
   const chips = tempModChips();
-  const box = useUnfold<HTMLDivElement>(ui.tmCompose);
+  const [box, here] = useUnfold<HTMLDivElement>(ui.tmCompose);
   return (
     <div className={`panel tm-panel${chips.length || ui.tmCompose ? '' : pick(' tm-idle', '')}`} id="tmPanel">
       <h2>
@@ -877,8 +877,8 @@ const TempModsPanel = observer(() => {
       <div className="tm-active" id="tmActive">
         {chips.length ? chips : <p className="tm-empty">Nothing temporary right now — every roll is clean.</p>}
       </div>
-      <div ref={box} className="tm-compose" id="tmCompose" hidden={!ui.tmCompose}>
-        {ui.tmCompose ? <TmCompose /> : null}
+      <div ref={box} className="tm-compose" id="tmCompose" hidden={!here}>
+        {here ? <TmCompose /> : null}
       </div>
     </div>
   );

@@ -273,7 +273,9 @@ scroll-driven CSS animation, no script. `<Backdrop/>` is the same place for a sc
 
 **How things open** (new design, `components/opening.ts`): what opens comes out of what was tapped, and only as the answer to a tap (a click listener remembers it): never on
 load, on a tab shown again, on filtering or on a key. A window flies out of its card (`useFlyOut`, in `Modal`), an editor in the page unfolds (`useUnfold`; a weapon from its strip's height), Edit/Done
-turns the cards over, the item drawer's fields rise. The first piece (the name) isn't faded: it comes along. A new inline editor needs only `ref={useUnfold(open)}`. Heights are
+turns the cards over, the item drawer's fields rise. The first piece (the name) isn't faded: it comes along. Closed, each goes back the way it came: `flyBack()` puts the element React
+has let go of back for a moment (inert, no longer `aria-modal`), and an inline editor is `const [ref, here] = useUnfold(open)`, mounted or shown while `here`. By Source / By Level: the same
+cards travel to their new places (`rearrange()`). `resize()` is for a part whose room changes. In a test, wait for it to settle before measuring. Heights are
 animated here, the one exception to "transform and opacity only", under half a second; fields can be typed in meanwhile.
 
 **Look** (the default theme, Slate): slate, bone, brass, blood; every surface leans a little to `--class`, the hero's class

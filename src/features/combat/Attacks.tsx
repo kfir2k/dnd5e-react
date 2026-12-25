@@ -5,7 +5,7 @@ import { CloseX, gi, Modal, useFocusOnOpen } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
 import { Area, BindArea, Field, Pick } from '../../components/fields';
 import { dmgTypeIconView } from '../../components/glyphs';
-import { arrive, forgetTap, unfold, useChange, useUnfold } from '../../components/opening';
+import { arrive, keepFace, openQuietly, unfold, useChange, useUnfold } from '../../components/opening';
 import { ATK_STATS, BUFF_PRESETS, DMG_COLOR, DMG_TYPES, WEAPONS } from '../../data/equipment';
 import { atkSummary } from '../../rules/attacks';
 import { ck } from '../../rules/cockpit';
@@ -522,7 +522,8 @@ const AttackRow = observer(({ a, i }: { a: Attack; i: number }) => {
 
 /** The Attacks panel: one card per weapon, collapsed to a glance-only strip until opened. */
 export const AttacksPanel = observer(() => {
-  const body = useUnfold<HTMLDivElement>(ui.atkPanel);
+  const [body, bodyHere] = useUnfold<HTMLDivElement>(ui.atkPanel);
+  const [legend, legendHere] = useUnfold<HTMLDivElement>(ui.atkLegend);
   return (
     <div
       className={`panel ck-atk-panel ck-collapsible${pick(ui.atkPanel, ck().atkOpen) ? ' open' : ''}`}
@@ -537,7 +538,11 @@ export const AttacksPanel = observer(() => {
       >
         {pick('Edit weapons', '⚔ Attacks')}
       </h2>
-      <div ref={body} className="ck-atk-body ck-collapsible-body">
+      <div
+        ref={body}
+        className="ck-atk-body ck-collapsible-body"
+        style={bodyHere && !ui.atkPanel ? { display: 'block' } : undefined}
+      >
         <button
           type="button"
           className={`atk-legend-btn${ui.atkLegend ? ' open' : ''}`}
@@ -548,7 +553,7 @@ export const AttacksPanel = observer(() => {
         >
           ⓘ How to read this
         </button>
-        <div className="atk-legend" id="atkLegend" hidden={!ui.atkLegend}>
+        <div ref={legend} className="atk-legend" id="atkLegend" hidden={!legendHere}>
           <p>
             <b>To hit</b>
             {' is your attack roll bonus; '}
@@ -602,6 +607,7 @@ export const AttacksPanel = observer(() => {
   );
 });
 function toggleAttackOpen(i: number) {
+  if (ui.atkOpen.has(i)) keepFace();
   if (!ui.atkOpen.delete(i)) ui.atkOpen.add(i);
 }
 // A weapon can carry real setup (buffs, misc bonuses, a note), so its small ✕ asks first.
@@ -724,7 +730,7 @@ export const WeaponModal = observer(() => {
 /** The new design: from a weapon's card to the place where it is set up. */
 export function editAttack(i: number) {
   // At its full height at once, or the page would scroll to where it was before it unfolded.
-  forgetTap();
+  openQuietly();
   ui.atkPanel = true;
   ui.atkOpen.add(i);
   requestAnimationFrame(() => {

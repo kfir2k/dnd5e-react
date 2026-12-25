@@ -822,7 +822,7 @@ function askRemoveClass(e: ClassEntry) {
 const McRow = observer(({ e }: { e: ClassEntry }) => {
   const c = { name: className(e.classId) };
   const open = ui.mcOpen === e.classId;
-  const box = useUnfold<HTMLDivElement>(open);
+  const [box, here] = useUnfold<HTMLDivElement>(open);
   const custom = isCustomClass(e.classId);
   const need = subclassLevel(e.classId);
   const mp = MC_PROFS[e.classId];
@@ -874,7 +874,7 @@ const McRow = observer(({ e }: { e: ClassEntry }) => {
           ✕
         </button>
       </div>
-      {open ? <McCustomize e={e} box={box} /> : null}
+      {here ? <McCustomize e={e} box={box} /> : null}
       <label className="fld bFld sug-wrap">
         <span>{e.subclass && !custom && num(e.level) < need ? `Subclass (normally level ${need})` : 'Subclass'}</span>
         <SubclassField
@@ -1040,7 +1040,7 @@ const AsiPanel = observer(() => {
   );
 });
 export const BuildPage = observer(() => {
-  const customBox = useUnfold<HTMLDivElement>(!!S.buildCustomOpen);
+  const [customBox, customHere] = useUnfold<HTMLDivElement>(!!S.buildCustomOpen);
   const c = CLASSES[S.classId];
   const ri = raceInfo();
   const accent = CLASS_COLOR[S.classId] || '#c9a227';
@@ -1294,7 +1294,7 @@ export const BuildPage = observer(() => {
             ref={customBox}
             className="bCustomBody"
             id="buildCustomBody"
-            style={S.buildCustomOpen ? undefined : { display: 'none' }}
+            style={customHere ? undefined : { display: 'none' }}
           >
             <Customize />
           </div>

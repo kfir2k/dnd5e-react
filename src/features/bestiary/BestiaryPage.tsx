@@ -565,9 +565,11 @@ export const BestiaryModal = observer(() => {
       id="bsModal"
       onClick={e => e.target === e.currentTarget && close()}
     >
-      <div ref={box} className="modal bs-modal" id="bsPanel">
-        {b ? <Dossier key={b.id} b={b} /> : null}
-      </div>
+      {b ? (
+        <div ref={box} className="modal bs-modal" id="bsPanel">
+          <Dossier key={b.id} b={b} />
+        </div>
+      ) : null}
     </div>,
     document.body,
   );

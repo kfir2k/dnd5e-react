@@ -9,7 +9,7 @@ import { uiConfirm } from '../../components/dialogs';
 import { FeatChoices } from '../../components/FeatChoices';
 import { Area, BindArea, Field, Pick } from '../../components/fields';
 import { AB_COLOR } from '../../components/glyphs';
-import { unfold, useChange } from '../../components/opening';
+import { rearrange, resize, slideMark, unfold, useChange } from '../../components/opening';
 import { RuleNews } from '../../components/RuleNews';
 import { ABILITIES, SKILLS } from '../../data/classes-races';
 import { LANGUAGES, PROFICIENCIES } from '../../data/libraries';
@@ -1251,7 +1251,11 @@ const FeatureCard = observer(({ f, i }: { f: Feature; i: number }) => {
   const d = ui.fxDraft[i];
   useChange(!!(d?.t || d?._pickerOpen), now => {
     const rows = document.querySelectorAll<HTMLElement>(`#featureList [data-featidx="${i}"] .fx-addrow`);
-    if (now) unfold([...rows].at(-1) ?? null);
+    // Closing, the card is back to its own height: it shrinks from what it was when tapped.
+    unfold(
+      (now ? [...rows].at(-1) : document.querySelector<HTMLElement>(`#featureList [data-featidx="${i}"]`)) ?? null,
+      now,
+    );
   });
   return S.featuresLocked ? featureCardLockedView(f, i) : featureCardEditView(f, i);
 });
@@ -1294,7 +1298,14 @@ function featuresBySource(): ReactNode {
           '--src': featureSourceMeta(g.items[0].f).color,
         }}
       >
-        <div className="fv-group-head" onClick={() => toggleSection(g.def.key)}>
+        <div
+          className="fv-group-head"
+          onClick={e => {
+            const settle = resize(e.currentTarget.nextElementSibling as HTMLElement);
+            toggleSection(g.def.key);
+            requestAnimationFrame(settle);
+          }}
+        >
           <span className="fv-group-ic">{g.def.icon}</span>
           <span className="fv-group-name">{g.def.label(g.items.map(x => x.f))}</span>
           <span className="fv-group-count">{g.items.length}</span>
@@ -1368,6 +1379,15 @@ function featuresByLevel(): ReactNode {
   return html;
 }
 
+/** The other way to order the features: the same cards travel to their new places. */
+function arrange(button: HTMLElement, view: 'source' | 'level') {
+  if ((S.featuresView === 'level') === (view === 'level')) return;
+  const settle = rearrange(document.getElementById('featureList'));
+  slideMark(button.parentElement?.querySelector<HTMLElement>('.on'), button);
+  S.featuresView = view;
+  requestAnimationFrame(settle);
+}
+
 export const FeaturesPage = observer(() => {
   const locked = !!S.featuresLocked;
   return (
@@ -1394,18 +1414,14 @@ export const FeaturesPage = observer(() => {
             <button
               type="button"
               className={S.featuresView !== 'level' ? 'on' : ''}
-              onClick={() => {
-                S.featuresView = 'source';
-              }}
+              onClick={e => arrange(e.currentTarget, 'source')}
             >
               By Source
             </button>
             <button
               type="button"
               className={S.featuresView === 'level' ? 'on' : ''}
-              onClick={() => {
-                S.featuresView = 'level';
-              }}
+              onClick={e => arrange(e.currentTarget, 'level')}
             >
               By Level
             </button>
