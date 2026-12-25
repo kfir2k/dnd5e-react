@@ -5,6 +5,7 @@
 /** One mechanical effect carried by a feature (see rules/effects.ts). */
 export interface Effect {
   t: string; // stat | skill | save | savenote | statformula | note | statnote | dmg | atknote | resist | attack | acbase
+  // | savebonus | halfprof | immune | move
   stat?: string;
   n?: number | string;
   skills?: string[];
@@ -17,7 +18,12 @@ export interface Effect {
   label?: string;
   text?: string;
   /** Counts only in this armor: 'armor', 'no-armor', 'no-armor-shield' (Monk) or 'no-heavy' (Fast Movement). */
-  needs?: 'armor' | 'no-armor' | 'no-armor-shield' | 'no-heavy';
+  needs?: 'armor' | 'no-armor' | 'no-armor-shield' | 'no-heavy' | 'light';
+  /** The amount is never less than this (Aura of Protection: at least +1). */
+  min?: number;
+  /** halfprof: only checks with these abilities (all without it), and rounded up (Remarkable Athlete). */
+  abs?: string[];
+  up?: boolean;
   /** The feature's drawback (a mutagen's side effect). */
   side?: boolean;
   /** Level table [[fromLevel, amount], …]. A dmg effect's table may hold dice ('1d6') instead. */
@@ -30,7 +36,7 @@ export interface Effect {
   melee?: boolean;
   /** dmg: once per turn (Divine Fury's first hit) — shown on the attack, not added to every swing. */
   once?: boolean;
-  /** resist: damage types ('bludgeoning', …, or 'all-but:psychic'). */
+  /** resist: damage types ('bludgeoning', …, or 'all-but:psychic'). immune: damage types and conditions ('poisoned'). */
   types?: string[];
   /** attack: the attack's name. */
   name?: string;
@@ -46,6 +52,39 @@ export interface LiveEffect extends Effect {
   lvl?: number;
 }
 
+/** Something the player decides once, on the card (Resilient's ability, Skilled's skills), and what it then does. */
+export interface LibChoice {
+  /** What is chosen; the pick is stored under it, so it is unique on its card and must not change. */
+  label: string;
+  kind: 'ab' | 'skill' | 'opt' | 'spell' | 'row';
+  /** How many (1 without it). */
+  n?: number;
+  /** Only these abilities or skills are offered (all without it). */
+  of?: string[];
+  /** 'opt': what is offered. 'skill': offered besides the skills ('a tool'). */
+  opts?: string[];
+  /** The class level it is first made at (a Rogue's second Expertise: 6). */
+  from?: number;
+  /** What each pick does; `$` stands for it. */
+  fx?: Effect[];
+  /** On a card with a switch: this pick counts while it is off too (a feat's +1 beside an aura it lets you switch on). */
+  always?: boolean;
+  /** 'ab': it is also what the card's own spells are cast with. */
+  cast?: boolean;
+  /** 'spell': which are offered: of this level, on these classes' lists (or the list of the class picked under another
+   *  label), of these schools (letters, as in the spell index), rituals only. `of` names them outright. */
+  lv?: number;
+  lists?: string[];
+  listFrom?: string;
+  schools?: string[];
+  ritual?: boolean;
+  /** Only spells with an attack roll (Spell Sniper). */
+  attack?: boolean;
+  /** 'spell': how the picked one is cast (without a slot, n times a rest). */
+  give?: Omit<LibSpell, 's'>;
+  /** 'row': the pool whose option is picked and becomes a card of its own (a maneuver for Martial Adept). */
+  pool?: string;
+}
 export interface FeatureSource {
   kind: string;
   classId?: string;
@@ -91,6 +130,8 @@ export interface Feature {
   cost?: number;
   /** …or of the feature with this title (Wild Companion spends a Wild Shape use). */
   costFrom?: string;
+  /** Its uses also pay for what costs that feature's (Martial Adept's die fuels maneuvers as Combat Superiority does). */
+  fills?: string;
   /** While switched on, counts as this Combat condition being active ('raging'). */
   state?: string;
   /** Pick-one variants of a switchable feature; only the chosen one's effects count. */
@@ -117,6 +158,9 @@ export interface Feature {
   slotConvert?: number[];
   /** Using it recovers spent spell slots (Arcane Recovery, Harness Divine Power). */
   slotRecover?: SlotRecover;
+  /** Decisions made on the card, and what was picked under each one's label. */
+  choices?: LibChoice[];
+  chosen?: Record<string, string[]>;
 }
 export interface SlotDice {
   /** Dice with a 1st-level slot ('2d8'). */
@@ -295,6 +339,8 @@ export interface Spell {
   free?: FreeCast;
   /** grantKey of the feature that added it; the spell goes when that feature does, if untouched. */
   grant?: string;
+  /** Always prepared or known, and not counted: the subclass (library group) that gives it, or 'own' when the player says so. */
+  always?: string;
 }
 /** Casting a spell without a slot: n times per rest, or at will. */
 export interface FreeCast {
@@ -559,6 +605,8 @@ export interface BackgroundDef {
   skills: string[];
   tools: string[];
   languages: number;
+  /** Said instead of "+N languages of your choice" where the choice isn't free. */
+  languageNote?: string;
   gold: number;
   silver?: number;
   equipment: { items: [string, number][]; packs: string[] };
@@ -573,9 +621,9 @@ export interface LibSpell {
   s: string;
   /** Cast as a spell of this level (Tiefling Hellish Rebuke: 2nd). */
   lv?: number;
-  /** Uses before a rest (default 1); per: 'long' (default) | 'short' | 'will' (at will — and every cantrip). */
+  /** Uses before a rest (default 1); per: 'long' (default) | 'short' | 'will' (at will — and every cantrip) | 'slot' (known, slots only). */
   n?: number;
-  per?: 'long' | 'short' | 'will';
+  per?: 'long' | 'short' | 'will' | 'slot';
   /** Spellcasting ability for it. */
   ab?: string;
   /** Only this way: no slot can be spent on it. */
@@ -606,6 +654,9 @@ export interface LibEntry {
   usesLv?: number[][];
   cost?: number;
   costFrom?: string;
+  fills?: string;
+  /** The uses are those of the spell it gives: once that is on the Spells tab, only the spell counts them. */
+  spellUses?: boolean;
   state?: string;
   modes?: FeatureMode[];
   step?: FeatureStep;
@@ -617,6 +668,9 @@ export interface LibEntry {
   slotDice?: SlotDice;
   slotConvert?: number[];
   slotRecover?: SlotRecover;
+  choices?: LibChoice[];
+  /** An optional class feature (Tasha's): offered, never added by itself. */
+  optional?: boolean;
 }
 export interface SpellDef {
   n: string;

@@ -5,12 +5,14 @@ import { Fragment, useRef, useState } from 'react';
 import { CLASSIC } from '../../app/look';
 import { EditSwitch, useClickAway } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
+import { FeatChoices } from '../../components/FeatChoices';
 import { Area, BindArea, Field, Pick } from '../../components/fields';
 import { AB_COLOR } from '../../components/glyphs';
 import { ABILITIES, SKILLS } from '../../data/classes-races';
 import { LANGUAGES, PROFICIENCIES } from '../../data/libraries';
 import { classLevel } from '../../rules/classes';
 import {
+  choiceFx,
   featHasSide,
   fxAmount,
   usesScaleIsFormula,
@@ -35,7 +37,7 @@ import {
   mutLib,
   srcKindMeta,
 } from '../../rules/features';
-import { dropLibSpells, featureLibSpellsEnt } from '../../rules/innate';
+import { dropCardExtras } from '../../rules/picks';
 import { S } from '../../store/state';
 import type { FxDraft } from '../../store/ui';
 import { ui } from '../../store/ui';
@@ -355,8 +357,9 @@ function deleteFeature(i: number) {
   const name = S.features[i]?.title.trim() || 'this feature';
   uiConfirm(`Delete "${name}"? This can't be undone.`, { title: 'Delete?', ok: 'Delete', danger: true }).then(ok => {
     if (!ok) return;
-    dropLibSpells(featureLibSpellsEnt(S.features[i]));
-    S.features.splice(i, 1);
+    const card = S.features[i];
+    dropCardExtras(card);
+    S.features.splice(S.features.indexOf(card), 1);
     ui.fxDraft = {}; // drafts are keyed by position
   });
 }
@@ -602,7 +605,7 @@ const Chips = observer(({ list, empty }: { list: string[]; empty: string }) =>
 );
 export function featureCardLockedView(f: Feature, i: number) {
   const src = featureSourceMeta(f);
-  const chips = (f.fx || []).map((x, ix) => (
+  const chips = [...(f.fx || []), ...choiceFx(f)].map((x, ix) => (
     <span key={ix} className={`fx-chip ro${fxChipCls(f, x)}`}>
       {fxChipLabel(x)}
     </span>
@@ -639,6 +642,7 @@ export function featureCardLockedView(f: Feature, i: number) {
           </div>
         </div>
         {f.desc ? <div className="locked-desc">{f.desc}</div> : null}
+        <FeatChoices f={f} />
         {featSwitchView(f, i)}
         {chips.length ? <div className="fx-chip-row">{chips}</div> : null}
       </div>
@@ -667,6 +671,11 @@ export function featureCardEditView(f: Feature, i: number) {
       >
         ✕
       </button>
+    </span>
+  ));
+  const picked = choiceFx(f).map((x, j) => (
+    <span key={`p${j}`} className={`fx-chip ro${fxChipCls(f, x)}`}>
+      {fxChipLabel(x)}
     </span>
   ));
   const d: FxDraft = ui.fxDraft[i] || {};
@@ -1172,13 +1181,15 @@ export function featureCardEditView(f: Feature, i: number) {
             ) : null}
           </div>
         ) : null}
-        {chips.length ? (
+        <FeatChoices f={f} />
+        {chips.length || picked.length ? (
           <div
             style={{
               marginTop: '6px',
             }}
           >
             {chips}
+            {picked}
           </div>
         ) : null}
         {d.t || d._pickerOpen ? (

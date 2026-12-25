@@ -60,9 +60,9 @@ export const BACKGROUNDS: Record<string, BackgroundDef> ={
    equipment:{items:[['Map or Chart',1],['Lantern, Bullseye',1],["Miner's Pick",1],["Traveler's Clothes",1],['Shovel',1],['Tent (two-person)',1],['Sentimental Trinket',1]],packs:[]},
    featureName:'Historical Knowledge',flavor:'Dug up relics and ruins for a living, one collapsing tomb at a time.'},
  citywatch:{name:'City Watch',skills:['athletics','insight'],tools:[],languages:2,gold:10,
-   equipment:{items:[['Uniform',1],['Signal Whistle',1],['Manacles',1]],packs:[]},
+   equipment:{items:[['Uniform',1],['Horn',1],['Manacles',1]],packs:[]},
    featureName:"Watcher's Eye",flavor:"Kept the peace on a city's streets, on the right side of the law — mostly."},
- clancrafter:{name:'Clan Crafter',skills:['history','insight'],tools:["One type of artisan's tools (your choice)"],languages:1,gold:5,
+ clancrafter:{name:'Clan Crafter',skills:['history','insight'],tools:["One type of artisan's tools (your choice)"],languages:1,languageNote:'Dwarvish (or a language of your choice if you already speak it)',gold:5,
    equipment:{items:[["Artisan's Tools",1],['Chisel',1],["Traveler's Clothes",1],['Gemstone',1]],packs:[]},
    featureName:'Respect of the Stout Folk',flavor:'Trained under dwarven masters and earned a maker\'s mark of your own.'},
  cloisteredscholar:{name:'Cloistered Scholar',skills:['history','religion'],
@@ -96,7 +96,7 @@ export const BACKGROUNDS: Record<string, BackgroundDef> ={
    featureName:'Mercenary Life',flavor:'Fought for coin in a mercenary company before adventuring on your own terms.'},
  urbanbountyhunter:{name:'Urban Bounty Hunter',skills:['insight','stealth'],
    skillNote:'both skills are your choice from Deception, Insight, Persuasion, and Stealth — Insight & Stealth picked here by default',
-   tools:["Thieves' Tools",'One gaming set or musical instrument (your choice)'],languages:0,gold:20,
+   tools:["Two of: one gaming set, one musical instrument, thieves' tools (your choice)"],languages:0,gold:20,
    equipment:{items:[['Common Clothes',1]],packs:[]},
    featureName:'Ear to the Ground',flavor:"Made a living tracking people down through a city's underworld or high society."},
  uthgardttribemember:{name:'Uthgardt Tribe Member',skills:['athletics','survival'],tools:["One musical instrument or artisan's tools (your choice)"],languages:1,gold:10,
@@ -108,7 +108,7 @@ export const BACKGROUNDS: Record<string, BackgroundDef> ={
  // ---- Curse of Strahd / Van Richten's Guide to Ravenloft ----
  hauntedone:{name:'Haunted One',skills:['investigation','survival'],
    skillNote:'both skills are your choice from Arcana, Investigation, Religion, and Survival — Investigation & Survival picked here by default',
-   tools:[],languages:2,gold:0,silver:1,
+   tools:[],languages:2,languageNote:'+2 languages of your choice, one of them exotic',gold:0,silver:1,
    equipment:{items:[['Chest',1],['Crowbar',1],['Hammer',1],['Wooden Stake',3],['Holy Symbol',1],['Holy Water (flask)',1],
      ['Manacles',1],['Mirror, Steel',1],['Oil (flask)',1],['Tinderbox',1],['Torch',3],['Sentimental Trinket',1],['Common Clothes',1]],packs:[]},
    featureName:'Heart of Darkness',flavor:'Faced something unimaginable, and came back marked by it.'}
@@ -149,7 +149,7 @@ export const BACKGROUND_LIB: LibEntry[] =[
  {n:'Discovery',g:'Hermit',d:'Your seclusion led you to a unique discovery — a cosmic truth, a forgotten fact, or a lost relic. Work with your DM to decide what it is and how it echoes through the campaign.'},
 
  {n:'Skill Proficiencies (Noble)',g:'Noble',d:'History, Persuasion.',fx:[{t:'skill',skills:['history','persuasion'],grant:'prof'}]},
- {n:'Position of Privilege',g:'Noble',d:'People assume you have the right to be wherever you are. Common folk defer to you, and other nobles treat you as a peer, granting an audience if you need one.'},
+ {n:'Position of Privilege',g:'Noble',d:'People assume you have the right to be wherever you are. Common folk defer to you, and other nobles treat you as a peer, granting an audience if you need one. Variant: take Retainers instead, three commoner servants who do mundane tasks but don\'t fight or follow you into danger.'},
 
  {n:'Skill Proficiencies (Outlander)',g:'Outlander',d:'Athletics, Survival.',fx:[{t:'skill',skills:['athletics','survival'],grant:'prof'}]},
  {n:'Wanderer',g:'Outlander',d:'You have an excellent memory for maps and geography, and can always find food and fresh water for yourself and up to five companions in the wild.'},
@@ -161,7 +161,7 @@ export const BACKGROUND_LIB: LibEntry[] =[
  {n:"Ship's Passage",g:'Sailor',d:'You can secure free passage for yourself and your companions on a sailing ship, calling in a favor from your old crew or connections — schedule and route are up to the captain.'},
 
  {n:'Skill Proficiencies (Soldier)',g:'Soldier',d:'Athletics, Intimidation.',fx:[{t:'skill',skills:['athletics','intimidation'],grant:'prof'}]},
- {n:'Military Rank',g:'Soldier',d:'Soldiers loyal to your former military organization recognize your authority and defer to you if lower-ranked; you can also invoke your rank to access friendly military installations.'},
+ {n:'Military Rank',g:'Soldier',d:'Soldiers loyal to your former military organization recognize your authority and defer to you if lower-ranked. You can invoke your rank to sway other soldiers, requisition simple equipment or horses for a while, and usually enter friendly camps and fortresses.'},
 
  {n:'Skill Proficiencies (Urchin)',g:'Urchin',d:'Sleight of Hand, Stealth.',fx:[{t:'skill',skills:['sleight','stealth'],grant:'prof'}]},
  {n:'City Secrets',g:'Urchin',d:'You know the shortcuts, sewers, and hidden passages of cities. Outside combat, you and companions you lead can travel between two points in a city at double speed.'},

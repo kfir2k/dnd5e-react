@@ -4866,12 +4866,12 @@ input.ov-xp-in:hover{border-bottom-color:var(--gold-dim)}
 .sb-msg{flex:1 1 260px;min-width:0;color:var(--text)}
 .sb-msg b{color:var(--gold-lt);font-weight:600}
 .sb-btn{
-  background:transparent;border:1px solid var(--border-lt);border-radius:8px;color:var(--muted);
-  font-family:var(--f-ui);font-size:.74rem;letter-spacing:0;padding:6px 12px;min-height:34px;cursor:pointer;
+  background:transparent;border:1px solid var(--border-lt);border-radius:8px;color:var(--text);
+  font-family:var(--f-ui);font-size:.9rem;letter-spacing:0;padding:6px 12px;min-height:40px;cursor:pointer;
 }
 .sb-btn:hover{border-color:var(--gold-dim);color:var(--gold-lt)}
-.sb-btn.primary{border-color:var(--gold-dim);color:var(--gold-lt);background:color-mix(in srgb,var(--gold) 12%,transparent)}
-.sb-btn.primary:hover{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 20%,transparent)}
+.sb-btn.primary{border-color:var(--gold);color:var(--ink);background:var(--gold)}
+.sb-btn.primary:hover{border-color:var(--gold-lt);color:var(--ink);background:var(--gold-lt)}
 @media (max-width:600px){ .safety-bar{padding:8px 16px} .sb-msg{flex-basis:100%} }
 .sb-more{flex:1 0 100%;max-height:40vh;overflow:auto}
 .sb-list{margin:4px 0;color:var(--muted)}

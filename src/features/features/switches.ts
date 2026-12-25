@@ -103,7 +103,11 @@ export function useFeature(i: number, n?: number) {
   if (f.step) stepUse(f);
   if (!spent) return;
   const left = Math.max(0, num(spent.src.usesMax) - num(spent.src.usesUsed));
+  // Limited itself as well (Harness Divine Power: so often a day, and a Channel Divinity each time).
+  const own = spent.src !== f && num(f.usesMax) > 0 ? num(f.usesUsed) : null;
+  if (own != null) f.usesUsed = Math.min(num(f.usesMax), own + 1);
   ui.ckUndo = {
+    ...(own != null ? { restore: { feats: [[i, own]] as [number, number][] } } : {}),
     msg: spent.short
       ? `${f.title} — no ${spent.src.title} uses left.`
       : `${f.title} — spent ${spent.n} ${spent.src.title} use${spent.n === 1 ? '' : 's'}, ${left} left.`,

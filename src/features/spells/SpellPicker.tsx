@@ -14,6 +14,7 @@ import {
 } from '../../rules/casting';
 import { classDef, classLevel, className, subclassOf } from '../../rules/classes';
 import { ordinalLevel, spellFromIndex, spellTier } from '../../rules/spells';
+import { classSpellList, offListNote } from '../../rules/subclassSpells';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
 import type { Spell, SpellDef } from '../../types';
@@ -93,18 +94,25 @@ const SpellPickerModal = observer(({ level, onClose }: { level: number | 'all'; 
   const [lv, setLv] = useState<number | 'all'>(level);
   const [school, setSchool] = useState('');
   const [peek, setPeek] = useState('');
+  const [everything, setEverything] = useState(false);
   const [added, setAdded] = useState<{ name: string; L: number } | null>(null);
   const search = useRef<HTMLInputElement>(null);
   useEffect(() => search.current?.focus(), []);
   const ceil = ceilingOf();
   const beyond = (L: number) => L > ceil.hi && !ceil.open.includes(L);
   const qq = q.trim().toLowerCase();
-  const rows = ALL.filter(
+  // The class's own list first; every other spell is one tap away and can always be added.
+  const cls = learnAsClass();
+  const list = cls ? classSpellList(cls, subclassOf(cls)) : null;
+  const own = !!list && !everything;
+  const found = ALL.filter(
     e =>
       (lv === 'all' || e.lv === lv) &&
       (!school || e.sc === school) &&
       (!qq || srch(e.n).includes(qq) || srch(SP_SCHOOL[e.sc] || '').includes(qq)),
   );
+  const rows = own ? found.filter(e => list.has(e.n)) : found;
+  const outside = found.length - rows.length;
   const shown = rows.slice(0, LIMIT);
   const add = (e: SpellDef) => {
     S.spellLevels[e.lv].spells.push({ name: e.n, prep: false, ...spellFromIndex(e.n), ...ownership(e.lv) });
@@ -180,6 +188,26 @@ const SpellPickerModal = observer(({ level, onClose }: { level: number | 'all'; 
           </Pick>
         </label>
       </div>
+      {list ? (
+        <div className="fp-filters sp-scope" role="group" aria-label="Which spells">
+          <button
+            type="button"
+            className={`fp-chip${own ? ' on' : ''}`}
+            aria-pressed={own}
+            onClick={() => setEverything(false)}
+          >
+            {`${className(cls)} spells`}
+          </button>
+          <button
+            type="button"
+            className={`fp-chip${own ? '' : ' on'}`}
+            aria-pressed={!own}
+            onClick={() => setEverything(true)}
+          >
+            All spells
+          </button>
+        </div>
+      ) : null}
       <div className="fp-filters sp-levels">
         {LEVEL_CHIPS.map(([k, label]) => (
           <button
@@ -229,6 +257,9 @@ const SpellPickerModal = observer(({ level, onClose }: { level: number | 'all'; 
                       <div className="fp-line">
                         <span className="fp-name">{e.n}</span>
                         {have ? <span className="fp-badge have">✓ On your sheet</span> : null}
+                        {!own && list && !list.has(e.n) ? (
+                          <span className="fp-badge">{offListNote(e.n, cls, '', list)}</span>
+                        ) : null}
                       </div>
                       <div className="fp-line">
                         <span className="fp-src">{SP_SCHOOL[e.sc]}</span>
@@ -255,6 +286,11 @@ const SpellPickerModal = observer(({ level, onClose }: { level: number | 'all'; 
         ) : (
           <div className="empty">No matches.</div>
         )}
+        {own && qq && outside ? (
+          <button type="button" className="fp-undo sp-outside" onClick={() => setEverything(true)}>
+            {`${outside} more outside the ${className(cls)} list`}
+          </button>
+        ) : null}
         {rows.length > LIMIT ? (
           <div className="empty">{`${rows.length - LIMIT} more — pick a level or keep typing to narrow the list.`}</div>
         ) : null}

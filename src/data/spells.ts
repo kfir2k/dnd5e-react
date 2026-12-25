@@ -587,9 +587,13 @@ export function spellRulesCallout(desc: string){
     resolve={kind:'save',glyph:'🛡',label:ABBR[sv[1].toLowerCase()]+' Save'+(half?' · half on success':'')};
   }
   let damage=null;
-  const dm=text.match(/(\d+d\d+(?:\s*\+\s*\d+)?)\s*(fire|cold|acid|force|radiant|necrotic|poison|psychic|thunder|lightning|bludgeoning|piercing|slashing)?/i);
+  const dm=text.match(/(\d+d\d+(?:\s*\+\s*\d+(?!\d*d))?)\s*(fire|cold|acid|force|radiant|necrotic|poison|psychic|thunder|lightning|bludgeoning|piercing|slashing)?/i);
   if(dm){
-    const type=dm[2]?(dm[2][0].toUpperCase()+dm[2].slice(1).toLowerCase()):(/heal|regain/i.test(text)?'Healing':'');
+    // No type right after the dice: the only one the summary names, if it names just one ("Touch channels necrotic energy for 3d10").
+    const named=[...new Set((text.match(/\b(fire|cold|acid|radiant|necrotic|poison|psychic|thunder|lightning)\b/gi)||[]).map(t=>t.toLowerCase()))];
+    const cap=(t: string)=>t[0].toUpperCase()+t.slice(1).toLowerCase();
+    const heals=/heal|regain/i.test(text.replace(/block(s|ing)? healing|healing you for half/gi,''));
+    const type=dm[2]?cap(dm[2]):heals?'Healing':named.length===1&&!/max HP/.test(text)?cap(named[0]):'';
     damage={label:dm[1]+(type?' '+type:''),heal:type==='Healing'};
   }
   return {resolve,damage};

@@ -22,6 +22,7 @@ import { condActive } from '../rules/conditions';
 import { fxDescribe, fxResists, fxStat, fxSummary, usesUnlimited } from '../rules/effects';
 import { costLabel, fxChipLabel, libEntryToFeature, restEndsToggles, stepValue } from '../rules/features';
 import { formLimitNote, inForm, wildShapeLimits } from '../rules/forms';
+import { optionalPlan, quickAddFeature } from '../rules/grants';
 import { canBurnSlot, canCreateSlot, dieNow, recoverFits, recoverMaxLv, slotDiceAt } from '../rules/slots';
 import { migrateAll, startDerived } from '../store/migrate';
 import { defaultState, replaceState, S } from '../store/state';
@@ -42,6 +43,11 @@ function build(classId: string, level: number, subclass = '') {
   // A saved proficiency bonus that doesn't match the level loads as a hand-typed override, so start in step.
   use({ classId, level, subclass, autoGrant: true, abilities: { ...ABS }, profBonus: 2 + Math.floor((level - 1) / 4) });
   applyBuild();
+}
+/** Take one of Tasha's optional features: they are offered, never added by themselves. */
+function take(title: string, level: number) {
+  const p = optionalPlan(S.classId, level, S.subclass).find(x => x.ent.n === title)!;
+  quickAddFeature(p.ent, p.source, p.key);
 }
 const feat = (title: string) => S.features.find(f => f.title === title) as Feature;
 const idx = (title: string) => S.features.findIndex(f => f.title === title);
@@ -168,6 +174,8 @@ describe('switches and rests', () => {
 describe('Druid: Wild Shape', () => {
   it('Wild Companion spends a Wild Shape use; undo gives it back', () => {
     build('druid', 2);
+    expect(feat('Wild Companion')).toBeUndefined();
+    take('Wild Companion', 2);
     useFeature(idx('Wild Companion'));
     expect(feat('Wild Shape').usesUsed).toBe(1);
     undoFeatureSpend(ui.ckUndo!);
@@ -342,6 +350,7 @@ describe('Monk', () => {
 
   it('Focused Aim asks how much ki to spend', () => {
     build('monk', 5);
+    take('Focused Aim', 5);
     useFeature(idx('Focused Aim'));
     expect(ui.spendPick).toEqual({ i: idx('Focused Aim'), kind: 'cost' });
     ui.spendPick = null;
@@ -409,6 +418,7 @@ describe('Cleric', () => {
 
   it('Harness Divine Power regains one slot no higher than half the proficiency bonus', () => {
     build('cleric', 5);
+    take('Harness Divine Power (Cleric)', 2);
     const h = feat('Harness Divine Power (Cleric)');
     expect(recoverMaxLv(h)).toBe(2);
     S.spellLevels[2].used = 2;

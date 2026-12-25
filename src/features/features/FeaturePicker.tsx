@@ -16,7 +16,8 @@ import {
   raceEntryIsMine,
   raceEntryToFeature,
 } from '../../rules/features';
-import { dropLibSpells, featureLibSpellsEnt, grantLibSpells } from '../../rules/innate';
+import { grantLibSpells } from '../../rules/innate';
+import { dropCardExtras } from '../../rules/picks';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
 import type { Feature, FeatureSource, LibEntry } from '../../types';
@@ -117,10 +118,12 @@ export function addFromLibrary(p: { e: LibEntry; kind: Kind }) {
 /** The small tags on a row: what kind of thing it is. */
 function badges(e: LibEntry): string[] {
   const out: string[] = [];
+  if (e.optional) out.push('Optional');
   if (e.combat) out.push('⚔ Combat');
   if (e.toggle) out.push('◉ Switch');
   if (e.usesLv || e.usesMax || e.usesScale) out.push(`Uses per ${e.usesPer === 'long' ? 'long' : 'short'} rest`);
   if (e.costFrom) out.push(`Costs ${e.costFrom}`);
+  if (e.choices?.length) out.push('Asks you to choose');
   if (e.pool && e.pickCap) out.push(`Choose ${e.poolLabel || 'options'}`);
   return out;
 }
@@ -184,8 +187,9 @@ const FeaturePickerModal = observer(({ onClose }: { onClose: () => void }) => {
   // Take back the last one added — only if that card is still where it was put and still has its name.
   const undo = () => {
     if (added && S.features[added.at]?.title === added.name) {
-      dropLibSpells(featureLibSpellsEnt(S.features[added.at]));
-      S.features.splice(added.at, 1);
+      const card = S.features[added.at];
+      dropCardExtras(card);
+      S.features.splice(S.features.indexOf(card), 1);
     }
     setAdded(null);
   };

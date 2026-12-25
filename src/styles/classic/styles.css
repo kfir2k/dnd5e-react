@@ -1596,6 +1596,7 @@ button.doll-armtxt{font:inherit;color:inherit;background:none;border:none;paddin
   transition:background .12s ease,border-color .12s ease,color .12s ease,transform .08s ease;
 }
 .ck-cast small{font-family:'Crimson Pro',serif;font-size:.72rem;font-weight:400;color:var(--muted);letter-spacing:0}
+.ck-deals{font-size:.8rem;font-weight:600;direction:ltr}
 .ck-cast:hover{background:rgba(201,162,39,.14);border-color:var(--gold)}
 .ck-cast:active{background:var(--gold-dim);color:var(--ink);transform:scale(.96)}
 .ck-cast:active small{color:var(--ink)}
@@ -5996,3 +5997,16 @@ button.ck-state.tg .tg-sum{display:block;font-size:.66rem;opacity:.85;line-heigh
 /* What the shared pages used to style inline */
 .pack-bar{margin:0 0 12px;position:relative}
 .pack-find{position:relative;flex:1 1 220px;max-width:300px}
+/* The questions a card asks (components/FeatChoices.tsx) */
+.feat-choices{display:grid;gap:6px;margin:6px 0 8px}
+.fc-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.fc-lbl{font-size:.82rem;color:var(--muted)}
+.fc-sel{flex:0 1 200px;min-width:130px}
+.feat-choices.todo .fc-lbl{color:var(--gold-lt)}
+/* Spells a subclass gives, and the class's list in the picker */
+.sub-offer{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 4px;padding:8px 12px;
+  border:1px solid var(--border-lt);border-radius:8px;background:var(--panel2);font-size:.9rem}
+.sub-offer>span{flex:1 1 260px}
+.dot.always{outline:1px solid var(--gold);outline-offset:2px;cursor:default}
+.sp-scope{margin-bottom:6px}
+.sp-outside{display:block;margin:12px auto}

@@ -24,8 +24,10 @@ import {
   allFx,
   fxLive,
   fxNotes,
+  fxSaveBonuses,
   fxSaveNotes,
   fxSkillGrant,
+  fxVal,
   noteBadge,
   raceInfo,
   tempAbilityDelta,
@@ -59,7 +61,14 @@ import { fmt, genId } from '../../util';
 // while raging). There's no "already counted" math to show (advantage isn't a number), so the
 // badge is just the source + condition, unlike skill notes' noteBadge().
 export function saveBadgesView(k: string) {
-  return fxSaveNotes(k).map((n, ix) => {
+  const bonus = fxSaveBonuses(k).map((x, ix) => (
+    <span key={`b${ix}`} className="sk-fx perm">
+      {`✦ ${x.src}`}
+      <b>{fmt(fxVal(x))}</b>
+      <span className="sk-tip">Always active — already counted in the bonus</span>
+    </span>
+  ));
+  const notes = fxSaveNotes(k).map((n, ix) => {
     const tip = n.cond ? (
       <span key="tip" className="sk-tip">
         {n.cond}
@@ -79,6 +88,7 @@ export function saveBadgesView(k: string) {
       </span>
     );
   });
+  return [...bonus, ...notes];
 }
 export const SaveTiles = observer(() => (
   <>
@@ -329,6 +339,8 @@ function skillBudgets(): Budget[] {
     for (const e of RACE_LIB) {
       const rspec = RACE_SKILL_CHOICES[e.n];
       if (!rspec || e.g !== ri.r.name || !raceTraitApplies(e.n, (ri.sub && ri.sub.name) || '')) continue;
+      // One of several traits to pick from (Half-Elf Versatility): only if it is the one on the sheet.
+      if (e.pool && !S.raceSkillPicks[e.n]?.length && !S.features.some(f => f.title === e.n)) continue;
       out.push({
         src: 'race:' + e.n,
         label: e.n,

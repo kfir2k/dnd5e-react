@@ -1,7 +1,7 @@
 import { CLASSES } from '../data/classes-races';
 import { computedBaseAC } from '../rules/attacks';
 import { isMulticlass, classLine as multiClassLine } from '../rules/classes';
-import { fxResists, fxStat, raceInfo } from '../rules/effects';
+import { fxImmunes, fxResists, fxStat, raceInfo } from '../rules/effects';
 import { inForm } from '../rules/forms';
 import { calc, speedText } from '../rules/hud';
 import { slotLevels } from '../rules/slots';
@@ -70,7 +70,9 @@ export function buildMore(): PartyMore {
   return {
     saves: ABS.map(a => saveTotal(a)),
     dv: /^(none|-|—|0)?$/i.test(dv) ? '' : dv.slice(0, 40),
-    resist: [...new Set(fxResists().flatMap(r => r.types))].join(', ').slice(0, 120),
+    resist: [...new Set(fxResists().flatMap(r => r.types)), ...fxImmunes().map(t => `immune: ${t}`)]
+      .join(', ')
+      .slice(0, 120),
     stress: Math.max(0, num(S.stress)),
   };
 }

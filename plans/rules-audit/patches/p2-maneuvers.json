@@ -1,0 +1,130 @@
+[
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Combat Superiority",
+  "row": {
+   "n": "Ambush",
+   "g": "Fighter — Battle Master",
+   "l": 3,
+   "d": "When you make a DEX (Stealth) check or roll initiative, add the superiority die to the roll, unless you are incapacitated.",
+   "combat": true,
+   "actionType": "other",
+   "pool": "battlemaster-maneuvers",
+   "costFrom": "Combat Superiority"
+  },
+  "quote": "When you make a Dexterity (Stealth) check or an initiative roll, you can expend one superiority die and add the die to the roll, provided you aren't incapacitated."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Combat Superiority",
+  "row": {
+   "n": "Bait and Switch",
+   "g": "Fighter — Battle Master",
+   "l": 3,
+   "d": "On your turn, within 5 ft. of a willing creature that isn't incapacitated: spend 5 ft. of movement to switch places with it, without provoking opportunity attacks. Until the start of your next turn, you or it (your choice) adds the superiority die to AC.",
+   "combat": true,
+   "actionType": "other",
+   "pool": "battlemaster-maneuvers",
+   "costFrom": "Combat Superiority"
+  },
+  "quote": "When you're within 5 feet of a creature on your turn, you can expend one superiority die and switch places with that creature, provided you spend at least 5 feet of movement and the creature is willing and isn't incapacitated. This movement doesn't provoke opportunity attacks. Roll the superiority die. Until the start of your next turn, you or the other creature (your choice) gains a bonus to AC equal to the number rolled."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Combat Superiority",
+  "row": {
+   "n": "Brace",
+   "g": "Fighter — Battle Master",
+   "l": 3,
+   "d": "Reaction when a creature you can see moves into the reach of the melee weapon you wield: one attack against it with that weapon; add the superiority die to the damage on a hit.",
+   "combat": true,
+   "actionType": "reaction",
+   "pool": "battlemaster-maneuvers",
+   "costFrom": "Combat Superiority"
+  },
+  "quote": "When a creature you can see moves into the reach you have with the melee weapon you're wielding, you can use your reaction to expend one superiority die and make one attack against the creature, using that weapon. If the attack hits, add the superiority die to the weapon's damage roll."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Combat Superiority",
+  "row": {
+   "n": "Commanding Presence",
+   "g": "Fighter — Battle Master",
+   "l": 3,
+   "d": "When you make a CHA (Intimidation, Performance or Persuasion) check, add the superiority die to it.",
+   "combat": true,
+   "actionType": "other",
+   "pool": "battlemaster-maneuvers",
+   "costFrom": "Combat Superiority"
+  },
+  "quote": "When you make a Charisma (Intimidation), a Charisma (Performance), or a Charisma (Persuasion) check, you can expend one superiority die and add the superiority die to the ability check."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Goading Attack",
+  "row": {
+   "n": "Grappling Strike",
+   "g": "Fighter — Battle Master",
+   "l": 3,
+   "d": "Bonus action right after you hit a creature with a melee attack on your turn: try to grapple it, adding the superiority die to your STR (Athletics) check.",
+   "combat": true,
+   "actionType": "bonus",
+   "pool": "battlemaster-maneuvers",
+   "costFrom": "Combat Superiority"
+  },
+  "quote": "Immediately after you hit a creature with a melee attack on your turn, you can expend one superiority die and then try to grapple the target as a bonus action (see the Player's Handbook for rules on grappling). Add the superiority die to your Strength (Athletics) check."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Pushing Attack",
+  "row": {
+   "n": "Quick Toss",
+   "g": "Fighter — Battle Master",
+   "l": 3,
+   "d": "Bonus action: make a ranged attack with a weapon that has the thrown property, drawing it as part of the attack; add the superiority die to the damage on a hit.",
+   "combat": true,
+   "actionType": "bonus",
+   "pool": "battlemaster-maneuvers",
+   "costFrom": "Combat Superiority"
+  },
+  "quote": "As a bonus action, you can expend one superiority die and make a ranged attack with a weapon that has the thrown property. You can draw the weapon as part of making this attack. If you hit, add the superiority die to the weapon's damage roll."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Sweeping Attack",
+  "row": {
+   "n": "Tactical Assessment",
+   "g": "Fighter — Battle Master",
+   "l": 3,
+   "d": "When you make an INT (Investigation or History) or WIS (Insight) check, add the superiority die to it.",
+   "combat": true,
+   "actionType": "other",
+   "pool": "battlemaster-maneuvers",
+   "costFrom": "Combat Superiority"
+  },
+  "quote": "When you make an Intelligence (Investigation), an Intelligence (History), or a Wisdom (Insight) check, you can expend one superiority die and add the superiority die to the ability check."
+ },
+ {
+  "g": "Fighter — Battle Master",
+  "n": "Commander's Strike",
+  "set": {
+   "d": "Bonus action, when you take the Attack action: forgo one of your attacks to direct a friendly creature that can see or hear you; it can use its reaction to make one weapon attack, adding the superiority die to the damage."
+  },
+  "quote": "When you take the Attack action on your turn, you can forgo one of your attacks and use a bonus action to direct one of your companions to strike. When you do so, choose a friendly creature who can see or hear you and expend one superiority die. That creature can immediately use its reaction to make one weapon attack, adding the superiority die to the attack's damage roll."
+ },
+ {
+  "g": "Fighter — Battle Master",
+  "n": "Goading Attack",
+  "set": {
+   "d": "On a hit, add the superiority die to the damage; target makes a WIS save or has disadvantage on attacks against anyone but you until the end of your next turn."
+  },
+  "quote": "When you hit a creature with a weapon attack, you can expend one superiority die to attempt to goad the target into attacking you. You add the superiority die to the attack's damage roll, and the target must make a Wisdom saving throw. On a failed save, the target has disadvantage on all attack rolls against targets other than you until the end of your next turn."
+ }
+]

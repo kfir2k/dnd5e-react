@@ -1,0 +1,392 @@
+[
+ {
+  "g": "Fighter — Champion",
+  "n": "Additional Fighting Style",
+  "set": {
+   "choices": [
+    {
+     "label": "Fighting Style",
+     "kind": "row",
+     "pool": "fs-fighter"
+    }
+   ]
+  },
+  "quote": "At 10th level, you can choose a second option from the Fighting Style class feature."
+ },
+ {
+  "g": "Paladin",
+  "n": "Blessed Warrior",
+  "set": {
+   "choices": [
+    {
+     "label": "Cantrips",
+     "kind": "spell",
+     "lv": 0,
+     "n": 2,
+     "lists": [
+      "cleric"
+     ],
+     "give": {
+      "ab": "cha"
+     }
+    }
+   ]
+  },
+  "quote": "You learn two cantrips of your choice from the cleric spell list. They count as paladin spells for you, and Charisma is your spellcasting ability for them."
+ },
+ {
+  "g": "Ranger",
+  "n": "Druidic Warrior",
+  "set": {
+   "choices": [
+    {
+     "label": "Cantrips",
+     "kind": "spell",
+     "lv": 0,
+     "n": 2,
+     "lists": [
+      "druid"
+     ],
+     "give": {
+      "ab": "wis"
+     }
+    }
+   ]
+  },
+  "quote": "You learn two cantrips of your choice from the druid spell list. They count as ranger spells for you, and Wisdom is your spellcasting ability for them."
+ },
+ {
+  "g": "Warlock",
+  "n": "Pact of the Tome",
+  "set": {
+   "choices": [
+    {
+     "label": "Cantrips",
+     "kind": "spell",
+     "lv": 0,
+     "n": 3,
+     "give": {
+      "ab": "cha"
+     }
+    }
+   ]
+  },
+  "quote": "choose three cantrips from any class's spell list"
+ },
+ {
+  "g": "Warlock",
+  "n": "Book of Ancient Secrets",
+  "set": {
+   "choices": [
+    {
+     "label": "Rituals",
+     "kind": "spell",
+     "lv": 1,
+     "n": 2,
+     "ritual": true,
+     "give": {
+      "per": "will",
+      "noSlot": true,
+      "ab": "cha"
+     }
+    }
+   ]
+  },
+  "quote": "Choose two 1st-level spells that have the ritual tag from any class's spell list"
+ },
+ {
+  "g": "Warlock",
+  "n": "Mystic Arcanum (6th Level)",
+  "set": {
+   "choices": [
+    {
+     "label": "Spell",
+     "kind": "spell",
+     "lv": 6,
+     "lists": [
+      "warlock"
+     ],
+     "give": {
+      "n": 1,
+      "per": "long",
+      "noSlot": true,
+      "ab": "cha"
+     }
+    }
+   ],
+   "spellUses": true
+  },
+  "quote": "You can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can do so again."
+ },
+ {
+  "g": "Warlock",
+  "n": "Mystic Arcanum (7th Level)",
+  "set": {
+   "choices": [
+    {
+     "label": "Spell",
+     "kind": "spell",
+     "lv": 7,
+     "lists": [
+      "warlock"
+     ],
+     "give": {
+      "n": 1,
+      "per": "long",
+      "noSlot": true,
+      "ab": "cha"
+     }
+    }
+   ],
+   "spellUses": true
+  },
+  "quote": "You can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can do so again."
+ },
+ {
+  "g": "Warlock",
+  "n": "Mystic Arcanum (8th Level)",
+  "set": {
+   "choices": [
+    {
+     "label": "Spell",
+     "kind": "spell",
+     "lv": 8,
+     "lists": [
+      "warlock"
+     ],
+     "give": {
+      "n": 1,
+      "per": "long",
+      "noSlot": true,
+      "ab": "cha"
+     }
+    }
+   ],
+   "spellUses": true
+  },
+  "quote": "You can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can do so again."
+ },
+ {
+  "g": "Warlock",
+  "n": "Mystic Arcanum (9th Level)",
+  "set": {
+   "choices": [
+    {
+     "label": "Spell",
+     "kind": "spell",
+     "lv": 9,
+     "lists": [
+      "warlock"
+     ],
+     "give": {
+      "n": 1,
+      "per": "long",
+      "noSlot": true,
+      "ab": "cha"
+     }
+    }
+   ],
+   "spellUses": true
+  },
+  "quote": "You can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can do so again."
+ },
+ {
+  "g": "Wizard",
+  "n": "Spell Mastery",
+  "set": {
+   "choices": [
+    {
+     "label": "1st-level spell",
+     "kind": "spell",
+     "lv": 1,
+     "lists": [
+      "wizard"
+     ],
+     "give": {
+      "per": "will",
+      "ab": "int"
+     }
+    },
+    {
+     "label": "2nd-level spell",
+     "kind": "spell",
+     "lv": 2,
+     "lists": [
+      "wizard"
+     ],
+     "give": {
+      "per": "will",
+      "ab": "int"
+     }
+    }
+   ]
+  },
+  "quote": "Choose a 1st-level wizard spell and a 2nd-level wizard spell that are in your spellbook. You can cast those spells at their lowest level without expending a spell slot when you have them prepared."
+ },
+ {
+  "g": "Sorcerer — Divine Soul",
+  "n": "Divine Magic",
+  "set": {
+   "choices": [
+    {
+     "label": "Affinity spell",
+     "kind": "spell",
+     "of": [
+      "Bane",
+      "Bless",
+      "Cure Wounds",
+      "Inflict Wounds",
+      "Protection from Evil and Good"
+     ],
+     "give": {
+      "per": "slot",
+      "ab": "cha"
+     }
+    }
+   ]
+  },
+  "quote": "In addition, choose an affinity for the source of your divine power: good, evil, law, chaos, or neutrality. You learn an additional spell based on that affinity"
+ },
+ {
+  "g": "Cleric — Arcana Domain",
+  "n": "Arcane Mastery",
+  "set": {
+   "choices": [
+    {
+     "label": "6th-level spell",
+     "kind": "spell",
+     "lv": 6,
+     "lists": [
+      "wizard"
+     ],
+     "give": {
+      "per": "slot",
+      "ab": "wis"
+     }
+    },
+    {
+     "label": "7th-level spell",
+     "kind": "spell",
+     "lv": 7,
+     "lists": [
+      "wizard"
+     ],
+     "give": {
+      "per": "slot",
+      "ab": "wis"
+     }
+    },
+    {
+     "label": "8th-level spell",
+     "kind": "spell",
+     "lv": 8,
+     "lists": [
+      "wizard"
+     ],
+     "give": {
+      "per": "slot",
+      "ab": "wis"
+     }
+    },
+    {
+     "label": "9th-level spell",
+     "kind": "spell",
+     "lv": 9,
+     "lists": [
+      "wizard"
+     ],
+     "give": {
+      "per": "slot",
+      "ab": "wis"
+     }
+    }
+   ]
+  },
+  "quote": "you choose four spells from the wizard spell list, one from each of the following levels: 6th, 7th, 8th, and 9th."
+ },
+ {
+  "g": "Cleric — Death Domain",
+  "n": "Reaper",
+  "set": {
+   "choices": [
+    {
+     "label": "Cantrip",
+     "kind": "spell",
+     "lv": 0,
+     "schools": [
+      "N"
+     ],
+     "give": {
+      "ab": "wis"
+     }
+    }
+   ]
+  },
+  "quote": "you learn one necromancy cantrip of your choice from any spell list."
+ },
+ {
+  "g": "Druid — Circle of the Land",
+  "n": "Bonus Cantrip (Land)",
+  "set": {
+   "choices": [
+    {
+     "label": "Cantrip",
+     "kind": "spell",
+     "lv": 0,
+     "lists": [
+      "druid"
+     ]
+    }
+   ]
+  },
+  "quote": "you learn one additional druid cantrip of your choice."
+ },
+ {
+  "g": "Elf",
+  "n": "Cantrip (High Elf)",
+  "set": {
+   "choices": [
+    {
+     "label": "Cantrip",
+     "kind": "spell",
+     "lv": 0,
+     "lists": [
+      "wizard"
+     ],
+     "give": {
+      "ab": "int"
+     }
+    }
+   ]
+  },
+  "quote": "You know one cantrip of your choice from the wizard spell list. Intelligence is your spellcasting ability for it."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Natural Recovery",
+  "row": {
+   "n": "Circle Spells",
+   "g": "Druid — Circle of the Land",
+   "l": 3,
+   "d": "Pick the land where you became a druid: its spells at 3rd, 5th, 7th and 9th level are always prepared, don't count against the spells you prepare, and are druid spells for you.",
+   "choices": [
+    {
+     "label": "Land",
+     "kind": "opt",
+     "opts": [
+      "arctic",
+      "coast",
+      "desert",
+      "forest",
+      "grassland",
+      "mountain",
+      "swamp",
+      "underdark"
+     ]
+    }
+   ]
+  },
+  "quote": "Choose that land—arctic, coast, desert, forest, grassland, mountain, swamp, or Underdark—and consult the associated list of spells. Once you gain access to a circle spell, you always have it prepared, and it doesn't count against the number of spells you can prepare each day."
+ }
+]

@@ -1,0 +1,1414 @@
+[
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Aberrant Dragonmark",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: no other dragonmark. +1 Constitution (max 20). Learn a sorcerer cantrip and a 1st-level sorcerer spell (Constitution); cast that spell through the mark once per short or long rest. When you do, you can spend a Hit Die: an even roll gives that many temporary HP; an odd roll deals that much force damage to a random creature within 30 ft. (you if there is none). You also get a random mark flaw. (Eberron)",
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ab-con",
+     "n": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Cantrip",
+     "kind": "spell",
+     "lv": 0,
+     "lists": [
+      "sorcerer"
+     ],
+     "give": {
+      "ab": "con"
+     }
+    },
+    {
+     "label": "1st-level spell",
+     "kind": "spell",
+     "lv": 1,
+     "lists": [
+      "sorcerer"
+     ],
+     "give": {
+      "n": 1,
+      "per": "short",
+      "ab": "con"
+     }
+    }
+   ]
+  },
+  "quote": "Prerequisite: No other dragonmark Increase your Constitution score by 1, to a maximum of 20. You learn a cantrip of your choice from the sorcerer spell list. In addition, choose a 1st-level spell from the sorcerer spell list. You learn that spell and can cast it through your mark. Once you cast it, you must finish a short or long rest before you can cast it again through the mark. Constitution is your spellcasting ability for these spells. When you cast the 1st-level spell through your mark, you can expend one of your Hit Dice and roll it. If you roll an even number, you gain a number of temporary hit points equal to the number rolled. If you roll an odd number, one random creature within 30 feet of you (not including you) takes force damage equal to the number rolled. If no other creatures are in range, you take the damage."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Adept of the Black Robes",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Initiate of High Sorcery (Nuitari). Learn a 2nd-level enchantment or necromancy spell: cast it once per long rest without a slot, or with slots, using the Initiate feat's ability. Life Channel: when a creature within 60 ft. fails a save against your damaging spell, spend Hit Dice equal to the spell's level and add their total to the damage. (Dragonlance)",
+   "combat": true,
+   "actionType": "other",
+   "choices": [
+    {
+     "label": "2nd-level spell",
+     "kind": "spell",
+     "lv": 2,
+     "schools": [
+      "E",
+      "N"
+     ],
+     "give": {
+      "n": 1,
+      "per": "long"
+     }
+    },
+    {
+     "label": "Spellcasting Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "cast": true
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Initiate of High Sorcery (Nuitari) Feat Ambitious Magic. You learn one 2nd-level spell of your choice. The 2nd-level spell must be from the Enchantment or Necromancy school of magic. You can cast this feat’s 2nd-level spell without a spell slot, and you must finish a long rest before you can cast it in this way again. You can also cast this spell using spell slots you have of the appropriate level. The spell’s spellcasting ability is the one chosen when you gained the Initiate of High Sorcery feat. Life Channel. You can channel your life force into the power of your magic. When a creature you can see within 60 feet of you fails a saving throw against a spell that deals damage that you cast, you can expend a number of Hit Dice equal to the level of the spell. Roll the expended Hit Dice and add them together. The damage that the creature takes increases by an amount equal to that total."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Adept of the Red Robes",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Initiate of High Sorcery (Lunitari). Learn a 2nd-level illusion or transmutation spell: cast it once per long rest without a slot, or with slots, using the Initiate feat's ability. Magical Balance: on a roll of 9 or lower on the d20 of an attack roll or ability check, treat it as a 10; proficiency-bonus uses per long rest. (Dragonlance)",
+   "combat": true,
+   "usesScale": "prof",
+   "usesPer": "long",
+   "actionType": "other",
+   "choices": [
+    {
+     "label": "2nd-level spell",
+     "kind": "spell",
+     "lv": 2,
+     "schools": [
+      "I",
+      "T"
+     ],
+     "give": {
+      "n": 1,
+      "per": "long"
+     }
+    },
+    {
+     "label": "Spellcasting Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "cast": true
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Initiate of High Sorcery (Lunitari) Feat Insightful Magic. You learn one 2nd-level spell of your choice. The 2nd-level spell must be from the Illusion or Transmutation school of magic. You can cast this feat’s 2nd-level spell without a spell slot, and you must finish a long rest before you can cast it in this way again. You can also cast this spell using spell slots you have of the appropriate level. The spell’s spellcasting ability is the one chosen when you gained the Initiate of High Sorcery feat. Magical Balance. When you make an attack roll or an ability check and roll a 9 or lower on the d20, you can balance fate and treat the roll as a 10. You can balance fate in this way a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Adept of the White Robes",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Initiate of High Sorcery. Learn a 2nd-level abjuration or divination spell: cast it once per long rest without a slot, or with slots, using the Initiate feat's ability. Protective Ward (reaction): when you or a creature within 30 ft. takes damage, spend a spell slot and reduce it by 1d6 per slot level + your spellcasting modifier. (Dragonlance)",
+   "combat": true,
+   "actionType": "reaction",
+   "choices": [
+    {
+     "label": "2nd-level spell",
+     "kind": "spell",
+     "lv": 2,
+     "schools": [
+      "A",
+      "D"
+     ],
+     "give": {
+      "n": 1,
+      "per": "long"
+     }
+    },
+    {
+     "label": "Spellcasting Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "cast": true
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Initiate of High Sorcery Feat Protective Magic. You learn one 2nd-level spell of your choice. The 2nd-level spell must be from the Abjuration or Divination school of magic. You can cast this feat’s 2nd-level spell without a spell slot, and you must finish a long rest before you can cast it in this way again. You can also cast this spell using spell slots you have of the appropriate level. The spell’s spellcasting ability is the one chosen when you gained the Initiate of High Sorcery feat. Protective Ward. When you or a creature you can see within 30 feet of you takes damage, you can use your reaction to expend a spell slot and weave protective magic around the target. Roll a number of d6s equal to the level of the spell slot expended and reduce the damage the target takes by the total rolled on those dice + your spellcasting ability modifier."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Agent of Order",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Scion of the Outer Planes (Lawful). +1 to one ability (max 20). Stasis Strike: once per turn when you damage a creature within 60 ft., deal 1d8 extra force damage; it makes a Wisdom save (DC 8 + proficiency bonus + your Scion spellcasting modifier) or is restrained until the start of your next turn. Proficiency-bonus uses per long rest. (Planescape)",
+   "combat": true,
+   "usesScale": "prof",
+   "usesPer": "long",
+   "actionType": "other",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Scion of the Outer Planes (Lawful Outer Plane) Feat Ability Score Increase. Increase an ability score of your choice by 1, to a maximum of 20. Stasis Strike. Once per turn when you damage a creature you can see within 60 feet of yourself, you can deal an extra 1d8 force damage to the target, and it must succeed on a Wisdom saving throw (DC equal to 8 + your proficiency bonus + the modifier of the spellcasting ability you chose for the Scion of the Outer Planes feat) as spectral bindings try to ensnare it. On a successful save, the target escapes. On a failed save, the target has the restrained condition until the start of your next turn. These bindings manifest as chains or some other symbol of stasis. You can use this benefit a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Baleful Scion",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Scion of the Outer Planes (Evil). +1 to one ability (max 20). Grasp of Avarice: once per turn when you damage a creature within 60 ft., also deal 1d6 + proficiency bonus necrotic damage to it and regain that many HP. Proficiency-bonus uses per long rest. (Planescape)",
+   "combat": true,
+   "usesScale": "prof",
+   "usesPer": "long",
+   "actionType": "other",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Scion of the Outer Planes (Evil Outer Plane) Feat. Ability Score Increase. Increase an ability score of your choice by 1, to a maximum of 20. Grasp of Avarice. Once per turn, when you damage a creature you can see within 60 feet of yourself, you can also deal necrotic damage to it. The necrotic damage equals 1d6 + your proficiency bonus, and you regain a number of hit points equal to this necrotic damage dealt. You can use this benefit a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Cartomancer",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Spellcasting. A card deck can be your focus. Learn Prestidigitation and can hide its components in card tricks. Hidden Ace: after a long rest, store a 1-action spell of your class, of a level you have slots for, in a card for 8 hours; bonus action to cast it from the card.",
+   "combat": true,
+   "actionType": "bonus",
+   "usesMax": 1,
+   "usesPer": "long",
+   "spells": [
+    {
+     "s": "Prestidigitation"
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Spellcasting Feature You have learned to channel your magic through a deck of cards. You can use a card deck as your spellcasting focus, and you gain the following benefits: Card Tricks. You learn the Prestidigitation cantrip and can use it to create illusions that duplicate the effects of stage magic. When you use Prestidigitation in this way, you can conceal the verbal and somatic components of the spell as ordinary conversation and card handling. Hidden Ace. When you finish a long rest, you can choose one spell from your class’s spell list and imbue that spell into a card. The chosen spell must have a casting time of 1 action, and it must be a level for which you have spell slots. The card remains imbued with this spell for 8 hours. While the card is imbued with the spell, you can use a bonus action to flourish the card and cast the spell within. The card then immediately loses its magic."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Cohort of Chaos",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Scion of the Outer Planes (Chaotic). +1 to one ability (max 20). On a 1 or 20 on an attack roll or save, roll d4 for a flare until the end of your next turn (one at a time): 1 a creature you see has advantage on attacks and disadvantage on ability checks; 2 creatures that start their turn within 5 ft. of you or enter take 1d8 force; 3 when you move, teleport once up to the speed spent; 4 you and all within 15 ft. have disadvantage on Wisdom saves. (Planescape)",
+   "combat": true,
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Scion of the Outer Planes (Chaotic Outer Plane) Feat. Ability Score Increase. Increase an ability score of your choice by 1, to a maximum of 20. Chaotic Flare. When you roll a 1 or a 20 on an attack roll or a saving throw, the magic of chaos flows through you. Roll a d4 and consult the Chaotic Flares table to determine what happens. A flare lasts until the end of your next turn, and a new flare can't occur until after the first flare ends. | 1 | Battle Fury. A creature of your choice that you can see is filled with reckless fury. It has advantage on attack rolls and disadvantage on ability checks. | | 2 | Disruption Field. Waves of energy ripple around you. Every creature that starts its turn within 5 feet of you, or that moves into that area for the first time on a turn, takes 1d8 force damage. | | 3 | Unbound. When you move, you can use some or all of your walking speed to teleport yourself once, along with any equipment you're wearing or carrying, up to the distance used to an unoccupied space that you can see. | | 4 | Wailing Winds. Winds swirl in a 15-foot-radius sphere centered on you. You and any other creatures in that area have disadvantage on Wisdom saving throws. |"
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Cruel",
+   "g": "Feats",
+   "l": 0,
+   "d": "You have d6 cruelty dice equal to your proficiency bonus, back on a long rest; only one per turn. Spend one for extra damage when you deal damage, for temporary HP equal to the roll on a critical hit, or to add the roll to a Charisma (Intimidation) check. (Tal'Dorei Reborn)",
+   "combat": true,
+   "usesScale": "prof",
+   "usesPer": "long",
+   "actionType": "other",
+   "dieLv": [
+    [
+     1,
+     "d6"
+    ]
+   ]
+  },
+  "quote": "The challenges and struggles you've faced throughout your life have led you to delight in inflicting pain and anguish upon others. You gain a number of cruelty dice equal to your proficiency bonus. Your cruelty dice are d6s. You can roll only one cruelty die per turn, and a cruelty die is spent when you roll it. When you deal damage to a creature, spend one cruelty die to deal extra damage to the creature equal to the roll. When you score a critical hit, spend one cruelty die to gain temporary hit points equal to the roll. When you make a Charisma (Intimidation) check, spend one cruelty die and add the roll to your check. You regain all spent cruelty dice when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Divinely Favored",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Dragonlance campaign. Learn a cleric cantrip, Augury and a 1st-level spell by alignment (good: cleric, neutral: druid, evil: warlock). Cast Augury and that spell once each per long rest without a slot, or with slots. Intelligence, Wisdom or Charisma; a holy symbol can be your focus for spells using that ability. (Dragonlance)",
+   "spells": [
+    {
+     "s": "Augury",
+     "n": 1,
+     "per": "long"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Cantrip",
+     "kind": "spell",
+     "lv": 0,
+     "lists": [
+      "cleric"
+     ]
+    },
+    {
+     "label": "1st-level spell",
+     "kind": "spell",
+     "lv": 1,
+     "lists": [
+      "cleric",
+      "druid",
+      "warlock"
+     ],
+     "give": {
+      "n": 1,
+      "per": "long"
+     }
+    },
+    {
+     "label": "Spellcasting Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "cast": true
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Dragonlance Campaign You learn one cantrip of your choice from the Cleric spell list and one 1st-level spell based on the alignment of your character, as specified in the Alignment Spells table below. You also learn the Augury spell. | Evil | Choose one 1st-level Warlock spell | | Good | Choose one 1st-level Cleric spell. | | Neutral | Choose one 1st-level Druid spell | You can cast the chosen 1st-level spell and the Augury spell without a spell slot, and you must finish a long rest before you can cast either of these spells in this way again. You can also cast these spells using spell slots you have of the appropriate level. Your spellcasting ability for this feat’s spells is Intelligence, Wisdom, or Charisma (choose when you select this feat). In addition, you can use a holy symbol as a spellcasting focus for any spell you cast that uses the spellcasting ability you choose when you select this feat."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Ember of the Fire Giant",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Strike of the Giants (Fire). +1 Strength, Constitution or Wisdom. Fire resistance. Searing Ignition: replace one attack of the Attack action with a burst; chosen creatures within 15 ft. of you make a Dexterity save (DC 8 + proficiency bonus + that ability) or take 1d8 + proficiency bonus fire and are blinded until your next turn starts; half damage on a success. Proficiency-bonus uses per long rest, once per turn.",
+   "combat": true,
+   "usesScale": "prof",
+   "usesPer": "long",
+   "actionType": "other",
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "fire"
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "con",
+      "wis"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      },
+      {
+       "t": "statformula",
+       "label": "Searing Ignition DC",
+       "n": "8+PROF+$"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Strike of the Giants (Fire Strike) Feat Ability Score Increase. Increase your Strength, Constitution, or Wisdom score by 1, to a maximum of 20. Born of Flame. You have resistance to fire damage. Searing Ignition. When you take the Attack action on your turn, you can replace a single attack with a magical burst of flame. Each creature of your choice in a 15-foot-radius sphere centered on you must make a Dexterity saving throw (DC equals 8 + your proficiency bonus + the modifier of the ability increased by this feat). On a failed save, a creature takes fire damage equal to 1d8 + your proficiency bonus, and it has the blinded condition until the start of your next turn. On a successful save, the creature takes half as much damage only. You can use your Searing Ignition a number of times equal to your proficiency bonus (but no more than once per turn), and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Flash Recall",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Spellcasting from a class that prepares spells. Bonus action: prepare a spell of 1st level or higher, of a level you have slots for, from your spellbook (wizard) or class list, in place of a prepared spell of equal or higher level. Once per short or long rest. (Tal'Dorei Reborn)",
+   "combat": true,
+   "actionType": "bonus",
+   "usesMax": 1,
+   "usesPer": "short"
+  },
+  "quote": "Prerequisite: Spellcasting feature from a class that prepares spells As a bonus action, you prepare a spell of 1st level or higher from your spellbook (if you're a wizard) or from your class spell list (if you're not a wizard). This spell must be of a level for which you have spell slots, and it replaces another spell of an equal or higher level that you had previously prepared. Once you use this feat to recall a spell, you can't do so again until you complete a short or long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Fury of the Frost Giant",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Strike of the Giants (Frost). +1 Strength, Constitution or Wisdom. Cold resistance. Reaction when a creature within 30 ft. hits and damages you: it makes a Constitution save (DC 8 + proficiency bonus + that ability) or takes 1d8 + proficiency bonus cold and has speed 0 until the end of its next turn. Proficiency-bonus uses per long rest.",
+   "combat": true,
+   "usesScale": "prof",
+   "usesPer": "long",
+   "actionType": "reaction",
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "cold"
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "con",
+      "wis"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      },
+      {
+       "t": "statformula",
+       "label": "Frigid Retaliation DC",
+       "n": "8+PROF+$"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Strike of the Giants (Frost Strike) Feat Ability Score Increase. Increase your Strength, Constitution, or Wisdom score by 1, to a maximum of 20. Born of Ice. You have resistance to cold damage. Frigid Retaliation. Immediately after a creature you can see within 30 feet of you hits you with an attack roll and deals damage, you can use your reaction to retaliate with a conjured blast of ice. The creature must make a Constitution saving throw (DC equals 8 + your proficiency bonus + the modifier of the ability increased by this feat). On a failed save, the creature takes cold damage equal to 1d8 + your proficiency bonus, and its speed is reduced to 0 until the end of its next turn. You can use this reaction a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Greater Dragonmark",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 8th level, a dragonmark. Intuition die one size larger. +1 to an ability your mark allows. Cast each of your mark's spells once per long rest, without a slot or material. By mark (ability raised; casting ability): Detection (CHA/INT; INT) See Invisibility, True Seeing. Finding (DEX/STR/WIS; WIS) Locate Creature, Find the Path. Handling (DEX/WIS; WIS) Beast Sense, Dominate Beast. Healing (DEX/WIS; WIS) Mass Healing Word, Greater Restoration. Hospitality (CHA/DEX; CHA) Sanctuary, Mordenkainen's Magnificent Mansion. Making (DEX/INT; INT) Fabricate, Creation. Passage (DEX/CON; CON) Blink, Teleportation Circle. Scribing (INT/CHA; INT, short rest too) Sending, Tongues. Sentinel (STR/WIS; WIS, short rest too) Compelled Duel, Warding Bond. Shadow (CHA/DEX; CHA) Nondetection, Mislead. Storm (CHA/DEX; CHA) Control Water, Control Winds. Warding (DEX/INT; INT) Knock, Glyph of Warding, Leomund's Secret Chest (needs a 100 gp Siberys dragonshard in hand). (Eberron)",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "label": "Your mark's spells",
+     "kind": "spell",
+     "n": 2,
+     "of": [
+      "Beast Sense",
+      "Blink",
+      "Compelled Duel",
+      "Control Water",
+      "Control Winds",
+      "Creation",
+      "Dominate Beast",
+      "Fabricate",
+      "Find the Path",
+      "Glyph of Warding",
+      "Greater Restoration",
+      "Knock",
+      "Leomund's Secret Chest",
+      "Locate Creature",
+      "Mass Healing Word",
+      "Mislead",
+      "Mordenkainen's Magnificent Mansion",
+      "Nondetection",
+      "Sanctuary",
+      "See Invisibility",
+      "Sending",
+      "Teleportation Circle",
+      "Tongues",
+      "True Seeing",
+      "Warding Bond"
+     ],
+     "give": {
+      "n": 1,
+      "per": "long",
+      "noSlot": true
+     }
+    },
+    {
+     "label": "Spellcasting Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha",
+      "con"
+     ],
+     "cast": true
+    }
+   ]
+  },
+  "quote": "Prerequisite: 8th level, character must possess a dragonmark The die type of your dragonmarked Intuition Die increases by one (for example, from a d4 to a d6). Increase one ability score by 1, to a maximum of 20. The abilities available to you are based on your mark, as shown on the Greater Dragonmark Benefits table. You learn a set of spells, each of which you can cast once without expending a spell slot or using a material component. The list of spells, the spellcasting ability for them, and the type of rest you must complete to regain the use of these spells are shown on the Greater Dragonmark Benefits table. | Detection | Charisma or Intelligence | See Invisibility, True Seeing | Intelligence | Long | | Finding | Dexterity, Strength, or Wisdom | Locate Creature, Find the Path | Wisdom | Long | | Handling | Dexterity or Wisdom | Beast Sense, Dominate Beast | Wisdom | Long | | Healing | Dexterity or Wisdom | Mass Healing Word, Greater Restoration | Wisdom | Long | | Hospitality | Charisma or Dexterity | Sanctuary, Mordenkainen's Magnificent Mansion | Charisma | Long | | Making | Dexterity or Intelligence | Fabricate, Creation | Intelligence | Long | | Passage | Dexterity or Constitution | Blink, Teleportation Circle | Constitution | Long | | Scribing | Intelligence or Charisma | Sending, Tongues | Intelligence | Long or Short | | Sentinel | Strength or Wisdom | Compelled Duel, Warding Bond | Wisdom | Long or Short | | Shadow | Charisma or Dexterity | Nondetection, Mislead | Charisma | Long | | Storm | Charisma or Dexterity | Control Water, Control Winds | Charisma | Long | | Warding | Dexterity or Intelligence | Knock, Glyph of Warding, Leomund's Secret Chest** | Intelligence | Long | ** To cast Leomund’s Secret Chest using this feat and the Mark of Warding, you must have a Siberys dragonshard with a value of at least 100 gp. While you have this dragonshard in hand, it serves as the spell’s focus, and you can use it to summon and dismiss the chest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Guile of the Cloud Giant",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Strike of the Giants (Cloud). +1 Strength, Constitution or Charisma. Cloudy Escape: reaction when a creature you see hits you with an attack roll; you have resistance to that damage, then teleport up to 30 ft. Proficiency-bonus uses per long rest.",
+   "combat": true,
+   "usesScale": "prof",
+   "usesPer": "long",
+   "actionType": "reaction",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "con",
+      "cha"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Strike of the Giants (Cloud Strike) Feat Ability Score Increase. Increase your Strength, Constitution, or Charisma score by 1, to a maximum of 20. Cloudy Escape. When a creature you can see hits you with an attack roll, you can use your reaction to give yourself resistance to that attack’s damage. You then teleport to an unoccupied space that you can see within 30 feet of yourself. You can use this reaction a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Initiate of High Sorcery",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Dragonlance campaign; sorcerer, wizard or Mage of High Sorcery background. Learn a wizard cantrip and two 1st-level spells of your moon: Nuitari (Dissonant Whispers, False Life, Hex, Ray of Sickness), Lunitari (Color Spray, Disguise Self, Feather Fall, Longstrider), Solinari (Comprehend Languages, Detect Evil and Good, Protection from Evil and Good, Shield). Each once per long rest without a slot, or with slots; Intelligence, Wisdom or Charisma. (Dragonlance)",
+   "choices": [
+    {
+     "label": "Moon",
+     "kind": "opt",
+     "opts": [
+      "nuitari",
+      "lunitari",
+      "solinari"
+     ]
+    },
+    {
+     "label": "Cantrip",
+     "kind": "spell",
+     "lv": 0,
+     "lists": [
+      "wizard"
+     ]
+    },
+    {
+     "label": "1st-level spells",
+     "kind": "spell",
+     "n": 2,
+     "of": [
+      "Color Spray",
+      "Comprehend Languages",
+      "Detect Evil and Good",
+      "Disguise Self",
+      "Dissonant Whispers",
+      "False Life",
+      "Feather Fall",
+      "Hex",
+      "Longstrider",
+      "Protection from Evil and Good",
+      "Ray of Sickness",
+      "Shield"
+     ],
+     "give": {
+      "n": 1,
+      "per": "long"
+     }
+    },
+    {
+     "label": "Spellcasting Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "cast": true
+    }
+   ]
+  },
+  "quote": "Prerequisite: Dragonlance Campaign, Sorcerer or Wizard Class or Mage of High Sorcery Background Choose one of the three moons of Krynn to influence your magic: the black moon, Nuitari; the red moon, Lunitari; or the white moon Solinari. You learn one cantrip of your choice from the Wizard spell list and two 1st-level spells based on the moon you choose, as specified in the Lunar Spells table. | Nuitari | Choose two from Dissonant Whispers, False Life, Hex, and Ray of Sickness | | Lunitari | Choose two from Color Spray, Disguise Self, Feather Fall, and Longstrider | | Solinari | Choose two from Comprehend Languages, Detect Evil and Good, Protection from Evil and Good, and Shield | You can cast each of the chosen 1st-level spells without a spell slot, and you must finish a long rest before you can cast it in this way again. You can also cast the spells using any spell slots you have. Your spellcasting ability for this feat’s spells is Intelligence, Wisdom, or Charisma (choose when you select this feat)."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Keenness of the Stone Giant",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Strike of the Giants (Stone). +1 Strength, Constitution or Wisdom. Darkvision 60 ft. (+60 ft. if you have it; update your Darkvision field by hand). Stone Throw (bonus action): ranged spell attack using that ability, range 60 ft., 1d10 force damage, and a Strength save (DC 8 + proficiency bonus + that ability) or prone. Proficiency-bonus uses per long rest.",
+   "combat": true,
+   "usesScale": "prof",
+   "usesPer": "long",
+   "actionType": "bonus",
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "vision",
+     "n": 60
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "con",
+      "wis"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      },
+      {
+       "t": "statformula",
+       "label": "Stone Throw DC",
+       "n": "8+PROF+$"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Strike of the Giants (Stone Strike) Feat Ability Score Increase. Increase your Strength, Constitution, or Wisdom score by 1, to a maximum of 20. Cavernous Sight. You gain darkvision with a range of 60 feet. If you already have darkvision from another source, its range increases by 60 feet. Stone Throw. As a bonus action, you can take a rock and make a magical attack with it. The attack is a ranged spell attack with a range of 60 feet that uses the ability score you increased with this feat as the spellcasting ability. On a hit, the rock deals 1d10 force damage, and the target must succeed on a Strength saving throw (DC equals 8 + your proficiency bonus + the spellcasting ability modifier) or have the prone condition. You can use this bonus action a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Knight of the Crown",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Squire of Solamnia. +1 Strength, Dexterity or Constitution. Commanding Rally (bonus action): an ally within 30 ft. who can see or hear you can make a weapon attack with their reaction; on a hit they add 1d8 damage. Proficiency-bonus uses per long rest. (Dragonlance)",
+   "combat": true,
+   "usesScale": "prof",
+   "usesPer": "long",
+   "actionType": "bonus",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "dex",
+      "con"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Squire of Solamnia Feat Ability Score Increase. Increase your Strength, Dexterity, or Constitution score by 1, to a maximum of 20. Commanding Rally. As a bonus action, you can command one ally within 30 feet of yourself to attack. If that ally can see or hear you, they can immediately make one weapon attack as a reaction. If the attack hits, the ally can roll a d8 and add the number rolled as a bonus to the attack's damage roll. You can use this bonus action a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Knight of the Rose",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Squire of Solamnia. +1 Constitution, Wisdom or Charisma. Bolstering Rally (bonus action): you or a creature within 30 ft. who can see or hear you gains temporary HP equal to 1d8 + proficiency bonus + that ability's modifier. Proficiency-bonus uses per long rest. (Dragonlance)",
+   "combat": true,
+   "usesScale": "prof",
+   "usesPer": "long",
+   "actionType": "bonus",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "con",
+      "wis",
+      "cha"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Squire of Solamnia Feat Ability Score Increase. Increase your Constitution, Wisdom, or Charisma score by 1, to a maximum of 20. Bolstering Rally. As a bonus action, you can encourage one creature you can see within 30 feet of yourself (you can choose yourself). If the target can see or hear you, the target gains temporary hit points equal to 1d8 + your proficiency bonus + the ability modifier of the ability score increased by this feat. You can use this bonus action a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Knight of the Sword",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Squire of Solamnia. +1 Intelligence, Wisdom or Charisma. Once per turn on a weapon attack hit: the target makes a Wisdom save (DC 8 + proficiency bonus + that ability) or is frightened of you until the end of your next turn; on a success it has disadvantage on its next attack roll before the end of its next turn. Proficiency-bonus uses per long rest. (Dragonlance)",
+   "combat": true,
+   "usesScale": "prof",
+   "usesPer": "long",
+   "actionType": "other",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      },
+      {
+       "t": "statformula",
+       "label": "Demoralizing Strike DC",
+       "n": "8+PROF+$"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Squire of Solamnia Feat Ability Score Increase Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20. Demoralizing Strike. Once per turn, when you hit a creature with a weapon attack roll, you can attempt to frighten that target. The target must make a Wisdom saving throw (DC equals 8 + your proficiency bonus + the ability modifier of the score increased by this feat). On a failed save, the target is frightened of you until the end of your next turn. On a successful save, the target has disadvantage on the next attack roll it makes before the end of its next turn. You can use this benefit a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Mystic Conflux",
+   "g": "Feats",
+   "l": 0,
+   "d": "You can attune to up to four magic items. Cast Identify once per long rest without a slot or material components. (Tal'Dorei Reborn)",
+   "spells": [
+    {
+     "s": "Identify",
+     "n": 1,
+     "per": "long",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You can attune to up to four magic items at once. You can cast the Identify spell without expending a spell slot or material components. You must finish a long rest before you can do so again."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Outlands Envoy",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Scion of the Outer Planes (The Outlands). +1 to one ability (max 20). Learn Misty Step and Tongues: each once per long rest without a slot, or with slots; Tongues needs no material this way. Cast with your Scion spellcasting ability. (Planescape)",
+   "spells": [
+    {
+     "s": "Misty Step",
+     "n": 1,
+     "per": "long"
+    },
+    {
+     "s": "Tongues",
+     "n": 1,
+     "per": "long"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "label": "Spellcasting Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "cast": true
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Scion of the Outer Planes (The Outlands) Feat. Ability Score Increase. Increase an ability score of your choice by 1, to a maximum of 20. Crossroads Emissary. You learn the misty step and tongues spells. You can cast each spell once using this feat without a spell slot, and you must finish a long rest before you can cast that spell in this way again. When you cast tongues using this feat, you require no material components. You can also cast these spells using spell slots you have of the appropriate level. The spells' spellcasting ability is the one chosen when you gained the Scion of the Outer Planes feat."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Planar Wanderer",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Scion of the Outer Planes. After each long rest, pick acid, cold or fire resistance. Action: a DC 20 Arcana check forces a portal within 5 ft. open or closed for 1 hour; on a failure, 3d8 psychic damage and no retry on that portal until a long rest. You know the way to the last portal you used on this plane; action to detect portals within 30 ft.; once it detects one, not again until a long rest. (Planescape)",
+   "combat": true,
+   "actionType": "action",
+   "usesMax": 1,
+   "usesPer": "long",
+   "choices": [
+    {
+     "label": "Planar Adaption",
+     "kind": "opt",
+     "opts": [
+      "acid",
+      "cold",
+      "fire"
+     ],
+     "fx": [
+      {
+       "t": "resist",
+       "types": [
+        "$"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Scion of the Outer Planes Feat Planar Adaption. When you finish a long rest, you gain resistance to either acid, cold or fire damage (your choice) until you finish your next long rest. Portal Cracker. Your experience with portals allows you to open them without a portal key. As an action, you can concentrate on a portal you're aware of within 5 feet of yourself and make a DC 20 Intelligence (Arcana) check. On a failed check, you take 3d8 psychic damage and can't use this benefit on that portal again until you finish a long rest. On a successful check, you can force the portal open or closed for 1 hour. For that duration, the portal doesn't respond to its portal key unless a creature employing the key succeeds on a DC 20 Intelligence (Arcana) check as an action. Portal Sense. You know the direction to the last planar portal you used while you and the portal are on the same plane of existence. Moreover, as an action, you can detect the location of any portals within 30 feet of you that aren't behind total cover. Once you detect a portal with this action, you can't use the action again until you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Quicksmithing",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Intelligence 13. Master two 1st-level ritual spells of any class (Intelligence); more from schematics, up to half your level rounded up (2 hours and 50 gp per spell level). Proficiency with quicksmith's tools: 1 hour and 10 gp make a Tiny clockwork toy, fire starter or music box (AC 5, 1 HP), up to three, each lasting 24 hours unless repaired for 1 hour. (Plane Shift: Kaladesh)"
+  },
+  "quote": "Prerequisite: Intelligence 13 or higher When you choose this feat, you master two magical effects, each of which recreates the effect of a 1st-level spell that has the ritual tag. These spells can come from any class list, but Intelligence is your spellcasting ability for them. If you come across a schematic geared toward quicksmithing or study with another quicksmith, you might be able to add another spell to the effects you have mastered. The spell’s level can be no higher than half your level (rounded up), and it must have the ritual tag. The process of mastering the spell takes 2 hours per level of the spell, and costs 50 gp per level. The cost represents aether you use as you experiment with the spell effect to master it. In addition, you have proficiency with artisan’s tools (quicksmith’s tools). Using those tools, you can spend 1 hour and 10 gp worth of materials to construct a Tiny clockwork device (AC 5, 1 hp). The device ceases to function after 24 hours unless you spend 1 hour repairing it to keep it functioning. You can use your action to dismantle the device, at which point you can reclaim the materials used to create it. You can have up to three such devices active at a time. When you create a device, choose one of the following options:"
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Remarkable Recovery",
+   "g": "Feats",
+   "l": 0,
+   "d": "+1 Constitution (max 20). When you are stabilized while dying, you regain HP equal to your Constitution modifier. When a spell, potion or class feature heals you, you regain extra HP equal to your Constitution modifier. Both are at least 1. (Tal'Dorei Reborn)",
+   "combat": true,
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ab-con",
+     "n": 1
+    }
+   ]
+  },
+  "quote": "Increase your Constitution score by 1, to a maximum of 20. When you are successfully stabilized while dying, you regain hit points equal to your Constitution modifier (minimum of 1). Whenever you regain hit points as a result of a spell, potion, or class feature (but not this feat), you regain additional hit points equal to your Constitution modifier (minimum of 1)."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Revenant Blade",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: elf. +1 Dexterity or Strength (max 20). While you hold a double-bladed scimitar in two hands, +1 AC. A double-bladed scimitar has the finesse property for you. (Eberron)",
+   "combat": true,
+   "fx": [
+    {
+     "t": "statnote",
+     "stat": "ac",
+     "n": 1,
+     "cond": "holding a double-bladed scimitar in two hands"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "dex",
+      "str"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: Elf Increase your Dexterity or Strength score by 1, to a maximum of 20. While you are holding a double-bladed scimitar with two hands, you gain a +1 bonus to Armor Class. A double-bladed scimitar has the finesse property when you wield it."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Righteous Heritor",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Scion of the Outer Planes (Good). +1 to one ability (max 20). Soothe Pain (reaction): when you or a creature within 30 ft. takes damage, reduce it by 1d10 + your proficiency bonus. Proficiency-bonus uses per long rest. (Planescape)",
+   "combat": true,
+   "usesScale": "prof",
+   "usesPer": "long",
+   "actionType": "reaction",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Scion of the Outer Planes (Good Outer Plane) Feat. Ability Score Increase. Increase an ability score of your choice by 1, to a maximum of 20. Soothe Pain. When you or a creature within 30 feet of you takes damage, you can use your reaction to reduce that damage by 1d10 + your proficiency bonus. You can use this benefit a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Rune Shaper",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Spellcasting or Rune Carver background. Learn Comprehend Languages (free once per long rest, or with slots). Know runes equal to half your proficiency bonus, rounded down. After a long rest, inscribe them on items; while you carry one, cast its spell with slots, or once per long rest free (INT, WIS or CHA). Swap one rune when you gain a level. Cloud: Fog Cloud. Death: Inflict Wounds. Dragon: Chromatic Orb. Enemy: Disguise Self. Fire: Burning Hands. Friend: Speak with Animals. Frost: Armor of Agathys. Hill: Goodberry. Journey: Longstrider. King: Command. Mountain: Entangle. Stone: Sanctuary. Storm: Thunderwave.",
+   "spells": [
+    {
+     "s": "Comprehend Languages",
+     "n": 1,
+     "per": "long"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Rune spell",
+     "kind": "spell",
+     "of": [
+      "Armor of Agathys",
+      "Burning Hands",
+      "Chromatic Orb",
+      "Command",
+      "Disguise Self",
+      "Entangle",
+      "Fog Cloud",
+      "Goodberry",
+      "Inflict Wounds",
+      "Longstrider",
+      "Sanctuary",
+      "Speak with Animals",
+      "Thunderwave"
+     ],
+     "give": {
+      "n": 1,
+      "per": "long"
+     }
+    },
+    {
+     "label": "Rune spell (9th level)",
+     "kind": "spell",
+     "of": [
+      "Armor of Agathys",
+      "Burning Hands",
+      "Chromatic Orb",
+      "Command",
+      "Disguise Self",
+      "Entangle",
+      "Fog Cloud",
+      "Goodberry",
+      "Inflict Wounds",
+      "Longstrider",
+      "Sanctuary",
+      "Speak with Animals",
+      "Thunderwave"
+     ],
+     "from": 9,
+     "give": {
+      "n": 1,
+      "per": "long"
+     }
+    },
+    {
+     "label": "Rune spell (17th level)",
+     "kind": "spell",
+     "of": [
+      "Armor of Agathys",
+      "Burning Hands",
+      "Chromatic Orb",
+      "Command",
+      "Disguise Self",
+      "Entangle",
+      "Fog Cloud",
+      "Goodberry",
+      "Inflict Wounds",
+      "Longstrider",
+      "Sanctuary",
+      "Speak with Animals",
+      "Thunderwave"
+     ],
+     "from": 17,
+     "give": {
+      "n": 1,
+      "per": "long"
+     }
+    },
+    {
+     "label": "Spellcasting Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "cast": true
+    }
+   ]
+  },
+  "quote": "Prerequisite: Spellcasting Feature or Rune Carver Background Comprehend Languages. You learn the Comprehend Languages spell. You can cast this spell without expending a spell slot, and you must finish a long rest before you can cast it in this way again. You can also cast this spell using any spell slots you have. Rune Magic. You know a number of runes equal to half your proficiency bonus (rounded down), chosen from the Rune Spells table. Whenever you finish a long rest, you can inscribe each rune you know onto one nonmagical weapon, armor, piece of clothing, or other object you touch. You temporarily learn the 1st-level spells that correspond to the runes you inscribed, as specified on the Rune Spells table, and you know those spells until you finish a long rest, when the runes fade. While you are wearing or carrying any rune-marked object, you can cast the spells associated with those runes using any spell slots you have. You can also invoke a rune inscribed on an object you are wearing or carrying and cast its associated spell without expending a spell slot or using material components. Once you cast the spell in this way, you can’t do so again until you finish a long rest. Your spellcasting ability for this feat is Intelligence, Wisdom, or Charisma (choose when you select this feat). Each time you gain a level, you can replace one of the runes you know with another one from the Rune Spells table. | Cloud | Fog Cloud | | Death | Inflict Wounds | | Dragon | Chromatic Orb | | Enemy | Disguise self | | Fire | Burning hands | | Friend | Speak with animals | | Frost | Armor of Agathys | | Hill | Goodberry | | Journey | Longstrider | | King | Command | | Mountain | Entangle | | Stone | Sanctuary | | Storm | Thunderwave |"
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Scion of the Outer Planes",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Planescape campaign. Choose a plane for its damage resistance and a cantrip you cast without material components (Intelligence, Wisdom or Charisma). Chaotic: poison, Minor Illusion. Evil: necrotic, Chill Touch. Good: radiant, Sacred Flame. Lawful: force, Guidance. The Outlands: psychic, Mage Hand. (Planescape)",
+   "choices": [
+    {
+     "label": "Planar Resistance",
+     "kind": "opt",
+     "opts": [
+      "poison",
+      "necrotic",
+      "radiant",
+      "force",
+      "psychic"
+     ],
+     "fx": [
+      {
+       "t": "resist",
+       "types": [
+        "$"
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Cantrip",
+     "kind": "spell",
+     "of": [
+      "Chill Touch",
+      "Guidance",
+      "Mage Hand",
+      "Minor Illusion",
+      "Sacred Flame"
+     ]
+    },
+    {
+     "label": "Spellcasting Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "cast": true
+    }
+   ]
+  },
+  "quote": "Prerequisite: Planescape Campaign. Your connection to an Outer Plane infuses you with the energy there. Choose a type of plane listed in the Planar Infusion Table. Your choice gives you a resistance to a damage type and the ability to cast a cantrip, as specified in the table. You can cast this cantrip without material components, and your spellcasting ability for it is Intelligence, Wisdom or Charisma (choose when you select this feat). | Chaotic Outer Plane | Poison | Minor Illusion | | Evil Outer Plane | Necrotic | Chill Touch | | Good Outer Plane | Radiant | Sacred Flame | | Lawful Outer Plane | Force | Guidance | | The Outlands | Psychic | Mage Hand |"
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Servo Crafting",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Intelligence 13. Cast Find Familiar as a ritual for a servo familiar (AC 11, HP 10, speed 20 ft.; immune to poison, charmed and poisoned). On the same plane you share telepathy and its senses and can speak through it. When you take the Attack action, you can give up one attack so it attacks: claw +0, 1 slashing. (Plane Shift: Kaladesh)",
+   "combat": true,
+   "actionType": "other",
+   "spells": [
+    {
+     "s": "Find Familiar",
+     "per": "will",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "Prerequisite: Intelligence 13 or higher You are skilled in the creation of servos—tiny constructs that function as personal assistants. You can cast the Find Familiar spell as a ritual, creating a servo to serve as your familiar instead of an animal. It uses the Servo stat block, but in every other way, a servo familiar functions as described in the find familiar spell. You can communicate telepathically with your servo familiar and perceive through its senses as long as you are on the same plane of existence. You can speak through your servo in your own voice. Additionally, when you take the Attack action, you can forgo one of your own attacks to allow your servo familiar to make one attack of its own. | Armor Class: 11 (natural armor) | | Hit Points: 10 (3d4 + 3) | | Speed: 20 ft. | | Damage Immunities: poison | | Condition Immunities: charmed, poisoned | | Claw. Melee Weapon Attack: +0 to hit, reach 5 ft., one target. Hit: 1 slashing damage. |"
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Soul of the Storm Giant",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Strike of the Giants (Storm). +1 Strength, Wisdom or Charisma. Aura of wind and lightning (bonus action), 10 ft., until your next turn starts or you are incapacitated: resistance to lightning and thunder, attacks against you have disadvantage, and a creature starting its turn inside can be forced to make a Strength save (DC 8 + proficiency bonus + that ability) or have half speed until its next turn. Proficiency-bonus uses per long rest.",
+   "combat": true,
+   "usesScale": "prof",
+   "usesPer": "long",
+   "actionType": "bonus",
+   "cost": 1,
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "lightning",
+      "thunder"
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "wis",
+      "cha"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      },
+      {
+       "t": "statformula",
+       "label": "Storm Aura DC",
+       "n": "8+PROF+$"
+      }
+     ],
+     "always": true
+    }
+   ],
+   "toggle": true,
+   "ends": "short",
+   "rounds": 1
+  },
+  "quote": "Prerequisite: 4th Level, Strike of the Giants (Storm Strike) Feat Ability Score Increase. Increase your Strength, Wisdom, or Charisma score by 1, to a maximum of 20. Maelstrom Aura. As a bonus action, you surround yourself with an aura of magical wind and lightning that extends 10 feet from you in every direction but not through total cover. The aura lasts until the start of your next turn or until you are incapacitated. While the aura is active, you have resistance to lightning and thunder damage. In addition, attack rolls against you have disadvantage, and whenever another creature starts its turn within the aura, you can force the creature to make a Strength saving throw (DC equals 8 + your proficiency bonus + the ability modifier of the score increased by this feat). On a failed save, the creature’s speed is halved until the start of its next turn. You can use this bonus action a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Spelldriver",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: character level 11, Spellcasting or Pact Magic. When you cast a spell of 1st level or higher with a bonus action, you can also use your action to cast one of 1st level or higher. Of two or more spells in a turn, only one can be 3rd level or higher. (Tal'Dorei Reborn)",
+   "combat": true
+  },
+  "quote": "Prerequisites: Character level 11 or higher; Spellcasting or Pact Magic feature Through intense focus, training, and dedication, you’ve harnessed the techniques of rapid spellcasting. When you use your bonus action to cast a spell of 1st level or higher, you can also use your action to cast another spell of 1st level or higher. However, if you cast two or more spells in a single turn, only one of them can be 3rd level or higher."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Squire of Solamnia",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Dragonlance campaign; fighter, paladin or Knight of Solamnia background. Mounting or dismounting costs 5 ft. Precise Strike: once per turn give a weapon attack roll advantage; a hit adds 1d8 damage. Proficiency-bonus uses per long rest, spent only on a hit. (Dragonlance)",
+   "combat": true,
+   "usesScale": "prof",
+   "usesPer": "long",
+   "actionType": "other"
+  },
+  "quote": "Prerequisite: Dragonlance Campaign, Fighter or Paladin Class or Knight of Solamnia Background Mount Up. Mounting or dismounting costs you only 5 feet of movement. Precise Strike. Once per turn, when you make a weapon attack roll against a creature, you can cause the attack roll to have advantage. If the attack hits, you roll a d8 and add the number rolled as a bonus to the attack's damage roll. You can use this benefit a number of times equal to your proficiency bonus, but a use is expended only if the attack hits. You regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Strike of the Giants",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: martial weapon proficiency or Giant Foundling background. Pick a strike; once per turn on a melee or thrown weapon hit (save DC 8 + proficiency bonus + STR or CON): Cloud +1d4 thunder, WIS save or you are invisible to it until your next turn or you attack or cast. Fire +1d10 fire. Frost +1d6 cold, CON save or speed 0. Hill +1d6 weapon type, STR save or prone. Stone +1d6 force, STR save or pushed 10 ft. Storm +1d6 lightning, CON save or disadvantage on attacks. Frost and Storm last until your next turn. Proficiency-bonus uses per long rest.",
+   "combat": true,
+   "usesScale": "prof",
+   "usesPer": "long",
+   "actionType": "other",
+   "choices": [
+    {
+     "label": "Strike",
+     "kind": "opt",
+     "opts": [
+      "cloud",
+      "fire",
+      "frost",
+      "hill",
+      "stone",
+      "storm"
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: Martial Weapon Proficiency or Giant Foundling Background You have absorbed primeval magic that gives you an echo of the might of giants. When you take this feat, choose one of the benefits listed below. Once per turn, when you hit a target with a melee weapon attack or a ranged weapon attack using a thrown weapon, you can imbue the attack with an additional effect depending on the benefit you chose: Cloud Strike. The target takes an extra 1d4 thunder damage. If the target is a creature, it must succeed on a Wisdom saving throw, or you become invisible to it until the start of your next turn or until immediately after you make an attack roll or cast a spell. Fire Strike. The target takes an extra 1d10 fire damage. Frost Strike. The target takes an extra 1d6 cold damage. If the target is a creature, it must succeed on a Constitution saving throw, or its speed is reduced to 0 until the start of your next turn. Hill Strike. The target takes an extra 1d6 damage of the weapon’s type. If the target is a creature, it must succeed on a Strength saving throw or have the prone condition. Stone Strike. The target takes an extra 1d6 force damage. If the target is a creature, it must succeed on a Strength saving throw or be pushed 10 feet from you in a straight line. Storm Strike. The target takes an extra 1d6 lightning damage. If the target is a creature, it must succeed on a Constitution saving throw, or it has disadvantage on attack rolls until the start of your next turn. The saving throw DC for these effects equals 8 + your proficiency bonus + your Strength or Constitution modifier. You can use this feat a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Svirfneblin Magic",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: deep gnome. Cast Nondetection on yourself at will with no material component, and Blindness/Deafness, Blur and Disguise Self once each per long rest (Intelligence).",
+   "spells": [
+    {
+     "s": "Nondetection",
+     "per": "will",
+     "ab": "int",
+     "noSlot": true
+    },
+    {
+     "s": "Blindness/Deafness",
+     "n": 1,
+     "per": "long",
+     "ab": "int",
+     "noSlot": true
+    },
+    {
+     "s": "Blur",
+     "n": 1,
+     "per": "long",
+     "ab": "int",
+     "noSlot": true
+    },
+    {
+     "s": "Disguise Self",
+     "n": 1,
+     "per": "long",
+     "ab": "int",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "Prerequisite: Gnome (Deep Gnome) You have inherited the innate spellcasting ability of your ancestors. This ability allows you to cast Nondetection on yourself at will, without needing a material component. You can also cast each of the following spells once with this ability: Blindness/Deafness, Blur, and Disguise Self. You regain the ability to cast these spells when you finish a long rest. Intelligence is your spellcasting ability for these spells"
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Thrown Arms Master",
+   "g": "Feats",
+   "l": 0,
+   "d": "+1 Strength or Dexterity (max 20). Simple and martial melee weapons without the thrown property gain it: 20/60 ft. one-handed, 15/30 ft. two-handed. Thrown weapons get +20 ft. short and +40 ft. long range. A light weapon you throw and miss with returns to you at the end of your turn. (Tal'Dorei Reborn)",
+   "combat": true,
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "dex"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Increase your Strength or Dexterity score by 1, to a maximum of 20. Simple and martial melee weapons without the thrown property have the thrown property for you. One-handed weapons have a normal range of 20 feet and a long range of 60 feet, while two-handed weapons have a normal range of 15 feet and a long range of 30 feet. Weapons that already have the thrown property increase their short range by 20 feet and their long range by 40 feet for you. When you miss with a thrown weapon attack using a light weapon, the weapon returns to your grasp like a boomerang at the end of your turn, unless something prevents it from returning. You can catch and stow as many weapons as you threw in this way."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Vampiric Exultation",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: vampire (Ixalan). Action: your lower half becomes black vapor and you have a flying speed of 30 ft. for up to 10 minutes. Once per short or long rest. (Plane Shift: Ixalan)",
+   "combat": true,
+   "actionType": "action",
+   "toggle": true,
+   "ends": "short",
+   "rounds": 100,
+   "cost": 1,
+   "usesMax": 1,
+   "usesPer": "short",
+   "fx": [
+    {
+     "t": "move",
+     "kind": "fly",
+     "n": 30
+    }
+   ]
+  },
+  "quote": "Prerequisite: Vampire (Ixalan) As an action, you can transform the lower half of your body into an inky black vapor, allowing you to float through the air. While transformed, you have a flying speed of 30 feet. You can maintain this form for up to 10 minutes. Once you use this ability, you can't use it again until you finish a short or long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Vigor of the Hill Giant",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Strike of the Giants (Hill). +1 Strength, Constitution or Wisdom. Reaction when something would move you 5 ft. or more or knock you prone: it doesn't. When you eat during a short rest and spend Hit Dice, regain extra HP equal to your Constitution modifier + proficiency bonus.",
+   "combat": true,
+   "actionType": "reaction",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "con",
+      "wis"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Strike of the Giants (Hill Strike) Feat Ability Score Increase. Increase your Strength, Constitution, or Wisdom score by 1, to a maximum of 20. Bulwark. When you are subjected to an effect that would move you at least 5 feet or give you the prone condition, you can use your reaction to steady yourself. You aren’t moved and don’t have the prone condition. Iron Stomach. Whenever you eat food as part of a short rest and spend one or more Hit Dice to regain hit points, you regain additional hit points equal to your Constitution modifier + your proficiency bonus."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Squat Nimbleness",
+  "row": {
+   "n": "Vital Sacrifice",
+   "g": "Feats",
+   "l": 0,
+   "d": "Bonus action: take 1d6 necrotic damage (it can't be reduced) for a blood boon that lasts 1 hour or until spent on one of: +1d6 to an attack roll; 2d6 extra necrotic damage on a hit with an attack or spell; or -1d4 from a Strength, Dexterity or Constitution save you force. (Tal'Dorei Reborn)",
+   "combat": true,
+   "actionType": "bonus"
+  },
+  "quote": "You've learned secrets of hemocraft that grant you esoteric power at the price of your own life force. As a bonus action, you can choose to take 1d6 necrotic damage to gain a blood boon. Your blood boon lasts for 1 hour or until expended. When you make an attack roll, you roll 1d6 and add it to the total. When you hit with an attack or spell, you deal an additional 2d6 necrotic damage. When you cause a creature to make a Strength, Dexterity, or Constitution saving throw, roll a d4 and reduce their save by the amount rolled. The damage you take to gain a blood boon can’t be reduced in any way."
+ }
+]

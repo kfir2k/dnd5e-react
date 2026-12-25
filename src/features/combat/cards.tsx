@@ -29,7 +29,7 @@ import {
 import { featMode, fxSummary, usesUnlimited } from '../../rules/effects';
 import { costLabel, costSource, stepValue } from '../../rules/features';
 import { dieNow, PACT_SLOT, slotLevelOf, slotPool } from '../../rules/slots';
-import { ordinalLevel, spellDmgNow, spellTier } from '../../rules/spells';
+import { ordinalLevel, spellDmgAt, spellDmgNow, spellTier } from '../../rules/spells';
 import { dmgTextColor } from '../../rules/weapons';
 import { S } from '../../store/state';
 import type { CkUndo } from '../../store/ui';
@@ -102,6 +102,7 @@ export function ckSpellCastRowView(card: CockpitCard) {
         const pool = slotPool(k)!;
         const left = pool.total - pool.used;
         const lv = slotLevelOf(k);
+        const deals = sp ? spellDmgAt(sp, lv).split(' ')[0] : '';
         return (
           <button
             key={ix}
@@ -114,6 +115,7 @@ export function ckSpellCastRowView(card: CockpitCard) {
             }
           >
             {k === PACT_SLOT ? `Pact ${ordinalLevel(lv)}` : ordinalLevel(k)}
+            {deals ? <span className="ck-deals">{deals}</span> : null}
             <small>{`${left} left`}</small>
           </button>
         );

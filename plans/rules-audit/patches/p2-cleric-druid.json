@@ -1,0 +1,1091 @@
+[
+ {
+  "g": "Cleric",
+  "n": "Harness Divine Power (Cleric)",
+  "set": {
+   "optional": true
+  },
+  "quote": "At 2nd level, you can expend a use of your Channel Divinity to fuel your spells."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Harness Divine Power (Cleric)",
+  "row": {
+   "n": "Cantrip Versatility (Cleric)",
+   "g": "Cleric",
+   "l": 4,
+   "optional": true,
+   "d": "Whenever you gain an ASI, you can swap one cleric cantrip you know for another from the cleric list."
+  },
+  "quote": "Whenever you reach a level in this class that grants the Ability Score Improvement feature, you can replace one cantrip you learned from this class's Spellcasting feature with another cantrip from the cleric spell list."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Destroy Undead",
+  "row": {
+   "n": "Blessed Strikes",
+   "g": "Cleric",
+   "l": 8,
+   "optional": true,
+   "combat": true,
+   "d": "Replaces Divine Strike or Potent Spellcasting. When a creature takes damage from your cantrip or weapon attack, you can deal it an extra 1d8 radiant damage; not again until the start of your next turn.",
+   "fx": [
+    {
+     "t": "dmg",
+     "dice": "1d8",
+     "type": "radiant",
+     "once": true
+    }
+   ]
+  },
+  "quote": "Replaces the Divine Strike or Potent Spellcasting feature\nWhen you reach 8th level, you are blessed with divine might in battle. When a creature takes damage from one of your cantrips or weapon attacks, you can also deal 1d8 radiant damage to that creature. Once you deal this damage, you can't use this feature again until the start of your next turn."
+ },
+ {
+  "g": "Cleric",
+  "n": "Divine Intervention",
+  "set": {
+   "actionType": "action",
+   "usesMax": 1,
+   "usesPer": "long",
+   "d": "Action: describe the aid you seek and roll d100. On a roll ≤ your cleric level your deity intervenes (the DM decides how) and you can't use this again for 7 days; on a failure, again after a long rest. At 20th level it succeeds with no roll."
+  },
+  "quote": "Imploring your deity's aid requires you to use your action. Describe the assistance you seek, and roll percentile dice. If you roll a number equal to or lower than your cleric level, your deity intervenes."
+ },
+ {
+  "g": "Cleric — Life Domain",
+  "n": "Preserve Life (Channel Divinity)",
+  "set": {
+   "actionType": "action",
+   "d": "Action, Channel Divinity: divide HP equal to 5× your cleric level among creatures within 30 ft., restoring none above half its HP maximum. Not on undead or constructs."
+  },
+  "quote": "As an action, you present your holy symbol and evoke healing energy that can restore a number of hit points equal to five times your cleric level."
+ },
+ {
+  "g": "Cleric — Life Domain",
+  "n": "Divine Strike (Life)",
+  "set": {
+   "dieLv": [
+    [
+     8,
+     "1d8"
+    ],
+    [
+     14,
+     "2d8"
+    ]
+   ],
+   "fx": [
+    {
+     "t": "dmg",
+     "lv": [
+      [
+       8,
+       "1d8"
+      ],
+      [
+       14,
+       "2d8"
+      ]
+     ],
+     "type": "radiant",
+     "once": true
+    }
+   ],
+   "d": "Once on each of your turns, add 1d8 radiant damage on a weapon hit (2d8 at 14th level)."
+  },
+  "quote": "When you reach 14th level, the extra damage increases to 2d8."
+ },
+ {
+  "g": "Cleric — Grave Domain",
+  "n": "Eyes of the Grave",
+  "set": {
+   "actionType": "action",
+   "d": "Action: until the end of your next turn you know the location of undead within 60 ft. (not behind total cover or warded from divination), and nothing else about them. WIS mod uses (min 1) per long rest."
+  },
+  "quote": "Until the end of your next turn, you know the location of any undead within 60 feet of you that isn't behind total cover and that isn't protected from divination magic. This sense doesn't tell you anything about a creature's capabilities or identity."
+ },
+ {
+  "g": "Cleric — Grave Domain",
+  "n": "Path to the Grave (Channel Divinity)",
+  "set": {
+   "actionType": "action",
+   "d": "Action, Channel Divinity: curse a creature you can see within 30 ft. until the end of your next turn. The next attack from you or an ally that hits it finds it vulnerable to all of that attack's damage, then the curse ends."
+  },
+  "quote": "As an action, you choose one creature you can see within 30 feet of you, cursing it until the end of your next turn. The next time you or an ally of yours hits the cursed creature with an attack, the creature has vulnerability to all of that attack's damage, and then the curse ends."
+ },
+ {
+  "g": "Cleric — Grave Domain",
+  "n": "Sentinel at Death's Door",
+  "set": {
+   "actionType": "reaction"
+  },
+  "quote": "As a reaction when you or an ally that you can see within 30 feet of you suffers a critical hit"
+ },
+ {
+  "g": "Cleric — Arcana Domain",
+  "n": "Arcane Initiate",
+  "set": {
+   "fx": [
+    {
+     "t": "skill",
+     "skills": [
+      "arcana"
+     ],
+     "grant": "prof"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Cantrips",
+     "kind": "spell",
+     "lv": 0,
+     "n": 2,
+     "lists": [
+      "wizard"
+     ],
+     "give": {
+      "ab": "wis"
+     }
+    }
+   ]
+  },
+  "quote": "you gain proficiency in the Arcana skill"
+ },
+ {
+  "g": "Cleric — Arcana Domain",
+  "n": "Arcane Abjuration (Channel Divinity)",
+  "set": {
+   "actionType": "action",
+   "d": "Action, Channel Divinity: a celestial, elemental, fey, or fiend within 30 ft. that can see or hear you makes a WIS save or is turned for 1 minute or until it takes damage. From 5th level, a failed save also banishes it for 1 minute (no concentration) if it is off its home plane and its CR is 1/2 or lower (1 at 8th, 2 at 11th, 3 at 14th, 4 at 17th)."
+  },
+  "quote": "After you reach 5th level, when a creature fails its saving throw against your Arcane Abjuration feature, the creature is banished for 1 minute (as in the Banishment spell, no concentration required) if it isn't on its plane of origin and its challenge rating is at or below a certain threshold"
+ },
+ {
+  "g": "Cleric — Death Domain",
+  "n": "Divine Strike (Death)",
+  "set": {
+   "dieLv": [
+    [
+     8,
+     "1d8"
+    ],
+    [
+     14,
+     "2d8"
+    ]
+   ],
+   "fx": [
+    {
+     "t": "dmg",
+     "lv": [
+      [
+       8,
+       "1d8"
+      ],
+      [
+       14,
+       "2d8"
+      ]
+     ],
+     "type": "necrotic",
+     "once": true
+    }
+   ],
+   "d": "Once on each of your turns, add 1d8 necrotic damage on a weapon hit (2d8 at 14th level)."
+  },
+  "quote": "When you reach 14th level, the extra damage increases to 2d8."
+ },
+ {
+  "g": "Cleric — Forge Domain",
+  "n": "Soul of the Forge",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "fire"
+     ]
+    },
+    {
+     "t": "statnote",
+     "stat": "ac",
+     "n": 1,
+     "cond": "while wearing heavy armor"
+    }
+   ]
+  },
+  "quote": "You gain resistance to fire damage.\n- While wearing heavy armor, you gain a +1 bonus to AC."
+ },
+ {
+  "g": "Cleric — Forge Domain",
+  "n": "Divine Strike (Forge)",
+  "set": {
+   "dieLv": [
+    [
+     8,
+     "1d8"
+    ],
+    [
+     14,
+     "2d8"
+    ]
+   ],
+   "fx": [
+    {
+     "t": "dmg",
+     "lv": [
+      [
+       8,
+       "1d8"
+      ],
+      [
+       14,
+       "2d8"
+      ]
+     ],
+     "type": "fire",
+     "once": true
+    }
+   ],
+   "d": "Once on each of your turns, add 1d8 fire damage on a weapon hit (2d8 at 14th level)."
+  },
+  "quote": "When you reach 14th level, the extra damage increases to 2d8."
+ },
+ {
+  "g": "Cleric — Forge Domain",
+  "n": "Saint of Forge and Fire",
+  "set": {
+   "fx": [
+    {
+     "t": "immune",
+     "types": [
+      "fire"
+     ]
+    },
+    {
+     "t": "resist",
+     "types": [
+      "bludgeoning",
+      "piercing",
+      "slashing"
+     ],
+     "cond": "from nonmagical attacks in heavy armor"
+    }
+   ]
+  },
+  "quote": "You gain immunity to fire damage.\n- While wearing heavy armor, you have resistance to bludgeoning, piercing, and slashing damage from nonmagical attacks."
+ },
+ {
+  "g": "Cleric — Knowledge Domain",
+  "n": "Blessings of Knowledge",
+  "set": {
+   "choices": [
+    {
+     "label": "Skills",
+     "kind": "skill",
+     "n": 2,
+     "of": [
+      "arcana",
+      "history",
+      "nature",
+      "religion"
+     ],
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "exp"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "You also become proficient in your choice of two of the following skills: Arcana, History, Nature, or Religion.\nYour proficiency bonus is doubled for any ability check you make that uses either of those skills."
+ },
+ {
+  "g": "Cleric — Knowledge Domain",
+  "n": "Knowledge of the Ages (Channel Divinity)",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "As an action, you choose one skill or tool."
+ },
+ {
+  "g": "Cleric — Knowledge Domain",
+  "n": "Read Thoughts (Channel Divinity)",
+  "set": {
+   "actionType": "action",
+   "d": "Action, Channel Divinity: a creature you can see within 60 ft. makes a WIS save. On a fail you read its surface thoughts for 1 minute while it is within 60 ft.; your action can end this to cast Suggestion on it with no slot (it fails the save). On a success, not on it again until a long rest."
+  },
+  "quote": "If the creature succeeds on the saving throw, you can't use this feature on it again until you finish a long rest."
+ },
+ {
+  "g": "Cleric — Light Domain",
+  "n": "Bonus Cantrip (Light)",
+  "set": {
+   "spells": [
+    {
+     "s": "Light"
+    }
+   ]
+  },
+  "quote": "When you choose this domain at 1st level, you gain the Light cantrip if you don't already know it."
+ },
+ {
+  "g": "Cleric — Light Domain",
+  "n": "Warding Flare",
+  "set": {
+   "actionType": "reaction"
+  },
+  "quote": "you can use your reaction to impose disadvantage on the attack roll"
+ },
+ {
+  "g": "Cleric — Light Domain",
+  "n": "Radiance of the Dawn (Channel Divinity)",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "As an action, you present your holy symbol, and any magical darkness within 30 feet of you is dispelled."
+ },
+ {
+  "g": "Cleric — Light Domain",
+  "n": "Corona of Light",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "you can use your action to activate an aura of sunlight that lasts for 1 minute"
+ },
+ {
+  "g": "Cleric — Grave Domain",
+  "n": "Circle of Mortality",
+  "set": {
+   "spells": [
+    {
+     "s": "Spare the Dying"
+    }
+   ]
+  },
+  "quote": "In addition, you learn the Spare the Dying cantrip, which doesn't count against the number of cleric cantrips you know."
+ },
+ {
+  "g": "Cleric — Nature Domain",
+  "n": "Acolyte of Nature",
+  "set": {
+   "choices": [
+    {
+     "label": "Skill",
+     "kind": "skill",
+     "of": [
+      "animal",
+      "nature",
+      "survival"
+     ],
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    },
+    {
+     "label": "Cantrip",
+     "kind": "spell",
+     "lv": 0,
+     "lists": [
+      "druid"
+     ],
+     "give": {
+      "ab": "wis"
+     }
+    }
+   ]
+  },
+  "quote": "You also gain proficiency in one of the following skills of your choice: Animal Handling, Nature, or Survival."
+ },
+ {
+  "g": "Cleric — Nature Domain",
+  "n": "Charm Animals and Plants (Channel Divinity)",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "As an action, you present your holy symbol and invoke the name of your deity."
+ },
+ {
+  "g": "Cleric — Nature Domain",
+  "n": "Dampen Elements",
+  "set": {
+   "actionType": "reaction"
+  },
+  "quote": "you can use your reaction to grant resistance to the creature against that instance of the damage."
+ },
+ {
+  "g": "Cleric — Nature Domain",
+  "n": "Divine Strike (Nature)",
+  "set": {
+   "dieLv": [
+    [
+     8,
+     "1d8"
+    ],
+    [
+     14,
+     "2d8"
+    ]
+   ],
+   "fx": [
+    {
+     "t": "dmg",
+     "lv": [
+      [
+       8,
+       "1d8"
+      ],
+      [
+       14,
+       "2d8"
+      ]
+     ],
+     "once": true
+    }
+   ],
+   "d": "Once on each of your turns, add 1d8 cold, fire, or lightning damage (your choice) on a weapon hit (2d8 at 14th level)."
+  },
+  "quote": "When you reach 14th level, the extra damage increases to 2d8."
+ },
+ {
+  "g": "Cleric — Nature Domain",
+  "n": "Master of Nature",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "you can take a bonus action on your turn to verbally command what each of those creatures will do on its next turn."
+ },
+ {
+  "op": "rename",
+  "g": "Cleric — Order Domain",
+  "n": "Bonus Proficiency (Order)",
+  "to": "Bonus Proficiencies (Order)",
+  "quote": "### Bonus Proficiencies\nWhen you choose this domain at 1st level, you gain proficiency with heavy armor."
+ },
+ {
+  "g": "Cleric — Order Domain",
+  "n": "Bonus Proficiencies (Order)",
+  "set": {
+   "choices": [
+    {
+     "label": "Skill",
+     "kind": "skill",
+     "of": [
+      "intimidation",
+      "persuasion"
+     ],
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "You also gain proficiency in the Intimidation or Persuasion skill (your choice)."
+ },
+ {
+  "op": "rename",
+  "g": "Cleric — Tempest Domain",
+  "n": "Bonus Proficiency (Tempest)",
+  "to": "Bonus Proficiencies (Tempest)",
+  "quote": "### Bonus Proficiencies\nAt 1st level, you gain proficiency with martial weapons and heavy armor."
+ },
+ {
+  "op": "rename",
+  "g": "Cleric — Twilight Domain",
+  "n": "Bonus Proficiency (Twilight)",
+  "to": "Bonus Proficiencies (Twilight)",
+  "quote": "### Bonus Proficiencies\nAt 1st level, you gain proficiency with martial weapons and heavy armor."
+ },
+ {
+  "g": "Cleric — Order Domain",
+  "n": "Channel Divinity: Order's Demand",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "As an action, you present your holy symbol, and each creature of your choice that can see or hear you within 30 feet of you"
+ },
+ {
+  "g": "Cleric — Order Domain",
+  "n": "Embodiment of the Law",
+  "set": {
+   "actionType": "bonus",
+   "d": "You can cast an enchantment spell with a slot of 1st level or higher as a bonus action, if it normally takes 1 action. WIS mod uses (min 1) per long rest."
+  },
+  "quote": "you can change the spell's casting time to 1 bonus action for this casting, provided the spell's casting time is normally 1 action."
+ },
+ {
+  "g": "Cleric — Order Domain",
+  "n": "Divine Strike (Order)",
+  "set": {
+   "dieLv": [
+    [
+     8,
+     "1d8"
+    ],
+    [
+     14,
+     "2d8"
+    ]
+   ],
+   "fx": [
+    {
+     "t": "dmg",
+     "lv": [
+      [
+       8,
+       "1d8"
+      ],
+      [
+       14,
+       "2d8"
+      ]
+     ],
+     "type": "psychic",
+     "once": true
+    }
+   ],
+   "d": "Once on each of your turns, add 1d8 psychic damage on a weapon hit (2d8 at 14th level)."
+  },
+  "quote": "When you reach 14th level, the extra damage increases to 2d8."
+ },
+ {
+  "g": "Cleric — Peace Domain",
+  "n": "Implement of Peace",
+  "set": {
+   "choices": [
+    {
+     "label": "Skill",
+     "kind": "skill",
+     "of": [
+      "insight",
+      "performance",
+      "persuasion"
+     ],
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "you gain proficiency in the Insight, Performance, or Persuasion skill (your choice)."
+ },
+ {
+  "g": "Cleric — Peace Domain",
+  "n": "Channel Divinity: Balm of Peace",
+  "set": {
+   "actionType": "action",
+   "d": "Action, Channel Divinity: move up to your speed without provoking opportunity attacks; each creature you come within 5 ft. of during the move can regain 2d6 + WIS mod HP (min 1), once each."
+  },
+  "quote": "As an action, you can move up to your speed, without provoking opportunity attacks"
+ },
+ {
+  "g": "Cleric — Peace Domain",
+  "n": "Protective Bond",
+  "set": {
+   "actionType": "reaction"
+  },
+  "quote": "a second bonded creature within 30 feet of the first can use its reaction to teleport"
+ },
+ {
+  "g": "Cleric — Tempest Domain",
+  "n": "Wrath of the Storm",
+  "set": {
+   "actionType": "reaction"
+  },
+  "quote": "you can use your reaction to cause the creature to make a Dexterity saving throw."
+ },
+ {
+  "g": "Cleric — Tempest Domain",
+  "n": "Divine Strike (Tempest)",
+  "set": {
+   "dieLv": [
+    [
+     8,
+     "1d8"
+    ],
+    [
+     14,
+     "2d8"
+    ]
+   ],
+   "fx": [
+    {
+     "t": "dmg",
+     "lv": [
+      [
+       8,
+       "1d8"
+      ],
+      [
+       14,
+       "2d8"
+      ]
+     ],
+     "type": "thunder",
+     "once": true
+    }
+   ],
+   "d": "Once on each of your turns, add 1d8 thunder damage on a weapon hit (2d8 at 14th level)."
+  },
+  "quote": "When you reach 14th level, the extra damage increases to 2d8."
+ },
+ {
+  "g": "Cleric — Trickery Domain",
+  "n": "Channel Divinity: Invoke Duplicity",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "As an action, you create a perfect illusion of yourself that lasts for 1 minute"
+ },
+ {
+  "g": "Cleric — Trickery Domain",
+  "n": "Channel Divinity: Cloak of Shadows",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "As an action, you become invisible until the end of your next turn."
+ },
+ {
+  "g": "Cleric — Trickery Domain",
+  "n": "Divine Strike (Trickery)",
+  "set": {
+   "dieLv": [
+    [
+     8,
+     "1d8"
+    ],
+    [
+     14,
+     "2d8"
+    ]
+   ],
+   "fx": [
+    {
+     "t": "dmg",
+     "lv": [
+      [
+       8,
+       "1d8"
+      ],
+      [
+       14,
+       "2d8"
+      ]
+     ],
+     "type": "poison",
+     "once": true
+    }
+   ],
+   "d": "Once on each of your turns, add 1d8 poison damage on a weapon hit (2d8 at 14th level)."
+  },
+  "quote": "When you reach 14th level, the extra damage increases to 2d8."
+ },
+ {
+  "g": "Cleric — Trickery Domain",
+  "n": "Improved Duplicity",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "As a bonus action on your turn, you can move any number of them up to 30 feet"
+ },
+ {
+  "g": "Cleric — Twilight Domain",
+  "n": "Eyes of Night",
+  "set": {
+   "combat": true,
+   "actionType": "action",
+   "usesMax": 1,
+   "usesPer": "long",
+   "fx": [
+    {
+     "t": "statnote",
+     "stat": "vision",
+     "cond": "out to 300 feet"
+    }
+   ]
+  },
+  "unset": [
+   "usesScale"
+  ],
+  "quote": "You have darkvision out to a range of 300 feet. […] Once you share it, you can't do so again until you finish a long rest, unless you expend a spell slot of any level to share it again."
+ },
+ {
+  "g": "Cleric — Twilight Domain",
+  "n": "Vigilant Blessing",
+  "set": {
+   "actionType": "action",
+   "d": "Action: touch a creature (possibly yourself) to give it advantage on its next initiative roll. Ends after that roll, or when you use this again (one creature at a time)."
+  },
+  "quote": "As an action, you give one creature you touch (including possibly yourself) advantage on the next initiative roll"
+ },
+ {
+  "g": "Cleric — Twilight Domain",
+  "n": "Channel Divinity: Twilight Sanctuary",
+  "set": {
+   "actionType": "action",
+   "d": "Action, Channel Divinity: a 30-ft.-radius sphere of dim light moves with you for 1 minute (ends if you are incapacitated or die). When a creature, you included, ends its turn in it, you can give it 1d6 + your cleric level temp HP or end one charmed or frightened effect on it."
+  },
+  "quote": "The sphere moves with you, and it lasts for 1 minute or until you are incapacitated or die."
+ },
+ {
+  "g": "Cleric — Twilight Domain",
+  "n": "Steps of Night",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "As a bonus action when you are in dim light or darkness"
+ },
+ {
+  "g": "Cleric — Twilight Domain",
+  "n": "Divine Strike (Twilight)",
+  "set": {
+   "dieLv": [
+    [
+     8,
+     "1d8"
+    ],
+    [
+     14,
+     "2d8"
+    ]
+   ],
+   "fx": [
+    {
+     "t": "dmg",
+     "lv": [
+      [
+       8,
+       "1d8"
+      ],
+      [
+       14,
+       "2d8"
+      ]
+     ],
+     "type": "radiant",
+     "once": true
+    }
+   ],
+   "d": "Once on each of your turns, add 1d8 radiant damage on a weapon hit (2d8 at 14th level)."
+  },
+  "quote": "When you reach 14th level, the extra damage increases to 2d8."
+ },
+ {
+  "g": "Cleric — War Domain",
+  "n": "War Priest",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "When you use the Attack action, you can make one weapon attack as a bonus action."
+ },
+ {
+  "g": "Cleric — War Domain",
+  "n": "Channel Divinity: War God's Blessing",
+  "set": {
+   "actionType": "reaction"
+  },
+  "quote": "you can use your reaction to grant that creature a +10 bonus to the roll"
+ },
+ {
+  "g": "Cleric — War Domain",
+  "n": "Divine Strike (War)",
+  "set": {
+   "dieLv": [
+    [
+     8,
+     "1d8"
+    ],
+    [
+     14,
+     "2d8"
+    ]
+   ],
+   "fx": [
+    {
+     "t": "dmg",
+     "lv": [
+      [
+       8,
+       "1d8"
+      ],
+      [
+       14,
+       "2d8"
+      ]
+     ],
+     "once": true
+    }
+   ],
+   "d": "Once on each of your turns, add 1d8 damage of the same type as your weapon on a weapon hit (2d8 at 14th level)."
+  },
+  "quote": "When you reach 14th level, the extra damage increases to 2d8."
+ },
+ {
+  "g": "Cleric — War Domain",
+  "n": "Avatar of Battle",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "bludgeoning",
+      "piercing",
+      "slashing"
+     ],
+     "cond": "from nonmagical attacks"
+    }
+   ]
+  },
+  "quote": "At 17th level, you gain resistance to bludgeoning, piercing, and slashing damage from nonmagical attacks."
+ },
+ {
+  "g": "Druid",
+  "n": "Wild Shape",
+  "set": {
+   "d": "Action: take the shape of a beast you have seen (CR and movement limits by level) for hours equal to half your druid level (round down). No casting while shaped (concentration holds); damage beyond the beast's HP carries over. Revert early as a bonus action; you revert if you fall unconscious, drop to 0 HP, or die. 2 uses per short or long rest, unlimited at 20th level."
+  },
+  "quote": "You can stay in a beast shape for a number of hours equal to half your druid level (rounded down). You then revert to your normal form unless you expend another use of this feature. You can revert to your normal form earlier by using a bonus action on your turn."
+ },
+ {
+  "g": "Druid",
+  "n": "Druidic",
+  "set": {
+   "d": "You speak the secret druid language and can leave hidden messages in it. Those who know it spot them automatically; others need a DC 15 Wisdom (Perception) check and can't decipher them without magic."
+  },
+  "quote": "Others spot the message's presence with a successful DC 15 Wisdom (Perception) check but can't decipher it without magic."
+ },
+ {
+  "g": "Druid",
+  "n": "Wild Companion",
+  "set": {
+   "optional": true
+  },
+  "quote": "### Wild Companion (Optional)"
+ },
+ {
+  "g": "Druid",
+  "n": "Cantrip Versatility (Druid)",
+  "set": {
+   "optional": true
+  },
+  "quote": "### Cantrip Versatility (Optional)"
+ },
+ {
+  "g": "Druid — Circle of the Moon",
+  "n": "Circle Forms",
+  "set": {
+   "d": "Wild Shape into beasts of up to CR 1 from 2nd level; from 6th, up to your druid level ÷ 3 (round down). The swimming and flying limits of your level still apply."
+  },
+  "quote": "Starting at 6th level, you can transform into a beast with a challenge rating as high as your druid level divided by 3, rounded down."
+ },
+ {
+  "g": "Druid — Circle of the Moon",
+  "n": "Elemental Wild Shape",
+  "set": {
+   "combat": true,
+   "actionType": "bonus",
+   "costFrom": "Wild Shape",
+   "cost": 2
+  },
+  "quote": "At 10th level, you can expend two uses of Wild Shape at the same time to transform into an air elemental, an earth elemental, a fire elemental, or a water elemental."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Elemental Wild Shape",
+  "row": {
+   "n": "Thousand Forms",
+   "g": "Druid — Circle of the Moon",
+   "l": 14,
+   "d": "You can cast Alter Self at will.",
+   "spells": [
+    {
+     "s": "Alter Self",
+     "per": "will"
+    }
+   ]
+  },
+  "quote": "By 14th level, you have learned to use magic to alter your physical form in more subtle ways. You can cast the Alter Self spell at will."
+ },
+ {
+  "g": "Druid — Circle of the Land",
+  "n": "Nature's Ward",
+  "set": {
+   "fx": [
+    {
+     "t": "immune",
+     "types": [
+      "poison",
+      "poisoned",
+      "disease"
+     ]
+    }
+   ]
+  },
+  "quote": "you are immune to poison and disease."
+ },
+ {
+  "g": "Druid — Circle of the Shepherd",
+  "n": "Spirit Totem",
+  "set": {
+   "d": "Bonus action: spirit within 60 ft., 30-ft. aura, 1 minute; bonus action moves it 60 ft. Bear: chosen creatures in it gain 5 + druid level temp HP on arrival; you and allies, advantage on STR checks and saves there. Hawk: advantage on Perception there; reaction to give advantage on an attack at a target in it. Unicorn: advantage to detect creatures in it; your slot healing also heals chosen ones in it by your druid level. Once per short/long rest."
+  },
+  "quote": "As a bonus action, you can move the spirit up to 60 feet to a point you can see."
+ },
+ {
+  "g": "Druid — Circle of the Shepherd",
+  "n": "Faithful Summons",
+  "set": {
+   "actionType": "other",
+   "d": "When you drop to 0 HP or are incapacitated against your will, you can summon four beasts of CR 2 or lower within 20 ft. (Conjure Animals with a 9th-level slot). Without commands they protect you and attack your foes. 1 hour, no concentration. Once per long rest."
+  },
+  "quote": "If you are reduced to 0 hit points or are incapacitated against your will, you can immediately gain the benefits of Conjure Animals as if it were cast with a 9th-level spell slot."
+ },
+ {
+  "g": "Druid — Circle of Spores",
+  "n": "Halo of Spores",
+  "set": {
+   "dieLv": [
+    [
+     2,
+     "d4"
+    ],
+    [
+     6,
+     "d6"
+    ],
+    [
+     10,
+     "d8"
+    ],
+    [
+     14,
+     "d10"
+    ]
+   ],
+   "d": "Reaction: when a creature you can see moves within 10 ft. of you or starts its turn there, it takes 1d4 necrotic damage unless it succeeds on a CON save against your spell save DC. The damage is 1d6 at 6th level, 1d8 at 10th, and 1d10 at 14th."
+  },
+  "quote": "you can use your reaction to deal 1d4 necrotic damage to that creature unless it succeeds on a Constitution saving throw against your spell save DC. The necrotic damage increases to 1d6 at 6th level, 1d8 at 10th level, and 1d10 at 14th level."
+ },
+ {
+  "g": "Druid — Circle of Spores",
+  "n": "Fungal Infestation",
+  "set": {
+   "actionType": "reaction",
+   "d": "Reaction: when a Small or Medium beast or humanoid dies within 10 ft. of you, raise it as a zombie with 1 HP for 1 hour. It acts right after you, obeys your mental commands, and can only make one melee attack. WIS mod uses (min 1) per long rest."
+  },
+  "quote": "If a beast or a humanoid that is Small or Medium dies within 10 feet of you, you can use your reaction to animate it, causing it to stand up immediately with 1 hit point."
+ },
+ {
+  "g": "Druid — Circle of Spores",
+  "n": "Spreading Spores",
+  "set": {
+   "d": "Bonus action, while Symbiotic Entity is active: hurl spores into a 10-ft. cube within 30 ft. for 1 minute or until Symbiotic Entity ends. A creature that moves in or starts its turn there takes your Halo of Spores damage unless it succeeds on a CON save against your spell save DC (once per turn). No Halo of Spores reaction while the cube lasts."
+  },
+  "quote": "As a bonus action while your Symbiotic Entity feature is active, you can hurl spores up to 30 feet away, where they swirl in a 10-foot cube for 1 minute."
+ },
+ {
+  "g": "Druid — Circle of Spores",
+  "n": "Fungal Body",
+  "set": {
+   "d": "You can't be blinded, deafened, frightened, or poisoned, and critical hits against you count as normal hits unless you are incapacitated.",
+   "fx": [
+    {
+     "t": "immune",
+     "types": [
+      "blinded",
+      "deafened",
+      "frightened",
+      "poisoned"
+     ]
+    }
+   ]
+  },
+  "quote": "you can't be blinded, deafened, frightened, or poisoned, and any critical hit against you counts as a normal hit instead, unless you're incapacitated."
+ },
+ {
+  "g": "Druid — Circle of Stars",
+  "n": "Star Map",
+  "set": {
+   "spells": [
+    {
+     "s": "Guidance"
+    }
+   ]
+  },
+  "quote": "You know the Guidance cantrip."
+ },
+ {
+  "g": "Druid — Circle of Stars",
+  "n": "Starry Form",
+  "set": {
+   "d": "Bonus action: spend a Wild Shape use for a 10-minute starry form instead of shapeshifting (ends if dismissed, or you are incapacitated or die). Archer: on taking it, then as a bonus action, a ranged spell attack, 60 ft., 1d8 + WIS radiant. Chalice: when your slot spell restores HP, you or a creature within 30 ft. also regains 1d8 + WIS HP. Dragon: 9 or lower on the d20 counts as 10 for INT and WIS checks and CON saves for concentration. Both 1d8 are 2d8 from 10th level."
+  },
+  "quote": "Whenever you cast a spell using a spell slot that restores hit points to a creature, you or another creature within 30 feet of you can regain hit points equal to 1d8 + your Wisdom modifier."
+ },
+ {
+  "g": "Druid — Circle of Stars",
+  "n": "Cosmic Omen",
+  "set": {
+   "d": "After a long rest, roll a die for Weal (even) or Woe (odd) until the next one. Reaction: when a creature you can see within 30 ft. is about to make an attack roll, save, or ability check, roll 1d6 and add it (Weal) or subtract it (Woe). Proficiency-bonus uses per long rest."
+  },
+  "quote": "Whenever a creature you can see within 30 feet of you is about to make an attack roll, a saving throw, or an ability check, you can use your reaction to roll a d6 and add the number rolled to the total."
+ },
+ {
+  "g": "Druid — Circle of Wildfire",
+  "n": "Summon Wildfire Spirit",
+  "set": {
+   "d": "Action: spend a Wild Shape use to summon a spirit within 30 ft. (AC 13, HP 5 + 5×druid level, fly 30 ft.); others within 10 ft. of it DEX save or take 2d6 fire. 1 hour. It Dodges unless your bonus action commands it. Flame Seed: your spell attack, 60 ft., 1d6 + prof. bonus fire. Fiery Teleportation: it and willing creatures within 5 ft. teleport up to 15 ft.; then DEX save or 1d6 + prof. bonus fire within 5 ft. of the space it left."
+  },
+  "quote": "The only action it takes on its turn is the Dodge action, unless you take a bonus action on your turn to command it to take another action."
+ },
+ {
+  "g": "Druid — Circle of Wildfire",
+  "n": "Enhanced Bond",
+  "set": {
+   "d": "While your wildfire spirit is summoned, a spell of yours that deals fire damage or restores HP adds a d8 to one damage or healing roll. Any spell with a range other than Self can originate from you or the spirit."
+  },
+  "quote": "In addition, when you cast a spell with a range other than self, the spell can originate from you or your wildfire spirit."
+ },
+ {
+  "g": "Druid — Circle of Wildfire",
+  "n": "Cauterizing Flames",
+  "set": {
+   "actionType": "reaction",
+   "d": "When a Small or larger creature dies within 30 ft. of you or your spirit, a flame stays in its space for 1 minute. Reaction: when a creature you can see enters that space, put the flame out to heal it or deal it fire damage, 2d10 + WIS mod. Proficiency-bonus uses per long rest."
+  },
+  "quote": "When a creature you can see enters that space, you can use your reaction to extinguish the spectral flame there and either heal the creature or deal fire damage to it."
+ },
+ {
+  "g": "Cleric — Peace Domain",
+  "n": "Emboldening Bond",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "As an action, you choose a number of willing creatures within 30 feet of you"
+ }
+]

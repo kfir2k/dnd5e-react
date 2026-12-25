@@ -12,7 +12,7 @@ import { CK_TYPES, ckPlan, ckRef, cockpitCards, type GrantedAttack, spellIsConc 
 import { featHasSide, featMode, usesUnlimited } from '../../../rules/effects';
 import { costSource } from '../../../rules/features';
 import { PACT_SLOT, slotLevelOf, slotPool } from '../../../rules/slots';
-import { ordinalLevel, toRoman } from '../../../rules/spells';
+import { ordinalLevel, spellDmgAt, toRoman } from '../../../rules/spells';
 import { dmgTextColor } from '../../../rules/weapons';
 import { S } from '../../../store/state';
 import { ui } from '../../../store/ui';
@@ -220,6 +220,7 @@ const SpellBody = observer(({ card, go }: { card: CockpitCard; go: Do }) => {
         {slots.map((k, i) => {
           const lv = slotLevelOf(k);
           const left = slotPool(k)!.total - slotPool(k)!.used;
+          const deals = spellDmgAt(sp, lv).split(' ')[0];
           return (
             <button
               key={k}
@@ -234,6 +235,7 @@ const SpellBody = observer(({ card, go }: { card: CockpitCard; go: Do }) => {
             >
               <span>{i || free ? toRoman(lv) : 'Cast'}</span>
               {i || free ? null : <span className="dc-lv">{toRoman(lv)}</span>}
+              {deals ? <span className="dc-deals">{deals}</span> : null}
               <small>{`${left} left`}</small>
             </button>
           );

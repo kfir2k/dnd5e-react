@@ -1,0 +1,886 @@
+[
+ {
+  "g": "Ranger",
+  "n": "Favored Enemy",
+  "set": {
+   "d": "Advantage on Survival to track and INT checks to recall info about your favored enemies, and you learn one of their languages. Add a second favored enemy type (and language) at 6th level and a third at 14th."
+  },
+  "quote": "When you gain this feature, you also learn one language of your choice that is spoken by your favored enemies, if they speak one at all. … You choose one additional favored enemy, as well as an associated language, at 6th and 14th level."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Favored Enemy",
+  "row": {
+   "n": "Favored Foe",
+   "g": "Ranger",
+   "l": 1,
+   "d": "Replaces Favored Enemy (still works with Foe Slayer). When you hit with an attack roll, you can mark the target as your favored enemy for 1 minute (concentration). The first hit that damages it on each of your turns adds 1d4 (1d6 at 6th level, 1d8 at 14th). Uses equal to your proficiency bonus per long rest.",
+   "optional": true,
+   "combat": true,
+   "actionType": "other",
+   "usesScale": "prof",
+   "usesPer": "long",
+   "dieLv": [
+    [
+     1,
+     "d4"
+    ],
+    [
+     6,
+     "d6"
+    ],
+    [
+     14,
+     "d8"
+    ]
+   ]
+  },
+  "quote": "This 1st-level feature replaces the Favored Enemy feature and works with the Foe Slayer feature. … The first time on each of your turns that you hit the favored enemy and deal damage to it, including when you mark it, you increase that damage by 1d4. … You can use this feature to mark a favored enemy a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest. … to 1d6 at 6th level and to 1d8 at 14th level."
+ },
+ {
+  "g": "Ranger",
+  "n": "Natural Explorer",
+  "set": {
+   "d": "Pick a favored terrain (another at 6th and 10th level). INT or WIS checks about it with a proficient skill get double proficiency. Traveling there 1 hour or more: difficult terrain doesn't slow your group, it gets lost only by magic, you stay alert, alone you can sneak at normal pace, you forage twice the food, and tracking tells the number, sizes and age of the trail."
+  },
+  "unset": [
+   "fx"
+  ],
+  "quote": "your proficiency bonus is doubled if you are using a skill that you’re proficient in. … If you are traveling alone, you can move stealthily at a normal pace. … When you forage, you find twice as much food as you normally would. … You choose additional favored terrain types at 6th and 10th level."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Natural Explorer",
+  "row": {
+   "n": "Deft Explorer",
+   "g": "Ranger",
+   "l": 1,
+   "d": "Replaces Natural Explorer. Canny: pick one of your skill proficiencies; your proficiency bonus is doubled for checks with it, and you learn 2 languages. You gain Roving at 6th level and Tireless at 10th.",
+   "optional": true,
+   "choices": [
+    {
+     "label": "Skill",
+     "kind": "skill",
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "exp"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "This 1st-level feature replaces the Natural Explorer feature. … Choose one of your skill proficiencies. Your proficiency bonus is doubled for any ability check you make using the chosen skill. … You can also speak, read, and write 2 additional languages of your choice."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Natural Explorer",
+  "row": {
+   "n": "Roving (Deft Explorer)",
+   "g": "Ranger",
+   "l": 6,
+   "d": "Part of Deft Explorer. Your walking speed increases by 5 ft., and you gain climbing and swimming speeds equal to your walking speed.",
+   "optional": true,
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "speed",
+     "n": 5
+    },
+    {
+     "t": "move",
+     "kind": "climb"
+    },
+    {
+     "t": "move",
+     "kind": "swim"
+    }
+   ]
+  },
+  "quote": "Your walking speed increases by 5, and you gain a climbing speed and a swimming speed equal to your walking speed."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Natural Explorer",
+  "row": {
+   "n": "Tireless (Deft Explorer)",
+   "g": "Ranger",
+   "l": 10,
+   "d": "Part of Deft Explorer. Action: gain 1d8 + WIS mod temporary HP (min 1); uses equal to your proficiency bonus per long rest. A short rest also lowers your exhaustion by 1 level.",
+   "optional": true,
+   "combat": true,
+   "actionType": "action",
+   "usesScale": "prof",
+   "usesPer": "long"
+  },
+  "quote": "As an action, you can give yourself a number of temporary hit points equal to 1d8 + your Wisdom modifier (minimum of 1 temporary hit point). You can use this action a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest. … In addition, whenever you finish a short rest, your exhaustion level, if any, is decreased by 1."
+ },
+ {
+  "g": "Ranger",
+  "n": "Defense",
+  "set": {
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ac",
+     "n": 1,
+     "needs": "armor"
+    }
+   ]
+  },
+  "quote": "Defense. While you are wearing armor, you gain a +1 bonus to AC."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Thrown Weapon Fighting",
+  "row": {
+   "n": "Spellcasting Focus",
+   "g": "Ranger",
+   "l": 2,
+   "d": "You can use a druidic focus (a sprig of mistletoe, a yew wand, a living-wood staff, a token of fur or bone) as the spellcasting focus for your ranger spells.",
+   "optional": true
+  },
+  "quote": "At 2nd level, you can use a druidic focus as a spellcasting focus for your ranger spells."
+ },
+ {
+  "g": "Ranger",
+  "n": "Primeval Awareness",
+  "set": {
+   "d": "Action + a ranger spell slot: for 1 minute per slot level, sense whether aberrations, celestials, dragons, elementals, fey, fiends or undead are within 1 mile (6 miles in favored terrain). Not where they are or how many.",
+   "combat": true,
+   "actionType": "action"
+  },
+  "quote": "you can use your action and expend one ranger spell slot to focus your awareness on the region around you. For 1 minute per level of the spell slot you expend, you can sense whether the following types of creatures are present within 1 mile of you (or within up to 6 miles if you are in your favored terrain): aberrations, celestials, dragons, elementals, fey, fiends, and undead."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Primeval Awareness",
+  "row": {
+   "n": "Primal Awareness",
+   "g": "Ranger",
+   "l": 3,
+   "d": "Replaces Primeval Awareness. Learn spells that don't count against your spells known: Speak with Animals (3rd), Beast Sense (5th), Speak with Plants (9th), Locate Creature (13th), Commune with Nature (17th). Cast each once per long rest without a slot.",
+   "optional": true,
+   "spells": [
+    {
+     "s": "Speak with Animals",
+     "n": 1,
+     "per": "long",
+     "ab": "wis"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Spell (5th level)",
+     "kind": "spell",
+     "of": [
+      "Beast Sense"
+     ],
+     "from": 5,
+     "give": {
+      "n": 1,
+      "per": "long",
+      "ab": "wis"
+     }
+    },
+    {
+     "label": "Spell (9th level)",
+     "kind": "spell",
+     "of": [
+      "Speak with Plants"
+     ],
+     "from": 9,
+     "give": {
+      "n": 1,
+      "per": "long",
+      "ab": "wis"
+     }
+    },
+    {
+     "label": "Spell (13th level)",
+     "kind": "spell",
+     "of": [
+      "Locate Creature"
+     ],
+     "from": 13,
+     "give": {
+      "n": 1,
+      "per": "long",
+      "ab": "wis"
+     }
+    },
+    {
+     "label": "Spell (17th level)",
+     "kind": "spell",
+     "of": [
+      "Commune with Nature"
+     ],
+     "from": 17,
+     "give": {
+      "n": 1,
+      "per": "long",
+      "ab": "wis"
+     }
+    }
+   ]
+  },
+  "quote": "This 3rd-level feature replaces the Primeval Awareness feature. … These spells don't count against the number of ranger spells you know. … You can cast each of these spells once without expending a spell slot. Once you cast a spell in this way, you can't do so again until you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Extra Attack (Ranger)",
+  "row": {
+   "n": "Martial Versatility",
+   "g": "Ranger",
+   "l": 4,
+   "d": "When a ranger level grants an Ability Score Improvement, you can swap a fighting style you know for another ranger fighting style.",
+   "optional": true
+  },
+  "quote": "Whenever you reach a level in this class that grants the Ability Score Improvement feature, you can replace a fighting style you know with another fighting style available to rangers."
+ },
+ {
+  "g": "Ranger",
+  "n": "Land's Stride",
+  "set": {
+   "d": "Nonmagical difficult terrain costs no extra movement, and nonmagical plants neither slow nor hurt you. Advantage on saves against magical plants that impede movement (such as Entangle)."
+  },
+  "quote": "You can also pass through nonmagical plants without being slowed by them and without taking damage from them if they have thorns, spines, or a similar hazard. … you have advantage on saving throws against plants that are magically created or manipulated to impede movement"
+ },
+ {
+  "g": "Ranger",
+  "n": "Hide in Plain Sight",
+  "set": {
+   "d": "Spend 1 minute making camouflage from natural materials, then press against a solid surface at least your size: +10 to Stealth while you stay there without moving or taking actions. After you move or take an action or reaction, camouflage again."
+  },
+  "quote": "you can spend 1 minute creating camouflage for yourself. … You gain a +10 bonus to Dexterity (Stealth) checks as long as you remain there without moving or taking actions. Once you move or take an action or a reaction, you must camouflage yourself again to gain this benefit."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Hide in Plain Sight",
+  "row": {
+   "n": "Nature's Veil",
+   "g": "Ranger",
+   "l": 10,
+   "d": "Replaces Hide in Plain Sight. Bonus action: become invisible, with what you wear and carry, until the start of your next turn. Uses equal to your proficiency bonus per long rest.",
+   "optional": true,
+   "combat": true,
+   "actionType": "bonus",
+   "usesScale": "prof",
+   "usesPer": "long"
+  },
+  "quote": "This 10th-level feature replaces the Hide in Plain Sight feature. … As a bonus action, you can magically become invisible, along with any equipment you are wearing or carrying, until the start of your next turn. … You can use this feature a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "g": "Ranger",
+  "n": "Feral Senses",
+  "set": {
+   "d": "No disadvantage on attacks against a creature just because you can't see it. You know where invisible creatures within 30 ft. are, unless they are hidden from you or you are blinded or deafened."
+  },
+  "quote": "When you attack a creature you can't see, your inability to see it doesn't impose disadvantage on your attack rolls against it. … You are also aware of the location of any invisible creature within 30 feet of you, provided that the creature isn't hidden from you and you aren't blinded or deafened."
+ },
+ {
+  "g": "Ranger — Gloom Stalker",
+  "n": "Gloom Stalker Magic",
+  "set": {
+   "d": "Know bonus spells by level (Disguise Self 3rd, Rope Trick 5th, Fear 9th, Greater Invisibility 13th, Seeming 17th) that don't count against your spells known."
+  },
+  "quote": "The spell counts as a ranger spell for you, but it doesn't count against the number of ranger spells you know. … Seeming"
+ },
+ {
+  "g": "Ranger — Gloom Stalker",
+  "n": "Dread Ambusher",
+  "set": {
+   "d": "Add your WIS mod to initiative. On your first turn of each combat: +10 ft. speed until the turn ends, and if you take the Attack action, make one extra weapon attack as part of it that deals an extra 1d8 damage on a hit.",
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "init",
+     "n": "WIS"
+    }
+   ]
+  },
+  "quote": "At the start of your first turn of each combat, your walking speed increases by 10 feet, which lasts until the end of that turn. If you take the Attack action on that turn, you can make one additional weapon attack as part of that action. If that attack hits, the target takes an extra 1d8 damage of the weapon's damage type. … You can give yourself a bonus to your initiative rolls equal to your Wisdom modifier."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Umbral Sight",
+  "row": {
+   "n": "Iron Mind",
+   "g": "Ranger — Gloom Stalker",
+   "l": 7,
+   "d": "You gain proficiency in WIS saving throws. If you already have it, gain proficiency in INT or CHA saves instead (your choice).",
+   "fx": [
+    {
+     "t": "save",
+     "ab": "wis"
+    }
+   ]
+  },
+  "quote": "By 7th level, you have honed your ability to resist the mind-altering powers of your prey. You gain proficiency in Wisdom saving throws. If you already have this proficiency, you instead gain proficiency in Intelligence or Charisma saving throws (your choice)."
+ },
+ {
+  "g": "Ranger — Gloom Stalker",
+  "n": "Shadowy Dodge",
+  "set": {
+   "d": "Reaction when a creature makes an attack roll against you without advantage: impose disadvantage on it. Decide before you know the outcome.",
+   "actionType": "reaction"
+  },
+  "quote": "Whenever a creature makes an attack roll against you and doesn't have advantage on the roll, you can use your reaction to impose disadvantage on it. You must use this feature before you know the outcome of the attack roll."
+ },
+ {
+  "g": "Ranger — Beast Master",
+  "n": "Ranger's Companion",
+  "set": {
+   "d": "Bond with a beast, Medium or smaller, CR 1/4 or lower. Add your proficiency bonus to its AC, attack and damage rolls, and proficient saves and skills; HP = its normal max or 4x ranger level, if higher. It acts on your initiative: moving it is free, ordering Attack, Dash, Disengage or Help takes your action (else it Dodges). With Extra Attack, make one attack yourself when you order it to attack. If it dies, bond another over 8 hours.",
+   "combat": true,
+   "actionType": "action"
+  },
+  "quote": "as well as to any saving throws and skills it is proficient in. … You can use your action to verbally command it to take the Attack, Dash, Disengage, or Help action."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Ranger's Companion",
+  "row": {
+   "n": "Primal Companion",
+   "g": "Ranger — Beast Master",
+   "l": 3,
+   "d": "Replaces Ranger's Companion. A primal beast; add PB to its checks and saves. A bonus action or one of your attacks orders it, else it Dodges. AC 13+PB, HP 5 + 5x ranger level (Sky 4 + 4x). Uses your spell attack. Land (40 ft., climbs): 1d8+2+PB, after a 20 ft. charge +1d6 and STR save or prone. Sea (swim 60): 1d6+2+PB, grapples. Sky (fly 60): 1d4+3+PB, no opportunity attacks as it flies off. Dead under 1 hour: action + slot, back in 1 minute. New one on a long rest.",
+   "optional": true,
+   "combat": true,
+   "actionType": "bonus"
+  },
+  "quote": "This 3rd-level feature replaces the Ranger's Companion feature. … the only action it takes is the Dodge action, unless you take a bonus action on your turn to command it to take another action. … You can also sacrifice one of your attacks when you take the Attack action to command the beast to take the Attack action. … If the beast has died within the last hour, you can use your action to touch it and expend a spell slot of 1st level or higher."
+ },
+ {
+  "g": "Ranger — Beast Master",
+  "n": "Bestial Fury",
+  "set": {
+   "d": "When you command your companion to Attack, it can make two attacks, or use its Multiattack action if it has one."
+  },
+  "quote": "the beast can make two attacks, or it can take the Multiattack action if it has that action."
+ },
+ {
+  "g": "Ranger — Fey Wanderer",
+  "n": "Dreadful Strikes",
+  "set": {
+   "d": "When you hit with a weapon, deal an extra 1d4 psychic damage to the target; each target can take it only once per turn. 1d6 at 11th level.",
+   "dieLv": [
+    [
+     3,
+     "d4"
+    ],
+    [
+     11,
+     "d6"
+    ]
+   ]
+  },
+  "quote": "When you hit a creature with a weapon, you can deal an extra 1d4 psychic damage to the target, which can take this extra damage only once per turn. … The extra damage increases to 1d6 when you reach 11th level in this class."
+ },
+ {
+  "g": "Ranger — Fey Wanderer",
+  "n": "Otherworldly Glamour",
+  "set": {
+   "d": "Add your WIS mod (min +1) to Charisma checks. Gain proficiency in Deception, Performance or Persuasion.",
+   "fx": [
+    {
+     "t": "note",
+     "skills": [
+      "deception",
+      "intimidation",
+      "performance",
+      "persuasion"
+     ],
+     "kind": "flat",
+     "n": "WIS",
+     "min": 1,
+     "cond": "Charisma checks"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Skill",
+     "kind": "skill",
+     "of": [
+      "deception",
+      "performance",
+      "persuasion"
+     ],
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "whenever you make a Charisma check, you gain a bonus to the check equal to your Wisdom modifier (minimum of +1). … you gain proficiency in one of the following skills of your choice: Deception, Performance, or Persuasion."
+ },
+ {
+  "g": "Ranger — Fey Wanderer",
+  "n": "Beguiling Twist",
+  "set": {
+   "d": "Advantage on saves vs. charmed and frightened. Reaction when you or a creature you can see within 120 ft. succeeds on such a save: a different creature you can see within 120 ft. makes a WIS save or is charmed or frightened by you for 1 minute (it repeats the save at the end of each of its turns)."
+  },
+  "quote": "whenever you or a creature you can see within 120 feet of you succeeds on a saving throw against being charmed or frightened, you can use your reaction to force a different creature you can see within 120 feet of you to make a Wisdom saving throw against your spell save DC."
+ },
+ {
+  "g": "Ranger — Fey Wanderer",
+  "n": "Fey Reinforcements",
+  "set": {
+   "d": "You know Summon Fey (not counted against your spells known) and need no material component for it. Cast it once per long rest without a slot. When you start casting it, you can drop concentration; it then lasts 1 minute."
+  },
+  "quote": "you know the spell Summon Fey. It doesn't count against the number of ranger spells you know, and you can cast it without a material component."
+ },
+ {
+  "g": "Ranger — Fey Wanderer",
+  "n": "Misty Wanderer",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "you can cast Misty Step without expending a spell slot. You can do so a number of times equal to your Wisdom modifier (minimum of once)"
+ },
+ {
+  "g": "Ranger — Horizon Walker",
+  "n": "Detect Portal",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "As an action, you detect the distance and direction to the closest planar portal within 1 mile of you."
+ },
+ {
+  "g": "Ranger — Horizon Walker",
+  "n": "Planar Warrior",
+  "set": {
+   "dieLv": [
+    [
+     3,
+     "1d8"
+    ],
+    [
+     11,
+     "2d8"
+    ]
+   ]
+  },
+  "quote": "When you reach 11th level in this class, the extra damage increases to 2d8."
+ },
+ {
+  "g": "Ranger — Hunter",
+  "n": "Hunter's Prey: Giant Killer",
+  "set": {
+   "d": "Reaction when a Large or larger creature within 5 ft. that you can see hits or misses you: attack it immediately after its attack."
+  },
+  "quote": "you can use your reaction to attack that creature immediately after its attack, provided that you can see the creature."
+ },
+ {
+  "g": "Ranger — Hunter",
+  "n": "Defensive Tactics: Steel Will",
+  "set": {
+   "fx": [
+    {
+     "t": "savenote",
+     "ab": "wis",
+     "kind": "adv",
+     "cond": "against being frightened"
+    }
+   ]
+  },
+  "quote": "Steel Will. You have advantage on saving throws against being frightened."
+ },
+ {
+  "g": "Ranger — Hunter",
+  "n": "Multiattack: Volley",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "You can use your action to make a ranged attack against any number of creatures within 10 feet of a point you can see within your weapon’s range."
+ },
+ {
+  "g": "Ranger — Hunter",
+  "n": "Multiattack: Whirlwind Attack",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "You can use your action to make melee attacks against any number of creatures within 5 feet of you, with a separate attack roll for each target."
+ },
+ {
+  "g": "Ranger — Monster Slayer",
+  "n": "Hunter's Sense",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "As an action, choose one creature you can see within 60 feet of you."
+ },
+ {
+  "g": "Ranger — Swarmkeeper",
+  "n": "Gathered Swarm",
+  "set": {
+   "d": "Once per turn after you hit a creature with an attack, choose one: it takes 1d6 piercing damage; it makes a STR save against your spell save DC or is moved up to 15 ft. horizontally; or you are moved 5 ft. horizontally."
+  },
+  "quote": "The attack's target must succeed on a Strength saving throw against your spell save DC or be moved by the swarm up to 15 feet horizontally in a direction of your choice."
+ },
+ {
+  "g": "Ranger — Drakewarden",
+  "n": "Draconic Gift",
+  "set": {
+   "d": "Learn the Thaumaturgy cantrip (a ranger spell for you), and learn to speak, read and write Draconic or another language of your choice."
+  },
+  "quote": "You learn to speak, read, and write Draconic or one other language of your choice."
+ },
+ {
+  "g": "Ranger — Drakewarden",
+  "n": "Drake Companion",
+  "set": {
+   "d": "Action: summon your drake within 30 ft. (AC 14+PB, HP 5 + 5x ranger level, speed 40 ft.) and pick acid, cold, fire, lightning or poison: its immunity and essence. It acts right after you; a bonus action orders it, else it Dodges. Bite: +3+PB to hit, 1d6+PB piercing. Its reaction: another creature it sees within 30 ft. hits with a weapon, +1d6 essence damage. Once per long rest, or spend a 1st-level+ slot.",
+   "combat": true,
+   "actionType": "action",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "unless you take a bonus action on your turn to command it to take another action. … Once you summon the drake, you can’t do so again until you finish a long rest, unless you expend a spell slot of 1st level or higher to summon it. … Infused Strikes. When another creature within 30 feet of the drake that it can see hits a target with a weapon attack"
+ },
+ {
+  "g": "Ranger — Drakewarden",
+  "n": "Bond of Fang and Scale",
+  "set": {
+   "d": "Your drake grows to Medium and flies at its walking speed. You can ride it if you are Medium or smaller, but it can't fly while ridden (until 15th level). Its bite deals +1d6 damage of its essence type, and while it is summoned you have resistance to that type."
+  },
+  "quote": "While you are riding your drake, it can’t use the flying speed of this feature. … you can use the drake as a mount if your size is Medium or smaller."
+ },
+ {
+  "g": "Ranger — Drakewarden",
+  "n": "Drake's Breath",
+  "set": {
+   "d": "Action: you or your drake exhale a 30 ft. cone of acid, cold, fire, lightning or poison (chosen each time). DEX save against your spell save DC, 8d6 damage (10d6 at 15th level), half on a success. Once per long rest, or spend a 3rd-level+ slot.",
+   "actionType": "action"
+  },
+  "quote": "as an action, you can exhale a 30-foot cone of damaging breath or cause your drake to exhale it. Choose acid, cold, fire, lightning, or poison damage (your choice doesn’t have to match your drake’s Draconic Essence)."
+ },
+ {
+  "g": "Sorcerer",
+  "n": "Sorcery Points",
+  "set": {
+   "d": "Points equal to your sorcerer level, back on a long rest. Flexible Casting, a bonus action: turn points into a spell slot of up to 5th level (cost 2, 3, 5, 6, 7; it vanishes on a long rest), or a slot into points equal to its level.",
+   "actionType": "bonus"
+  },
+  "quote": "You can transform unexpended sorcery points into one spell slot as a bonus action on your turn. … You can create spell slots no higher in level than 5th. Any spell slot you create with this feature vanishes when you finish a long rest."
+ },
+ {
+  "g": "Sorcerer",
+  "n": "Metamagic",
+  "set": {
+   "d": "Learn 2 Metamagic options (a 3rd at 10th level, a 4th at 17th) that spend sorcery points to twist your spells. Only one option per spell unless it says otherwise."
+  },
+  "quote": "You gain two of the following Metamagic options of your choice. You gain another one at 10th and 17th level. … You can use only one Metamagic option on a spell when you cast it, unless otherwise noted."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Twinned Spell",
+  "row": {
+   "n": "Sorcerous Versatility",
+   "g": "Sorcerer",
+   "l": 4,
+   "d": "When a sorcerer level grants an Ability Score Improvement, you can swap one Metamagic option for another, or one sorcerer cantrip for another.",
+   "optional": true
+  },
+  "quote": "Replace one of the options you chose for the Metamagic feature with a different Metamagic option available to you. … Replace one cantrip you learned from this class' spellcasting feature with another cantrip from the sorcerer spell list."
+ },
+ {
+  "g": "Sorcerer",
+  "n": "Magical Guidance",
+  "set": {
+   "optional": true
+  },
+  "quote": "When you make an ability check that fails, you can spend 1 sorcery point to reroll the d20"
+ },
+ {
+  "g": "Sorcerer — Draconic Bloodline",
+  "n": "Draconic Resilience",
+  "set": {
+   "d": "+1 HP per sorcerer level. While not wearing armor, AC = 13 + DEX mod. Counted automatically while Auto AC is on.",
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "hpmax",
+     "n": "LVL"
+    },
+    {
+     "t": "acbase",
+     "n": "13+DEX",
+     "needs": "no-armor"
+    }
+   ]
+  },
+  "quote": "When you aren't wearing armor, your AC equals 13 + your Dexterity modifier."
+ },
+ {
+  "g": "Sorcerer — Draconic Bloodline",
+  "n": "Elemental Affinity",
+  "set": {
+   "costFrom": "Sorcery Points",
+   "cost": 1
+  },
+  "quote": "you can spend 1 sorcery point to gain resistance to that damage type for 1 hour."
+ },
+ {
+  "g": "Sorcerer — Draconic Bloodline",
+  "n": "Dragon Wings",
+  "set": {
+   "d": "Bonus action: sprout wings with a flying speed equal to your speed; a bonus action dismisses them. Not while wearing armor, unless it is made for them.",
+   "actionType": "bonus"
+  },
+  "quote": "You can create these wings as a bonus action on your turn. They last until you dismiss them as a bonus action on your turn. … You can't manifest your wings while wearing armor unless the armor is made to accommodate them"
+ },
+ {
+  "g": "Sorcerer — Draconic Bloodline",
+  "n": "Draconic Presence",
+  "set": {
+   "d": "Action, 5 sorcery points: a 60 ft. aura of awe or fear for 1 minute (concentration). Each hostile creature starting its turn in it makes a WIS save or is charmed (awe) or frightened (fear) until the aura ends; a success makes it immune for 24 hours.",
+   "actionType": "action",
+   "costFrom": "Sorcery Points",
+   "cost": 5
+  },
+  "quote": "As an action, you can spend 5 sorcery points to draw on this power and exude an aura of awe or fear (your choice) to a distance of 60 feet. For 1 minute or until you lose your concentration … A creature that succeeds on this saving throw is immune to your aura for 24 hours."
+ },
+ {
+  "g": "Sorcerer — Aberrant Mind",
+  "n": "Psionic Spells",
+  "set": {
+   "d": "Learn spells that don't count against your spells known: Arms of Hadar, Dissonant Whispers, Mind Sliver (1st); Calm Emotions, Detect Thoughts (3rd); Hunger of Hadar, Sending (5th); Evard's Black Tentacles, Summon Aberration (7th); Rary's Telepathic Bond, Telekinesis (9th). Each sorcerer level you can swap one for a divination or enchantment spell (sorcerer, warlock or wizard list) of the same level."
+  },
+  "quote": "Arms of Hadar, Dissonant Whispers, Mind Sliver … The new spell must be a divination or an enchantment spell from the sorcerer, warlock, or wizard spell list."
+ },
+ {
+  "g": "Sorcerer — Aberrant Mind",
+  "n": "Psionic Sorcery",
+  "set": {
+   "d": "Cast a spell of 1st level or higher from Psionic Spells by spending sorcery points equal to its level instead of a slot; then it needs no verbal or somatic components, and no materials unless the spell consumes them.",
+   "costFrom": "Sorcery Points",
+   "costOpts": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "quote": "by spending a number of sorcery points equal to the spell's level. If you cast the spell using sorcery points, it requires no verbal or somatic components, and it requires no material components, unless they are consumed by the spell."
+ },
+ {
+  "g": "Sorcerer — Aberrant Mind",
+  "n": "Psychic Defenses",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "psychic"
+     ]
+    }
+   ]
+  },
+  "quote": "At 6th level, you gain resistance to psychic damage"
+ },
+ {
+  "g": "Sorcerer — Aberrant Mind",
+  "n": "Revelation in Flesh",
+  "set": {
+   "costFrom": "Sorcery Points",
+   "costOpts": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "quote": "As a bonus action, you can spend 1 or more sorcery points to magically transform your body for 10 minutes."
+ },
+ {
+  "g": "Sorcerer — Clockwork Soul",
+  "n": "Clockwork Magic",
+  "set": {
+   "d": "Learn spells that don't count against your spells known: Alarm, Protection from Evil and Good (1st); Aid, Lesser Restoration (3rd); Dispel Magic, Protection from Energy (5th); Freedom of Movement, Summon Construct (7th); Greater Restoration, Wall of Force (9th). Each sorcerer level you can swap one for an abjuration or transmutation spell (sorcerer, warlock or wizard list) of the same level. Pick a sign of order that shows when you cast."
+  },
+  "quote": "Alarm, Protection from Evil and Good … The new spell must be an abjuration or a transmutation spell from the sorcerer, warlock, or wizard spell list."
+ },
+ {
+  "g": "Sorcerer — Clockwork Soul",
+  "n": "Bastion of Law",
+  "set": {
+   "d": "Action: spend 1-5 sorcery points to ward yourself or a creature you see within 30 ft. with that many d8s, until a long rest or your next use. When the warded creature takes damage, it can expend any number of the dice and reduce the damage by their total.",
+   "actionType": "action",
+   "costFrom": "Sorcery Points",
+   "costOpts": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "quote": "As an action, you can expend 1 to 5 sorcery points to create a magical ward … When the warded creature takes damage, it can expend a number of those dice, roll them, and reduce the damage taken by the total rolled on those dice."
+ },
+ {
+  "g": "Sorcerer — Clockwork Soul",
+  "n": "Clockwork Cavalcade",
+  "set": {
+   "d": "Action: spirits fill a 30-ft. cube from you, restoring up to 100 HP (split as you choose), repairing damaged objects, and ending every spell of 6th level or lower on creatures and objects you choose there. Once per long rest or for 7 sorcery points."
+  },
+  "quote": "Every spell of 6th level or lower ends on creatures and objects of your choice in the cube."
+ },
+ {
+  "g": "Sorcerer — Divine Soul",
+  "n": "Favored by the Gods",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "If you fail a saving throw or miss with an attack roll, you can roll 2d4 and add it to the total"
+ },
+ {
+  "g": "Sorcerer — Divine Soul",
+  "n": "Empowered Healing",
+  "set": {
+   "costFrom": "Sorcery Points",
+   "cost": 1
+  },
+  "quote": "you can spend 1 sorcery point to reroll any number of those dice once"
+ },
+ {
+  "g": "Sorcerer — Lunar Sorcery",
+  "n": "Lunar Embodiment",
+  "set": {
+   "d": "Learn all three phases' Lunar Spells at sorcerer levels 1, 3, 5, 7 and 9; they don't count against your spells known. After a long rest, choose Full Moon, New Moon or Crescent Moon. While in it, cast its 1st-level spell (Shield, Ray of Sickness or Color Spray) once per long rest without a slot; from 6th level each phase has its own free casting.",
+   "combat": true,
+   "actionType": "other",
+   "usesLv": [
+    [
+     1,
+     1
+    ],
+    [
+     6,
+     3
+    ]
+   ],
+   "usesPer": "long"
+  },
+  "quote": "Each of these spells counts as a sorcerer spell for you, but it doesn’t count against the number of sorcerer spells you know. … While in the chosen phase, you can cast one 1st-level spell of the associated phase in the Lunar Spells table once without expending a spell slot. Once you cast a spell in this way, you can’t do so again until you finish a long rest. … You can now cast one 1st-level spell from each lunar phase"
+ },
+ {
+  "g": "Sorcerer — Lunar Sorcery",
+  "n": "Lunar Boons",
+  "set": {
+   "actionType": "other",
+   "d": "Metamagic on a spell of a school tied to your current phase costs 1 less sorcery point (min 0): Full Moon abjuration/divination, New Moon enchantment/necromancy, Crescent Moon illusion/transmutation. Proficiency-bonus uses per long rest."
+  },
+  "quote": "You can reduce the sorcery points spent for your Metamagic a number of times equal to your proficiency bonus"
+ },
+ {
+  "g": "Sorcerer — Lunar Sorcery",
+  "n": "Waxing and Waning",
+  "set": {
+   "d": "Bonus action: spend 1 sorcery point to change your lunar phase. You now have a free 1st-level casting for every phase, one each per long rest, usable only while you are in that phase.",
+   "costFrom": "Sorcery Points",
+   "cost": 1
+  },
+  "quote": "As a bonus action, you can spend 1 sorcery point to change your current Lunar Embodiment phase for a different one. … once without expending a spell slot, provided your current phase is the same as the lunar phase spell."
+ },
+ {
+  "g": "Sorcerer — Lunar Sorcery",
+  "n": "Lunar Phenomenon",
+  "set": {
+   "d": "Bonus action (or as you switch phase). Full: chosen creatures in 30 ft. CON save or blinded to the end of their next turn; one there regains 3d8. New: chosen in 30 ft. DEX save or 3d10 necrotic and speed 0 that long; you are invisible until your next turn ends or you attack or cast. Crescent: teleport 60 ft., may bring a creature; you both resist all damage until your next turn. Each once a long rest, or 5 sorcery points to repeat.",
+   "usesMax": 3
+  },
+  "quote": "Each creature of your choice within 30 feet of you must succeed on a Constitution saving throw against your spell save DC or be blinded until the end of its next turn. In addition, one creature of your choice in that area regains 3d8 hit points. … take 3d10 necrotic damage and have its speed reduced to 0 … you can’t use that benefit again until you finish a long rest, unless you spend 5 sorcery points to use it again."
+ },
+ {
+  "g": "Sorcerer — Shadow Magic",
+  "n": "Strength of the Grave",
+  "set": {
+   "d": "When damage would drop you to 0 HP (unless it's radiant or a critical hit), make a CHA save (DC 5 + damage taken); on a success you drop to 1 HP instead. After a success, not again until a long rest; a failed save doesn't use it up.",
+   "actionType": "other"
+  },
+  "quote": "After the saving throw succeeds, you can't use this feature again until you finish a long rest."
+ },
+ {
+  "g": "Sorcerer — Shadow Magic",
+  "n": "Hound of Ill Omen",
+  "set": {
+   "costFrom": "Sorcery Points",
+   "cost": 3
+  },
+  "quote": "As a bonus action, you can spend 3 sorcery points to summon a hound of ill omen"
+ },
+ {
+  "g": "Sorcerer — Shadow Magic",
+  "n": "Umbral Form",
+  "set": {
+   "costFrom": "Sorcery Points",
+   "cost": 6
+  },
+  "quote": "you can spend 6 sorcery points as a bonus action to transform yourself into a shadowy form."
+ },
+ {
+  "g": "Sorcerer — Storm Sorcery",
+  "n": "Heart of the Storm",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "lightning",
+      "thunder"
+     ]
+    }
+   ]
+  },
+  "quote": "At 6th level, you gain resistance to lightning and thunder damage."
+ },
+ {
+  "g": "Sorcerer — Wild Magic",
+  "n": "Wild Magic Surge",
+  "set": {
+   "d": "Once per turn, right after you cast a 1st-level+ sorcerer spell, the DM may have you roll a d20; on a 1, roll on the Wild Magic Surge table for a random magical effect (full power, ignoring Metamagic and concentration)."
+  },
+  "quote": "Once per turn, the DM can have you roll a d20 immediately after you cast a sorcerer spell of 1st level or higher."
+ },
+ {
+  "g": "Sorcerer — Wild Magic",
+  "n": "Tides of Chaos",
+  "set": {
+   "d": "Gain advantage on one attack roll, ability check or saving throw. Once per long rest. Until then the DM can have you roll on the Wild Magic Surge table right after a 1st-level+ sorcerer spell; you then regain this use.",
+   "actionType": "other"
+  },
+  "quote": "Any time before you regain the use of this feature, the DM can have you roll on the Wild Magic Surge table immediately after you cast a sorcerer spell of 1st level or higher. You then regain the use of this feature."
+ },
+ {
+  "g": "Sorcerer — Wild Magic",
+  "n": "Bend Luck",
+  "set": {
+   "d": "Reaction: spend 2 sorcery points to roll a d4 and apply it as a bonus or penalty (your choice) to another creature you can see's attack roll, ability check or saving throw, after the roll but before its effects.",
+   "costFrom": "Sorcery Points",
+   "cost": 2
+  },
+  "quote": "When another creature you can see makes an attack roll, an ability check, or a saving throw, you can use your reaction and spend 2 sorcery points to roll 1d4"
+ }
+]

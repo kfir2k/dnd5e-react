@@ -1,0 +1,1756 @@
+[
+ {
+  "g": "Fighter",
+  "n": "Defense",
+  "set": {
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ac",
+     "n": 1,
+     "needs": "armor"
+    }
+   ]
+  },
+  "quote": "While you are wearing armor, you gain a +1 bonus to AC."
+ },
+ {
+  "g": "Fighter",
+  "n": "Great Weapon Fighting",
+  "set": {
+   "d": "When you roll a 1 or 2 on a damage die with a two-handed or versatile melee weapon held in two hands, you can reroll it and must use the new roll, even if it's a 1 or 2."
+  },
+  "quote": "When you roll a 1 or 2 on a damage die for an attack you make with a melee weapon that you are wielding with two hands, you can reroll the die and must use the new roll, even if the new roll is a 1 or a 2. The weapon must have the two-handed or versatile property for you to gain this benefit."
+ },
+ {
+  "g": "Fighter",
+  "n": "Protection",
+  "set": {
+   "d": "While wielding a shield, reaction: when a creature you can see attacks a target other than you within 5 ft. of you, impose disadvantage on that attack roll."
+  },
+  "quote": "When a creature you can see attacks a target other than you that is within 5 feet of you, you can use your reaction to impose disadvantage on the attack roll. You must be wielding a shield."
+ },
+ {
+  "g": "Fighter",
+  "n": "Superior Technique",
+  "set": {
+   "usesMax": 1,
+   "usesPer": "short",
+   "dieLv": [
+    [
+     1,
+     "d6"
+    ]
+   ],
+   "combat": true,
+   "choices": [
+    {
+     "label": "Maneuver",
+     "kind": "row",
+     "pool": "battlemaster-maneuvers"
+    }
+   ],
+   "fills": "Combat Superiority"
+  },
+  "quote": "You gain one superiority die, which is a d6 (this die is added to any superiority dice you have from another source). This die is used to fuel your maneuvers. A superiority die is expended when you use it. You regain your expended superiority dice when you finish a short or long rest."
+ },
+ {
+  "g": "Fighter",
+  "n": "Second Wind",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "On your turn, you can use a bonus action to regain hit points equal to 1d10 + your fighter level."
+ },
+ {
+  "g": "Fighter",
+  "n": "Action Surge",
+  "set": {
+   "usesLv": [
+    [
+     2,
+     1
+    ],
+    [
+     17,
+     2
+    ]
+   ],
+   "d": "One additional action, once per short/long rest (twice at lvl 17, but only once on the same turn)."
+  },
+  "unset": [
+   "usesMax"
+  ],
+  "quote": "Starting at 17th level, you can use it twice before a rest, but only once on the same turn."
+ },
+ {
+  "g": "Fighter",
+  "n": "Indomitable",
+  "set": {
+   "usesLv": [
+    [
+     9,
+     1
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     17,
+     3
+    ]
+   ]
+  },
+  "unset": [
+   "usesMax"
+  ],
+  "quote": "You can use this feature twice between long rests starting at 13th level and three times between long rests starting at 17th level."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Action Surge",
+  "row": {
+   "n": "Martial Versatility",
+   "g": "Fighter",
+   "l": 4,
+   "optional": true,
+   "d": "Optional feature: whenever you reach a level that grants an Ability Score Improvement, you can swap one fighting style you know for another fighter style, or one Battle Master maneuver you know for another."
+  },
+  "quote": "Whenever you reach a level in this class that grants the Ability Score Improvement feature, you can do one of the following, as you shift the focus of your martial practice:"
+ },
+ {
+  "g": "Fighter — Champion",
+  "n": "Remarkable Athlete",
+  "set": {
+   "d": "Add half your proficiency bonus (rounded up) to STR, DEX and CON checks that don't already use it. Your running long jump covers extra feet equal to your STR modifier.",
+   "fx": [
+    {
+     "t": "halfprof",
+     "abs": [
+      "str",
+      "dex",
+      "con"
+     ],
+     "up": true
+    }
+   ]
+  },
+  "quote": "Starting at 7th level, you can add half your proficiency bonus (rounded up) to any Strength, Dexterity, or Constitution check you make that doesn't already use your proficiency bonus."
+ },
+ {
+  "g": "Fighter — Champion",
+  "n": "Survivor",
+  "set": {
+   "d": "At the start of each of your turns, regain 5 + CON mod HP if you have half your hit points or fewer left. Not while at 0 HP."
+  },
+  "quote": "At the start of each of your turns, you regain hit points equal to 5 + your Constitution modifier if you have no more than half of your hit points left. You don't gain this benefit if you have 0 hit points."
+ },
+ {
+  "g": "Fighter — Battle Master",
+  "n": "Combat Superiority",
+  "set": {
+   "d": "Learn 3 maneuvers (+2 more at 7th, 10th & 15th, 9 total) and gain 4 superiority dice, d8s (5 at 7th, 6 at 15th; d10s at 10th, d12s at 18th). Spend a die to fuel a maneuver, only one maneuver per attack; regain all dice on a short or long rest. Maneuver save DC = 8 + proficiency + STR/DEX mod."
+  },
+  "quote": "You can use only one maneuver per attack."
+ },
+ {
+  "g": "Fighter — Battle Master",
+  "n": "Disarming Attack",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "When you hit a creature with a weapon attack, you can expend one superiority die to attempt to disarm the target, forcing it to drop one item of your choice that it's holding. You add the superiority die to the attack's damage roll, and the target must make a Strength saving throw. On a failed save, it drops the object you choose. The object lands at its feet."
+ },
+ {
+  "g": "Fighter — Battle Master",
+  "n": "Distracting Strike",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "When you hit a creature with a weapon attack, you can expend one superiority die to distract the creature, giving your allies an opening. You add the superiority die to the attack's damage roll. The next attack roll against the target by an attacker other than you has advantage if the attack is made before the start of your next turn."
+ },
+ {
+  "g": "Fighter — Battle Master",
+  "n": "Evasive Footwork",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "When you move, you can expend one superiority die, rolling the die and adding the number rolled to your AC until you stop moving."
+ },
+ {
+  "g": "Fighter — Battle Master",
+  "n": "Goading Attack",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "When you hit a creature with a weapon attack, you can expend one superiority die to attempt to goad the target into attacking you. You add the superiority die to the attack's damage roll, and the target must make a Wisdom saving throw. On a failed save, the target has disadvantage on all attack rolls against targets other than you until the end of your next turn."
+ },
+ {
+  "g": "Fighter — Battle Master",
+  "n": "Lunging Attack",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "When you make a melee weapon attack on your turn, you can expend one superiority die to increase your reach for that attack by 5 feet. If you hit, you add the superiority die to the attack's damage roll."
+ },
+ {
+  "g": "Fighter — Battle Master",
+  "n": "Maneuvering Attack",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "When you hit a creature with a weapon attack, you can expend one superiority die to maneuver one of your comrades into a more advantageous position. You add the superiority die to the attack's damage roll, and you choose a friendly creature who can see or hear you. That creature can use its reaction to move up to half its speed without provoking opportunity attacks from the target of your attack."
+ },
+ {
+  "g": "Fighter — Battle Master",
+  "n": "Menacing Attack",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "When you hit a creature with a weapon attack, you can expend one superiority die to attempt to frighten the target. You add the superiority die to the attack's damage roll, and the target must make a Wisdom saving throw. On a failed save, it is frightened of you until the end of your next turn."
+ },
+ {
+  "g": "Fighter — Battle Master",
+  "n": "Precision Attack",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "When you make a weapon attack roll against a creature, you can expend one superiority die to add it to the roll. You can use this maneuver before or after making the attack roll, but before any effects of the attack are applied."
+ },
+ {
+  "g": "Fighter — Battle Master",
+  "n": "Pushing Attack",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "When you hit a creature with a weapon attack, you can expend one superiority die to attempt to drive the target back. You add the superiority die to the attack's damage roll, and if the target is Large or smaller, it must make a Strength saving throw. On a failed save, you push the target up to 15 feet away from you."
+ },
+ {
+  "g": "Fighter — Battle Master",
+  "n": "Sweeping Attack",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "When you hit a creature with a melee weapon attack, you can expend one superiority die to attempt to damage another creature with the same attack. Choose another creature within 5 feet of the original target and within your reach. If the original attack roll would hit the second creature, it takes damage equal to the number you roll on your superiority die. The damage is of the same type dealt by the original attack."
+ },
+ {
+  "g": "Fighter — Battle Master",
+  "n": "Trip Attack",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "When you hit a creature with a weapon attack, you can expend one superiority die to attempt to knock the target down. You add the superiority die to the attack's damage roll, and if the target is Large or smaller, it must make a Strength saving throw. On a failed save, you knock the target prone."
+ },
+ {
+  "g": "Fighter — Samurai",
+  "n": "Bonus Proficiency (Samurai)",
+  "set": {
+   "choices": [
+    {
+     "label": "Skill",
+     "kind": "skill",
+     "of": [
+      "history",
+      "insight",
+      "performance",
+      "persuasion"
+     ],
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "you gain proficiency in one of the following skills of your choice: History, Insight, Performance, or Persuasion. Alternatively, you learn one language of your choice."
+ },
+ {
+  "g": "Fighter — Samurai",
+  "n": "Fighting Spirit",
+  "set": {
+   "d": "Bonus action: advantage on weapon attack rolls until the end of the turn, and gain 5 temporary HP (10 at 10th level, 15 at 15th). 3 uses per long rest."
+  },
+  "quote": "When you do so, you also gain 5 temporary hit points. The number of hit points increases when you reach certain levels in this class, increasing to 10 at 10th level and 15 at 15th level."
+ },
+ {
+  "g": "Fighter — Samurai",
+  "n": "Elegant Courtier",
+  "set": {
+   "fx": [
+    {
+     "t": "note",
+     "skills": [
+      "persuasion"
+     ],
+     "kind": "flat",
+     "n": "WIS"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Saving throw",
+     "kind": "ab",
+     "of": [
+      "wis",
+      "int",
+      "cha"
+     ],
+     "fx": [
+      {
+       "t": "save",
+       "ab": "$"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Your self-control also causes you to gain proficiency in Wisdom saving throws. If you already have this proficiency, you instead gain proficiency in Intelligence or Charisma saving throws (your choice)."
+ },
+ {
+  "g": "Fighter — Arcane Archer",
+  "n": "Arcane Archer Lore",
+  "set": {
+   "choices": [
+    {
+     "label": "Skill",
+     "kind": "skill",
+     "of": [
+      "arcana",
+      "nature"
+     ],
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    },
+    {
+     "label": "Cantrip",
+     "kind": "spell",
+     "of": [
+      "Prestidigitation",
+      "Druidcraft"
+     ]
+    }
+   ]
+  },
+  "quote": "You choose to gain proficiency in either the Arcana or the Nature skill, and you choose to learn either the Prestidigitation or Druidcraft cantrip."
+ },
+ {
+  "g": "Fighter — Arcane Archer",
+  "n": "Arcane Shot",
+  "set": {
+   "pool": "arcane-shot",
+   "poolLabel": "Arcane Shot Options",
+   "pickCap": {
+    "3": 2,
+    "7": 3,
+    "10": 4,
+    "15": 5,
+    "18": 6
+   }
+  },
+  "quote": "You gain an additional Arcane Shot option of your choice when you reach certain levels in this class: 7th, 10th, 15th, and 18th level."
+ },
+ {
+  "g": "Fighter — Arcane Archer",
+  "n": "Banishing Arrow",
+  "set": {
+   "pool": "arcane-shot",
+   "costFrom": "Arcane Shot",
+   "actionType": "other",
+   "d": "On a hit, the target makes a CHA save or is banished (speed 0, incapacitated) until the end of its next turn. At 18th level the hit also deals 2d6 force damage."
+  },
+  "quote": "At the end of its next turn, the target reappears in the space it vacated or in the nearest unoccupied space if that space is occupied."
+ },
+ {
+  "g": "Fighter — Arcane Archer",
+  "n": "Beguiling Arrow",
+  "set": {
+   "pool": "arcane-shot",
+   "costFrom": "Arcane Shot",
+   "actionType": "other",
+   "d": "The target takes +2d6 psychic damage (4d6 at 18th) and makes a WIS save or is charmed by an ally you choose within 30 ft. of it until the start of your next turn. Ends early if that ally attacks or damages it or forces it to make a save."
+  },
+  "quote": "This effect ends early if the chosen ally attacks the charmed target, deals damage to it, or forces it to make a saving throw."
+ },
+ {
+  "g": "Fighter — Arcane Archer",
+  "n": "Bursting Arrow",
+  "set": {
+   "pool": "arcane-shot",
+   "costFrom": "Arcane Shot",
+   "actionType": "other"
+  },
+  "quote": "Once per turn when you fire an arrow from a shortbow or longbow as part of the Attack action, you can apply one of your Arcane Shot options to that arrow."
+ },
+ {
+  "g": "Fighter — Arcane Archer",
+  "n": "Enfeebling Arrow",
+  "set": {
+   "pool": "arcane-shot",
+   "costFrom": "Arcane Shot",
+   "actionType": "other"
+  },
+  "quote": "Once per turn when you fire an arrow from a shortbow or longbow as part of the Attack action, you can apply one of your Arcane Shot options to that arrow."
+ },
+ {
+  "g": "Fighter — Arcane Archer",
+  "n": "Grasping Arrow",
+  "set": {
+   "pool": "arcane-shot",
+   "costFrom": "Arcane Shot",
+   "actionType": "other",
+   "d": "The target takes +2d6 poison damage, speed -10 ft., and 2d6 slashing damage the first time each turn it moves 1 ft. or more without teleporting (both 4d6 at 18th). Lasts 1 minute or until you use this again; an action and a STR (Athletics) check vs. your Arcane Shot DC, by the target or a creature that reaches it, removes it."
+  },
+  "quote": "The target or any creature that can reach it can use its action to remove the brambles with a successful Strength (Athletics) check against your Arcane Shot save DC. Otherwise, the brambles last for 1 minute or until you use this option again."
+ },
+ {
+  "g": "Fighter — Arcane Archer",
+  "n": "Piercing Arrow",
+  "set": {
+   "pool": "arcane-shot",
+   "costFrom": "Arcane Shot",
+   "actionType": "other",
+   "d": "No attack roll: a line 30 ft. long and 1 ft. wide that ignores cover. Each creature in it makes a DEX save, taking the arrow's damage plus 1d6 piercing (2d6 at 18th), or half as much on a success."
+  },
+  "quote": "On a failed save, a creature takes damage as if it were hit by the arrow, plus an extra 1d6 piercing damage. On a successful save, a target takes half as much damage."
+ },
+ {
+  "g": "Fighter — Arcane Archer",
+  "n": "Seeking Arrow",
+  "set": {
+   "pool": "arcane-shot",
+   "costFrom": "Arcane Shot",
+   "actionType": "other",
+   "d": "No attack roll: choose a creature you've seen in the past minute; the arrow curves around corners and ignores half and three-quarters cover. It makes a DEX save, taking the arrow's damage plus 1d6 force (2d6 at 18th) and revealing its location, or half damage on a success."
+  },
+  "quote": "On a successful save, the target takes half as much damage, and you don’t learn its location."
+ },
+ {
+  "g": "Fighter — Arcane Archer",
+  "n": "Shadow Arrow",
+  "set": {
+   "pool": "arcane-shot",
+   "costFrom": "Arcane Shot",
+   "actionType": "other",
+   "d": "The target takes +2d6 psychic damage (4d6 at 18th) and makes a WIS save or can't see anything farther than 5 ft. away until the start of your next turn."
+  },
+  "quote": "it must succeed on a Wisdom saving throw or be unable to see anything farther than 5 feet away until the start of your next turn."
+ },
+ {
+  "g": "Fighter — Banneret",
+  "n": "Royal Envoy",
+  "set": {
+   "fx": [
+    {
+     "t": "skill",
+     "skills": [
+      "persuasion"
+     ],
+     "grant": "exp"
+    }
+   ]
+  },
+  "quote": "Your proficiency bonus is doubled for any ability check you make that uses Persuasion."
+ },
+ {
+  "g": "Fighter — Cavalier",
+  "n": "Bonus Proficiency",
+  "set": {
+   "choices": [
+    {
+     "label": "Skill",
+     "kind": "skill",
+     "of": [
+      "animal",
+      "history",
+      "insight",
+      "performance",
+      "persuasion"
+     ],
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "you gain proficiency in one of the following skills of your choice: Animal Handling, History, Insight, Performance, or Persuasion. Alternatively, you learn one language of your choice."
+ },
+ {
+  "g": "Fighter — Cavalier",
+  "n": "Unwavering Mark",
+  "set": {
+   "d": "On a melee weapon hit, mark the creature until the end of your next turn: within 5 ft. of you it has disadvantage on attacks not aimed at you. If it damages someone else, bonus action on your next turn: a melee attack on it with advantage, +half fighter level damage. That attack: STR mod uses (min 1) per long rest; marking is unlimited.",
+   "usesScale": "str",
+   "usesPer": "long",
+   "actionType": "bonus"
+  },
+  "quote": "Regardless of the number of creatures you mark, you can make this special attack a number of times equal to your Strength modifier (a minimum of once), and you regain all expended uses of it when you finish a long rest."
+ },
+ {
+  "g": "Fighter — Cavalier",
+  "n": "Warding Maneuver",
+  "set": {
+   "d": "Reaction while wielding a melee weapon or shield, when you or a creature within 5 ft. is hit: add 1d8 to the target's AC against that attack; if it still hits, the target has resistance to its damage. Uses = CON mod (min 1) per long rest.",
+   "usesScale": "con",
+   "usesPer": "long"
+  },
+  "quote": "You can use this feature a number of times equal to your Constitution modifier (a minimum of once), and you regain all expended uses of it when you finish a long rest."
+ },
+ {
+  "g": "Fighter — Echo Knight",
+  "n": "Manifest Echo",
+  "set": {
+   "d": "Bonus action: an echo of you appears within 15 ft. (AC 14 + proficiency, 1 HP, immune to conditions, moves 30 ft. on your turn, destroyed if over 30 ft. away at your turn's end). Ends if dismissed (bonus action), replaced or you're incapacitated. Bonus action: swap places (15 ft. of movement). Attack from your space or its. Reaction: opportunity attack from its space when a creature within 5 ft. of it moves 5+ ft. away."
+  },
+  "quote": "When a creature that you can see within 5 feet of your echo moves at least 5 feet away from it, you can use your reaction to make an opportunity attack against that creature as if you were in the echo's space."
+ },
+ {
+  "g": "Fighter — Echo Knight",
+  "n": "Echo Avatar",
+  "set": {
+   "actionType": "action",
+   "combat": true
+  },
+  "quote": "As an action, you can see through your echo's eyes and hear through its ears."
+ },
+ {
+  "g": "Fighter — Echo Knight",
+  "n": "Reclaim Potential",
+  "set": {
+   "d": "When your echo is destroyed by taking damage and you have no temporary HP, gain 2d6 + CON mod temporary HP. Uses = CON mod (min 1), regained on a long rest."
+  },
+  "quote": "When an echo of yours is destroyed by taking damage, you can gain a number of temporary hit points equal to 2d6 + your Constitution modifier, provided you don't already have temporary hit points."
+ },
+ {
+  "g": "Fighter — Psi Warrior",
+  "n": "Psionic Power",
+  "set": {
+   "d": "Psionic Energy dice: twice your proficiency bonus, d6 (d8 at 5th level, d10 at 11th, d12 at 17th), all back on a long rest. Bonus action: regain one die, once per short or long rest. They fuel Protective Field, Psionic Strike and your other psionic powers.",
+   "usesScale": "2*PROF",
+   "usesPer": "long",
+   "dieLv": [
+    [
+     3,
+     "d6"
+    ],
+    [
+     5,
+     "d8"
+    ],
+    [
+     11,
+     "d10"
+    ],
+    [
+     17,
+     "d12"
+    ]
+   ]
+  },
+  "quote": "In addition, as a bonus action, you can regain one expended Psionic Energy die, but you can't do so again until you finish a short or long rest."
+ },
+ {
+  "g": "Fighter — Psi Warrior",
+  "n": "Protective Field",
+  "set": {
+   "costFrom": "Psionic Power"
+  },
+  "quote": "you can use your reaction to expend one Psionic Energy die, roll the die, and reduce the damage taken by the number rolled plus your Intelligence modifier"
+ },
+ {
+  "g": "Fighter — Psi Warrior",
+  "n": "Psionic Strike",
+  "set": {
+   "costFrom": "Psionic Power",
+   "actionType": "other"
+  },
+  "quote": "you can expend one Psionic Energy die, rolling it and dealing force damage to the target equal to the number rolled plus your Intelligence modifier."
+ },
+ {
+  "g": "Fighter — Psi Warrior",
+  "n": "Telekinetic Movement",
+  "set": {
+   "actionType": "action",
+   "d": "Action: move a Large or smaller loose object or a willing creature other than yourself within 30 ft. up to 30 ft. to an unoccupied space you can see. Free once per short/long rest; expend a psionic energy die to use again."
+  },
+  "quote": "As an action, you target one loose object that is Large or smaller or one willing creature, other than yourself."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Telekinetic Movement",
+  "row": {
+   "n": "Telekinetic Adept",
+   "g": "Fighter — Psi Warrior",
+   "l": 7,
+   "d": "Two new uses of your telekinesis, each on its own card: Psi-Powered Leap (a bonus action to fly) and Telekinetic Thrust (your Psionic Strike can knock the target prone or move it)."
+  },
+  "quote": "By the 7th level, You have mastered new ways to use your telekinetic abilities, detailed below."
+ },
+ {
+  "g": "Fighter — Psi Warrior",
+  "n": "Guarded Mind",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "psychic"
+     ]
+    }
+   ],
+   "costFrom": "Psionic Power",
+   "actionType": "other"
+  },
+  "quote": "You have resistance to psychic damage. Moreover, if you start your turn charmed or frightened, you can expend a Psionic Energy die and end every effect on yourself subjecting you to those conditions."
+ },
+ {
+  "g": "Fighter — Psi Warrior",
+  "n": "Bulwark of Force",
+  "set": {
+   "d": "Bonus action: give half cover to up to INT mod creatures (min 1, can include you) within 30 ft., for 1 minute or until you are incapacitated. Free once per long rest; spend a psionic energy die to use it again.",
+   "usesPer": "long"
+  },
+  "quote": "Once you take this bonus action, you can't do so again until you finish a long rest, unless you expend a Psionic Energy die to take it again."
+ },
+ {
+  "g": "Fighter — Psi Warrior",
+  "n": "Telekinetic Master",
+  "set": {
+   "d": "Action: cast Telekinesis with no components (INT-based). While concentrating on it, you can make one weapon attack as a bonus action on each of your turns, including the one you cast it on. Free once per long rest; spend a psionic energy die to cast it again.",
+   "usesPer": "long",
+   "actionType": "action"
+  },
+  "quote": "Once you cast the spell with this feature, you can't do so again until you finish a long rest, unless you expend a Psionic Energy die to cast it again."
+ },
+ {
+  "g": "Fighter — Rune Knight",
+  "n": "Rune Carver",
+  "set": {
+   "d": "Learn 2 runes (3 at 7th, 4 at 10th, 5 at 15th); swap one when you gain a fighter level. After a long rest, put each on a different weapon, armor, shield, jewelry or other thing you wear or hold. Hill and Storm need 7th level. Rune save DC = 8 + proficiency + CON mod.",
+   "pool": "runes",
+   "poolLabel": "Runes",
+   "pickCap": {
+    "3": 2,
+    "7": 3,
+    "10": 4,
+    "15": 5
+   }
+  },
+  "quote": "To be eligible, an object must be a weapon, a suit of armor, a shield, a piece of jewelry, or something else you can wear or hold in a hand."
+ },
+ {
+  "g": "Fighter — Rune Knight",
+  "n": "Cloud Rune",
+  "set": {
+   "pool": "runes",
+   "usesLv": [
+    [
+     3,
+     1
+    ],
+    [
+     15,
+     2
+    ]
+   ],
+   "fx": [
+    {
+     "t": "note",
+     "skills": [
+      "sleight",
+      "deception"
+     ],
+     "kind": "adv"
+    }
+   ]
+  },
+  "unset": [
+   "usesMax"
+  ],
+  "quote": "At 15th level, you can invoke each rune you know from your Rune Carver feature twice, rather than once"
+ },
+ {
+  "g": "Fighter — Rune Knight",
+  "n": "Fire Rune",
+  "set": {
+   "pool": "runes",
+   "usesLv": [
+    [
+     3,
+     1
+    ],
+    [
+     15,
+     2
+    ]
+   ],
+   "d": "Doubles your proficiency bonus on tool checks. On a weapon hit: +2d6 fire damage and a STR save or restrained for 1 minute, taking 2d6 fire damage at the start of each of its turns; it repeats the save at the end of each of its turns. Once per short or long rest.",
+   "actionType": "other"
+  },
+  "unset": [
+   "usesMax"
+  ],
+  "quote": "The target can repeat the saving throw at the end of each of its turns, banishing the shackles on a success."
+ },
+ {
+  "g": "Fighter — Rune Knight",
+  "n": "Frost Rune",
+  "set": {
+   "pool": "runes",
+   "usesLv": [
+    [
+     3,
+     1
+    ],
+    [
+     15,
+     2
+    ]
+   ],
+   "fx": [
+    {
+     "t": "note",
+     "skills": [
+      "animal",
+      "intimidation"
+     ],
+     "kind": "adv"
+    }
+   ]
+  },
+  "unset": [
+   "usesMax"
+  ],
+  "quote": "At 15th level, you can invoke each rune you know from your Rune Carver feature twice, rather than once"
+ },
+ {
+  "g": "Fighter — Rune Knight",
+  "n": "Stone Rune",
+  "set": {
+   "pool": "runes",
+   "usesLv": [
+    [
+     3,
+     1
+    ],
+    [
+     15,
+     2
+    ]
+   ],
+   "fx": [
+    {
+     "t": "note",
+     "skills": [
+      "insight"
+     ],
+     "kind": "adv"
+    }
+   ]
+  },
+  "unset": [
+   "usesMax"
+  ],
+  "quote": "At 15th level, you can invoke each rune you know from your Rune Carver feature twice, rather than once"
+ },
+ {
+  "g": "Fighter — Rune Knight",
+  "n": "Hill Rune",
+  "set": {
+   "pool": "runes",
+   "usesLv": [
+    [
+     7,
+     1
+    ],
+    [
+     15,
+     2
+    ]
+   ],
+   "req": {
+    "level": 7
+   },
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "poison"
+     ]
+    },
+    {
+     "t": "savenote",
+     "ab": "con",
+     "kind": "adv",
+     "cond": "against being poisoned"
+    }
+   ]
+  },
+  "unset": [
+   "usesMax"
+  ],
+  "quote": "you have advantage on saving throws against being poisoned, and you have resistance against poison damage."
+ },
+ {
+  "g": "Fighter — Rune Knight",
+  "n": "Storm Rune",
+  "set": {
+   "pool": "runes",
+   "usesLv": [
+    [
+     7,
+     1
+    ],
+    [
+     15,
+     2
+    ]
+   ],
+   "req": {
+    "level": 7
+   },
+   "d": "Advantage on Arcana checks; you can't be surprised while not incapacitated. Bonus action: a prophetic state for 1 minute or until incapacitated, in which your reaction gives advantage or disadvantage to an attack roll, check or save by you or a creature you see within 60 ft. Once per short or long rest.",
+   "fx": [
+    {
+     "t": "note",
+     "skills": [
+      "arcana"
+     ],
+     "kind": "adv"
+    }
+   ]
+  },
+  "unset": [
+   "usesMax"
+  ],
+  "quote": "you can't be surprised as long as you aren't incapacitated."
+ },
+ {
+  "g": "Fighter — Rune Knight",
+  "n": "Giant's Might",
+  "set": {
+   "d": "Bonus action, 1 minute: become Large if there is room, with advantage on STR checks and saves; once per turn a weapon or unarmed hit deals +1d6 (1d8 at 10th level, 1d10 at 18th, when you can become Huge). Uses = proficiency bonus per long rest.",
+   "toggle": true,
+   "ends": "short",
+   "rounds": 10,
+   "cost": 1,
+   "fx": [
+    {
+     "t": "savenote",
+     "ab": "str",
+     "kind": "adv"
+    },
+    {
+     "t": "note",
+     "skills": [
+      "athletics"
+     ],
+     "kind": "adv"
+    },
+    {
+     "t": "dmg",
+     "once": true,
+     "lv": [
+      [
+       3,
+       "1d6"
+      ],
+      [
+       10,
+       "1d8"
+      ],
+      [
+       18,
+       "1d10"
+      ]
+     ]
+    }
+   ]
+  },
+  "quote": "Once on each of your turns, one of your attacks with a weapon or an unarmed strike can deal an extra 1d6 damage to a target on a hit."
+ },
+ {
+  "g": "Fighter — Rune Knight",
+  "n": "Runic Shield",
+  "set": {
+   "d": "Reaction: when another creature you can see within 60 ft. is hit by an attack roll, make the attacker reroll the d20 and use the new roll. Uses = proficiency bonus per long rest."
+  },
+  "quote": "When another creature you can see within 60 feet of you is hit by an attack roll, you can use your reaction to force the attacker to reroll the d20 and use the new roll."
+ },
+ {
+  "g": "Monk",
+  "n": "Martial Arts",
+  "set": {
+   "d": "While unarmed or wielding only monk weapons (shortswords, simple melee weapons without two-handed or heavy), with no armor or shield: use DEX with them, roll the Martial Arts die for damage (d4; d6 at 5th, d8 at 11th, d10 at 17th), and after the Attack action with one, make an unarmed strike as a bonus action.",
+   "actionType": "bonus"
+  },
+  "quote": "When you use the Attack action with an unarmed strike or a monk weapon on your turn, you can make one unarmed strike as a bonus action."
+ },
+ {
+  "g": "Monk",
+  "n": "Ki",
+  "set": {
+   "d": "Ki points = monk level, back on a short or long rest (30 minutes of it spent meditating). They fuel Flurry of Blows, Patient Defense, Step of the Wind and later features. Ki save DC = 8 + proficiency + WIS mod.",
+   "fx": [
+    {
+     "t": "statformula",
+     "label": "Ki save DC",
+     "n": "8+PROF+WIS"
+    }
+   ]
+  },
+  "quote": "Ki save DC = 8 + your proficiency bonus + your Wisdom modifier"
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Unarmored Movement",
+  "row": {
+   "n": "Dedicated Weapon",
+   "g": "Monk",
+   "l": 2,
+   "optional": true,
+   "d": "Optional feature: when you finish a short or long rest, touch one simple or martial weapon you're proficient with that isn't heavy or special. It counts as a monk weapon until you use this again."
+  },
+  "quote": "Whenever you finish a short or long rest, you can touch one weapon, focus your ki on it, and then count that weapon as a monk weapon until you use this feature again."
+ },
+ {
+  "g": "Monk",
+  "n": "Deflect Missiles",
+  "set": {
+   "d": "Reaction when a ranged weapon attack hits you: reduce the damage by 1d10 + DEX mod + monk level. If it drops to 0 and you have a free hand, catch a small missile; spend 1 ki to make a ranged attack with it (20/60, you're proficient, a monk weapon) as part of the same reaction.",
+   "actionType": "reaction"
+  },
+  "quote": "If you reduce the damage to 0, you can catch the missile if it is small enough for you to hold in one hand and you have at least one hand free. If you catch a missile in this way, you can spend 1 ki point to make a ranged attack with a range of 20/60"
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Deflect Missiles",
+  "row": {
+   "n": "Ki-Fueled Attack",
+   "g": "Monk",
+   "l": 3,
+   "optional": true,
+   "combat": true,
+   "actionType": "bonus",
+   "d": "Optional feature: if you spend 1 ki or more as part of your action on your turn, you can make one attack with an unarmed strike or a monk weapon as a bonus action before the turn ends."
+  },
+  "quote": "if you spend 1 ki point or more as part of your action on your turn, you can make one attack with an unarmed strike or a monk weapon as a bonus action before the end of the turn."
+ },
+ {
+  "g": "Monk",
+  "n": "Slow Fall",
+  "set": {
+   "actionType": "reaction",
+   "combat": true
+  },
+  "quote": "you can use your reaction when you fall to reduce any falling damage you take by an amount equal to five times your monk level."
+ },
+ {
+  "g": "Monk",
+  "n": "Quickened Healing",
+  "set": {
+   "optional": true
+  },
+  "quote": "Also at 4th level, as an action, you can spend 2 ki points and roll a Martial Arts die."
+ },
+ {
+  "g": "Monk",
+  "n": "Focused Aim",
+  "set": {
+   "optional": true
+  },
+  "quote": "Also at 5th level, when you miss with an attack roll, you can spend 1 to 3 ki points to increase your attack roll by 2 for each of these ki points you spend"
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Quickened Healing",
+  "row": {
+   "n": "Extra Attack (Monk)",
+   "g": "Monk",
+   "l": 5,
+   "combat": true,
+   "d": "Attack twice when you take the Attack action."
+  },
+  "quote": "Beginning at 5th level, you can attack twice, instead of once, whenever you take the Attack action on your turn."
+ },
+ {
+  "g": "Monk",
+  "n": "Stunning Strike",
+  "set": {
+   "d": "When you hit with a melee weapon attack, spend 1 ki: the target makes a CON save against your ki save DC or is stunned until the end of your next turn.",
+   "actionType": "other"
+  },
+  "quote": "When you hit another creature with a melee weapon attack, you can spend 1 ki point to attempt a stunning strike."
+ },
+ {
+  "g": "Monk",
+  "n": "Stillness of Mind",
+  "set": {
+   "actionType": "action",
+   "combat": true
+  },
+  "quote": "you can use your action to end one effect on yourself that is causing you to be charmed or frightened."
+ },
+ {
+  "g": "Monk",
+  "n": "Purity of Body",
+  "set": {
+   "fx": [
+    {
+     "t": "immune",
+     "types": [
+      "poison",
+      "poisoned",
+      "disease"
+     ]
+    }
+   ]
+  },
+  "quote": "your mastery of the ki flowing through you makes you immune to disease and poison."
+ },
+ {
+  "g": "Monk — Way of the Open Hand",
+  "n": "Open Hand Technique",
+  "set": {
+   "d": "When a Flurry of Blows attack hits, impose one: DEX save or knocked prone; STR save or pushed up to 15 ft.; or it can't take reactions until the end of your next turn."
+  },
+  "quote": "It can't take reactions until the end of your next turn."
+ },
+ {
+  "g": "Monk — Way of the Open Hand",
+  "n": "Wholeness of Body",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "As an action, you can regain hit points equal to three times your monk level."
+ },
+ {
+  "g": "Monk — Way of the Open Hand",
+  "n": "Tranquility",
+  "set": {
+   "d": "At the end of a long rest, gain the effect of Sanctuary until the start of your next long rest (it can end early as normal). Save DC = 8 + WIS mod + proficiency."
+  },
+  "quote": "The saving throw DC for the spell equals 8 + your Wisdom modifier + your proficiency bonus."
+ },
+ {
+  "g": "Monk — Way of the Open Hand",
+  "n": "Quivering Palm",
+  "set": {
+   "d": "On an unarmed strike hit, spend 3 ki to plant vibrations that last days equal to your monk level (one creature at a time). Later, use your action on the same plane to end them: CON save or it drops to 0 HP; on a success it takes 10d10 necrotic damage. You can also end them harmlessly without an action.",
+   "actionType": "other",
+   "costFrom": "Ki",
+   "cost": 3
+  },
+  "quote": "When you hit a creature with an unarmed strike, you can spend 3 ki points to start these imperceptible vibrations, which last for a number of days equal to your monk level. The vibrations are harmless unless you use your action to end them."
+ },
+ {
+  "g": "Monk — Way of the Ascendant Dragon",
+  "n": "Draconic Disciple",
+  "set": {
+   "d": "Each time your unarmed strike deals damage, you can make it acid, cold, fire, lightning or poison. Reaction: reroll a failed CHA (Intimidation or Persuasion) check; only a reroll that succeeds spends the use, back on a long rest. Learn Draconic or another language.",
+   "actionType": "reaction"
+  },
+  "quote": "Once this feature turns a failure into a success, you can’t use it again until you finish a long rest."
+ },
+ {
+  "g": "Monk — Way of the Ascendant Dragon",
+  "n": "Breath of the Dragon",
+  "set": {
+   "d": "Replace one attack of the Attack action with a breath: 20-ft. cone or 30-ft. line 5 ft. wide, choosing acid, cold, fire, lightning or poison each time. DEX save vs. ki DC: 2 Martial Arts dice (3 at 11th), half on success. Uses = proficiency bonus per long rest; with none left, spend 2 ki to use it again.",
+   "actionType": "other"
+  },
+  "quote": "Choose a damage type: acid, cold, fire, lightning, or poison."
+ },
+ {
+  "g": "Monk — Way of the Ascendant Dragon",
+  "n": "Aspect of the Wyrm",
+  "set": {
+   "d": "Bonus action: a 10-ft. aura for 1 minute. Pick Fright (now and as a bonus action later, one creature in it: WIS save or frightened of you for 1 minute, saving again at the end of its turns) or Resistance (you and allies in it resist acid, cold, fire, lightning or poison, chosen now). Once per long rest, or 3 ki to do it again."
+  },
+  "quote": "When you create this aura, and as a bonus action on subsequent turns, you can choose a creature within the aura."
+ },
+ {
+  "g": "Monk — Way of the Ascendant Dragon",
+  "n": "Ascendant Aspect",
+  "set": {
+   "d": "Spend 1 ki to make Breath of the Dragon a 60-ft. cone or 90-ft. line for 4 Martial Arts dice (half on a save). Gain 10-ft. blindsight. When you activate Aspect of the Wyrm, also choose any creatures in the aura: DEX save or 3d10 acid, cold, fire, lightning or poison damage (your choice)."
+  },
+  "quote": "When you activate your Aspect of the Wyrm, draconic fury explodes from you. Choose any number of creatures you can see in your aura."
+ },
+ {
+  "g": "Monk — Way of the Astral Self",
+  "n": "Arms of the Astral Self",
+  "set": {
+   "d": "Bonus action, 1 ki: spectral arms for 10 minutes. Creatures of your choice within 10 ft. make a DEX save or take 2 Martial Arts dice of force damage. Meanwhile: WIS for STR checks and saves; unarmed strikes with the arms have +5 ft. reach on your turn, deal force damage and can use WIS for attack and damage.",
+   "costFrom": "Ki"
+  },
+  "quote": "each creature of your choice that you can see within 10 feet of you must succeed on a Dexterity saving throw or take force damage equal to two rolls of your Martial Arts die."
+ },
+ {
+  "g": "Monk — Way of the Astral Self",
+  "n": "Visage of the Astral Self",
+  "set": {
+   "actionType": "bonus",
+   "costFrom": "Ki",
+   "d": "Bonus action (or part of the one that summons the Arms), 1 ki: a spectral visage for 10 minutes. See normally in darkness, even magical, out to 120 ft.; advantage on Insight and Intimidation checks; your speech can be heard only by one creature you see within 60 ft., or by all within 600 ft."
+  },
+  "quote": "As a bonus action, or as part of the bonus action you take to activate Arms of the Astral Self, you can spend 1 ki point to summon this visage for 10 minutes."
+ },
+ {
+  "g": "Monk — Way of the Astral Self",
+  "n": "Body of the Astral Self",
+  "set": {
+   "d": "While Arms and Visage are both up, a spectral body appears (no action). Reaction: reduce acid, cold, fire, force, lightning or thunder damage you take by 1d10 + WIS mod (min 1). Once per turn, a hit with the astral arms deals an extra Martial Arts die of damage.",
+   "actionType": "reaction"
+  },
+  "quote": "When you take acid, cold, fire, force, lightning, or thunder damage, you can use your reaction to deflect it."
+ },
+ {
+  "g": "Monk — Way of the Astral Self",
+  "n": "Awakened Astral Self",
+  "set": {
+   "costFrom": "Ki",
+   "cost": 5
+  },
+  "quote": "As a bonus action, you can spend 5 ki points to summon the arms, visage, and body of your astral self and awaken it for 10 minutes."
+ },
+ {
+  "g": "Monk — Way of the Drunken Master",
+  "n": "Bonus Proficiencies (Drunken Master)",
+  "set": {
+   "fx": [
+    {
+     "t": "skill",
+     "skills": [
+      "performance"
+     ],
+     "grant": "prof"
+    }
+   ]
+  },
+  "quote": "you gain proficiency in the Performance skill if you don't already have it."
+ },
+ {
+  "g": "Monk — Way of the Drunken Master",
+  "n": "Tipsy Sway",
+  "set": {
+   "actionType": "reaction",
+   "costFrom": "Ki",
+   "d": "Standing up from prone costs only 5 ft. of movement. Reaction, when a creature misses you with a melee attack: spend 1 ki to make that attack hit a creature of your choice, other than the attacker, that you can see within 5 ft. of you."
+  },
+  "quote": "When a creature misses you with a melee attack roll, you can spend 1 ki point as a reaction"
+ },
+ {
+  "g": "Monk — Way of the Drunken Master",
+  "n": "Drunkard's Luck",
+  "set": {
+   "actionType": "other",
+   "costFrom": "Ki",
+   "cost": 2
+  },
+  "quote": "you can spend 2 ki points to cancel the disadvantage for that roll."
+ },
+ {
+  "g": "Monk — Way of the Four Elements",
+  "n": "Disciple of the Elements",
+  "set": {
+   "d": "You know Elemental Attunement and 1 other discipline of your choice (another at 6th, 11th and 17th; you can swap one then). Disciplines cost ki and use your ki save DC; their spells need no material components. From 5th level, extra ki raises a spell by 1 level each, up to 3 ki in all (4 at 9th, 5 at 13th, 6 at 17th).",
+   "pool": "elemental-disciplines",
+   "poolLabel": "Elemental Disciplines",
+   "pickCap": {
+    "3": 1,
+    "6": 2,
+    "11": 3,
+    "17": 4
+   }
+  },
+  "quote": "You know the Elemental Attunement discipline and one other elemental discipline of your choice. You learn one additional elemental discipline of your choice at 6th, 11th, and 17th level."
+ },
+ {
+  "op": "remove",
+  "g": "Monk — Way of the Four Elements",
+  "n": "Elemental Disciplines",
+  "quote": "You know the Elemental Attunement discipline and one other elemental discipline of your choice."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "Elemental Attunement",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "combat": true,
+   "actionType": "action",
+   "d": "Action, no ki: a minor elemental effect within 30 ft.: a harmless sensory effect, light or snuff a small flame, chill or warm 1 lb. of nonliving material for 1 hour, or shape earth, fire, water or mist in a 1-ft. cube for 1 minute."
+  },
+  "quote": "You can use your action to briefly control elemental forces within 30 feet of you, causing one of the following effects of your choice: - Create a harmless, instantaneous sensory effect related to air, earth, fire, or water such as a shower of sparks, a puff of wind, a spray of light mist, or a gentle rumbling of stone. - Instantaneously light or snuff out a candle, a torch, or a small campfire. - Chill or warm up to 1 pound of nonliving material for up to 1 hour. - Cause earth, fire, water, or mist that can fit within a 1-foot cube to shape itself into a crude form you designate for 1 minute."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "Breath of Winter",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "pool": "elemental-disciplines",
+   "combat": true,
+   "actionType": "action",
+   "costFrom": "Ki",
+   "cost": 6,
+   "req": {
+    "level": 17
+   },
+   "d": "Action, 6 ki: cast Cone of Cold. Needs 17th level."
+  },
+  "quote": "Prerequisite: 17th Level You can spend 6 ki points to cast Cone of Cold."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "Clench of the North Wind",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "pool": "elemental-disciplines",
+   "combat": true,
+   "actionType": "action",
+   "costFrom": "Ki",
+   "costOpts": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "req": {
+    "level": 6
+   },
+   "d": "Action, 3 ki: cast Hold Person (+1 spell level per extra ki). Needs 6th level."
+  },
+  "quote": "Prerequisite: 6th Level You can spend 3 ki points to cast Hold Person."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "Eternal Mountain Defense",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "pool": "elemental-disciplines",
+   "combat": true,
+   "actionType": "action",
+   "costFrom": "Ki",
+   "cost": 5,
+   "req": {
+    "level": 17
+   },
+   "d": "Action, 5 ki: cast Stoneskin on yourself. Needs 17th level."
+  },
+  "quote": "Prerequisite: 17th Level You can spend 5 ki points to cast Stoneskin, targeting yourself."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "Fangs of the Fire Snake",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "pool": "elemental-disciplines",
+   "combat": true,
+   "actionType": "other",
+   "costFrom": "Ki",
+   "d": "When you take the Attack action, spend 1 ki: your unarmed strikes gain 10 ft. reach and deal fire damage until the turn ends. On a hit, spend 1 more ki for an extra 1d10 fire damage."
+  },
+  "quote": "When you use the Attack action on your turn, you can spend 1 ki point to cause tendrils of flame to stretch out from your fists and feet. Your reach with your unarmed strikes increases by 10 feet for that action, as well as the rest of the turn. A hit with such an attack deals fire damage instead of bludgeoning damage, and if you spend 1 ki point when the attack hits, it also deals an extra 1d10 fire damage."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "Fist of Four Thunders",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "pool": "elemental-disciplines",
+   "combat": true,
+   "actionType": "action",
+   "costFrom": "Ki",
+   "costOpts": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "d": "Action, 2 ki: cast Thunderwave (+1 spell level per extra ki)."
+  },
+  "quote": "You can spend 2 ki points to cast Thunderwave."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "Fist of Unbroken Air",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "pool": "elemental-disciplines",
+   "combat": true,
+   "actionType": "action",
+   "costFrom": "Ki",
+   "costOpts": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "d": "Action, 2 ki: a creature within 30 ft. makes a STR save (ki DC). Fail: 3d10 bludgeoning (+1d10 per extra ki), and you can push it 20 ft. and knock it prone. Success: half damage only."
+  },
+  "quote": "You can create a blast of compressed air that strikes like a mighty fist. As an action, you can spend 2 ki points and choose a creature within 30 feet of you. That creature must make a Strength saving throw. On a failed save, the creature takes 3d10 bludgeoning damage, plus an extra 1d10 bludgeoning damage for each additional ki point you spend, and you can push the creature up to 20 feet away from you and knock it prone. On a successful save, the creature takes half as much damage, and you don't push it or knock it prone."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "Flames of the Phoenix",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "pool": "elemental-disciplines",
+   "combat": true,
+   "actionType": "action",
+   "costFrom": "Ki",
+   "costOpts": [
+    4,
+    5,
+    6
+   ],
+   "req": {
+    "level": 11
+   },
+   "d": "Action, 4 ki: cast Fireball (+1 spell level per extra ki). Needs 11th level."
+  },
+  "quote": "Prerequisite: 11th Level You can spend 4 ki points to cast Fireball."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "Gong of the Summit",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "pool": "elemental-disciplines",
+   "combat": true,
+   "actionType": "action",
+   "costFrom": "Ki",
+   "costOpts": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "req": {
+    "level": 6
+   },
+   "d": "Action, 3 ki: cast Shatter (+1 spell level per extra ki). Needs 6th level."
+  },
+  "quote": "Prerequisite: 6th Level You can spend 3 ki points to cast Shatter."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "Mist Stance",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "pool": "elemental-disciplines",
+   "combat": true,
+   "actionType": "action",
+   "costFrom": "Ki",
+   "cost": 4,
+   "req": {
+    "level": 11
+   },
+   "d": "Action, 4 ki: cast Gaseous Form on yourself. Needs 11th level."
+  },
+  "quote": "Prerequisite: 11th Level You can spend 4 ki points to cast Gaseous Form, targeting yourself."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "Ride the Wind",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "pool": "elemental-disciplines",
+   "combat": true,
+   "actionType": "action",
+   "costFrom": "Ki",
+   "cost": 4,
+   "req": {
+    "level": 11
+   },
+   "d": "Action, 4 ki: cast Fly on yourself. Needs 11th level."
+  },
+  "quote": "Prerequisite: 11th Level You can spend 4 ki points to cast Fly, targeting yourself."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "River of Hungry Flame",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "pool": "elemental-disciplines",
+   "combat": true,
+   "actionType": "action",
+   "costFrom": "Ki",
+   "costOpts": [
+    5,
+    6
+   ],
+   "req": {
+    "level": 17
+   },
+   "d": "Action, 5 ki: cast Wall of Fire (+1 spell level per extra ki). Needs 17th level."
+  },
+  "quote": "Prerequisite: 17th Level You can spend 5 ki points to cast Wall of Fire."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "Rush of the Gale Spirits",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "pool": "elemental-disciplines",
+   "combat": true,
+   "actionType": "action",
+   "costFrom": "Ki",
+   "cost": 2,
+   "d": "Action, 2 ki: cast Gust of Wind."
+  },
+  "quote": "You can spend 2 ki points to cast Gust of Wind."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "Shape the Flowing River",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "pool": "elemental-disciplines",
+   "combat": true,
+   "actionType": "action",
+   "costFrom": "Ki",
+   "d": "Action, 1 ki: turn water to ice or back, or reshape ice, in an area up to 30 ft. on a side within 120 ft. You can't trap or hurt a creature with it."
+  },
+  "quote": "As an action, you can spend 1 ki point to choose an area of ice or water no larger than 30 feet on a side within 120 feet of you. You can change water to ice within the area and vice versa, and you can reshape ice in the area in any manner you choose. You can raise or lower the ice's elevation, create or fill in a trench, erect or flatten a wall, or form a pillar. The extent of any such changes can't exceed half the area's largest dimension. For example, if you affect a 30-foot square, you can create a pillar up to 15 feet high, raise or lower the square's elevation by up to 15 feet, dig a trench up to 15 feet deep, and so on. You can't shape the ice to trap or injure a creature in the area."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "Sweeping Cinder Strike",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "pool": "elemental-disciplines",
+   "combat": true,
+   "actionType": "action",
+   "costFrom": "Ki",
+   "costOpts": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "d": "Action, 2 ki: cast Burning Hands (+1 spell level per extra ki)."
+  },
+  "quote": "You can spend 2 ki points to cast Burning Hands."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "Water Whip",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "pool": "elemental-disciplines",
+   "combat": true,
+   "actionType": "action",
+   "costFrom": "Ki",
+   "costOpts": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "d": "Action, 2 ki: a creature within 30 ft. makes a DEX save (ki DC). Fail: 3d10 bludgeoning (+1d10 per extra ki), and you knock it prone or pull it 25 ft. closer. Success: half damage only."
+  },
+  "quote": "You can spend 2 ki points as an action to create a whip of water that shoves and pulls a creature to unbalance it. A creature that you can see that is within 30 feet of you must make a Dexterity saving throw. On a failed save, the creature takes 3d10 bludgeoning damage, plus an extra 1d10 bludgeoning damage for each additional ki point you spend, and you can either knock it prone or pull it up to 25 feet closer to you. On a successful save, the creature takes half as much damage, and you don't pull it or knock it prone."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Disciple of the Elements",
+  "row": {
+   "n": "Wave of Rolling Earth",
+   "g": "Monk — Way of the Four Elements",
+   "l": 3,
+   "pool": "elemental-disciplines",
+   "combat": true,
+   "actionType": "action",
+   "costFrom": "Ki",
+   "cost": 6,
+   "req": {
+    "level": 17
+   },
+   "d": "Action, 6 ki: cast Wall of Stone. Needs 17th level."
+  },
+  "quote": "Prerequisite: 17th Level You can spend 6 ki points to cast Wall of Stone."
+ },
+ {
+  "g": "Monk — Way of the Kensei",
+  "n": "Path of the Kensei",
+  "set": {
+   "d": "Choose a melee and a ranged kensei weapon type, not heavy or special (longbow allowed), more at 6th, 11th and 17th. You're proficient and they're monk weapons. Unarmed strike in your Attack action while holding a melee one: +2 AC until your next turn starts. Bonus action: your ranged kensei hits this turn deal +1d4. Proficiency with calligrapher's or painter's supplies.",
+   "actionType": "bonus"
+  },
+  "quote": "any target you hit with a ranged attack using a kensei weapon takes an extra 1d4 damage of the weapon’s type. You retain this benefit until the end of the current turn."
+ },
+ {
+  "g": "Monk — Way of the Kensei",
+  "n": "One with the Blade",
+  "set": {
+   "costFrom": "Ki",
+   "actionType": "other"
+  },
+  "quote": "you can spend 1 ki point to cause the weapon to deal extra damage to the target equal to your Martial Arts die."
+ },
+ {
+  "g": "Monk — Way of the Kensei",
+  "n": "Sharpen the Blade",
+  "set": {
+   "d": "Bonus action: spend 1 to 3 ki to give a kensei weapon you touch that bonus to attack and damage rolls for 1 minute or until you use this again. No effect on a magic weapon that already has a bonus to them.",
+   "costFrom": "Ki",
+   "costOpts": [
+    1,
+    2,
+    3
+   ]
+  },
+  "quote": "This feature has no effect on a magic weapon that already has a bonus to attack and damage rolls."
+ },
+ {
+  "g": "Monk — Way of the Kensei",
+  "n": "Unerring Accuracy",
+  "set": {
+   "d": "If you miss with a monk weapon attack on your turn, you can reroll it, once on each of your turns."
+  },
+  "quote": "If you miss with an attack roll using a monk weapon on your turn, you can reroll it. You can use this feature only once on each of your turns."
+ },
+ {
+  "g": "Monk — Way of the Long Death",
+  "n": "Hour of Reaping",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "you gain the ability to unsettle or terrify those around you as an action"
+ },
+ {
+  "g": "Monk — Way of the Long Death",
+  "n": "Mastery of Death",
+  "set": {
+   "costFrom": "Ki",
+   "actionType": "other"
+  },
+  "quote": "you can expend 1 ki point (no action required) to have 1 hit point instead."
+ },
+ {
+  "g": "Monk — Way of the Long Death",
+  "n": "Touch of the Long Death",
+  "set": {
+   "actionType": "action",
+   "costFrom": "Ki",
+   "costOpts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "quote": "As an action, you touch one creature within 5 feet of you, and you expend 1 to 10 ki points."
+ },
+ {
+  "g": "Monk — Way of Mercy",
+  "n": "Hands of Healing",
+  "set": {
+   "actionType": "action",
+   "costFrom": "Ki"
+  },
+  "quote": "As an action, you can spend 1 ki point to touch a creature"
+ },
+ {
+  "g": "Monk — Way of Mercy",
+  "n": "Hands of Harm",
+  "set": {
+   "costFrom": "Ki",
+   "actionType": "other"
+  },
+  "quote": "When you hit a creature with an unarmed strike, you can spend 1 ki point to deal extra necrotic damage equal to one roll of your Martial Arts die + your Wisdom modifier."
+ },
+ {
+  "g": "Monk — Way of Mercy",
+  "n": "Physician's Touch",
+  "set": {
+   "d": "Hands of Healing can also end one disease or the blinded, deafened, paralyzed, poisoned or stunned condition. Hands of Harm can also poison the target until the end of your next turn, on top of its damage."
+  },
+  "quote": "When you use Hands of Harm on a creature, you can subject that creature to the poisoned condition until the end of your next turn."
+ },
+ {
+  "g": "Monk — Way of Mercy",
+  "n": "Hand of Ultimate Mercy",
+  "set": {
+   "actionType": "action",
+   "costFrom": "Ki",
+   "cost": 5
+  },
+  "quote": "As an action, you can touch the corpse of a creature that died within the past 24 hours and expend 5 ki points."
+ },
+ {
+  "g": "Monk — Way of Shadow",
+  "n": "Shadow Arts",
+  "set": {
+   "d": "Action, 2 ki: cast Darkness, Darkvision, Pass without Trace or Silence with no material components. You also learn the Minor Illusion cantrip if you don't know it.",
+   "actionType": "action",
+   "costFrom": "Ki",
+   "cost": 2,
+   "spells": [
+    {
+     "s": "Minor Illusion",
+     "per": "will"
+    }
+   ]
+  },
+  "quote": "As an action, you can spend 2 ki points to cast Darkness, Darkvision, Pass Without Trace, or Silence, without providing material components. Additionally, you gain the Minor Illusion cantrip if you don't already know it."
+ },
+ {
+  "g": "Monk — Way of Shadow",
+  "n": "Cloak of Shadows",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "you can use your action to become invisible."
+ },
+ {
+  "g": "Monk — Way of the Sun Soul",
+  "n": "Radiant Sun Bolt",
+  "set": {
+   "actionType": "other",
+   "fx": [
+    {
+     "t": "attack",
+     "name": "Radiant Sun Bolt",
+     "lv": [
+      [
+       3,
+       "1d4"
+      ],
+      [
+       5,
+       "1d6"
+      ],
+      [
+       11,
+       "1d8"
+      ],
+      [
+       17,
+       "1d10"
+      ]
+     ],
+     "type": "radiant",
+     "ab": "dex",
+     "reach": "range 30 ft."
+    }
+   ],
+   "d": "Ranged spell attack out to 30 ft. dealing Martial Arts die + DEX mod radiant damage, usable with the Attack action. When you use it as part of that action, you can spend 1 ki to make it twice as a bonus action."
+  },
+  "quote": "This special attack is a ranged spell attack with a range of 30 feet. You are proficient with it, and you add your Dexterity modifier to its attack and damage rolls. Its damage is radiant, and its damage die is a d4."
+ },
+ {
+  "g": "Monk — Way of the Sun Soul",
+  "n": "Searing Arc Strike",
+  "set": {
+   "costFrom": "Ki",
+   "cost": 2,
+   "d": "Immediately after your Attack action, spend 2 ki to cast Burning Hands as a bonus action; each extra ki raises it 1 level. The total ki spent can't exceed half your monk level."
+  },
+  "quote": "you can spend 2 ki points to cast the Burning Hands spell as a bonus action."
+ },
+ {
+  "g": "Monk — Way of the Sun Soul",
+  "n": "Searing Sunburst",
+  "set": {
+   "d": "Action: a radiant orb you hurl up to 150 ft. bursts in a 20-ft. radius. CON save or 2d6 radiant damage, none on a success (no save behind total opaque cover). Spend up to 3 ki for +2d6 each.",
+   "actionType": "action"
+  },
+  "quote": "Each creature in that 20-foot-radius sphere must succeed on a Constitution saving throw or take 2d6 radiant damage.",
+  "unset": [
+   "costFrom",
+   "costOpts"
+  ]
+ },
+ {
+  "g": "Monk — Way of Mercy",
+  "n": "Implements of Mercy",
+  "set": {
+   "d": "Proficiency in Insight and Medicine and with the herbalism kit; you also gain a special mask, which you often wear when using these features."
+  },
+  "quote": "You also gain a special mask, which you often wear when using the features of this subclass."
+ }
+]

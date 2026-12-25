@@ -237,8 +237,12 @@ export function restEndsToggles(kind: 'short' | 'long' = 'long') {
 export function costSource(f: Feature): Feature | null {
   if (f.costFrom) {
     const list = (S.features || []).filter(o => o !== f);
+    const own =
+      list.find(o => o.title === f.costFrom) || list.find(o => (o.title || '').startsWith(`${f.costFrom} (`)) || null;
+    // A feat with a die or points of its own for it (fills) pays once that is empty, or when it isn't there.
+    if (own && usesLeft(own) > 0) return own;
     return (
-      list.find(o => o.title === f.costFrom) || list.find(o => (o.title || '').startsWith(`${f.costFrom} (`)) || null
+      list.find(o => o.fills === f.costFrom && usesLeft(o) > 0) || own || list.find(o => o.fills === f.costFrom) || null
     );
   }
   return num(f.cost) > 0 || f.costOpts?.length ? f : null;
@@ -388,6 +392,7 @@ export function libMechanics(ent: LibEntry): Partial<Feature> {
   if (ent.usesLv) out.usesLv = ent.usesLv.map(r => r.slice());
   if (ent.cost) out.cost = ent.cost;
   if (ent.costFrom) out.costFrom = ent.costFrom;
+  if (ent.fills) out.fills = ent.fills;
   if (ent.state) out.state = ent.state;
   if (ent.modes) out.modes = ent.modes.map(m => ({ ...m, fx: (m.fx || []).map(x => ({ ...x })) }));
   if (ent.step) out.step = { ...ent.step };
@@ -400,6 +405,7 @@ export function libMechanics(ent: LibEntry): Partial<Feature> {
   if (ent.slotConvert) out.slotConvert = ent.slotConvert.slice();
   if (ent.slotRecover) out.slotRecover = { ...ent.slotRecover };
   if (ent.rounds) out.rounds = ent.rounds;
+  if (ent.choices) out.choices = structuredClone(ent.choices);
   if (Object.keys(out).length || (ent.fx || []).some(x => x.t in NEW_FX)) out.mechV = MECH_V;
   return out;
 }

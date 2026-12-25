@@ -27,7 +27,7 @@ import {
   subclassOf,
 } from '../../rules/classes';
 import { spellDCAtk } from '../../rules/cockpit';
-import { allFx, amod, fxStat, fxVal, score } from '../../rules/effects';
+import { allFx, fxStat, fxVal, score } from '../../rules/effects';
 import { ordinalLevel } from '../../rules/spells';
 import { saveTotal } from '../../rules/tempMods';
 import { ROSTER, resetView, showTab } from '../../store/roster';
@@ -229,9 +229,10 @@ export function asiUp(k: string) {
 }
 /** CON modifier at the new level. */
 export const conModAfter = () => mod(score('con') + asiUp('con'));
-/** A higher CON modifier is worth 1 HP for every level already gained, too. */
+/** A higher CON modifier is worth 1 HP for every level already gained, too. Counted from the sheet as it was
+ *  when Level Up opened: a feat picked in it (Durable, Resilient) already raises the score on show. */
 export function hpFromCon() {
-  return (conModAfter() - amod('con')) * num(S.level);
+  return (conModAfter() - mod(ASC.before?.ab.con ?? score('con'))) * num(S.level);
 }
 /** What features worth HP per level add for this one (Tough +2, Dwarven Toughness +1, Draconic Resilience +1). */
 export function hpFromFeatures() {

@@ -179,7 +179,7 @@ export function spellAbilityOf(sp?: Spell | null) {
  *  Slot-free magic never needs preparing; on a multiclass sheet neither does a spell of a class that
  *  knows its spells (a Sorcerer's, beside a Cleric's prepared list) or race/feat/item magic. */
 export function spellNeedsPrep(sp: Spell) {
-  if (sp.free) return false;
+  if (sp.free || sp.always) return false;
   if (!isMulticlass()) return true;
   const id = spellClassOf(sp);
   return !!id && !!SPELLCASTING[id]?.prep;
@@ -315,14 +315,15 @@ export function slotsWhyLines(cl: CharClass[] = charClasses()): string[] {
   return out.filter(Boolean);
 }
 const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
-/** How many of a class's spells are on the sheet: cantrips, spells of 1st+ level, and prepared ones. */
+/** How many of a class's spells are on the sheet: cantrips, spells of 1st+ level, and prepared ones. What a
+ *  subclass gives on top (Spell.always) isn't counted, as its rules say. */
 export function castingHave(classId: string) {
   let cantrips = 0,
     leveled = 0,
     prepared = 0;
   S.spellLevels.forEach((lv, L) =>
     lv.spells.forEach(sp => {
-      if (!(sp.name || '').trim() || !spellIsClass(sp, classId)) return;
+      if (!(sp.name || '').trim() || sp.always || !spellIsClass(sp, classId)) return;
       if (L === 0) cantrips++;
       else {
         leveled++;

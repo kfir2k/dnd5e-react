@@ -1,0 +1,1967 @@
+[
+ {
+  "g": "Feats",
+  "n": "Actor",
+  "set": {
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ab-cha",
+     "n": 1
+    },
+    {
+     "t": "note",
+     "skills": [
+      "deception",
+      "performance"
+     ],
+     "kind": "adv",
+     "cond": "impersonating someone"
+    }
+   ],
+   "d": "+1 CHA; advantage on Deception and Performance checks while posing as someone else; mimic speech or creature sounds heard for at least 1 minute (an Insight check against your Deception can tell it is faked)."
+  },
+  "quote": "Skilled at mimicry and dramatics, you gain the following benefits: - Increase your Charisma score by 1, to a maximum of 20. - You have an advantage on Charisma (Deception) and Charisma (Performance) checks when trying to pass yourself off as a different person. - You can mimic the speech of another person or the sounds made by other creatures. You must have heard the person speaking, or heard the creature make the sound, for at least 1 minute. A successful Wisdom (Insight) check contested by your Charisma (Deception) check allows a listener to determine that the effect is faked."
+ },
+ {
+  "g": "Feats",
+  "n": "Athlete",
+  "set": {
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "dex"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "You have undergone extensive physical training to gain the following benefits: - Increase your Strength or Dexterity score by 1, to a maximum of 20. - When you are prone, standing up uses only 5 feet of your movement. - Climbing doesn't cost you extra movement. - You can make a running long jump or a running high jump after moving only 5 feet on foot, rather than 10 feet."
+ },
+ {
+  "g": "Feats",
+  "n": "Observant",
+  "set": {
+   "d": "+1 INT or WIS; +5 to passive Perception and passive Investigation; you can read the lips of anyone speaking a language you understand if you see their mouth.",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Quick to notice details of your environment, you gain the following benefits: - Increase your Intelligence or Wisdom score by 1, to a maximum of 20. - If you can see a creature's mouth while it is speaking a language you understand, you can interpret what it's saying by reading its lips. - You have a +5 bonus to your passive Wisdom (Perception) and passive Intelligence (Investigation) scores."
+ },
+ {
+  "g": "Feats",
+  "n": "Resilient",
+  "set": {
+   "d": "+1 to one ability of your choice, and proficiency in saving throws with it.",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      },
+      {
+       "t": "save",
+       "ab": "$"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Choose one ability score. You gain the following benefits: - Increase the chosen ability score by 1, to a maximum of 20. - You gain proficiency in saving throws using the chosen ability."
+ },
+ {
+  "g": "Feats",
+  "n": "Skilled",
+  "set": {
+   "d": "Proficiency in any mix of three skills or tools of your choice.",
+   "choices": [
+    {
+     "label": "Proficiencies",
+     "kind": "skill",
+     "n": 3,
+     "opts": [
+      "a tool"
+     ],
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "You gain proficiency in any combination of three skills or tools of your choice."
+ },
+ {
+  "g": "Feats",
+  "n": "Skill Expert",
+  "set": {
+   "d": "+1 to one ability; proficiency in one skill; expertise in one skill you are proficient in that doesn't already double your proficiency bonus.",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "label": "Skill",
+     "kind": "skill",
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    },
+    {
+     "label": "Expertise",
+     "kind": "skill",
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "exp"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "You have honed your proficiency with particular skills, granting you the following benefits: - Increase one ability score of your choice by 1, to a maximum of 20. - You gain proficiency in one skill of your choice. - Choose one skill in which you have proficiency. You gain expertise with that skill, which means your proficiency bonus is doubled for any ability check you make with it. The skill you choose must be one that isn't already benefiting from a feature, such as Expertise, that doubles your proficiency bonus."
+ },
+ {
+  "g": "Feats",
+  "n": "Elven Accuracy",
+  "set": {
+   "d": "Prerequisite: Elf or Half-Elf. +1 DEX, INT, WIS or CHA. When you have advantage on an attack roll using one of those four abilities, you can reroll one of the dice once.",
+   "actionType": "other",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "dex",
+      "int",
+      "wis",
+      "cha"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: Elf or Half-Elf The accuracy of elves is legendary, especially that of elf archers and spellcasters. You have uncanny aim with attacks that rely on precision rather than brute force. You gain the following benefits: - Increase your Dexterity, Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20 - Whenever you have advantage on an attack roll using Dexterity, Intelligence, Wisdom, or Charisma, you can reroll one of the dice once."
+ },
+ {
+  "g": "Feats",
+  "n": "Squat Nimbleness",
+  "set": {
+   "d": "Prerequisite: Dwarf or a Small race. +1 STR or DEX; +5 ft. walking speed; proficiency in Acrobatics or Athletics; advantage on Athletics or Acrobatics checks to escape a grapple.",
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "speed",
+     "n": 5
+    },
+    {
+     "t": "note",
+     "skills": [
+      "athletics",
+      "acrobatics"
+     ],
+     "kind": "adv",
+     "cond": "to escape a grapple"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "dex"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "label": "Skill",
+     "kind": "skill",
+     "of": [
+      "acrobatics",
+      "athletics"
+     ],
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: Dwarf or a Small race You are uncommonly nimble for your race. You gain the following benefits: - Increase your Strength or Dexterity score by 1, to a maximum of 20. - Increase your walking speed by 5 feet. - You gain proficiency in the Acrobatics or Athletics skill (your choice). - You have advantage on any Strength (Athletics) or Dexterity (Acrobatics) check you make to escape from being grappled."
+ },
+ {
+  "g": "Feats",
+  "n": "Telekinetic",
+  "set": {
+   "d": "+1 INT, WIS or CHA. You learn Mage Hand: no words or gestures, the hand can be invisible, +30 ft. range if you already knew it. Bonus action: shove a creature within 30 ft.; STR save (DC 8 + proficiency + that ability's modifier) or it moves 5 ft. toward or away from you.",
+   "combat": true,
+   "actionType": "bonus",
+   "spells": [
+    {
+     "s": "Mage Hand"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      },
+      {
+       "t": "statformula",
+       "label": "Shove DC",
+       "n": "8+PROF+$"
+      }
+     ],
+     "cast": true
+    }
+   ]
+  },
+  "quote": "You learn to move things with your mind, granting you the following benefits: - Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20. - You learn the mage hand cantrip. You can cast it without verbal or somatic components, and you can make the spectral hand invisible. If you already know this spell, its range increases by 30 feet when you cast it. Its spellcasting ability is the ability increased by this feat. - As a bonus action, you can try to telekinetically shove one creature you can see within 30 feet of you. When you do so, the target must succeed on a Strength saving throw (DC 8 + your proficiency bonus + the ability modifier of the score increased by this feat) or be moved 5 feet toward or away from you. A creature can willingly fail this save."
+ },
+ {
+  "g": "Feats",
+  "n": "Telepathic",
+  "set": {
+   "d": "+1 INT, WIS or CHA. Speak telepathically to a creature you see within 60 ft., in a language you know (it can't answer that way). Cast Detect Thoughts once per long rest with no slot or components, or with slots of 2nd level or higher.",
+   "spells": [
+    {
+     "s": "Detect Thoughts",
+     "per": "long"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ],
+     "cast": true
+    }
+   ]
+  },
+  "quote": "You awaken the ability to mentally connect with others, granting you the following benefits: - Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20. - You can speak telepathically to any creature you can see within 60 feet of you. Your telepathic utterances are in a language you know, and the creature understands you only if it knows that language. Your communication doesn't give the creature the ability to respond to you telepathically. - You can cast the Detect Thoughts spell, requiring no spell slot or components, and you must finish a long rest before you can cast it this way again. Your spellcasting ability for the spell is the ability increased by this feat. If you have spell slots of 2nd level or higher, you can cast this spell with them."
+ },
+ {
+  "g": "Feats",
+  "n": "Tavern Brawler",
+  "set": {
+   "d": "+1 STR or CON; proficiency with improvised weapons; unarmed strikes deal 1d4. When you hit with an unarmed strike or improvised weapon on your turn, bonus action: try to grapple the target.",
+   "actionType": "bonus",
+   "fx": [
+    {
+     "t": "attack",
+     "name": "Unarmed Strike",
+     "dice": "1d4",
+     "type": "bludgeoning",
+     "ab": "str"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "con"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Accustomed to the rough-and-tumble fighting using whatever weapons happen to be at hand, you gain the following benefits: - Increase your Strength or Constitution score by 1, to a maximum of 20. - You are proficient with improvised weapons. - Your unarmed strike uses a d4 for damage. - When you hit a creature with an unarmed strike or an improvised weapon on your turn, you can use a bonus action to attempt to grapple the target."
+ },
+ {
+  "g": "Feats",
+  "n": "Crossbow Expert",
+  "set": {
+   "d": "Ignore loading on crossbows you're proficient with; no disadvantage on ranged attacks next to a foe. When you use the Attack action with a one-handed weapon, bonus action: attack with a hand crossbow you're holding.",
+   "actionType": "bonus"
+  },
+  "quote": "Thanks to extensive practice with the crossbow, you gain the following benefits: - You ignore the loading quality of crossbows with which you are proficient. - Being within 5 feet of a hostile creature doesn’t impose disadvantage on your ranged attack rolls. - When you use the Attack action and attack with a one handed weapon, you can use a bonus action to attack with a hand crossbow you are holding."
+ },
+ {
+  "g": "Feats",
+  "n": "Defensive Duelist",
+  "set": {
+   "d": "Prerequisite: Dexterity 13. Reaction when a melee attack hits you while you wield a finesse weapon you're proficient with: add your proficiency bonus to AC against that attack.",
+   "actionType": "reaction"
+  },
+  "quote": "Prerequisite: Dexterity 13 or higher When you are wielding a finesse weapon with which you are proficient and another creature hits you with a melee attack, you can use your reaction to add your proficiency bonus to your AC for that attack, potentially causing the attack to miss you."
+ },
+ {
+  "g": "Feats",
+  "n": "Dual Wielder",
+  "set": {
+   "d": "+1 AC while holding a melee weapon in each hand; two-weapon fighting with one-handed melee weapons that aren't light; draw or stow two one-handed weapons at once.",
+   "fx": [
+    {
+     "t": "statnote",
+     "stat": "ac",
+     "n": 1,
+     "cond": "while dual wielding"
+    }
+   ]
+  },
+  "quote": "You master fighting with two weapons, gaining the following benefits: - You gain a +1 bonus to AC while you are wielding a separate melee weapon in each hand. - You can use two-weapon fighting even when the one-handed melee weapons you are wielding aren't light. - You can draw or stow two one-handed weapons when you would normally be able to draw or stow only one."
+ },
+ {
+  "g": "Feats",
+  "n": "Great Weapon Master",
+  "set": {
+   "d": "Bonus action melee attack after a critical hit with a melee weapon or dropping a creature to 0 HP with one. Before a melee attack with a heavy weapon you're proficient with, you may take -5 to hit for +10 damage.",
+   "actionType": "bonus"
+  },
+  "quote": "You've learned to put the weight of a weapon to your advantage, letting its momentum empower your strikes. You gain the following benefits: - On your turn, when you score a critical hit with a melee weapon or reduce a creature to 0 hit points with one, you can make one melee weapon attack as a bonus action. - Before you make a melee attack with a heavy weapon that you are proficient with, you can choose to take a -5 penalty to the attack roll. If the attack hits, you add +10 to the attack's damage."
+ },
+ {
+  "g": "Feats",
+  "n": "Polearm Master",
+  "set": {
+   "d": "When you take the Attack action with only a glaive, halberd, quarterstaff or spear, bonus action: hit with the other end (1d4 bludgeoning, same ability). While wielding one of those or a pike, creatures entering your reach provoke an opportunity attack.",
+   "actionType": "bonus"
+  },
+  "quote": "You gain the following benefits: - When you take the Attack action and attack with only a glaive, halberd, quarterstaff, or spear, you can use a bonus action to make a melee attack with the opposite end of the weapon. This attack uses the same ability modifier as the primary attack. The weapon's damage die for this attack is a d4, and it deals bludgeoning damage. - While you are wielding a glaive, halberd, pike, quarterstaff, or spear, other creatures provoke an opportunity attack from you when they enter the reach you have with that weapon."
+ },
+ {
+  "g": "Feats",
+  "n": "Sharpshooter",
+  "set": {
+   "d": "No disadvantage at long range; ranged weapon attacks ignore half and three-quarters cover. Before an attack with a ranged weapon you're proficient with, you may take -5 to hit for +10 damage."
+  },
+  "quote": "You have mastered ranged weapons and can make shots that others find impossible. You gain the following benefits: - Attacking at long range doesn't impose disadvantage on your ranged weapon attack rolls. - Your ranged weapon attacks ignore half and three-quarters cover. - Before you make an attack with a ranged weapon that you are proficient with, you can choose to take a -5 penalty to the attack roll. If that attack hits, you add +10 to the attack's damage."
+ },
+ {
+  "g": "Feats",
+  "n": "Shield Master",
+  "set": {
+   "d": "While wielding a shield: after the Attack action, bonus action to shove a creature within 5 ft.; unless incapacitated, add the shield's AC bonus to DEX saves against effects targeting only you; reaction to take no damage on a passed DEX save for half damage.",
+   "actionType": "bonus"
+  },
+  "quote": "You use shields not just for protection but also for offense. You gain the following benefits while you are wielding a shield: - If you take the Attack action on your turn, you can use a bonus action to try to shove a creature within 5 feet of you with your shield. - If you aren't incapacitated, you can add your shield's AC bonus to any Dexterity saving throw you make against a spell or other harmful effect that targets only you. - If you are subjected to an effect that allows you to make a Dexterity saving throw to take only half damage, you can use your reaction to take no damage if you succeed on the saving throw, interposing your shield between yourself and the source of the effect."
+ },
+ {
+  "g": "Feats",
+  "n": "Sentinel",
+  "set": {
+   "d": "Your opportunity attack hits drop the target's speed to 0 for the rest of the turn, and Disengage doesn't stop your opportunity attacks. Reaction: melee attack on a creature within 5 ft. that attacks someone else who lacks this feat.",
+   "actionType": "reaction"
+  },
+  "quote": "You have mastered techniques to take advantage of every drop in any enemy's guard, gaining the following benefits. - When you hit a creature with an opportunity attack, the creature's speed becomes 0 for the rest of the turn. - Creatures provoke opportunity attacks from you even if they take the Disengage action before leaving your reach. - When a creature within 5 feet of you makes an attack against a target other than you (and that target doesn't have this feat), you can use your reaction to make a melee weapon attack against the attacking creature."
+ },
+ {
+  "g": "Feats",
+  "n": "War Caster",
+  "set": {
+   "d": "Prerequisite: the ability to cast a spell. Advantage on CON saves to keep concentration; somatic components with your hands full; reaction: instead of an opportunity attack, cast a 1-action spell targeting only that creature.",
+   "actionType": "reaction",
+   "fx": [
+    {
+     "t": "savenote",
+     "ab": "con",
+     "kind": "adv",
+     "cond": "to keep concentration"
+    }
+   ]
+  },
+  "quote": "Prerequisite: The ability to cast at least one spell You have practiced casting spells in the midst of combat, learning techniques that grant you the following benefits: - You have advantage on Constitution saving throws that you make to maintain your concentration on a spell when you take damage. - You can perform the somatic components of spells even when you have weapons or a shield in one or both hands. - When a hostile creature's movement provokes an opportunity attack from you, you can use your reaction to cast a spell at the creature, rather than making an opportunity attack. The spell must have a casting time of 1 action and must target only that creature."
+ },
+ {
+  "g": "Feats",
+  "n": "Mage Slayer",
+  "set": {
+   "d": "Reaction: melee weapon attack on a creature within 5 ft. that casts a spell. A concentrating creature you damage has disadvantage on its save. You have advantage on saves against spells cast within 5 ft. of you.",
+   "actionType": "reaction"
+  },
+  "quote": "You have practiced techniques in melee combat against spellcasters, gaining the following benefits. - When a creature within 5 feet of you casts a spell, you can use your reaction to make a melee weapon attack against that creature. - When you damage a creature that is concentrating on a spell, that creature has disadvantage on the saving throw it makes to maintain its concentration. - You have advantage on saving throws against spells cast by creatures within 5 feet of you."
+ },
+ {
+  "g": "Feats",
+  "n": "Healer",
+  "set": {
+   "d": "Stabilizing with a healer's kit also restores 1 HP. Action: spend one use of the kit to heal a creature 1d6 + 4 + its maximum number of Hit Dice; once per creature per short or long rest.",
+   "actionType": "action"
+  },
+  "quote": "You are an able physician, allowing you to mend wounds quickly and get your allies back in the fight. You gain the following benefits: - When you use a healer's kit to stabilize a dying creature, that creature also regains 1 hit point. - As an action you can spend one use of a healer's kit to tend to a creature and restore 1d6 + 4 hit points to it, plus additional hit points equal to the creature's maximum number of Hit Dice. The creature can't regain hit points from this feat again until it finishes a short or long rest."
+ },
+ {
+  "g": "Feats",
+  "n": "Inspiring Leader",
+  "set": {
+   "d": "Prerequisite: Charisma 13. After a 10-minute speech, up to 6 allies within 30 ft. (you can be one) who can see or hear and understand you gain temporary HP equal to your level + CHA modifier; once per creature per short or long rest."
+  },
+  "quote": "Prerequisite: Charisma 13 or higher You can spend 10 minutes inspiring your companions, shoring up their resolve to fight. When you do so, choose up to six friendly creatures (which can include yourself) within 30 feet of you who can see or hear you and who can understand you. Each creature can gain temporary hit points equal to your level + your Charisma modifier. A creature can't gain temporary hit points from this feat again until it has finished a short or long rest."
+ },
+ {
+  "g": "Feats",
+  "n": "Magic Initiate",
+  "set": {
+   "d": "Pick a class list: learn two cantrips and one 1st-level spell from it; that spell can be cast at 1st level once per long rest. Ability: CHA (bard, sorcerer, warlock), WIS (cleric, druid) or INT (wizard).",
+   "choices": [
+    {
+     "label": "Class",
+     "kind": "opt",
+     "opts": [
+      "bard",
+      "cleric",
+      "druid",
+      "sorcerer",
+      "warlock",
+      "wizard"
+     ]
+    },
+    {
+     "label": "Cantrips",
+     "kind": "spell",
+     "lv": 0,
+     "n": 2,
+     "listFrom": "Class"
+    },
+    {
+     "label": "1st-level spell",
+     "kind": "spell",
+     "lv": 1,
+     "listFrom": "Class",
+     "give": {
+      "n": 1,
+      "per": "long",
+      "noSlot": true
+     }
+    }
+   ]
+  },
+  "quote": "Choose a class: bard, cleric, druid, sorcerer, warlock, or wizard. You learn two cantrips of your choice from that class's spell list. In addition, choose one 1st-level spell to learn from that same list. Using this feat, you can cast the spell once at its lowest level, and you must finish a long rest before you can cast it in this way again. Your spellcasting ability for these spells depends on the class you chose: Charisma for bard, sorcerer, or warlock; Wisdom for cleric or druid; or Intelligence for wizard.",
+  "unset": [
+   "usesMax",
+   "usesPer",
+   "combat",
+   "actionType"
+  ]
+ },
+ {
+  "g": "Feats",
+  "n": "Fey Touched",
+  "set": {
+   "d": "+1 INT, WIS or CHA (used for these spells). Learn Misty Step and a 1st-level divination or enchantment spell; each can be cast once per long rest without a slot, or with your slots.",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ],
+     "cast": true
+    },
+    {
+     "label": "1st-level spell",
+     "kind": "spell",
+     "lv": 1,
+     "schools": [
+      "D",
+      "E"
+     ],
+     "give": {
+      "n": 1,
+      "per": "long"
+     }
+    }
+   ],
+   "spells": [
+    {
+     "s": "Misty Step",
+     "per": "long"
+    }
+   ]
+  },
+  "quote": "Your exposure to the Feywild's magic has changed you, granting you the following benefits: - Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20. - You learn the Misty Step spell and one 1st-level spell of your choice. The 1st-level spell must be from the Divination or Enchantment school of magic. You can cast each of these spells without expending a spell slot. Once you cast either of these spells in this way, you can't cast that spell in this way again until you finish a long rest. You can also cast these spells using spell slots you have of the appropriate level. The spells' spellcasting ability is the ability increased by this feat.",
+  "unset": [
+   "usesMax",
+   "usesPer",
+   "combat",
+   "actionType"
+  ]
+ },
+ {
+  "g": "Feats",
+  "n": "Shadow Touched",
+  "set": {
+   "d": "+1 INT, WIS or CHA (used for these spells). Learn Invisibility and a 1st-level illusion or necromancy spell; each can be cast once per long rest without a slot, or with your slots.",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ],
+     "cast": true
+    },
+    {
+     "label": "1st-level spell",
+     "kind": "spell",
+     "lv": 1,
+     "schools": [
+      "I",
+      "N"
+     ],
+     "give": {
+      "n": 1,
+      "per": "long"
+     }
+    }
+   ],
+   "spells": [
+    {
+     "s": "Invisibility",
+     "per": "long"
+    }
+   ]
+  },
+  "quote": "Your exposure to the Shadowfell's magic has changed you, granting you the following benefits: - Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20. - You learn the Invisibility spell and one 1st-level spell of your choice. The 1st-level spell must be from the Illusion or Necromancy school of magic. You can cast each of these spells without expending a spell slot. Once you cast either of these spells in this way, you can't cast that spell in this way again until you finish a long rest. You can also cast these spells using spell slots you have of the appropriate level. The spells' spellcasting ability is the ability increased by this feat.",
+  "unset": [
+   "usesMax",
+   "usesPer",
+   "combat",
+   "actionType"
+  ]
+ },
+ {
+  "g": "Feats",
+  "n": "Lucky",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "You have inexplicable luck that seems to kick in at just the right moment. You have 3 luck points. Whenever you make an attack roll, an ability check, or a saving throw, you can spend one luck point to roll an additional d20. You can choose to spend one of your luck points after you roll the die, but before the outcome is determined. You choose which of the d20s is used for the attack roll, ability check, or saving throw. You can also spend one luck point when an attack roll is made against you. Roll a d20 and then choose whether the attack uses the attacker's roll or yours. If more than one creature spends a luck point to influence the outcome of a roll, the points cancel each other out; no additional dice are rolled. You regain your expended luck points when you finish a long rest."
+ },
+ {
+  "g": "Feats",
+  "n": "Savage Attacker",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "Once per turn when you roll damage for a melee weapon attack, you can reroll the weapon's damage dice and use either total."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Artificer Initiate",
+   "g": "Feats",
+   "l": 0,
+   "d": "Learn one artificer cantrip and one 1st-level artificer spell (INT). Cast that spell once per long rest without a slot, or with your slots. Proficiency with one type of artisan's tools, usable as a focus for your INT spells.",
+   "choices": [
+    {
+     "label": "Cantrip",
+     "kind": "spell",
+     "lv": 0,
+     "lists": [
+      "artificer"
+     ],
+     "give": {
+      "ab": "int"
+     }
+    },
+    {
+     "label": "1st-level spell",
+     "kind": "spell",
+     "lv": 1,
+     "lists": [
+      "artificer"
+     ],
+     "give": {
+      "n": 1,
+      "per": "long",
+      "ab": "int"
+     }
+    }
+   ]
+  },
+  "quote": "You’ve learned some of an artificer’s inventiveness: - You learn one cantrip of your choice from the Artificer spell list, and you learn one 1st-level spell of your choice from that list. Intelligence is your spellcasting ability for these spells. - You can cast this feat's 1st-level spell without a spell slot, and you must finish a long rest before you can cast it in this way again. You can also cast the spell using any spell slots you have. - You gain proficiency with one type of artisan's tools of your choice, and you can use that type of tool as a spellcasting focus for any spell you cast that uses Intelligence as its spellcasting ability."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Bountiful Luck",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Halfling. Reaction when an ally you see within 30 ft. rolls a 1 on an attack roll, ability check or save: they reroll and must use the new roll. You then can't use your Lucky trait before the end of your next turn.",
+   "combat": true,
+   "actionType": "reaction"
+  },
+  "quote": "Prerequisite: Halfling Your people have extraordinary luck, which you have learned to mystically lend to your companions whenever you see them falter. You're not sure how you do it, you just wish it, and it happens. Surely a sign of fortune's favor! - When an ally you can see within 30 feet of you rolls a 1 on the d20 for an attack roll, an ability check, or a saving throw, you can use your reaction to let the ally reroll the die. The ally must use the new roll. - When you use this ability, you can't use your Lucky racial trait before the end of your next turn"
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Charger",
+   "g": "Feats",
+   "l": 0,
+   "d": "When you use your action to Dash, bonus action: one melee weapon attack or a shove. If you first moved 10 ft. in a straight line, the attack gets +5 damage, or the shove pushes the target up to 10 ft.",
+   "combat": true,
+   "actionType": "bonus"
+  },
+  "quote": "When you use your action to Dash, you can use a bonus action to make one melee weapon attack or to shove a creature. If you move at least 10 feet in a straight line immediately before taking this bonus action, you either gain a +5 bonus to the attack’s damage roll (if you chose to make a melee attack and hit) or push the target up to 10 feet away from you (if you chose to shove and you succeed)."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Chef",
+   "g": "Feats",
+   "l": 0,
+   "d": "+1 CON or WIS; proficiency with cook's utensils. Short rest: cook for 4 + proficiency creatures; each that spends Hit Dice regains an extra 1d8 HP. After a long rest (or 1 hour), make treats equal to your proficiency, good for 8 hours: bonus action to eat one for temporary HP equal to your proficiency.",
+   "combat": true,
+   "actionType": "bonus",
+   "usesScale": "prof",
+   "usesPer": "long",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "con",
+      "wis"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Time and effort spent mastering the culinary arts has paid off. You gain the following benefits: - Increase your Constitution or Wisdom score by 1, to a maximum of 20. - You gain proficiency with cook’s utensils if you don’t already have it. - As part of a short rest, you can cook special food, provided you have ingredients and cook's utensils on hand. You can prepare enough of this food for a number of creatures equal to 4 + your proficiency bonus. At the end of the short rest, any creature who eats the food and spends one or more Hit Dice to regain hit points regains an extra 1d8 hit points. - With one hour of work or when you finish a long rest, you can cook a number of treats equal to your proficiency bonus. These special treats last 8 hours after being made. A creature can use a bonus action to eat one of those treats to gain temporary hit points equal to your proficiency bonus."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Crusher",
+   "g": "Feats",
+   "l": 0,
+   "d": "+1 STR or CON. Once per turn on a bludgeoning hit, move the target 5 ft. to an empty space (at most one size larger than you). After a bludgeoning critical hit, attacks against it have advantage until your next turn starts.",
+   "combat": true,
+   "actionType": "other",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "con"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "You are practiced in the art of crushing your enemies, granting you the following benefits: - Increase your Strength or Constitution by 1, to a maximum of 20. - Once per turn, when you hit a creature with an attack that deals bludgeoning damage, you can move it 5 feet to an unoccupied space, provided the target is no more than one size larger than you. - When you score a critical hit that deals bludgeoning damage to a creature, attack rolls against that creature are made with advantage until the start of your next turn."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Dragon Fear",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Dragonborn. +1 STR, CON or CHA. Spend a Breath Weapon use to roar instead: chosen creatures within 30 ft. make a WIS save (DC 8 + proficiency + CHA modifier) or are frightened for 1 minute. Damage lets them repeat the save; those that can't see or hear you succeed.",
+   "combat": true,
+   "actionType": "action",
+   "costFrom": "Breath Weapon",
+   "fx": [
+    {
+     "t": "statformula",
+     "label": "Roar DC",
+     "n": "8+PROF+CHA"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "con",
+      "cha"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: Dragonborn When angered, you radiate menace. You gain the following benefits: - Increase your Strength, Constitution, or Charisma score by 1, to a maximum of 20. - Instead of exhaling destructive energy, you can expend a use of your Breath Weapon trait to roar, forcing each creature of your choice within 30 feet of you to make a Wisdom saving throw (DC 8 + your proficiency bonus + your Charisma modifier). A target automatically succeeds on the save if it can’t hear or see you. On a failed save, a target becomes frightened for 1 minute. If the frightened target takes any damage, it can repeat the saving throw, ending the effect on itself on a success."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Dragon Hide",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Dragonborn. +1 STR, CON or CHA. Without armor your AC can be 13 + DEX modifier (a shield still counts). Retractable claws: unarmed strikes with them deal 1d4 + STR modifier slashing damage.",
+   "combat": true,
+   "fx": [
+    {
+     "t": "acbase",
+     "n": "13+DEX",
+     "needs": "no-armor"
+    },
+    {
+     "t": "attack",
+     "name": "Claws",
+     "dice": "1d4",
+     "type": "slashing",
+     "ab": "str",
+     "reach": "5 ft."
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "con",
+      "cha"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: Dragonborn You manifest scales and claws reminiscent of your draconic ancestors. You gain the following benefits: - Increase your Strength, Constitution, or Charisma score by 1, up to a maximum of 20. - Your scales harden. While you aren't wearing armor, you can calculate your AC as 13 + your Dexterity modifier. You can use a shield and still gain this benefit. - You can grow retractable claws from the tips of your fingers. Extending or retracting the claws requires no action. The claws are natural weapons, which you can use to make unarmed strikes. If you hit with them, you deal slashing damage equal to 1d4 + your Strength modifier, instead of the normal bludgeoning damage for an unarmed strike."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Drow High Magic",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Elf (drow). Cast Detect Magic at will, and Levitate and Dispel Magic once each per long rest, all without a spell slot (CHA).",
+   "spells": [
+    {
+     "s": "Detect Magic",
+     "per": "will",
+     "ab": "cha"
+    },
+    {
+     "s": "Levitate",
+     "ab": "cha",
+     "noSlot": true
+    },
+    {
+     "s": "Dispel Magic",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "Prerequisite: Elf (drow) You learn more of the magic typical of dark elves. You learn the Detect Magic spell and can cast it at will, without expending a spell slot. You also learn Levitate and Dispel Magic, each of which you can cast once without expending a spell slot. You regain the ability to cast the spell in this way when you finish a long rest. Charisma is your spellcasting ability for these spells."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Dungeon Delver",
+   "g": "Feats",
+   "l": 0,
+   "d": "Advantage on Perception and Investigation checks to find secret doors, and on saves against traps; resistance to trap damage; a fast travel pace gives no -5 to your passive Perception.",
+   "fx": [
+    {
+     "t": "note",
+     "skills": [
+      "perception",
+      "investigation"
+     ],
+     "kind": "adv",
+     "cond": "to find secret doors"
+    }
+   ]
+  },
+  "quote": "Alert to the hidden traps and secret doors found in many dungeons, you gain the following benefits: - You have advantage on Wisdom (Perception) and Intelligence (Investigation) checks made to detect the presence of secret doors. - You have advantage on saving throws made to avoid or resist traps. - You have resistance to the damage dealt by traps. - Travelling at a fast pace doesn't impose the normal -5 penalty on your passive Wisdom (Perception) score."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Durable",
+   "g": "Feats",
+   "l": 0,
+   "d": "+1 CON. When you spend a Hit Die to heal, you regain at least twice your CON modifier (minimum 2).",
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ab-con",
+     "n": 1
+    }
+   ]
+  },
+  "quote": "Hardy and resilient, you gain the following benefits: - Increase your Constitution score by 1, to a maximum of 20. - When you roll a Hit Die to regain hit points, the minimum number of hit points you regain from the roll equals twice your Constitution modifier (minimum of 2)."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Dwarven Fortitude",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Dwarf. +1 CON. When you take the Dodge action in combat, you can spend a Hit Die to heal: the roll + your CON modifier (minimum 1).",
+   "combat": true,
+   "actionType": "other",
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ab-con",
+     "n": 1
+    }
+   ]
+  },
+  "quote": "Prerequisite: Dwarf You have the blood of dwarf heroes flowing through your veins. You gain the following benefits: - Increase your Constitution score by 1, to a maximum of 20. - Whenever you take the Dodge action in combat, you can spend one Hit Die to heal yourself. Roll the die, add your Constitution modifier, and regain a number of hit points equal to the total (minimum of 1)."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Eldritch Adept",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Spellcasting or Pact Magic. Learn one Eldritch Invocation; one with a prerequisite only if you're a warlock who meets it. Choose INT, WIS or CHA for it. You can swap it when you gain a level.",
+   "choices": [
+    {
+     "label": "Invocation",
+     "kind": "row",
+     "pool": "warlock-invocations"
+    },
+    {
+     "label": "Spellcasting Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: Spellcasting or Pact Magic feature Studying occult lore, you learn one Eldritch Invocation option of your choice from the warlock class. Your spellcasting ability for the invocation is Intelligence, Wisdom, or Charisma (choose when you select this feat). If the invocation has a prerequisite of any kind, you can choose that invocation only if you’re a warlock who meets the prerequisite. Whenever you gain a level, you can replace the invocation with another one from the warlock class."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Elemental Adept",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: the ability to cast a spell. Pick acid, cold, fire, lightning or thunder: your spells ignore resistance to it, and a 1 on their damage dice of that type counts as 2. You can take this again for another type.",
+   "combat": true,
+   "choices": [
+    {
+     "label": "Damage type",
+     "kind": "opt",
+     "opts": [
+      "acid",
+      "cold",
+      "fire",
+      "lightning",
+      "thunder"
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: The ability to cast at least one spell - When you gain this feat, choose one of the following damage types: acid, cold, fire, lightning, or thunder. - Spells you cast ignore resistance to damage of the chosen type. In addition, when you roll damage for a spell you cast that deals damage of that type, you can treat any 1 on a damage die as a 2. - You can select this feat multiple times. Each time you do so, you must choose a different damage type."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Fade Away",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Gnome. +1 DEX or INT. Reaction right after you take damage: turn invisible until the end of your next turn, or until you attack, deal damage or force a save. Once per short or long rest.",
+   "combat": true,
+   "actionType": "reaction",
+   "usesMax": 1,
+   "usesPer": "short",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "dex",
+      "int"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: Gnome Your people are clever, with a knack for illusion magic. You have learned a magical trick for fading away when you suffer harm. You gain the following benefits: - Increase your Dexterity or Intelligence score by 1, to a maximum of 20. - Immediately after you take damage, you can use a reaction to magically become invisible until the end of your next turn or until you attack, deal damage, or force someone to make a saving throw. Once you use this ability, you can't do so again until you finish a short or long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Fey Teleportation",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Elf (high). +1 INT or CHA; you learn Sylvan and Misty Step, which you can cast once per short or long rest without a spell slot (INT).",
+   "spells": [
+    {
+     "s": "Misty Step",
+     "per": "short",
+     "ab": "int",
+     "noSlot": true
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "cha"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: Elf (High) Your study of high elven lore has unlocked fey power that few other elves possess, except your eladrin cousins. Drawing on your fey ancestry, you can momentarily stride through the Feywild to shorten your path from one place to another. You gain the following benefits: - Increase your Intelligence or Charisma score by 1, to a maximum of 20. - You learn to speak, read, and write Sylvan - You learn the Misty Step spell and can cast it once without expending a spell slot. You regain the ability to cast it in this way when you finish a short or long rest. Intelligence is your spellcasting ability for this spell."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Fighting Initiate",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: proficiency with a martial weapon. Learn one fighter Fighting Style you don't have. You can swap it when you reach a level that grants an Ability Score Improvement.",
+   "choices": [
+    {
+     "label": "Fighting Style",
+     "kind": "row",
+     "pool": "fs-fighter"
+    }
+   ]
+  },
+  "quote": "Prerequisite: Proficiency with a martial weapon Your martial training has helped you develop a particular style of fighting. As a result, you learn one Fighting Style option of your choice from the fighter class. If you already have a style, the one you choose must be different. Whenever you reach a level that grants the Ability Score Improvement feature, you can replace this feat's fighting style with another one from the fighter class that you don't have."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Flames of Phlegethos",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Tiefling. +1 INT or CHA. Reroll 1s on the fire damage of your spells (keep the new roll). Casting a fire spell, you can wreathe yourself in flames until your next turn ends: bright light 30 ft. and dim 30 ft. more; a creature within 5 ft. that hits you in melee takes 1d4 fire.",
+   "combat": true,
+   "actionType": "other",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "cha"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: Tiefling You learn to call on hellfire to serve your commands. You gain the following benefits: - Increase your Intelligence or Charisma score by 1, to a maximum of 20. - When you roll fire damage for a spell you cast, you can reroll any roll of 1 on the fire damage dice, but you must use the new roll, even if it is another 1. - Whenever you cast a spell that deals fire damage, you can cause flames to wreathe you until the end of your next turn. The flames don’t harm you or your possessions, and they shed bright light out to 30 feet and dim light for an additional 30 feet. While the flames are present, any creature within 5 feet of you that hits you with a melee attack takes 1d4 fire damage."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Gift of the Chromatic Dragon",
+   "g": "Feats",
+   "l": 0,
+   "d": "Bonus action, once per long rest: a simple or martial weapon you touch deals +1d4 acid, cold, fire, lightning or poison for 1 minute. Reaction when you take one of those damage types: resistance to that damage. The uses here (proficiency per long rest) are for the reaction.",
+   "combat": true,
+   "actionType": "reaction",
+   "usesScale": "prof",
+   "usesPer": "long"
+  },
+  "quote": "You’ve manifested some of the power of chromatic dragons, granting you the following benefits: - Chromatic Infusion. As a bonus action, you can touch a simple or martial weapon and infuse it with one of the following damage types: acid, cold, fire, lightning, or poison. For the next minute, the weapon deals an extra 1d4 damage of the chosen type when it hits. After you use this bonus action, you can’t do so again until you finish a long rest. - Reactive Resistance. When you take acid, cold, fire, lightning, or poison damage, you can use your reaction to give yourself resistance to that instance of damage. You can use this reaction a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Gift of the Gem Dragon",
+   "g": "Feats",
+   "l": 0,
+   "d": "+1 INT, WIS or CHA. Reaction when a creature within 10 ft. damages you: STR save (DC 8 + proficiency + that ability's modifier) or 2d8 force damage and pushed 10 ft.; half damage and no push on a success. Uses equal your proficiency bonus per long rest.",
+   "combat": true,
+   "actionType": "reaction",
+   "usesScale": "prof",
+   "usesPer": "long",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      },
+      {
+       "t": "statformula",
+       "label": "Reprisal DC",
+       "n": "8+PROF+$"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "You’ve manifested some of the power of gem dragons, granting you the following benefits: - Ability Score Increase. Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20. - Telekinetic Reprisal. When you take damage from a creature that is within 10 feet of you, you can use your reaction to emanate telekinetic energy. The creature that dealt damage to you must make a Strength saving throw (DC equals 8 + your proficiency bonus + the ability modifier of the score increased by this feat). On a failed save, the creature takes 2d8 force damage and is pushed up to 10 feet away from you. On a successful save, the creature takes half as much damage and isn’t pushed. You can use this reaction a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Gift of the Metallic Dragon",
+   "g": "Feats",
+   "l": 0,
+   "d": "You learn Cure Wounds: cast it once per long rest without a slot, or with your slots (pick INT, WIS or CHA). Reaction when you or a creature within 5 ft. is hit: add your proficiency bonus to that target's AC against the attack. The uses here (proficiency per long rest) are for the reaction.",
+   "combat": true,
+   "actionType": "reaction",
+   "usesScale": "prof",
+   "usesPer": "long",
+   "spells": [
+    {
+     "s": "Cure Wounds",
+     "per": "long"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Spellcasting Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "cast": true
+    }
+   ]
+  },
+  "quote": "You’ve manifested some of the power of metallic dragons, granting you the following benefits: - Draconic Healing. You learn the Cure Wounds spell. You can cast this spell without expending a spell slot. Once you cast this spell in this way, you can’t do so again until you finish a long rest. You can also cast this spell using spell slots you have. The spell’s spellcasting ability is Intelligence, Wisdom, or Charisma when you cast it with this feat (choose when you gain the feat). - Protective Wings. You can manifest protective wings that can shield you or others. When you or another creature you can see within 5 feet of you is hit by an attack roll, you can use your reaction to manifest spectral wings from your back for a moment. You grant a bonus to the target’s AC equal to your proficiency bonus against that attack roll, potentially causing it to miss. You can use this reaction a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Grappler",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Strength 13. Advantage on attack rolls against a creature you're grappling. Action: another grapple check to pin it; on a success you are both restrained until the grapple ends.",
+   "combat": true,
+   "actionType": "action",
+   "fx": [
+    {
+     "t": "atknote",
+     "kind": "adv",
+     "cond": "against a creature you are grappling"
+    }
+   ]
+  },
+  "quote": "Prerequisite: Strength 13 or higher You've developed the skills necessary to hold your own in close-quarters grappling. You gain the following benefits: - You have advantage on attack rolls against a creature you are grappling. - You can use your action to try to pin a creature grappled by you. To do so, make another grapple check. If you succeed, you and the creature are both restrained until the grapple ends."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Gunner",
+   "g": "Feats",
+   "l": 0,
+   "d": "+1 DEX; proficiency with firearms; you ignore their loading property; no disadvantage on ranged attacks next to a foe.",
+   "combat": true,
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ab-dex",
+     "n": 1
+    }
+   ]
+  },
+  "quote": "You have a quick hand and keen eye when employing firearms, granting you the following benefits: - Increase your Dexterity score by 1, to a maximum of 20. - You gain proficiency with firearms (see “Firearms” in the Dungeon Master’s Guide). - You ignore the loading property of firearms. - Being within 5 feet of a hostile creature doesn't impose disadvantage on your ranged attack rolls."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Heavily Armored",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: proficiency with medium armor. +1 STR; proficiency with heavy armor.",
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ab-str",
+     "n": 1
+    }
+   ]
+  },
+  "quote": "Prerequisite: Proficiency with medium armor You have trained to master the use of heavy armor, gaining the following benefits: - Increase your Strength score by 1, to a maximum of 20. - You gain proficiency with heavy armor."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Heavy Armor Master",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: proficiency with heavy armor. +1 STR. In heavy armor, the bludgeoning, piercing and slashing damage you take from nonmagical attacks is reduced by 3.",
+   "combat": true,
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ab-str",
+     "n": 1
+    }
+   ]
+  },
+  "quote": "Prerequisite: Proficiency with heavy armor You can use your armor to deflect strikes that would kill others. You gain the following benefits: - Increase your Strength score by 1, to a maximum of 20. - While you are wearing heavy armor, bludgeoning, piercing, and slashing damage that you take from nonmagical attacks is reduced by 3."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Infernal Constitution",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Tiefling. +1 CON; resistance to cold and poison damage; advantage on saves against being poisoned.",
+   "combat": true,
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ab-con",
+     "n": 1
+    },
+    {
+     "t": "resist",
+     "types": [
+      "cold",
+      "poison"
+     ]
+    },
+    {
+     "t": "savenote",
+     "ab": "con",
+     "kind": "adv",
+     "cond": "against being poisoned"
+    }
+   ]
+  },
+  "quote": "Prerequisite: Tiefling Fiendish blood runs strong in you, unlocking a resilience akin to that possessed by some fiends. You gain the following benefits: - Increase your Constitution score by 1, up to a maximum of 20. - You have resistance to cold damage and poison damage. - You have advantage on saving throws against being poisoned."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Keen Mind",
+   "g": "Feats",
+   "l": 0,
+   "d": "+1 INT. You always know which way is north and how many hours remain until the next sunrise or sunset, and you recall anything seen or heard in the past month.",
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ab-int",
+     "n": 1
+    }
+   ]
+  },
+  "quote": "You have a mind that can track time, direction, and detail with uncanny precision. You gain the following benefits. - Increase your Intelligence score by 1, to a maximum of 20. - You always know which way is north. - You always know the number of hours left before the next sunrise or sunset. - You can accurately recall anything you have seen or heard within the past month."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Lightly Armored",
+   "g": "Feats",
+   "l": 0,
+   "d": "+1 STR or DEX; proficiency with light armor.",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "dex"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "You have trained to master the use of light armor, gaining the following benefits. - Increase your Strength or Dexterity score by 1, to a maximum of 20. - You gain proficiency with light armor."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Linguist",
+   "g": "Feats",
+   "l": 0,
+   "d": "+1 INT; learn three languages. You can write ciphers others can't read unless you teach them, they use magic, or they pass an INT check (DC your INT score + your proficiency bonus).",
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ab-int",
+     "n": 1
+    }
+   ]
+  },
+  "quote": "You have studied languages and codes, gaining the following benefits: - Increase your Intelligence score by 1, to a maximum of 20. - You learn three languages of your choice. - You can ably create written ciphers. Others can't decipher a code you create unless you teach them, they succeed on an Intelligence check (DC equal to your Intelligence score + your proficiency bonus), or they use magic to decipher it."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Martial Adept",
+   "g": "Feats",
+   "l": 0,
+   "d": "Learn two Battle Master maneuvers; their save DC is 8 + proficiency + STR or DEX modifier. You gain one superiority die, a d6 (added to any you have), back on a short or long rest.",
+   "combat": true,
+   "actionType": "other",
+   "usesMax": 1,
+   "usesPer": "short",
+   "dieLv": [
+    [
+     1,
+     "d6"
+    ]
+   ],
+   "choices": [
+    {
+     "label": "Maneuvers",
+     "kind": "row",
+     "pool": "battlemaster-maneuvers",
+     "n": 2
+    },
+    {
+     "label": "Maneuver ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "dex"
+     ],
+     "fx": [
+      {
+       "t": "statformula",
+       "label": "Maneuver DC",
+       "n": "8+PROF+$"
+      }
+     ]
+    }
+   ],
+   "fills": "Combat Superiority"
+  },
+  "quote": "You have martial training that allows you to perform special combat maneuvers. You gain the following benefits. - You learn two maneuvers of your choice from among those available to the Battle Master archetype in the fighter class. If a maneuver you use requires your target to make a saving throw to resist the maneuver's effects, the saving throw DC equals 8 + your proficiency bonus + your Strength or Dexterity modifier (your choice). - You gain one superiority die, which is a d6 (this die is added to any superiority dice you have from another source). This die is used to fuel your maneuvers. A superiority die is expended when you use it. You regain your expended superiority dice when you finish a short or long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Medium Armor Master",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: proficiency with medium armor. Medium armor gives you no disadvantage on Stealth, and lets you add 3 instead of 2 to AC if your DEX is 16 or higher."
+  },
+  "quote": "Prerequisite: Proficiency with medium armor You have practiced moving in medium armor to gain the following benefits: - Wearing medium armor doesn't impose disadvantage on your Dexterity (Stealth) checks. - When you wear medium armor, you can add 3, rather than 2, to your AC if you have a Dexterity of 16 or higher."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Metamagic Adept",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Spellcasting or Pact Magic. Learn 2 sorcerer Metamagic options; one per spell unless it says otherwise. You gain 2 sorcery points for Metamagic only, back on a long rest. Swap an option at Ability Score Improvement levels.",
+   "combat": true,
+   "actionType": "other",
+   "usesMax": 2,
+   "usesPer": "long",
+   "choices": [
+    {
+     "label": "Metamagic",
+     "kind": "row",
+     "pool": "metamagic",
+     "n": 2
+    }
+   ],
+   "fills": "Sorcery Points"
+  },
+  "quote": "Prerequisite: Spellcasting or Pact Magic feature You've learned how to exert your will on your spells to alter how they function: - You learn two Metamagic options of your choice from the sorcerer class. You can use only one Metamagic option on a spell when you cast it, unless the option says otherwise. Whenever you reach a level that grants the Ability Score Improvement feature, you can replace one of these Metamagic options with another one from the sorcerer class. - You gain 2 sorcery points to spend on Metamagic (these points are added to any sorcery points you have from another source but can be used only on Metamagic). You regain all spent sorcery points when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Moderately Armored",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: proficiency with light armor. +1 STR or DEX; proficiency with medium armor and shields.",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "dex"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: Proficiency with light armor You have trained to master the use of medium armor and shields, gaining the following benefits: - Increase your Strength or Dexterity score by 1, to a maximum of 20. - You gain proficiency with medium armor and shields."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Mounted Combatant",
+   "g": "Feats",
+   "l": 0,
+   "d": "While mounted and not incapacitated: advantage on melee attacks against unmounted creatures smaller than your mount; you can make an attack on your mount target you instead; on a DEX save for half damage your mount takes none if it succeeds and half if it fails.",
+   "combat": true,
+   "fx": [
+    {
+     "t": "atknote",
+     "kind": "adv",
+     "melee": true,
+     "cond": "while mounted, against smaller unmounted creatures"
+    }
+   ]
+  },
+  "quote": "You are a dangerous foe to face while mounted. While you are mounted and aren't incapacitated, you gain the following benefits: - You have advantage on melee attack rolls against any unmounted creature that is smaller than your mount. - You can force an attack targeted at your mount to target you instead. - If your mount is subjected to an effect that allows it to make Dexterity saving throw to take only half damage, it instead takes no damage if it succeeds on the saving throw, and only half damage if it fails."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Orcish Fury",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Half-Orc. +1 STR or CON. Once per short or long rest, when you hit with a simple or martial weapon, roll one of its damage dice again and add it. Right after you use Relentless Endurance, reaction: one weapon attack.",
+   "combat": true,
+   "actionType": "other",
+   "usesMax": 1,
+   "usesPer": "short",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "con"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: Half-orc Your fury burns tirelessly. You gain the following benefits: - Increase your Strength or Constitution score by 1, up to a maximum of 20. - When you hit with an attack made with a simple or martial weapon, you can roll one of the weapon’s damage dice an additional time and add it as extra damage of the weapon’s damage type. Once you use this ability, you can’t use it again until you finish a short or long rest. - Immediately after you use your Relentless Endurance trait, you can use your reaction to make one weapon attack."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Piercer",
+   "g": "Feats",
+   "l": 0,
+   "d": "+1 STR or DEX. Once per turn on a piercing hit, reroll one of the damage dice and use the new roll. A piercing critical hit rolls one extra damage die.",
+   "combat": true,
+   "actionType": "other",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "dex"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "You have achieved a penetrating precision in combat, granting you the following benefits: - Increase your Strength or Dexterity by 1, to a maximum of 20. - Once per turn, when you hit a creature with an attack that deals piercing damage, you can re-roll one of the attack’s damage dice, and you must use the new roll. - When you score a critical hit that deals piercing damage to a creature, you can roll one additional damage die when determining the extra piercing damage the target takes."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Poisoner",
+   "g": "Feats",
+   "l": 0,
+   "d": "Your damage rolls ignore poison resistance, and coating a weapon takes a bonus action. Poisoner's kit proficiency: 1 hour and 50 gp make doses equal to your proficiency bonus, potent 1 minute or until a hit: DC 14 CON save or 2d8 poison and poisoned until your next turn ends.",
+   "combat": true,
+   "actionType": "bonus"
+  },
+  "quote": "You can prepare and deliver deadly poisons, gaining the following benefits: - When you make a damage roll, you ignore resistance to poison damage. - You can coat a weapon in poison as a bonus action, instead of an action. - You gain proficiency with the poisoner's kit if you don't already have it. With one hour of work using a poisoner's kit and expending 50 gp worth of materials, you can create a number of doses of potent poison equal to your proficiency bonus. Once applied to a weapon or piece of ammunition, the poison retains its potency for 1 minute or until you hit with the weapon or ammunition. When a creature takes damage from the coated weapon or ammunition, that creature must succeed on a DC 14 Constitution saving throw or take 2d8 poison damage and become poisoned until the end of your next turn."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Prodigy",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Half-Elf, Half-Orc or Human. Gain one skill, one tool and one language, plus expertise in one skill you are proficient in that doesn't already double your proficiency bonus.",
+   "choices": [
+    {
+     "label": "Skill",
+     "kind": "skill",
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    },
+    {
+     "label": "Expertise",
+     "kind": "skill",
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "exp"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: Half-Elf, Half-Orc or Human You have a knack for learning new things. You gain the following benefits: - You gain one skill proficiency of your choice, one tool proficiency of your choice, and fluency in one language of your choice. - Choose one skill in which you have proficiency. You gain expertise with that skill, which means your proficiency bonus is doubled for any ability check you make with it. The skill you choose must be one that isn't already benefiting from a feature, such as Expertise, that doubles your proficiency bonus"
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Ritual Caster",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Intelligence or Wisdom 13. Pick a class: your ritual book holds two of its 1st-level ritual spells, cast only as rituals with the book in hand. CHA (bard, sorcerer, warlock), WIS (cleric, druid), INT (wizard). Copy found rituals up to half your level (rounded up): 2 hours and 50 gp per spell level.",
+   "choices": [
+    {
+     "label": "Class",
+     "kind": "opt",
+     "opts": [
+      "bard",
+      "cleric",
+      "druid",
+      "sorcerer",
+      "warlock",
+      "wizard"
+     ]
+    },
+    {
+     "label": "Rituals",
+     "kind": "spell",
+     "lv": 1,
+     "n": 2,
+     "ritual": true,
+     "listFrom": "Class",
+     "give": {
+      "per": "will",
+      "noSlot": true
+     }
+    }
+   ]
+  },
+  "quote": "Prerequisite: Intelligence or Wisdom of 13 or higher You have learned a number of spells that you can cast as rituals. These spells are written in a ritual book, which you must have in hand while casting one of them. When you choose this feat, you acquire a ritual book holding two 1st-level spells of your choice. Choose one of the following classes: bard, cleric, druid, sorcerer, warlock, or wizard. You must choose your spells from that class's spell list, and the spells you choose must have the ritual tag. The class you choose also must have the ritual tag. The class you choose also determines your spellcasting ability for these spells: Charisma for bard, sorcerer, or warlock; Wisdom for cleric or druid; or Intelligence for wizard. If you come across a spell in written form, such as a magical spell scroll or a wizard's spellbook, you might be able to add it to your ritual book. The spell must be on the spell list for the class you chose, the spell's level can be no higher than half your level (rounded up), and it must have the ritual tag. The process of copying the spell into your ritual book takes 2 hours per level of the spell, and costs 50 gp per level. The cost represents the material components you expend as you experiment with the spell to master it, as well as the fine inks you need to record it."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Second Chance",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Halfling. +1 DEX, CON or CHA. Reaction when a creature you see hits you with an attack roll: it must reroll. Back after a short or long rest, or when you roll initiative.",
+   "combat": true,
+   "actionType": "reaction",
+   "usesMax": 1,
+   "usesPer": "short",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "dex",
+      "con",
+      "cha"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Prerequisite: Halfling Fortune favors you when someone tries to strike you. You gain the following benefits: - Increase your Dexterity, Constitution, or Charisma score by 1, to a maximum of 20. - When a creature you can see hits you with an attack roll, you can use your reaction to force that creature to reroll. Once you use this ability, you can’t use it again until you roll initiative at the start of combat or until you finish a short or long rest."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Skulker",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Dexterity 13. You can hide when only lightly obscured; missing with a ranged weapon attack while hidden doesn't reveal you; dim light gives no disadvantage on Perception checks that rely on sight."
+  },
+  "quote": "Prerequisite: Dexterity 13 or higher You are an expert at slinking through shadows. You gain the following benefits: - You can try to hide when you are lightly obscured from the creature from which you are hiding. - When you are hidden from a creature and miss it with a ranged weapon attack, making the attack doesn't reveal your position. - Dim light doesn't impose disadvantage on your Wisdom (Perception) checks relying on sight."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Slasher",
+   "g": "Feats",
+   "l": 0,
+   "d": "+1 STR or DEX. Once per turn on a slashing hit, the target's speed drops by 10 ft. until your next turn starts. After a slashing critical hit, it has disadvantage on all attack rolls until then.",
+   "combat": true,
+   "actionType": "other",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "dex"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "You've learned where to cut to have the greatest results, granting you the following benefits: - Increase your Strength or Dexterity by 1, to a maximum of 20. - Once per turn when you hit a creature with an attack that deals slashing damage, you can reduce the speed of the target by 10 feet until the start of your next turn. - When you score a critical hit that deals slashing damage to a creature, you grievously wound it. Until the start of your next turn, the target has disadvantage on all attack rolls."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Spell Sniper",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: the ability to cast a spell. Spells with an attack roll have double range, and your ranged spell attacks ignore half and three-quarters cover. Learn one attack cantrip from the bard, cleric, druid, sorcerer, warlock or wizard list, with that class's ability.",
+   "combat": true,
+   "choices": [
+    {
+     "label": "Class",
+     "kind": "opt",
+     "opts": [
+      "bard",
+      "cleric",
+      "druid",
+      "sorcerer",
+      "warlock",
+      "wizard"
+     ]
+    },
+    {
+     "label": "Cantrip",
+     "kind": "spell",
+     "lv": 0,
+     "attack": true,
+     "listFrom": "Class"
+    }
+   ]
+  },
+  "quote": "Prerequisite: The ability to cast at least one spell You have learned techniques to enhance your attacks with certain kinds of spells, gaining the following benefits: - When you cast a spell that requires you to make an attack roll, the spell's range is doubled. - Your ranged spell attacks ignore half cover and three-quarters cover. - You learn one cantrip that requires an attack roll. Choose the cantrip from the bard, cleric, druid, sorcerer, warlock, or wizard spell list. Your spellcasting ability for this cantrip depends on the spell list you chose from: Charisma for bard, sorcerer, and warlock; Wisdom for cleric or druid; or Intelligence for wizard."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Strixhaven Initiate",
+   "g": "Feats",
+   "l": 0,
+   "d": "Pick a college: two of its cantrips, and one 1st-level spell from the class lists in brackets. Lorehold: Light, Sacred Flame, Thaumaturgy (cleric/wizard). Prismari: Fire Bolt, Prestidigitation, Ray of Frost (bard/sorcerer). Quandrix: Druidcraft, Guidance, Mage Hand (druid/wizard). Silverquill: Sacred Flame, Thaumaturgy, Vicious Mockery (bard/cleric). Witherbloom: Chill Touch, Druidcraft, Spare the Dying (druid/wizard). The spell: once per long rest without a slot, or with slots.",
+   "choices": [
+    {
+     "label": "College",
+     "kind": "opt",
+     "opts": [
+      "lorehold",
+      "prismari",
+      "quandrix",
+      "silverquill",
+      "witherbloom"
+     ]
+    },
+    {
+     "label": "Spellcasting Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "cast": true
+    },
+    {
+     "label": "Cantrips",
+     "kind": "spell",
+     "n": 2,
+     "of": [
+      "Chill Touch",
+      "Druidcraft",
+      "Fire Bolt",
+      "Guidance",
+      "Light",
+      "Mage Hand",
+      "Prestidigitation",
+      "Ray of Frost",
+      "Sacred Flame",
+      "Spare the Dying",
+      "Thaumaturgy",
+      "Vicious Mockery"
+     ]
+    },
+    {
+     "label": "1st-level spell",
+     "kind": "spell",
+     "lv": 1,
+     "lists": [
+      "bard",
+      "cleric",
+      "druid",
+      "sorcerer",
+      "wizard"
+     ],
+     "give": {
+      "n": 1,
+      "per": "long"
+     }
+    }
+   ]
+  },
+  "quote": "You have studied some magical theory and have learned a few spells associated with Strixhaven University. Choose one of Strixhaven's colleges: Lorehold, Prismari. Quandrix, Silverquill, or Witherbloom. You learn two cantrips and one 1st-level spell based on the college you choose, as specified in the Strixhaven Spells table. You can cast the chosen 1st-level spell without a spell slot, and you must finish a long rest before you can cast it in this way again. You can also cast the spell using any spell slots you have. Your spellcasting ability for this feat's spells is Intelligence, Wisdom, or Charisma (choose when you select this feat). | Strixhaven Spells | | College | Cantrips | 1st-Level Spell | | Lorehold | Choose two from Light, Sacred Flame, and Thaumaturgy. | Choose one 1st-level Cleric or Wizard spell. | | Prismari | Choose two from Fire Bolt, Prestidigitation, and Ray of Frost. | Choose one 1st-level Bard or Sorcerer spell. | | Quandrix | Choose two from Druidcraft, Guidance, and Mage Hand. | Choose one 1st-level Druid or Wizard spell. | | Silverquill | Choose two from Sacred Flame, Thaumaturgy, and Vicious Mockery. | Choose one 1st-level Bard or Cleric spell. | | Witherbloom | Choose two from Chill Touch, Druidcraft, and Spare the Dying. | Choose one 1st-level Druid or Wizard spell. |"
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Strixhaven Mascot",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: 4th level, Strixhaven Initiate. Cast Find Familiar as a ritual, in your college's mascot form. With the Attack action, give up one attack so the familiar attacks with its reaction. Action: swap places with it within 60 ft., once per long rest or by spending a slot of 2nd level or higher.",
+   "combat": true,
+   "actionType": "action",
+   "usesMax": 1,
+   "usesPer": "long",
+   "spells": [
+    {
+     "s": "Find Familiar",
+     "per": "will",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "Prerequisite: 4th Level, Strixhaven Initiate Feat You have learned how to summon a Strixhaven mascot to assist you, granting you these benefits: - You can cast the Find Familiar spell as a ritual. Your familiar can take the form of the mascot associated with the college you chose for the Strixhaven Initiate feat: a spirit statue mascot (Lorehold), an art elemental mascot (Prismari), a fractal mascot (Quandrix), an inkling mascot (Silverquill), or a pest mascot (Witherbloom). - When you take the Attack action on your turn, you can forgo one attack to allow your mascot familiar to make one attack of its own with its reaction. - If your mascot familiar is within 60 feet of you, you can be teleported as an action, swapping places with the familiar. If your destination space is too small for you to occupy, the teleportation fails and is wasted. Once you teleport this way, you can't do so again until you finish a long rest, unless you expend a spell slot of 2nd level or higher to do it again."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Weapon Master",
+   "g": "Feats",
+   "l": 0,
+   "d": "+1 STR or DEX; proficiency with four simple or martial weapons of your choice.",
+   "choices": [
+    {
+     "label": "Ability",
+     "kind": "ab",
+     "of": [
+      "str",
+      "dex"
+     ],
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ab-$",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "You have practiced extensively with a variety of weapons, gaining the following benefits: - Increase your Strength or Dexterity score by 1, to a maximum of 20. - You gain proficiency with four weapons of your choice. Each one must be a simple or a martial weapon."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Actor",
+  "row": {
+   "n": "Wood Elf Magic",
+   "g": "Feats",
+   "l": 0,
+   "d": "Prerequisite: Elf (wood). Learn one druid cantrip; cast Longstrider and Pass Without Trace once each per long rest without a spell slot. Wisdom is the ability for all three.",
+   "spells": [
+    {
+     "s": "Longstrider",
+     "ab": "wis",
+     "noSlot": true
+    },
+    {
+     "s": "Pass Without Trace",
+     "ab": "wis",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "Prerequisite: Elf (Wood) You learn the magic of the primeval woods, which are revered and protected by your people. You learn one Druid cantrip of your choice. You also learn the Longstrider and Pass Without Trace spells, each of which you can cast once without expending a spell slot. You regain the ability to cast these two spells in this way when you finish a long rest. Wisdom is your spellcasting ability for all three spells."
+ },
+ {
+  "g": "Soldier",
+  "n": "Military Rank",
+  "set": {
+   "d": "Soldiers loyal to your former military organization recognize your authority and defer to you if lower-ranked. You can invoke your rank to sway other soldiers, requisition simple equipment or horses for a while, and usually enter friendly camps and fortresses."
+  },
+  "quote": "You have a military rank from your career as a soldier. Soldiers loyal to your former military organization still recognize your authority and influence, and they defer to you if they are of a lower rank. You can invoke your rank to exert influence over other soldiers and requisition simple equipment or horses for temporary use. You can also usually gain access to friendly military encampments and fortresses where your rank is recognized."
+ },
+ {
+  "g": "Noble",
+  "n": "Position of Privilege",
+  "set": {
+   "d": "People assume you have the right to be wherever you are. Common folk defer to you, and other nobles treat you as a peer, granting an audience if you need one. Variant: take Retainers instead, three commoner servants who do mundane tasks but don't fight or follow you into danger."
+  },
+  "quote": "If your character has a noble background, you may select this background feature instead of Position of Privilege. You have the service of three retainers loyal to your family. These retainers can be attendants or messengers, and one might be a majordomo. Your retainers are commoners who can perform mundane tasks for you, but they do not fight for you, will not follow you into obviously dangerous areas (such as dungeons), and will leave if they are frequently endangered or abused."
+ }
+]

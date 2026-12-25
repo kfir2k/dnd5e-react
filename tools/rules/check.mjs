@@ -6,7 +6,7 @@
 // It checks what a script can: names, levels, and numbers in tables. What a rule *says* is read by people.
 import fs from 'node:fs';
 import { KNOWN } from './known.mjs';
-import { inRoot, load } from './lib.mjs';
+import { inRoot, nameKey as key, load, subclassPage } from './lib.mjs';
 
 const D = await load(
   '/src/data/spells.ts',
@@ -26,12 +26,6 @@ const cells = line =>
     .split('|')
     .slice(1, -1)
     .map(c => c.trim());
-const key = s =>
-  String(s ?? '')
-    .toLowerCase()
-    .replace(/[’']/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
 
 const groups = {};
 const diff = (group, id, text) => {
@@ -118,37 +112,21 @@ const num = v => Number.parseInt(v, 10) || 0;
 
 // ---------- Subclass features against each subclass page ----------
 function subclasses() {
-  const pages = new Map();
-  for (const f of files('classes/subclasses')) {
-    const text = read(`classes/subclasses/${f}`);
-    const slug = /wikidot\.com\/(\S+)/.exec(fs.readFileSync(inRoot('wikidot-cache/classes/subclasses', f), 'utf8'))[1];
-    pages.set(slug, text);
-  }
   const groupsOf = [...new Set(D.FEATURE_LIB.map(e => e.g).filter(g => / — /.test(g)))];
   for (const g of groupsOf) {
-    const [cls, sub] = g.split(' — ');
-    const c = key(cls).replace(/ /g, '-');
-    const words = key(sub)
-      .split(' ')
-      .filter(w => !/^(the|of|path|college|circle|way|oath|domain|school|order|patron)$/.test(w));
-    const mine = [...pages.keys()].filter(s => s.startsWith(`${c}:`));
-    const partsOf = s => s.split(':')[1].split('-');
-    const slug =
-      mine.find(s => partsOf(s).join(' ') === key(sub).replace(/ (domain|magic)$/, '')) ||
-      mine.find(s => words.join('-') === s.split(':')[1].replace(/^the-/, '')) ||
-      mine.find(s => words.some(w => w !== 'magic' && partsOf(s).includes(w)));
-    if (!slug) {
+    const page = subclassPage(g);
+    if (!page) {
       diff('subclasses', g, 'no page');
       continue;
     }
     const rows = D.FEATURE_LIB.filter(e => e.g === g);
-    const parts = `\n${pages.get(slug)}`.split(/\n#+ /).slice(1);
+    const parts = `\n${page.text}`.split(/\n#+ /).slice(1);
     for (const p of parts) {
       const [title] = p.split('\n');
       const lv = /\b(\d+)(?:st|nd|rd|th)[- ]level/i.exec(p.slice(title.length));
       const n = key(title.replace(/\s*\([^)]*\)/g, '').replace(/^Channel Divinity: /, ''));
       if (!lv || / (spells|maneuvers)$/.test(n)) continue;
-      const row = rows.find(e => rowName(e.n) === n || key(e.n) === n || key(e.n).includes(n));
+      const row = rows.find(e => rowName(e.n) === n || key(e.n) === n) || rows.find(e => key(e.n).includes(n));
       if (!row) diff('subclasses', `${g} / ${title}`, `no row (level ${lv[1]})`);
       else if (num(row.l) !== +lv[1])
         diff('subclasses', `${g} / ${title}`, `row at level ${row.l}, page says ${lv[1]}`);
@@ -239,6 +217,13 @@ function lists() {
 
 const ALL = { spells, classes, subclasses, races, gear, lists };
 const only = process.argv.slice(2).filter(a => !a.startsWith('-'));
+const unknown = only.filter(n => !(n in ALL));
+if (unknown.length) {
+  console.error(
+    `No such group: ${unknown.join(', ')}. Groups: ${Object.keys(ALL).join(', ')} (lists = feats and backgrounds)`,
+  );
+  process.exit(2);
+}
 for (const [name, run] of Object.entries(ALL)) if (!only.length || only.includes(name)) run();
 
 let open = 0;

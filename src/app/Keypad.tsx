@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { LineIcon } from '../components/common';
 import { maxHp } from '../features/combat/CombatHud';
-import { fxResists } from '../rules/effects';
+import { fxImmunes, fxResists } from '../rules/effects';
 import { inForm } from '../rules/forms';
 import { S } from '../store/state';
 import { eqToast, ui } from '../store/ui';
@@ -22,6 +22,24 @@ const MODES: [Mode, string][] = [
   ['temp', 'Temporary'],
 ];
 
+/** What this hero resists or shrugs off, where the damage is typed. */
+const Defences = observer(() => {
+  const resist = [...new Set(fxResists().flatMap(r => r.types))];
+  const immune = fxImmunes();
+  if (!resist.length && !immune.length) return null;
+  const line = (label: string, list: string[]) =>
+    list.length ? (
+      <p>
+        <b>{label}</b> <span>{list.map(t => t.replace('all-but:', 'all but ')).join(', ')}</span>
+      </p>
+    ) : null;
+  return (
+    <div className="pad-def">
+      {line('Resistant', resist)}
+      {line('Immune', immune)}
+    </div>
+  );
+});
 const Pad = observer(({ mode }: { mode: Mode }) => {
   const [typed, setTyped] = useState('');
   const [half, setHalf] = useState(false);
@@ -118,6 +136,7 @@ const Pad = observer(({ mode }: { mode: Mode }) => {
             Half damage: resisted
           </button>
         ) : null}
+        {mode === 'dmg' ? <Defences /> : null}
         <div className="pad-keys">
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(k => (
             <button key={k} type="button" onClick={() => press(k)}>

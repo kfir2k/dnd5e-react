@@ -22,7 +22,7 @@ const slugs = named.length
   : fs
       .readdirSync(from || '.')
       .filter(f => f.endsWith('.html'))
-      .map(f => f.slice(0, -5).replace('__', ':'));
+      .map(f => f.slice(0, -5).replaceAll('__', ':'));
 
 const CLASSES =
   'artificer barbarian bard blood-hunter cleric druid fighter monk paladin ranger rogue sorcerer warlock wizard'.split(
@@ -37,7 +37,7 @@ const SPECIAL = {
 /** Where a page is kept, without '.md'. An existing file under an older name is reused. */
 function placeOf(slug) {
   if (SPECIAL[slug]) return SPECIAL[slug];
-  const [a, b] = slug.split(':');
+  const [a, b, c] = slug.split(':');
   if (a === 'feat') return `feats/${b}`;
   if (a === 'background') return `backgrounds/${b}`;
   if (a === 'lineage') return `races/${b}`;
@@ -45,6 +45,7 @@ function placeOf(slug) {
   if (a === 'spells') return `spells/spells-${b}`;
   if (CLASSES.includes(a)) {
     if (!b) return `classes/${a}`;
+    if (c) return `classes/subclasses/${a}-${b}-${c}`; // a subclass's own option list (fighter:battle-master:maneuvers)
     const s = b.replace(/^the-/, '');
     const old = [`${a}-${b}`, `${a}-${s}`, `${a}-the-${s}`, b, `${a}-${b}-domain`].find(n =>
       fs.existsSync(inRoot('wikidot-cache/classes/subclasses', `${n}.md`)),
@@ -56,7 +57,7 @@ function placeOf(slug) {
 }
 async function page(slug) {
   if (from) {
-    const file = path.join(from, `${slug.replace(':', '__')}.html`);
+    const file = path.join(from, `${slug.replaceAll(':', '__')}.html`);
     return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
   }
   const res = await fetch(SITE + slug, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; rules-cache)' } });

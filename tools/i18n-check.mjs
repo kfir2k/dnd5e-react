@@ -70,8 +70,11 @@ get('RULES_DB').forEach(sec=>{ add('rules',sec.s,'name',sec.s); sec.items.forEac
 // the fx of features/race traits/backgrounds (shown in ★ chips as "(while raging)")
 Object.values(get('WEAPONS')).forEach(w=>{ add('weapons','weapons','name',w.n); add('weapons','weapons','desc',w.special); });
 Object.values(get('CLASS_FLAVOR')).forEach(v=>add('names','class-flavor','desc',v));
-const FX_TEXTS=()=>[...get('FEATURE_LIB'),...get('RACE_LIB'),...get('BACKGROUND_LIB')].flatMap(e=>(e.fx||[]).flatMap(x=>[x.cond,x.text]).filter(s=>typeof s==='string'&&/[A-Za-z]/.test(s)));
+const FX_TEXTS=()=>[...get('FEATURE_LIB'),...get('RACE_LIB'),...get('BACKGROUND_LIB')].flatMap(e=>[e,...(e.modes||[]),...(e.choices||[])].flatMap(o=>o.fx||[]).flatMap(x=>[x.cond,x.text]).filter(s=>typeof s==='string'&&/[A-Za-z]/.test(s)));
 FX_TEXTS().forEach(s=>add('effects','conditions','name',s));
+// the questions a card asks (components/FeatChoices.tsx): its label, and what is offered, shown with a capital
+const CHOICE_TEXTS=()=>[...get('FEATURE_LIB'),...get('RACE_LIB'),...get('BACKGROUND_LIB')].flatMap(e=>(e.choices||[]).flatMap(c=>[c.label,...(c.opts||[]).map(o=>o.charAt(0).toUpperCase()+o.slice(1))]));
+CHOICE_TEXTS().forEach(s=>add('effects','choices','name',s));
 
 // names a description can refer to; short one-word names are skipped (too often ordinary English: "light", "rage")
 // BENIGN: names that are also ordinary English words in other entries' descriptions ("Whirlwind of grit")
@@ -159,7 +162,7 @@ if(opt('--todo')){
   else if(k==='backgrounds') get('BACKGROUND_LIB').filter(e=>e.g===g).forEach(e=>push(e.n,e.d));
   else if(k==='rules') get('RULES_DB').filter(sec=>sec.s===g).forEach(sec=>{ push(sec.s,null); sec.items.forEach(([n,d])=>push(n,d)); });
   else if(k==='weapons') Object.values(get('WEAPONS')).forEach(w=>push(w.n,w.special));
-  else if(k==='effects') FX_TEXTS().forEach(s=>push(s,null));
+  else if(k==='effects') (g==='choices'?CHOICE_TEXTS():FX_TEXTS()).forEach(s=>push(s,null));
   else if(k==='subclass-names'){ [...new Set(get('FEATURE_LIB').filter(e=>e.g.split(' — ')[0]===g&&e.g.includes(' — ')).map(e=>e.g.split(' — ')[1]))].forEach(n=>push(n,null)); }
   else if(k==='names'){
     const src={classes:()=>Object.values(get('CLASSES')).map(c=>c.name),'class-flavor':()=>Object.values(get('CLASS_FLAVOR')),races:()=>Object.values(get('RACES')).map(r=>r.name),

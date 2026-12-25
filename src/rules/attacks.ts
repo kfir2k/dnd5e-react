@@ -62,8 +62,9 @@ export function atkSummary(a: Attack) {
   const onceText = fxOnce
     .map(x => {
       const flat = fxVal(x);
-      const amt = `${fxDice(x)}${flat ? fmt(flat) : ''}`;
-      return amt ? ` +${amt}${x.type ? ' ' + x.type : ''} (once/turn)` : '';
+      const dice = fxDice(x);
+      const amt = `${dice ? `+${dice}` : ''}${flat ? fmt(flat) : ''}`;
+      return amt ? ` ${amt}${x.type ? ' ' + x.type : ''} (once/turn)` : '';
     })
     .join('');
   const atkNotes = fxAtkNotes(ctx);

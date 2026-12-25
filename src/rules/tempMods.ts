@@ -3,7 +3,7 @@ import { S } from '../store/state';
 import type { TempMod } from '../types';
 import { fmt, num } from '../util';
 import { STATE_CHECK_FX } from './conditions';
-import { amod, effSkill, fxSaveProf } from './effects';
+import { amod, fxSaveBonuses, fxSaveProf, fxVal, skillProf } from './effects';
 // Quick-add spells — numbers from this app's own spell data (Bane/Bless: ∓1d4 to saves, and attacks;
 // Guidance/Resistance: +1d4 to one check/save; Mind Sliver: −1d4 to the next save).
 export const TM_PRESETS: TempMod[] = [
@@ -100,10 +100,12 @@ export function tmEdge(list: TempMod[]) {
 // passive scores all read these, so a temporary effect shows the same number everywhere.
 export function skillTotal(k: string) {
   const ab = skillAbOf(k);
-  return amod(ab) + effSkill(k) * num(S.profBonus) + tmFlat(tmFor('skill', ab, k));
+  return amod(ab) + skillProf(k, ab) + tmFlat(tmFor('skill', ab, k));
 }
 export function saveTotal(ab: string) {
-  return amod(ab) + (S.saveProf[ab] || fxSaveProf(ab) ? num(S.profBonus) : 0) + tmFlat(tmFor('save', ab));
+  const prof = S.saveProf[ab] || fxSaveProf(ab) ? num(S.profBonus) : 0;
+  const features = fxSaveBonuses(ab).reduce((n, x) => n + fxVal(x), 0);
+  return amod(ab) + prof + features + tmFlat(tmFor('save', ab));
 }
 export function passiveOf(k: string, extra?: number) {
   const e = tmEdge(tmFor('skill', skillAbOf(k), k));

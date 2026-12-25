@@ -1,0 +1,1162 @@
+[
+ {
+  "g": "Warlock",
+  "n": "Armor of Shadows",
+  "set": {
+   "d": "Cast mage armor on yourself at will, no spell slot or material components.",
+   "spells": [
+    {
+     "s": "Mage Armor",
+     "per": "will",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You can cast mage armor on yourself at will, without expending a spell slot or material components."
+ },
+ {
+  "g": "Warlock",
+  "n": "Ascendant Step",
+  "set": {
+   "d": "Cast levitate on yourself at will, no spell slot or material components.",
+   "spells": [
+    {
+     "s": "Levitate",
+     "per": "will",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You can cast levitate on yourself at will, without expending a spell slot or material components."
+ },
+ {
+  "g": "Warlock",
+  "n": "Aspect of the Moon",
+  "set": {
+   "d": "No need to sleep, and nothing can force you to; 8 hrs of light activity gives long-rest benefits instead.",
+   "fx": [
+    {
+     "t": "immune",
+     "types": [
+      "magical sleep"
+     ]
+    }
+   ]
+  },
+  "quote": "You no longer need to sleep and can't be forced to sleep by any means."
+ },
+ {
+  "g": "Warlock",
+  "n": "Beast Speech",
+  "set": {
+   "spells": [
+    {
+     "s": "Speak with Animals",
+     "per": "will",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You can cast speak with animals at will, without expending a spell slot."
+ },
+ {
+  "g": "Warlock",
+  "n": "Bewitching Whispers",
+  "set": {
+   "combat": true,
+   "actionType": "action",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "You can cast compulsion once using a warlock spell slot. You can't do so again until you finish a long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Bond of the Talisman",
+  "set": {
+   "d": "Action: while someone else wears your talisman, teleport to the unoccupied space closest to them on the same plane. The wearer can use their action to teleport to you. Proficiency-bonus uses per long rest.",
+   "combat": true,
+   "actionType": "action",
+   "usesScale": "prof",
+   "usesPer": "long"
+  },
+  "quote": "While someone else is wearing your talisman, you can use your action to teleport to the unoccupied space closest to them, provided the two of you are on the same plane of existence. The wearer of your talisman can do the same thing, using their action to teleport to you. The teleportation can be used a number of times equal to your proficiency bonus, and all expended uses are restored when you finish a long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Chains of Carceri",
+  "set": {
+   "d": "Cast hold monster at will on a celestial, fiend or elemental, no spell slot or material components; not again on the same creature until you finish a long rest.",
+   "spells": [
+    {
+     "s": "Hold Monster",
+     "per": "will",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You can cast hold monster at will – targeting a celestial, fiend, or elemental – without expending a spell slot or material components. You must finish a long rest before you can use this invocation on the same creature again."
+ },
+ {
+  "g": "Warlock",
+  "n": "Cloak of Flies",
+  "set": {
+   "usesMax": 1,
+   "usesPer": "short"
+  },
+  "quote": "Once you use this invocation, you can't use it again until you finish a short or long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Dreadful Word",
+  "set": {
+   "combat": true,
+   "actionType": "action",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "You can cast confusion once using a warlock spell slot. You can't do so again until you finish a long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Eldritch Sight",
+  "set": {
+   "spells": [
+    {
+     "s": "Detect Magic",
+     "per": "will",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You can cast detect magic at will, without expending a spell slot or material components."
+ },
+ {
+  "g": "Warlock",
+  "n": "Eldritch Smite",
+  "set": {
+   "d": "Once per turn on a pact-weapon hit, expend a warlock spell slot: an extra 1d8 force damage plus 1d8 per slot level (6d8 with a 5th-level slot), and you can knock a Huge or smaller target prone.",
+   "actionType": "other"
+  },
+  "quote": "Once per turn when you hit a creature with your pact weapon, you can expend a warlock spell slot to deal an extra 1d8 force damage to the target, plus another 1d8 per level of the spell slot, and you can knock the target prone if it is Huge or smaller."
+ },
+ {
+  "g": "Warlock",
+  "n": "Far Scribe",
+  "set": {
+   "d": "A page in your Book of Shadows holds names up to your proficiency bonus (a willing creature's action writes one; yours erases one). Cast sending to a named creature at will, no slot or material components: write the message on the page, and replies appear there.",
+   "spells": [
+    {
+     "s": "Sending",
+     "per": "will",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "A new page appears in your Book of Shadows. With your permission, a creature can use its action to write its name on that page, which can contain a number of names equal to your proficiency bonus. You can cast the sending spell, targeting a creature whose name is on the page, without using a spell slot and without using material components. To do so, you must write the message on the page."
+ },
+ {
+  "g": "Warlock",
+  "n": "Fiendish Vigor",
+  "set": {
+   "spells": [
+    {
+     "s": "False Life",
+     "per": "will",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You can cast false life on yourself at will as a 1st-level spell, without expending a spell slot or material components."
+ },
+ {
+  "g": "Warlock",
+  "n": "Gaze of Two Minds",
+  "set": {
+   "d": "Action: touch a willing humanoid and perceive through its senses (special senses too) until the end of your next turn; on later turns your action extends it while you share a plane. Meanwhile you are blinded and deafened to your own surroundings.",
+   "combat": true,
+   "actionType": "action"
+  },
+  "quote": "You can use your action to touch a willing humanoid and perceive through its senses until the end of your next turn. As long as the creature is on the same plane of existence as you, you can use your action on subsequent turns to maintain this connection, extending the duration until the end of your next turn. While perceiving through the other creature's senses, you benefit from any special senses possessed by that creature, and you are blinded and deafened to your own surroundings."
+ },
+ {
+  "g": "Warlock",
+  "n": "Ghostly Gaze",
+  "set": {
+   "d": "Action: see through solid objects within 30 ft. for 1 minute (concentration), with darkvision in that range if you lack it; things look ghostly. Once per short or long rest.",
+   "combat": true,
+   "actionType": "action",
+   "usesMax": 1,
+   "usesPer": "short"
+  },
+  "quote": "As an action, you gain the ability to see through solid objects to a range of 30 feet. Within that range, you have darkvision if you don't already have it. This special sight lasts for 1 minute or until your concentration ends (as if you were concentrating on a spell). Once you use this invocation, you can't use it again until you finish a short or long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Gift of the Depths",
+  "set": {
+   "spells": [
+    {
+     "s": "Water Breathing",
+     "per": "long",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ],
+   "fx": [
+    {
+     "t": "move",
+     "kind": "swim"
+    }
+   ]
+  },
+  "quote": "You can breathe underwater, and you gain a swimming speed equal to your walking speed. You can also cast water breathing without expending a spell slot. You regain the ability to do so when you finish a long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Gift of the Protectors",
+  "set": {
+   "d": "A page in your Book of Shadows holds names up to your proficiency bonus (a willing creature's action writes one; yours erases one). A named creature reduced to 0 HP but not killed outright drops to 1 HP instead. Once this triggers, no one benefits again until you finish a long rest.",
+   "combat": true,
+   "actionType": "other",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "When any creature whose name is on the page is reduced to 0 hit points but not killed outright, the creature magically drops to 1 hit point instead. Once this magic is triggered, no creature can benefit from it until you finish a long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Improved Pact Weapon",
+  "set": {
+   "d": "Pact weapon: +1 to attack and damage rolls (not on a magic weapon that already has a bonus), it is a spellcasting focus for your warlock spells, and it can be a shortbow, longbow, light or heavy crossbow."
+  },
+  "quote": "You can use any weapon you summon with your Pact of the Blade feature as a spellcasting focus for your warlock spells. In addition, the weapon gains a +1 bonus to its attack and damage rolls, unless it is a magic weapon that already has a bonus to those rolls. Finally, the weapon you conjure can be a shortbow, longbow, light crossbow, or heavy crossbow."
+ },
+ {
+  "g": "Warlock",
+  "n": "Investment of the Chain Master",
+  "set": {
+   "d": "A familiar you summon gets a 40 ft. flying or swimming speed (your choice) and magical weapon attacks, and uses your spell save DC for saves it forces. Bonus action: command it to take the Attack action. Reaction when it takes damage: give it resistance to that damage.",
+   "combat": true,
+   "actionType": "bonus"
+  },
+  "quote": "The familiar gains either a flying speed or a swimming speed (your choice) of 40 feet. As a bonus action, you can command the familiar to take the Attack action. The familiar's weapon attacks are considered magical for the purpose of overcoming immunity and resistance to nonmagical attacks. If the familiar forces a creature to make a saving throw, it uses your spell save DC. When the familiar takes damage, you can use your reaction to grant it resistance against that damage."
+ },
+ {
+  "g": "Warlock",
+  "n": "Maddening Hex",
+  "set": {
+   "d": "Requires a hex spell or a curse feature. Bonus action: the cursed target (one you see within 30 ft.) and each creature of your choice within 5 ft. of it take psychic damage equal to your CHA mod (min 1)."
+  },
+  "quote": "As a bonus action, you cause a psychic disturbance around the target cursed by your hex spell or by a warlock feature of yours, such as Hexblade's Curse and Sign of Ill Omen. When you do so, you deal psychic damage to the cursed target and each creature of your choice within 5 feet of it. The psychic damage equals your Charisma modifier (minimum of 1 damage). To use this invocation, you must be able to see the cursed target, and it must be within 30 feet of you."
+ },
+ {
+  "g": "Warlock",
+  "n": "Mask of Many Faces",
+  "set": {
+   "spells": [
+    {
+     "s": "Disguise Self",
+     "per": "will",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You can cast disguise self at will, without expending a spell slot."
+ },
+ {
+  "g": "Warlock",
+  "n": "Master of Myriad Forms",
+  "set": {
+   "spells": [
+    {
+     "s": "Alter Self",
+     "per": "will",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You can cast alter self at will, without expending a spell slot."
+ },
+ {
+  "g": "Warlock",
+  "n": "Minions of Chaos",
+  "set": {
+   "combat": true,
+   "actionType": "other",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "You can cast conjure elemental once using a warlock spell slot. You can't do so again until you finish a long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Mire the Mind",
+  "set": {
+   "combat": true,
+   "actionType": "action",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "You can cast slow once using a warlock spell slot. You can't do so again until you finish a long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Misty Visions",
+  "set": {
+   "d": "Cast silent image at will, no spell slot or material components.",
+   "spells": [
+    {
+     "s": "Silent Image",
+     "per": "will",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You can cast silent image at will, without expending a spell slot or material components."
+ },
+ {
+  "g": "Warlock",
+  "n": "One with Shadows",
+  "set": {
+   "combat": true,
+   "actionType": "action",
+   "d": "In dim light/darkness, turn invisible as an action until you move or take an action or a reaction."
+  },
+  "quote": "When you are in an area of dim light or darkness, you can use your action to become invisible until you move or take an action or a reaction."
+ },
+ {
+  "g": "Warlock",
+  "n": "Otherworldly Leap",
+  "set": {
+   "d": "Cast jump at will, no spell slot.",
+   "spells": [
+    {
+     "s": "Jump",
+     "per": "will",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You can cast jump at will, without expending a spell slot."
+ },
+ {
+  "g": "Warlock",
+  "n": "Protection of the Talisman",
+  "set": {
+   "combat": true,
+   "actionType": "other",
+   "usesScale": "prof",
+   "usesPer": "long"
+  },
+  "quote": "When the wearer of your talisman fails a saving throw, they can add a d4 to the roll, potentially turning the save into a success. This benefit can be used a number of times equal to your proficiency bonus, and all expended uses are restored when you finish a long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Rebuke of the Talisman",
+  "set": {
+   "d": "Reaction when the talisman's wearer is hit by an attacker you can see within 30 ft. of you: deal it psychic damage equal to your proficiency bonus and push it up to 10 ft. away from the wearer."
+  },
+  "quote": "When the wearer of your talisman is hit by an attacker you can see within 30 feet of you, you can use your reaction to deal psychic damage to the attacker equal to your proficiency bonus and push it up to 10 feet away from the talisman's wearer."
+ },
+ {
+  "g": "Warlock",
+  "n": "Relentless Hex",
+  "set": {
+   "combat": true
+  },
+  "quote": "As a bonus action, you can magically teleport up to 30 feet to an unoccupied space you can see within 5 feet of the target cursed by your hex spell or by a warlock feature of yours"
+ },
+ {
+  "g": "Warlock",
+  "n": "Sculptor of Flesh",
+  "set": {
+   "combat": true,
+   "actionType": "action",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "You can cast polymorph once using a warlock spell slot. You can't do so again until you finish a long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Shroud of Shadow",
+  "set": {
+   "d": "Cast invisibility at will, no spell slot.",
+   "spells": [
+    {
+     "s": "Invisibility",
+     "per": "will",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You can cast invisibility at will, without expending a spell slot."
+ },
+ {
+  "g": "Warlock",
+  "n": "Sign of Ill Omen",
+  "set": {
+   "combat": true,
+   "actionType": "action",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "You can cast bestow curse once using a warlock spell slot. You can't do so again until you finish a long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Thief of Five Fates",
+  "set": {
+   "combat": true,
+   "actionType": "action",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "You can cast bane once using a warlock spell slot. You can't do so again until you finish a long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Tomb of Levistus",
+  "set": {
+   "d": "Reaction when you take damage: entomb yourself in ice until the end of your next turn. Gain 10 temp HP per warlock level, which take the triggering damage first; then you are vulnerable to fire, your speed is 0 and you are incapacitated. All of it ends with the ice. Once per short or long rest.",
+   "usesMax": 1,
+   "usesPer": "short"
+  },
+  "quote": "You gain 10 temporary hit points per warlock level, which take as much of the triggering damage as possible. Immediately after you take the damage, you gain vulnerability to fire damage, your speed is reduced to 0, and you are incapacitated. These effects, including any remaining temporary hit points, all end when the ice melts. Once you use this invocation, you can't use it again until you finish a short or long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Trickster's Escape",
+  "set": {
+   "spells": [
+    {
+     "s": "Freedom of Movement",
+     "per": "long",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You can cast freedom of movement once on yourself without expending a spell slot. You regain the ability to do so when you finish a long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Undying Servitude",
+  "set": {
+   "d": "Cast animate dead without a spell slot, once per long rest.",
+   "spells": [
+    {
+     "s": "Animate Dead",
+     "per": "long",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You can cast animate dead without using a spell slot. Once you do so, you can't cast it in this way again until you finish a long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Visions of Distant Realms",
+  "set": {
+   "spells": [
+    {
+     "s": "Arcane Eye",
+     "per": "will",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You can cast arcane eye at will, without expending a spell slot."
+ },
+ {
+  "g": "Warlock",
+  "n": "Voice of the Chain Master",
+  "set": {
+   "d": "Speak telepathically with your familiar and perceive through its senses on the same plane; while doing so you can also speak through it in your own voice."
+  },
+  "quote": "Additionally, while perceiving through your familiar's senses, you can also speak through your familiar in your own voice, even if your familiar is normally incapable of speech."
+ },
+ {
+  "g": "Warlock",
+  "n": "Whispers of the Grave",
+  "set": {
+   "spells": [
+    {
+     "s": "Speak with Dead",
+     "per": "will",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You can cast speak with dead at will, without expending a spell slot."
+ },
+ {
+  "g": "Warlock",
+  "n": "Pact of the Blade",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "You can use your action to create a pact weapon in your empty hand."
+ },
+ {
+  "g": "Warlock",
+  "n": "Pact of the Talisman",
+  "set": {
+   "combat": true,
+   "actionType": "other",
+   "usesScale": "prof",
+   "usesPer": "long"
+  },
+  "quote": "When the wearer fails an ability check, they can add a d4 to the roll, potentially turning the roll into a success. This benefit can be used a number of times equal to your proficiency bonus, and all expended uses are restored when you finish a long rest."
+ },
+ {
+  "g": "Warlock",
+  "n": "Eldritch Master",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "You can spend 1 minute entreating your patron for aid to regain all your expended spell slots from your Pact Magic feature."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Pact Boon",
+  "row": {
+   "n": "Eldritch Versatility",
+   "g": "Warlock",
+   "l": 4,
+   "optional": true,
+   "d": "Whenever you reach a level that grants Ability Score Improvement, you can do one of these: swap a warlock cantrip; swap your Pact Boon for another; or, from 12th level, swap a Mystic Arcanum spell for another of the same level. Then replace any invocation you no longer qualify for."
+  },
+  "quote": "Whenever you reach a level in this class that grants the Ability Score Improvement feature, you can do one of the following, representing a change of focus in your occult studies: Replace one cantrip you learned from this class's Pact Magic feature with another cantrip from the warlock spell list. Replace the option you chose for the Pact Boon feature with one of that feature's other options. If you're 12th level or higher, replace one spell from your Mystic Arcanum feature with another warlock spell of the same level. If this change makes you ineligible for any of your Eldritch Invocations, you must also replace them now, choosing invocations for which you qualify."
+ },
+ {
+  "g": "Warlock — The Fiend",
+  "n": "Dark One's Own Luck",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "When you make an ability check or a saving throw, you can use this feature to add a d10 to your roll."
+ },
+ {
+  "g": "Warlock — The Fiend",
+  "n": "Fiendish Resilience",
+  "set": {
+   "d": "When you finish a short or long rest, you can choose a damage type: you have resistance to it until you choose a different one. Magical and silvered weapons ignore this resistance."
+  },
+  "quote": "Starting at 10th level, you can choose one damage type when you finish a short or long rest. You gain resistance to that damage type until you choose a different one with this feature. Damage from magical weapons or silver weapons ignores this resistance."
+ },
+ {
+  "g": "Warlock — The Fiend",
+  "n": "Hurl Through Hell",
+  "set": {
+   "d": "When you hit with an attack, send the target through the lower planes: it vanishes and returns at the end of your next turn to its space (or the nearest free one). Unless it is a fiend, it takes 10d10 psychic damage. Once per long rest.",
+   "actionType": "other"
+  },
+  "quote": "At the end of your next turn, the target returns to the space it previously occupied, or the nearest unoccupied space. If the target is not a fiend, it takes 10d10 psychic damage as it reels from its horrific experience. Once you use this feature, you can't use it again until you finish a long rest."
+ },
+ {
+  "g": "Warlock — The Archfey",
+  "n": "Beguiling Defenses",
+  "set": {
+   "fx": [
+    {
+     "t": "immune",
+     "types": [
+      "charmed"
+     ]
+    }
+   ]
+  },
+  "quote": "You are immune to being charmed, and when another creature attempts to charm you, you can use your reaction to attempt to turn the charm back on that creature."
+ },
+ {
+  "g": "Warlock — The Archfey",
+  "n": "Dark Delirium",
+  "set": {
+   "d": "Action: one creature within 60 ft. makes a WIS save (your spell save DC) or is charmed or frightened by you (your choice) for 1 minute or until your concentration breaks or it takes any damage, perceiving only itself, you and an illusory realm. Once per short or long rest."
+  },
+  "quote": "On a failed save, it is charmed or frightened by you (your choice) for 1 minute or until your concentration is broken (as if you are concentrating on a spell). This effect ends early if the creature takes any damage."
+ },
+ {
+  "g": "Warlock — The Celestial",
+  "n": "Bonus Cantrips (Celestial)",
+  "set": {
+   "spells": [
+    {
+     "s": "Light",
+     "ab": "cha"
+    },
+    {
+     "s": "Sacred Flame",
+     "ab": "cha"
+    }
+   ]
+  },
+  "quote": "At 1st level, you learn the Light and Sacred Flame cantrips. They count as warlock cantrips for you, but they don’t count against your number of cantrips known."
+ },
+ {
+  "g": "Warlock — The Celestial",
+  "n": "Healing Light",
+  "set": {
+   "actionType": "bonus",
+   "usesScale": "level",
+   "usesScaleBonus": 1,
+   "usesPer": "long"
+  },
+  "quote": "The number of dice in the pool equals 1 + your warlock level. As a bonus action, you can heal one creature you can see within 60 feet of you, spending dice from the pool."
+ },
+ {
+  "g": "Warlock — The Celestial",
+  "n": "Radiant Soul",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "radiant"
+     ]
+    }
+   ]
+  },
+  "quote": "You have resistance to radiant damage"
+ },
+ {
+  "g": "Warlock — The Celestial",
+  "n": "Celestial Resistance (Warlock)",
+  "set": {
+   "d": "When you finish a short or long rest, gain temp HP equal to your warlock level + CHA mod. Up to 5 creatures you can see then each gain temp HP equal to half your warlock level + CHA mod."
+  },
+  "quote": "These temporary hit points equal your warlock level + your Charisma modifier. Additionally, choose up to five creatures you can see at the end of the rest. Those creatures each gain temporary hit points equal to half your warlock level + your Charisma modifier."
+ },
+ {
+  "g": "Warlock — The Celestial",
+  "n": "Searing Vengeance",
+  "set": {
+   "d": "Instead of a death saving throw, regain half your max HP and stand up if you like; each creature of your choice within 30 ft. takes 2d8 + CHA mod radiant damage and is blinded until the end of the current turn. Once per long rest.",
+   "actionType": "other"
+  },
+  "quote": "When you have to make a death saving throw at the start of your turn, you can instead spring back to your feet with a burst of radiant energy. You regain hit points equal to half your hit point maximum, and then you stand up if you so choose. Each creature of your choice that is within 30 feet of you takes radiant damage equal to 2d8 + your Charisma modifier, and is blinded until the end of the current turn."
+ },
+ {
+  "g": "Warlock — The Fathomless",
+  "n": "Tentacle of the Deep",
+  "set": {
+   "d": "Bonus action: a spectral tentacle appears within 60 ft. for 1 minute (or until you make another) and makes a melee spell attack on a creature within 10 ft. of it: 1d8 cold damage (2d8 at 10th), speed -10 ft. until your next turn starts. Bonus action: move it up to 30 ft. and attack again. Uses = proficiency bonus per long rest.",
+   "actionType": "bonus"
+  },
+  "quote": "As a bonus action, you create a 10-foot-long tentacle at a point you can see within 60 feet of you. The tentacle lasts for 1 minute or until you use this feature to create another tentacle."
+ },
+ {
+  "g": "Warlock — The Fathomless",
+  "n": "Gift of the Sea",
+  "set": {
+   "fx": [
+    {
+     "t": "move",
+     "kind": "swim",
+     "n": 40
+    }
+   ]
+  },
+  "quote": "you gain a swimming speed of 40 feet, and you can breathe underwater."
+ },
+ {
+  "g": "Warlock — The Fathomless",
+  "n": "Oceanic Soul",
+  "set": {
+   "d": "Resistance to cold damage. While fully submerged, you and other fully submerged creatures understand each other's speech.",
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "cold"
+     ]
+    }
+   ]
+  },
+  "quote": "You gain resistance to cold damage. In addition, when you are fully submerged, any creature that is also fully submerged can understand your speech, and you can understand theirs."
+ },
+ {
+  "g": "Warlock — The Fathomless",
+  "n": "Grasping Tentacles",
+  "set": {
+   "d": "Learn Evard's Black Tentacles (doesn't count against spells known) and cast it once per long rest without a spell slot. Every time you cast it, gain temp HP equal to your warlock level, and damage can't break your concentration on it."
+  },
+  "quote": "Whenever you cast this spell, your patron's magic bolsters you, granting you a number of temporary hit points equal to your warlock level. Moreover, damage can't break your concentration on this spell."
+ },
+ {
+  "g": "Warlock — The Genie",
+  "n": "Genie's Vessel",
+  "set": {
+   "d": "Choose a genie kind (Dao/Djinni/Efreeti/Marid), setting your damage type. Your vessel is a spellcasting focus (AC = your spell save DC, HP = warlock level + proficiency bonus). Genie's Wrath: once on each of your turns, on an attack-roll hit, extra damage equal to your proficiency bonus (bludgeoning/thunder/fire/cold by kind).",
+   "choices": [
+    {
+     "label": "Kind",
+     "kind": "opt",
+     "opts": [
+      "dao",
+      "djinni",
+      "efreeti",
+      "marid"
+     ]
+    }
+   ]
+  },
+  "quote": "Once during each of your turns when you hit with an attack roll, you can deal extra damage to the target equal to your proficiency bonus. The type of this damage is determined by your patron: bludgeoning (dao), thunder (djinni), fire (efreeti), or cold (marid). The vessel's AC equals your spell save DC. Its hit points equal your warlock level plus your proficiency bonus"
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Genie's Vessel",
+  "row": {
+   "n": "Bottled Respite",
+   "g": "Warlock — The Genie",
+   "l": 1,
+   "d": "Action, touching your vessel: vanish into its roomy interior for up to twice your proficiency bonus in hours; you can hear outside, and a bonus action lets you out. Once per long rest.",
+   "combat": true,
+   "actionType": "action",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "Bottled Respite: As an action, you can magically vanish and enter your vessel, which remains in the space you left. You can remain inside the vessel up to a number of hours equal to twice your proficiency bonus. Once you enter the vessel, you can't enter again until you finish a long rest."
+ },
+ {
+  "g": "Warlock — The Genie",
+  "n": "Limited Wish",
+  "set": {
+   "d": "Action: wish to your vessel for the effect of one spell of 6th level or lower with a casting time of 1 action, from any class's list, without meeting its requirements (even costly components). Recharges after 1d4 long rests (tracked here as once per long rest)."
+  },
+  "quote": "As an action, you can speak your desire to your Genie's Vessel, requesting the effect of one spell that is 6th level or lower and has a casting time of 1 action. The spell can be from any class's spell list, and you don't need to meet the requirements in that spell, including costly components"
+ },
+ {
+  "g": "Warlock — The Great Old One",
+  "n": "Thought Shield",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "psychic"
+     ]
+    }
+   ]
+  },
+  "quote": "You also have resistance to psychic damage"
+ },
+ {
+  "g": "Warlock — The Great Old One",
+  "n": "Create Thrall",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "You can use your action to touch an incapacitated humanoid."
+ },
+ {
+  "g": "Warlock — The Hexblade",
+  "n": "Accursed Specter",
+  "set": {
+   "d": "When you slay a humanoid, raise its spirit as a specter that obeys you: it gets temp HP equal to half your warlock level and adds your CHA mod (min +0) to its attack rolls. It serves until the end of your next long rest. Once per long rest.",
+   "actionType": "other"
+  },
+  "quote": "When the specter appears, it gains temporary hit points equal to half your warlock level. Roll initiative for the specter, which has its own turns. It obeys your verbal commands, and it gains a special bonus to its attack rolls equal to your Charisma modifier (minimum of +0)."
+ },
+ {
+  "g": "Warlock — The Undead",
+  "n": "Form of Dread",
+  "set": {
+   "d": "Bonus action: 1-minute dreadful transformation — gain 1d10 + warlock level temp HP; once on each of your turns, when you hit with an attack, you can force a WIS save (on a failure the target is frightened of you until the end of your next turn); you're immune to being frightened. Uses = proficiency bonus per long rest."
+  },
+  "quote": "if the saving throw fails, the target is frightened of you until the end of your next turn."
+ },
+ {
+  "g": "Warlock — The Undead",
+  "n": "Grave Touched",
+  "set": {
+   "d": "No need to eat, drink, or breathe. Once on each of your turns, when you hit with an attack and roll damage, you can make the damage necrotic; while in Form of Dread, you can also roll one extra damage die."
+  },
+  "quote": "once during each of your turns, when you hit a creature with an attack and roll damage against the creature, you can replace the damage type with necrotic damage. While you are using your Form of Dread, you can roll one additional damage die when determining the necrotic damage the target takes."
+ },
+ {
+  "g": "Warlock — The Undead",
+  "n": "Necrotic Husk",
+  "set": {
+   "usesMax": 1,
+   "usesPer": "long",
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "necrotic"
+     ]
+    }
+   ]
+  },
+  "quote": "You have resistance to necrotic damage. Once you use this reaction, you can’t do so again until you finish 1d4 long rests."
+ },
+ {
+  "g": "Warlock — The Undead",
+  "n": "Spirit Projection",
+  "set": {
+   "d": "Action: project your spirit for up to 1 hour (concentration); your body lies unconscious, and damage to either affects both. Both resist bludgeoning, piercing and slashing. Conjuration and necromancy spells need no verbal, somatic or costless material parts. Fly and hover at walking speed, through things as difficult terrain (1d10 force if you end a turn inside). In Form of Dread, once on each of your turns regain half the necrotic damage you deal. Once per long rest."
+  },
+  "quote": "Your spirit and body gain resistance to bludgeoning, piercing, and slashing damage. While you are using your Form of Dread, once during each of your turns when you deal necrotic damage to a creature, you regain hit points equal to half the amount of necrotic damage dealt."
+ },
+ {
+  "g": "Warlock — The Undying",
+  "n": "Among the Dead",
+  "set": {
+   "spells": [
+    {
+     "s": "Spare the Dying",
+     "ab": "cha"
+    }
+   ],
+   "d": "Learn Spare the Dying (doesn't count against cantrips known); advantage on saves vs. disease. Undead attacking you directly make a WIS save (your spell save DC) or must choose a new target; on a success it's immune to this from you for 24 hours, as is one you attack or target with a harmful spell.",
+   "fx": [
+    {
+     "t": "savenote",
+     "ab": "con",
+     "kind": "adv",
+     "cond": "against disease"
+    }
+   ]
+  },
+  "quote": "Starting at 1st level, you learn the Spare the Dying cantrip, which counts as a warlock cantrip for you."
+ },
+ {
+  "g": "Warlock — The Undying",
+  "n": "Defy Death",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "You can regain hit points equal to 1d8 + your Constitution modifier (minimum of 1 hit point) when you succeed on a death saving throw or when you stabilize a creature with Spare the Dying."
+ },
+ {
+  "g": "Warlock — The Undying",
+  "n": "Indestructible Life",
+  "set": {
+   "d": "Bonus action: regain 1d8 + warlock level HP; a severed body part you put back in place as you do so also reattaches. Once per short or long rest."
+  },
+  "quote": "On your turn, you can use a bonus action to regain hit points equal to 1d8 + your warlock level. Additionally, if you put a severed body part of yours back in place when you use this feature, the part reattaches."
+ },
+ {
+  "g": "Artificer",
+  "n": "Magical Tinkering",
+  "set": {
+   "combat": true,
+   "actionType": "action"
+  },
+  "quote": "You then touch a Tiny nonmagical object as an action and give it one of the following magical properties of your choice:"
+ },
+ {
+  "g": "Artificer",
+  "n": "Infuse Item",
+  "set": {
+   "d": "Learn infusions (4 at 2nd level; 6 at 6th, 8 at 10th, 10 at 14th, 12 at 18th) and swap one when you gain a level. At the end of a long rest, infuse nonmagical objects into magic items — 2 at once (3 at 6th, 4 at 10th, 5 at 14th, 6 at 18th). Each infusion can be in only one object, and an object holds only one."
+  },
+  "quote": "You must touch each of the objects, and each of your infusions can be in only one object at a time. Moreover, no object can bear more than one of your infusions at a time."
+ },
+ {
+  "g": "Artificer",
+  "n": "Spell-Storing Item",
+  "set": {
+   "d": "After a long rest, store a 1st- or 2nd-level artificer spell with a casting time of 1 action (need not be prepared) in a simple or martial weapon or a spellcasting focus. Its holder can use an action to produce the effect with your spellcasting modifier, concentrating if it needs it. Twice your INT mod uses (min 2), until you store a new spell.",
+   "combat": true,
+   "actionType": "action",
+   "usesScale": "2*INT",
+   "usesPer": "long"
+  },
+  "quote": "choosing a 1st- or 2nd-level spell from the artificer spell list that requires 1 action to cast (you needn't have it prepared). The spell stays in the object until it's been used a number of times equal to twice your Intelligence modifier (minimum of twice) or until you use this feature again to store a spell in an object."
+ },
+ {
+  "g": "Artificer — Alchemist",
+  "n": "Experimental Elixir",
+  "set": {
+   "actionType": "action",
+   "usesLv": [
+    [
+     3,
+     1
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     15,
+     3
+    ]
+   ],
+   "d": "At the end of a long rest, make an elixir with alchemist's supplies and roll d6: 1 Healing (2d4 + INT mod HP), 2 Swiftness (+10 ft. speed, 1 hour), 3 Resilience (+1 AC, 10 minutes), 4 Boldness (+d4 to attacks and saves, 1 minute), 5 Flight (fly 10 ft., 10 minutes), 6 Transformation (alter self, 10 minutes). Drinking or giving one is an action. Action + a spell slot: make another of your choice. 2 per long rest at 6th, 3 at 15th. Unused ones expire after your next long rest."
+  },
+  "unset": [
+   "usesMax"
+  ],
+  "quote": "When you reach certain levels in this class, you can make more elixirs at the end of a long rest: two at 6th level and three at 15th level. As an action, a creature can drink the elixir or administer it to an incapacitated creature."
+ },
+ {
+  "g": "Artificer — Alchemist",
+  "n": "Chemical Mastery",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "acid",
+      "poison"
+     ]
+    },
+    {
+     "t": "immune",
+     "types": [
+      "poisoned"
+     ]
+    }
+   ],
+   "spells": [
+    {
+     "s": "Greater Restoration",
+     "per": "long",
+     "ab": "int",
+     "noSlot": true
+    },
+    {
+     "s": "Heal",
+     "per": "long",
+     "ab": "int",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "You gain resistance to acid damage and poison damage, and you are now immune to the poisoned condition. You can cast Greater Restoration and Heal without expending a spell slot, without preparing the spell, and without providing the material component, provided you use alchemist’s supplies as the spellcasting focus. Once you cast either spell with this feature, you can't cast that spell with it again until you finish a long rest."
+ },
+ {
+  "g": "Artificer — Armorer",
+  "n": "Arcane Armor",
+  "set": {
+   "combat": true,
+   "actionType": "action"
+  },
+  "quote": "As an action, you can turn a suit of armor you are wearing into Arcane Armor, provided you have smith's tools in hand."
+ },
+ {
+  "g": "Artificer — Armorer",
+  "n": "Armor Model: Guardian",
+  "set": {
+   "fx": [
+    {
+     "t": "attack",
+     "name": "Thunder Gauntlet",
+     "dice": "1d8",
+     "type": "thunder",
+     "ab": "int",
+     "reach": "reach 5 ft."
+    }
+   ]
+  },
+  "quote": "Thunder Gauntlets. Each of the armor's gauntlets counts as a simple melee weapon while you aren't holding anything in it, and it deals 1d8 thunder damage on a hit. When you attack with that weapon, you can add your Intelligence modifier, instead of Strength or Dexterity, to the attack and damage rolls."
+ },
+ {
+  "g": "Artificer — Armorer",
+  "n": "Armor Model: Infiltrator",
+  "set": {
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "speed",
+     "n": 5
+    },
+    {
+     "t": "note",
+     "skills": [
+      "stealth"
+     ],
+     "kind": "adv",
+     "cond": "in your Arcane Armor"
+    },
+    {
+     "t": "attack",
+     "name": "Lightning Launcher",
+     "dice": "1d6",
+     "type": "lightning",
+     "ab": "int",
+     "reach": "range 90/300 ft."
+    }
+   ],
+   "d": "Lightning Launcher: simple ranged weapon, range 90/300, 1d6 lightning (INT for attack and damage); once on each of your turns on a hit, an extra 1d6 lightning. Powered Steps: +5 ft. walking speed. Dampening Field: advantage on Stealth checks (cancels the armor's disadvantage). Change model after a short or long rest."
+  },
+  "quote": "It counts as a simple ranged weapon, with a normal range of 90 feet and a long range of 300 feet, and it deals 1d6 lightning damage on a hit."
+ },
+ {
+  "g": "Artificer — Artillerist",
+  "n": "Eldritch Cannon",
+  "set": {
+   "d": "Action: create a Small or Tiny magical cannon within 5 ft. (AC 18, HP 5× your artificer level, immune to poison and psychic damage; lasts 1 hour) — free once per long rest, or expend a spell slot. One cannon at a time (two from 15th). Bonus action: activate it within 60 ft. (a legged one also moves 15 ft.). Flamethrower: 15-ft. cone, Dexterity save, 2d8 fire (half on a success). Force Ballista: ranged spell attack within 120 ft., 2d8 force and push 5 ft. Protector: it and creatures you choose within 10 ft. gain 1d8 + INT mod (min +1) temporary HP."
+  },
+  "quote": "Once you create a cannon, you can't do so again until you finish a long rest or until you expend a spell slot to create one. You can have only one cannon at a time and can't create one while your cannon is present."
+ },
+ {
+  "g": "Artificer — Artillerist",
+  "n": "Explosive Cannon",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "As an action, you can command the cannon to detonate if you are within 60 feet of it."
+ },
+ {
+  "g": "Artificer — Artillerist",
+  "n": "Fortified Position",
+  "set": {
+   "d": "You and your allies have half cover while within 10 ft. of your cannon. You can have two cannons at once — create both with one action (each needs its own slot or free use) and activate both with one bonus action."
+  },
+  "quote": "You can create two with the same action (but not the same spell slot), and you can activate both of them with the same bonus action."
+ },
+ {
+  "g": "Artificer — Battle Smith",
+  "n": "Steel Defender",
+  "set": {
+   "d": "Medium construct (AC 15, HP 2 + INT mod + 5× artificer level, speed 40 ft.): acts after you, only Dodges unless your bonus action commands it. Rend: spell attack modifier, 1d8 + proficiency force. Repair 3/day. Deflect Attack (reaction): disadvantage on an attack by a creature within 5 ft. of it against anyone else. Mending heals 2d6. Dead under 1 hour: action, smith's tools within 5 ft. and a 1st-level slot revive it (1 minute, full HP). A long rest can build a new one."
+  },
+  "quote": "If it has died within the last hour, you can use your smith's tools as an action to revive it, provided you are within 5 feet of it and you expend a spell slot of 1st level or higher. The steel defender returns to life after 1 minute with all its hit points restored. The defender imposes disadvantage on the attack roll of one creature it can see that is within 5 feet of it, provided the attack roll is against a creature other than the defender."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Steel Defender",
+  "row": {
+   "n": "Repair (Steel Defender)",
+   "g": "Artificer — Battle Smith",
+   "l": 3,
+   "d": "Bonus action to command your steel defender: it restores 2d8 + proficiency bonus HP to itself or to one construct or object within 5 ft. of it. 3 uses per day (tracked here per long rest).",
+   "combat": true,
+   "actionType": "bonus",
+   "usesMax": 3,
+   "usesPer": "long"
+  },
+  "quote": "Repair (3/Day). The magical mechanisms inside the defender restore 2d8 + PB hit points to itself or to one construct or object within 5 feet of it."
+ },
+ {
+  "g": "Artificer — Battle Smith",
+  "n": "Arcane Jolt",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "When either you hit a target with a magic weapon attack or your steel defender hits a target, you can channel magical energy through the strike"
+ },
+ {
+  "g": "Artificer",
+  "n": "Arcane Propulsion Armor",
+  "set": {
+   "d": "Armor (attunement): +5 ft. walking speed; its gauntlets are magic melee weapons dealing 1d8 force, thrown 20/60 ft., that return to you after a thrown attack; the armor can't be removed against your will and replaces missing limbs."
+  },
+  "quote": "The wearer is proficient with the gauntlets, and each one deals 1d8 force damage on a hit and has the thrown property, with a normal range of 20 feet and a long range of 60 feet."
+ },
+ {
+  "g": "Artificer",
+  "n": "Armor of Magical Strength",
+  "set": {
+   "combat": true,
+   "actionType": "reaction",
+   "usesMax": 6,
+   "usesPer": "long",
+   "d": "Armor (attunement): 6 charges, regains 1d6 at dawn. The wearer can spend 1 to add their own INT mod to a Strength check or save, or as a reaction to avoid being knocked prone."
+  },
+  "quote": "This armor has 6 charges. If the creature would be knocked prone, it can use its reaction to expend 1 charge to avoid being knocked prone. The armor regains 1d6 expended charges daily at dawn."
+ },
+ {
+  "g": "Artificer",
+  "n": "Boots of the Winding Path",
+  "set": {
+   "combat": true,
+   "actionType": "bonus"
+  },
+  "quote": "While wearing these boots, a creature can teleport up to 15 feet as a bonus action to an unoccupied space the creature can see."
+ },
+ {
+  "g": "Artificer",
+  "n": "Homunculus Servant",
+  "set": {
+   "d": "Gem or crystal worth 100+ gp: Tiny construct (AC 13, HP 1 + INT mod + artificer level, speed 20 ft., fly 30 ft.; Force Strike: your spell attack modifier, range 30 ft., 1d4 + proficiency force; Evasion; Channel Magic reaction delivers your touch spells if it is within 120 ft.). Acts after you and only Dodges unless your bonus action commands it.",
+   "combat": true,
+   "actionType": "bonus"
+  },
+  "quote": "It can move and use its reaction on its own, but the only action it takes on its turn is the Dodge action, unless you take a bonus action on your turn to command it to take another action. Hit Points: 1 + your Intelligence modifier + your artificer level"
+ },
+ {
+  "g": "Artificer",
+  "n": "Mind Sharpener",
+  "set": {
+   "combat": true,
+   "actionType": "reaction",
+   "usesMax": 4,
+   "usesPer": "long"
+  },
+  "quote": "The item has 4 charges. When the wearer fails a Constitution saving throw to maintain concentration on a spell, the wearer can use its reaction to expend 1 of the item's charges to succeed instead."
+ },
+ {
+  "g": "Artificer",
+  "n": "Radiant Weapon",
+  "set": {
+   "combat": true,
+   "actionType": "reaction",
+   "usesMax": 4,
+   "usesPer": "long"
+  },
+  "quote": "The weapon has 4 charges. As a reaction immediately after being hit by an attack, the wielder can expend 1 charge"
+ },
+ {
+  "g": "Artificer",
+  "n": "Repulsion Shield",
+  "set": {
+   "combat": true,
+   "actionType": "reaction",
+   "usesMax": 4,
+   "usesPer": "long"
+  },
+  "quote": "The shield has 4 charges. While holding it, the wielder can use a reaction immediately after being hit by a melee attack to expend 1 of the shield's charges and push the attacker up to 15 feet away."
+ },
+ {
+  "g": "Artificer",
+  "n": "Replicate Magic Item",
+  "set": {
+   "d": "Make one magic item from the artificer replication lists (2nd, 6th, 10th and 14th level — e.g. Bag of Holding, Cloak of Elvenkind, Cloak of Protection, Boots of Speed) or a common magic item (not a potion or scroll). Can be learned more than once, for a different item each time."
+  },
+  "quote": "Alternatively, you can choose the magic item from among the common magic items in the game, not including potions or scrolls."
+ },
+ {
+  "g": "Artificer",
+  "n": "Spell-Refueling Ring",
+  "set": {
+   "combat": true,
+   "actionType": "action",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "While wearing this ring, the creature can recover one expended spell slot as an action. The recovered slot can be of 3rd level or lower. Once used, the ring can't be used again until the next dawn."
+ },
+ {
+  "g": "Warlock — The Genie",
+  "n": "Sanctuary Vessel",
+  "set": {
+   "d": "Up to 5 willing creatures within 30 ft. can join you inside your vessel; 10+ minutes there grants the benefit of a short rest, and anyone who spends Hit Dice in it regains extra HP equal to your proficiency bonus."
+  },
+  "quote": "anyone can add your proficiency bonus to the number of hit points they regain if they spend any Hit Dice as part of a short rest there"
+ }
+]

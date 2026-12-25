@@ -1586,3 +1586,15 @@ html:not(.docked) .pdr-pill {
 html:not(.docked) .eq-toast {
   bottom: calc(var(--dock) + 12px);
 }
+/* What this hero resists, where the damage is typed. */
+.pad-def {
+  margin-bottom: 8px;
+  font: 500 0.95rem/1.4 var(--f-ui);
+  color: var(--soft);
+}
+.pad-def p {
+  margin: 0;
+}
+.pad-def b {
+  color: var(--bright);
+}

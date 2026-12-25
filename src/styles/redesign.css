@@ -1663,7 +1663,7 @@
   }
 
   & .grim-hint {
-    color: var(--soft);
+    color: var(--text);
     margin: 0 0 var(--s1);
   }
   & #spellLevels {
@@ -3693,4 +3693,63 @@
   .modal .settings-row.lang-row .lang-opt {
     flex: 1;
   }
+}
+
+/* ---------- The questions a card asks (components/FeatChoices.tsx) ---------- */
+.feat-choices {
+  display: grid;
+  gap: var(--s1);
+  margin: var(--s1) 0 0;
+}
+.feat-choices .fc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+}
+.feat-choices .fc-lbl {
+  font: 600 0.95rem/1.3 var(--f-ui);
+  color: var(--muted);
+}
+.feat-choices .fc-sel {
+  flex: 0 1 210px;
+  min-width: 130px;
+  min-height: var(--ctl);
+}
+/* Still something to decide: the label says so in the lit colour, beside "Choose…". */
+.feat-choices.todo .fc-lbl {
+  color: var(--gold-lt);
+}
+
+/* ---------- Spells a subclass gives, and the class's list in the picker ---------- */
+.sub-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  margin: var(--s1) 0 var(--s2);
+  padding: var(--s1) var(--s2);
+  border-inline-start: 3px solid var(--gold);
+  background: var(--well);
+  font: 400 1rem/1.5 var(--f-ui);
+  color: var(--soft);
+}
+.sub-offer > span {
+  flex: 1 1 260px;
+}
+.sub-offer b {
+  color: var(--bright);
+}
+/* Always prepared: a filled mark with a ring, and nothing to press. */
+.dot.always {
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+  cursor: default;
+}
+.sp-scope {
+  margin-bottom: var(--s1);
+}
+.sp-outside {
+  display: block;
+  margin: var(--s2) auto;
 }

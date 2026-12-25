@@ -1,0 +1,1394 @@
+[
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Darkvision",
+  "row": {
+   "n": "Fey Ancestry",
+   "g": "Goblin",
+   "d": "Advantage on saving throws to avoid or end the charmed condition."
+  },
+  "quote": "Fey Ancestry. You have advantage on saving throws you make to avoid or end the charmed condition on yourself."
+ },
+ {
+  "g": "Goblin",
+  "n": "Fury of the Small",
+  "set": {
+   "d": "When you damage a creature larger than you with an attack or a spell, deal extra damage equal to your proficiency bonus. Once per turn. Uses = proficiency bonus, all regained on a long rest.",
+   "combat": true,
+   "actionType": "other",
+   "usesScale": "prof",
+   "usesPer": "long"
+  },
+  "unset": [
+   "usesMax"
+  ],
+  "quote": "Fury of the Small. When you damage a creature with an attack or a spell and the creature’s size is larger than yours, you can cause the attack or spell to deal extra damage to the creature. The extra damage equals your proficiency bonus. You can use this trait a number of times equal to your proficiency bonus, regaining all expended uses when you finish a long rest, and you can use it no more than once per turn."
+ },
+ {
+  "g": "Goblin",
+  "n": "Nimble Escape",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "Nimble Escape. You can take the Disengage or Hide action as a bonus action on each of your turns."
+ },
+ {
+  "g": "Goliath",
+  "n": "Stone's Endurance",
+  "set": {
+   "d": "Reaction when you take damage: roll a d12, add your CON modifier, and reduce the damage by that total. Uses = proficiency bonus, all regained on a long rest.",
+   "actionType": "reaction"
+  },
+  "quote": "Stone's Endurance. You can supernaturally draw on unyielding stone to shrug off harm. When you take damage, you can use your reaction to roll a d12. Add your Constitution modifier to the number rolled and reduce the damage by that total. You can use this trait a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "g": "Goliath",
+  "n": "Mountain Born",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "cold"
+     ]
+    }
+   ]
+  },
+  "quote": "Mountain Born. You have resistance to cold damage. You also naturally acclimate to high altitudes, even if you’ve never been to one. This includes elevations above 20,000 feet."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Amphibious",
+  "row": {
+   "n": "Arboreal Alertness",
+   "g": "Grung",
+   "d": "Proficiency in Perception.",
+   "fx": [
+    {
+     "t": "skill",
+     "skills": [
+      "perception"
+     ],
+     "grant": "prof"
+    }
+   ]
+  },
+  "quote": "Arboreal Alertness. You have proficiency in the Perception skill."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Amphibious",
+  "row": {
+   "n": "Climb Speed",
+   "g": "Grung",
+   "d": "Climbing speed of 25 ft.",
+   "fx": [
+    {
+     "t": "move",
+     "kind": "climb",
+     "n": 25
+    }
+   ]
+  },
+  "quote": "Speed. You have a walking speed of 25 feet. Your sticky finger and toe pads give you a climb speed of 25 feet."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Amphibious",
+  "row": {
+   "n": "Poison Immunity",
+   "g": "Grung",
+   "d": "Immune to poison damage and the poisoned condition.",
+   "fx": [
+    {
+     "t": "immune",
+     "types": [
+      "poison",
+      "poisoned"
+     ]
+    }
+   ]
+  },
+  "quote": "Poison Immunity. You are immune to poison damage and the poisoned condition."
+ },
+ {
+  "g": "Grung",
+  "n": "Poisonous Skin",
+  "set": {
+   "d": "A creature that grapples you or touches your skin must succeed on a DC 12 CON save or be poisoned for 1 min.; once out of contact it repeats the save at the end of each of its turns. You can also apply the poison to a piercing weapon as part of an attack: on a hit, DC 12 CON save or take 2d4 poison damage.",
+   "combat": true,
+   "actionType": "other"
+  },
+  "quote": "Poisonous Skin. Any creature that grapples you or otherwise comes into direct contact with your skin must succeed on a DC 12 Constitution saving throw or become poisoned for 1 minute. A poisoned creature no longer in direct contact with you can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. You can also apply this poison to any piercing weapon as part of an attack with that weapon, though when you hit the poison reacts differently. The target must succeed on a DC 12 Constitution saving throw or take 2d4 poison damage."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Standing Leap",
+  "row": {
+   "n": "Water Dependency",
+   "g": "Grung",
+   "d": "Without at least 1 hour of immersion in water during a day, you gain 1 level of exhaustion at the end of it. Only magic or at least 1 hour of immersion removes it."
+  },
+  "quote": "Water Dependency. If you fail to immerse yourself in water for at least 1 hour during a day, you suffer 1 level of exhaustion at the end of that day. You can recover from this exhaustion only through magic or by immersing yourself in water for at least 1 hour."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Dexterous Feet",
+  "row": {
+   "n": "Climb Speed",
+   "g": "Hadozee",
+   "d": "Climbing speed equal to your walking speed.",
+   "fx": [
+    {
+     "t": "move",
+     "kind": "climb"
+    }
+   ]
+  },
+  "quote": "Speed. Your walking speed is 30 feet, and you have a climbing speed equal to your walking speed."
+ },
+ {
+  "g": "Half-Elf",
+  "n": "Fey Ancestry",
+  "set": {
+   "fx": [
+    {
+     "t": "immune",
+     "types": [
+      "magical sleep"
+     ]
+    }
+   ]
+  },
+  "quote": "Fey Ancestry. You have advantage on saving throws against being charmed, and magic can't put you to sleep."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Fey Ancestry",
+  "row": {
+   "n": "Half-Elf Versatility",
+   "g": "Half-Elf",
+   "d": "Choose one: Skill Versatility, Elf Weapon Training, Cantrip, Fleet of Foot, Mask of the Wild, Drow Magic or Swim Speed. All but the first go with a matching elf heritage.",
+   "pool": "half-elf-versatility",
+   "poolLabel": "Half-Elf Versatility",
+   "pickCap": {
+    "1": 1
+   }
+  },
+  "quote": "Half-Elf Versatility. Choose one of the following traits:"
+ },
+ {
+  "g": "Half-Elf",
+  "n": "Skill Versatility",
+  "set": {
+   "pool": "half-elf-versatility"
+  },
+  "quote": "Skill Versatility (General). You gain proficiency in two skills of your choice."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Skill Versatility",
+  "row": {
+   "n": "Elf Weapon Training",
+   "g": "Half-Elf",
+   "d": "Proficiency with the longsword, shortsword, shortbow and longbow. High or wood elf heritage.",
+   "pool": "half-elf-versatility"
+  },
+  "quote": "Elf Weapon Training (High or Wood Elf Heritage). You have proficiency with the longsword, shortsword, shortbow, and longbow."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Skill Versatility",
+  "row": {
+   "n": "Cantrip",
+   "g": "Half-Elf",
+   "d": "One wizard cantrip of your choice, cast with INT. High elf heritage.",
+   "pool": "half-elf-versatility",
+   "choices": [
+    {
+     "label": "Cantrip",
+     "kind": "spell",
+     "lv": 0,
+     "lists": [
+      "wizard"
+     ],
+     "give": {
+      "ab": "int"
+     }
+    }
+   ]
+  },
+  "quote": "Cantrip (High Elf Heritage). You know one cantrip of your choice from the wizard spell list. Intelligence is your spellcasting ability for it."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Skill Versatility",
+  "row": {
+   "n": "Fleet of Foot",
+   "g": "Half-Elf",
+   "d": "Your base walking speed is 35 ft. Wood elf heritage.",
+   "pool": "half-elf-versatility",
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "speed",
+     "n": 5
+    }
+   ]
+  },
+  "quote": "Fleet of Foot (Wood Elf Heritage). Your base walking speed increases to 35 feet."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Skill Versatility",
+  "row": {
+   "n": "Mask of the Wild",
+   "g": "Half-Elf",
+   "d": "You can try to hide when only lightly obscured by foliage, heavy rain, falling snow, mist or other natural phenomena. Wood elf heritage.",
+   "pool": "half-elf-versatility"
+  },
+  "quote": "Mask of the Wild (Wood Elf Heritage). You can attempt to hide even when you are only lightly obscured by foliage, heavy rain, falling snow, mist, and other natural phenomena."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Skill Versatility",
+  "row": {
+   "n": "Drow Magic",
+   "g": "Half-Elf",
+   "d": "You know Dancing Lights (CHA). Add Drow Magic — Faerie Fire at 3rd level and Drow Magic — Darkness at 5th. Dark elf heritage.",
+   "pool": "half-elf-versatility",
+   "spells": [
+    {
+     "s": "Dancing Lights",
+     "ab": "cha"
+    }
+   ]
+  },
+  "quote": "Drow Magic (Dark Elf Heritage). You know the Dancing Lights cantrip. When you reach 3rd level, you can cast Faerie Fire once, and it recharges after a long rest. When you reach 5th level, you can cast Darkness once, and it recharges after a long rest. Charisma is your spellcasting ability for these spells."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Skill Versatility",
+  "row": {
+   "n": "Swim Speed",
+   "g": "Half-Elf",
+   "d": "Swimming speed of 30 ft. Aquatic elf heritage.",
+   "pool": "half-elf-versatility",
+   "fx": [
+    {
+     "t": "move",
+     "kind": "swim",
+     "n": 30
+    }
+   ]
+  },
+  "quote": "Swim Speed (Aquatic Elf Heritage). You have a swimming speed of 30 feet."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Skill Versatility",
+  "row": {
+   "n": "Drow Magic — Faerie Fire",
+   "g": "Half-Elf",
+   "l": 3,
+   "d": "Cast Faerie Fire once per long rest (CHA), no spell slot required. Dark elf heritage.",
+   "pool": "half-elf-drow-magic",
+   "spells": [
+    {
+     "s": "Faerie Fire",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "Drow Magic (Dark Elf Heritage). You know the Dancing Lights cantrip. When you reach 3rd level, you can cast Faerie Fire once, and it recharges after a long rest. When you reach 5th level, you can cast Darkness once, and it recharges after a long rest. Charisma is your spellcasting ability for these spells."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Skill Versatility",
+  "row": {
+   "n": "Drow Magic — Darkness",
+   "g": "Half-Elf",
+   "l": 5,
+   "d": "Cast Darkness once per long rest (CHA), no spell slot required. Dark elf heritage.",
+   "pool": "half-elf-drow-magic",
+   "spells": [
+    {
+     "s": "Darkness",
+     "ab": "cha",
+     "noSlot": true
+    }
+   ]
+  },
+  "quote": "Drow Magic (Dark Elf Heritage). You know the Dancing Lights cantrip. When you reach 3rd level, you can cast Faerie Fire once, and it recharges after a long rest. When you reach 5th level, you can cast Darkness once, and it recharges after a long rest. Charisma is your spellcasting ability for these spells."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Darkvision",
+  "row": {
+   "n": "Menacing",
+   "g": "Half-Orc",
+   "d": "Proficiency in Intimidation.",
+   "fx": [
+    {
+     "t": "skill",
+     "skills": [
+      "intimidation"
+     ],
+     "grant": "prof"
+    }
+   ]
+  },
+  "quote": "Menacing. You gain proficiency in the Intimidation skill."
+ },
+ {
+  "g": "Half-Orc",
+  "n": "Relentless Endurance",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "Relentless Endurance. When you are reduced to 0 hit points but not killed outright, you can drop to 1 hit point instead. You can't use this feature again until you finish a long rest."
+ },
+ {
+  "g": "Half-Orc",
+  "n": "Savage Attacks",
+  "set": {
+   "fx": [
+    {
+     "t": "atknote",
+     "kind": "crit",
+     "melee": true,
+     "n": 1
+    }
+   ]
+  },
+  "quote": "Savage Attacks. When you score a critical hit with a melee weapon attack, you can roll one of the weapon's damage dice one additional time and add it to the extra damage of the critical hit."
+ },
+ {
+  "g": "Halfling",
+  "n": "Stout Resilience (Stout Halfling)",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "poison"
+     ]
+    },
+    {
+     "t": "savenote",
+     "ab": "con",
+     "cond": "against poison"
+    }
+   ]
+  },
+  "quote": "Stout Resilience. You have advantage on saving throws against poison, and you have resistance to poison damage."
+ },
+ {
+  "g": "Harengon",
+  "n": "Hare-Trigger",
+  "set": {
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "init",
+     "n": "PROF"
+    }
+   ]
+  },
+  "quote": "Hare-Trigger. You can add your proficiency bonus to your initiative rolls."
+ },
+ {
+  "g": "Harengon",
+  "n": "Lucky Footwork",
+  "set": {
+   "d": "Reaction on a failed DEX save: roll a d4 and add it to the save, potentially turning it into a success. Not while prone or at speed 0."
+  },
+  "quote": "Lucky Footwork. When you fail a Dexterity saving throw, you can use your reaction to roll a d4 and add it to the save, potentially turning the failure into a success. You can't use this reaction if you're prone or your speed is 0."
+ },
+ {
+  "g": "Harengon",
+  "n": "Rabbit Hop",
+  "set": {
+   "d": "Bonus action: jump a number of feet equal to 5 times your proficiency bonus, without provoking opportunity attacks. Needs a speed above 0. Uses = proficiency bonus, all regained on a long rest.",
+   "actionType": "bonus"
+  },
+  "quote": "Rabbit Hop. As a bonus action, you can jump a number of feet equal to five times your proficiency bonus, without provoking opportunity attacks. You can use this trait only if your speed is greater than 0. You can use it a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Darkvision",
+  "row": {
+   "n": "Fey Ancestry",
+   "g": "Hobgoblin",
+   "d": "Advantage on saving throws to avoid or end the charmed condition."
+  },
+  "quote": "Fey Ancestry. You have advantage on saving throws you make to avoid or end the charmed condition on yourself."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Darkvision",
+  "row": {
+   "n": "Fey Gift",
+   "g": "Hobgoblin",
+   "d": "Bonus action: take the Help action. Uses = proficiency bonus per long rest. From 3rd level pick one each time: Hospitality (you both gain 1d6 + proficiency bonus temp HP), Passage (both +10 ft. walking speed until your next turn) or Spite (until your next turn, the first target your ally hits has disadvantage on its next attack roll within 1 min.).",
+   "combat": true,
+   "actionType": "bonus",
+   "usesScale": "prof",
+   "usesPer": "long"
+  },
+  "quote": "Fey Gift. You can use this trait to take the Help action as a bonus action, and you can do so a number of times equal to your proficiency bonus. You regain all expended uses when you finish a long rest. Starting at 3rd level, choose one of the options below each time you take the Help action with this trait: Hospitality. You and the creature you help each gain a number of temporary hit points equal to 1d6 plus your proficiency bonus. Passage. You and the creature you help each increase your walking speeds by 10 feet until the start of your next turn. Spite. Until the start of your next turn, the first time the creature you help hits a target with an attack roll, that target has disadvantage on the next attack roll it makes within the next minute."
+ },
+ {
+  "op": "rename",
+  "g": "Hobgoblin",
+  "n": "Saving Face",
+  "to": "Fortune from the Many",
+  "quote": "Fortune from the Many. If you miss with an attack roll or fail an ability check or a saving throw, you can draw on your bonds of reciprocity to gain a bonus to the roll equal to the number of allies you can see within 30 feet of you (maximum bonus of +3). You can use this trait a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "g": "Hobgoblin",
+  "n": "Fortune from the Many",
+  "set": {
+   "d": "When you miss with an attack roll or fail an ability check or saving throw, add to the roll the number of allies you can see within 30 ft. (max +3). Uses = proficiency bonus, all regained on a long rest.",
+   "combat": true,
+   "actionType": "other",
+   "usesScale": "prof",
+   "usesPer": "long"
+  },
+  "unset": [
+   "usesMax"
+  ],
+  "quote": "Fortune from the Many. If you miss with an attack roll or fail an ability check or a saving throw, you can draw on your bonds of reciprocity to gain a bonus to the roll equal to the number of allies you can see within 30 feet of you (maximum bonus of +3). You can use this trait a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "remove",
+  "g": "Hobgoblin",
+  "n": "Martial Training",
+  "quote": "Fey Gift. You can use this trait to take the Help action as a bonus action, and you can do so a number of times equal to your proficiency bonus. You regain all expended uses when you finish a long rest. Fortune from the Many. If you miss with an attack roll or fail an ability check or a saving throw, you can draw on your bonds of reciprocity to gain a bonus to the roll equal to the number of allies you can see within 30 feet of you (maximum bonus of +3). You can use this trait a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Skill Versatility (Variant Human)",
+  "row": {
+   "n": "Feat (Variant Human)",
+   "g": "Human",
+   "d": "You gain one feat of your choice: add it from the feature library."
+  },
+  "quote": "Feat. You gain one Feat of your choice."
+ },
+ {
+  "g": "Kenku",
+  "n": "Kenku Recall",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "Kenku Recall. Thanks to your supernaturally good memory, you have proficiency in two skills of your choice. Moreover, when you make an ability check using any skill in which you have proficiency, you can give yourself advantage on the check before rolling the d20. You can give yourself advantage in this way a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "remove",
+  "g": "Kobold",
+  "n": "Sunlight Sensitivity",
+  "quote": "Darkvision. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You discern colors in that darkness only as shades of gray. Draconic Cry. As a bonus action, you let out a cry at your enemies within 10 feet of you. Until the start of your next turn, you and your allies have advantage on attack rolls against any of those enemies who could hear you. You can use this trait a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest. Kobold Legacy. Kobolds’ connection to dragons can manifest in unpredictable ways in an individual kobold. Choose one of the following legacy options for your kobold:"
+ },
+ {
+  "op": "remove",
+  "g": "Kobold",
+  "n": "Grovel, Cower, and Beg",
+  "quote": "Darkvision. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You discern colors in that darkness only as shades of gray. Draconic Cry. As a bonus action, you let out a cry at your enemies within 10 feet of you. Until the start of your next turn, you and your allies have advantage on attack rolls against any of those enemies who could hear you. You can use this trait a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest. Kobold Legacy. Kobolds’ connection to dragons can manifest in unpredictable ways in an individual kobold. Choose one of the following legacy options for your kobold:"
+ },
+ {
+  "g": "Kobold",
+  "n": "Draconic Cry",
+  "set": {
+   "d": "Bonus action: cry out at enemies within 10 ft. Until the start of your next turn, you and your allies have advantage on attack rolls against those of them who could hear you. Uses = proficiency bonus, all regained on a long rest.",
+   "actionType": "bonus",
+   "usesScale": "prof",
+   "usesPer": "long"
+  },
+  "unset": [
+   "usesMax"
+  ],
+  "quote": "Draconic Cry. As a bonus action, you let out a cry at your enemies within 10 feet of you. Until the start of your next turn, you and your allies have advantage on attack rolls against any of those enemies who could hear you. You can use this trait a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Draconic Cry",
+  "row": {
+   "n": "Kobold Legacy",
+   "g": "Kobold",
+   "d": "Choose one legacy: Craftiness, Defiance or Draconic Sorcery.",
+   "pool": "kobold-legacy",
+   "poolLabel": "Kobold Legacy",
+   "pickCap": {
+    "1": 1
+   }
+  },
+  "quote": "Kobold Legacy. Kobolds’ connection to dragons can manifest in unpredictable ways in an individual kobold. Choose one of the following legacy options for your kobold:"
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Draconic Cry",
+  "row": {
+   "n": "Craftiness",
+   "g": "Kobold",
+   "d": "Proficiency in one of: Arcana, Investigation, Medicine, Sleight of Hand or Survival.",
+   "pool": "kobold-legacy",
+   "choices": [
+    {
+     "label": "Skill",
+     "kind": "skill",
+     "of": [
+      "arcana",
+      "investigation",
+      "medicine",
+      "sleight",
+      "survival"
+     ],
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Craftiness. You have proficiency in one of the following skills of your choice: Arcana, Investigation, Medicine, Sleight of Hand, or Survival."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Draconic Cry",
+  "row": {
+   "n": "Defiance",
+   "g": "Kobold",
+   "d": "Advantage on saving throws to avoid or end the frightened condition.",
+   "pool": "kobold-legacy"
+  },
+  "quote": "Defiance. You have advantage on saving throws to avoid or end the frightened condition on yourself."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Draconic Cry",
+  "row": {
+   "n": "Draconic Sorcery",
+   "g": "Kobold",
+   "d": "One sorcerer cantrip of your choice; INT, WIS or CHA is its ability (your choice). Add it on the Spells tab.",
+   "pool": "kobold-legacy"
+  },
+  "quote": "Draconic Sorcery. You know one cantrip of your choice from the sorcerer spell list. Intelligence, Wisdom, or Charisma is your spellcasting ability for that cantrip (choose when you select this race)."
+ },
+ {
+  "op": "remove",
+  "g": "Lizardfolk",
+  "n": "Darkvision",
+  "quote": "Speed. Your walking speed is 30 feet, and you have a swimming speed equal to your walking speed. Bite. You have a fanged maw that you can use to make unarmed strikes. When you hit with it, the strike deals 1d6 + your Strength modifier slashing damage, instead of the bludgeoning damage normal for an unarmed strike. Hold Breath. You can hold your breath for up to 15 minutes at a time."
+ },
+ {
+  "g": "Lizardfolk",
+  "n": "Bite",
+  "set": {
+   "d": "Unarmed strikes with your bite deal 1d6 + STR slashing damage.",
+   "fx": [
+    {
+     "t": "attack",
+     "name": "Bite",
+     "dice": "1d6",
+     "type": "slashing",
+     "ab": "str",
+     "reach": "reach 5 ft."
+    }
+   ]
+  },
+  "quote": "Bite. You have a fanged maw that you can use to make unarmed strikes. When you hit with it, the strike deals 1d6 + your Strength modifier slashing damage, instead of the bludgeoning damage normal for an unarmed strike."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Bite",
+  "row": {
+   "n": "Swim Speed",
+   "g": "Lizardfolk",
+   "d": "Swimming speed equal to your walking speed.",
+   "fx": [
+    {
+     "t": "move",
+     "kind": "swim"
+    }
+   ]
+  },
+  "quote": "Speed. Your walking speed is 30 feet, and you have a swimming speed equal to your walking speed."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Hold Breath",
+  "row": {
+   "n": "Hungry Jaws",
+   "g": "Lizardfolk",
+   "d": "Bonus action: a special Bite attack. On a hit it deals its normal damage and you gain temp HP equal to your proficiency bonus. Uses = proficiency bonus, all regained on a long rest.",
+   "combat": true,
+   "actionType": "bonus",
+   "usesScale": "prof",
+   "usesPer": "long"
+  },
+  "quote": "Hungry Jaws. You can throw yourself into a feeding frenzy. As a bonus action, you can make a special attack with your Bite. If the attack hits, it deals its normal damage, and you gain temporary hit points equal to your proficiency bonus. You can use this trait a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "remove",
+  "g": "Lizardfolk",
+  "n": "Cunning Artisan",
+  "quote": "Bite. You have a fanged maw that you can use to make unarmed strikes. When you hit with it, the strike deals 1d6 + your Strength modifier slashing damage, instead of the bludgeoning damage normal for an unarmed strike. Hold Breath. You can hold your breath for up to 15 minutes at a time. Hungry Jaws. You can throw yourself into a feeding frenzy. As a bonus action, you can make a special attack with your Bite. If the attack hits, it deals its normal damage, and you gain temporary hit points equal to your proficiency bonus. You can use this trait a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "g": "Lizardfolk",
+  "n": "Hunter's Lore",
+  "set": {
+   "d": "Proficiency in two of: Animal Handling, Medicine, Nature, Perception, Stealth, Survival."
+  },
+  "quote": "Nature's Intuition. Thanks to your mystical connection to nature, you gain proficiency with two of the following skills of your choice: Animal Handling, Medicine, Nature, Perception, Stealth, or Survival."
+ },
+ {
+  "g": "Lizardfolk",
+  "n": "Natural Armor",
+  "set": {
+   "d": "While not wearing armor, base AC = 13 + DEX mod; also usable if the armor you wear would leave you lower. A shield adds as normal.",
+   "fx": [
+    {
+     "t": "acbase",
+     "n": "13+DEX"
+    }
+   ]
+  },
+  "quote": "Natural Armor. You have tough, scaly skin. When you aren’t wearing armor, your base AC is 13 + your Dexterity modifier. You can use your natural armor to determine your AC if the armor you wear would leave you with a lower AC. A shield’s benefits apply as normal while you use your natural armor."
+ },
+ {
+  "g": "Locathah",
+  "n": "Natural Armor",
+  "set": {
+   "fx": [
+    {
+     "t": "acbase",
+     "n": "12+DEX"
+    }
+   ]
+  },
+  "quote": "Natural Armor. You have tough, scaly skin. When you aren’t wearing armor, your AC is 12 + your Dexterity modifier. You can use your natural armor to determine your AC if the armor you wear would leave you with a lower AC. A shield’s benefits apply as normal while you use your natural armor."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Natural Armor",
+  "row": {
+   "n": "Swim Speed",
+   "g": "Locathah",
+   "d": "Swimming speed of 30 ft.",
+   "fx": [
+    {
+     "t": "move",
+     "kind": "swim",
+     "n": 30
+    }
+   ]
+  },
+  "quote": "Speed. Your base walking speed is 30 feet, and you have a swim speed of 30 feet."
+ },
+ {
+  "op": "remove",
+  "g": "Minotaur",
+  "n": "Darkvision",
+  "quote": "Speed. Your walking speed is 30 feet. Horns. You have horns that you can use to make unarmed strikes. When you hit with them, the strike deals 1d6 + your Strength modifier piercing damage, instead of the bludgeoning damage normal for an unarmed strike."
+ },
+ {
+  "g": "Minotaur",
+  "n": "Horns",
+  "set": {
+   "fx": [
+    {
+     "t": "attack",
+     "name": "Horns",
+     "dice": "1d6",
+     "type": "piercing",
+     "ab": "str",
+     "reach": "reach 5 ft."
+    }
+   ]
+  },
+  "quote": "Horns. You have horns that you can use to make unarmed strikes. When you hit with them, the strike deals 1d6 + your Strength modifier piercing damage, instead of the bludgeoning damage normal for an unarmed strike."
+ },
+ {
+  "g": "Minotaur",
+  "n": "Goring Rush",
+  "set": {
+   "d": "Bonus action, right after you take the Dash action on your turn and move at least 20 ft.: make one melee attack with your horns.",
+   "actionType": "bonus"
+  },
+  "quote": "Goring Rush. Immediately after you take the Dash action on your turn and move at least 20 feet, you can make one melee attack with your Horns as a bonus action."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Goring Rush",
+  "row": {
+   "n": "Hammering Horns",
+   "g": "Minotaur",
+   "d": "Bonus action, right after you hit a creature with a melee attack as part of the Attack action: it must be within 5 ft. and at most one size larger than you, and succeed on a STR save (DC 8 + proficiency bonus + STR mod) or be pushed up to 10 ft.",
+   "combat": true,
+   "actionType": "bonus"
+  },
+  "quote": "Hammering Horns. Immediately after you hit a creature with a melee attack as part of the Attack action on your turn, you can use a bonus action to attempt to push that target with your horns. The target must be within 5 feet of you and no more than one size larger than you. Unless it succeeds on a Strength saving throw against a DC equal to 8 + your proficiency bonus + your Strength modifier, you push it up to 10 feet away from you."
+ },
+ {
+  "op": "remove",
+  "g": "Minotaur",
+  "n": "Imposing Presence",
+  "quote": "Goring Rush. Immediately after you take the Dash action on your turn and move at least 20 feet, you can make one melee attack with your Horns as a bonus action. Hammering Horns. Immediately after you hit a creature with a melee attack as part of the Attack action on your turn, you can use a bonus action to attempt to push that target with your horns. The target must be within 5 feet of you and no more than one size larger than you. Unless it succeeds on a Strength saving throw against a DC equal to 8 + your proficiency bonus + your Strength modifier, you push it up to 10 feet away from you. Labyrinthine Recall. You always know which direction is north, and you have advantage on any Wisdom (Survival) check you make to navigate or track."
+ },
+ {
+  "g": "Minotaur",
+  "n": "Labyrinthine Recall",
+  "set": {
+   "d": "You always know which way is north, and have advantage on Wisdom (Survival) checks to navigate or track.",
+   "fx": [
+    {
+     "t": "note",
+     "skills": [
+      "survival"
+     ],
+     "kind": "adv",
+     "cond": "to navigate or track"
+    }
+   ]
+  },
+  "quote": "Labyrinthine Recall. You always know which direction is north, and you have advantage on any Wisdom (Survival) check you make to navigate or track."
+ },
+ {
+  "op": "remove",
+  "g": "Orc",
+  "n": "Aggressive",
+  "quote": "Adrenaline Rush. You can take the Dash action as a bonus action. You can use this trait a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest. Darkvision. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You discern colors in that darkness only as shades of gray. Powerful Build. You count as one size larger when determining your carrying capacity and the weight you can push, drag, or lift. Relentless Endurance. When you are reduced to 0 hit points but not killed outright, you can drop to 1 hit point instead. Once you use this trait, you can’t do so again until you finish a long rest."
+ },
+ {
+  "g": "Orc",
+  "n": "Adrenaline Rush",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "Adrenaline Rush. You can take the Dash action as a bonus action. You can use this trait a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Adrenaline Rush",
+  "row": {
+   "n": "Relentless Endurance",
+   "g": "Orc",
+   "d": "When reduced to 0 HP but not killed outright, drop to 1 HP instead — once per long rest.",
+   "combat": true,
+   "actionType": "other",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "Relentless Endurance. When you are reduced to 0 hit points but not killed outright, you can drop to 1 hit point instead. Once you use this trait, you can’t do so again until you finish a long rest."
+ },
+ {
+  "g": "Owlin",
+  "n": "Flight",
+  "set": {
+   "fx": [
+    {
+     "t": "move",
+     "kind": "fly",
+     "needs": "no-heavy"
+    }
+   ]
+  },
+  "quote": "Flight. Thanks to your wings, you have a flying speed equal to your walking speed. You can't use this flying speed if you're wearing medium or heavy armor."
+ },
+ {
+  "g": "Satyr",
+  "n": "Ram",
+  "set": {
+   "d": "Unarmed strikes with your head and horns deal 1d6 + STR bludgeoning damage.",
+   "fx": [
+    {
+     "t": "attack",
+     "name": "Ram",
+     "dice": "1d6",
+     "type": "bludgeoning",
+     "ab": "str",
+     "reach": "reach 5 ft."
+    }
+   ]
+  },
+  "quote": "Ram. You can use your head and horns to make unarmed strikes. When you hit with them, the strike deals 1d6 + your Strength modifier bludgeoning damage, instead of the bludgeoning damage normal for an unarmed strike."
+ },
+ {
+  "g": "Satyr",
+  "n": "Magic Resistance",
+  "set": {
+   "d": "Advantage on saving throws against spells."
+  },
+  "quote": "Magic Resistance. You have advantage on saving throws against spells."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Reveler",
+  "row": {
+   "n": "Creature Type",
+   "g": "Satyr",
+   "d": "You are a Fey, not a Humanoid."
+  },
+  "quote": "Creature Type. You are a Fey."
+ },
+ {
+  "g": "Sea Elf",
+  "n": "Fey Ancestry",
+  "set": {
+   "d": "Advantage on saving throws to avoid or end the charmed condition."
+  },
+  "quote": "Fey Ancestry. You have advantage on saving throws you make to avoid or end the charmed condition on yourself."
+ },
+ {
+  "g": "Sea Elf",
+  "n": "Trance",
+  "set": {
+   "d": "You don't need to sleep, and magic can't put you to sleep. A 4-hour trance counts as a long rest; after it, gain 2 temporary weapon or tool proficiencies (PHB) of your choice until your next long rest.",
+   "fx": [
+    {
+     "t": "immune",
+     "types": [
+      "magical sleep"
+     ]
+    }
+   ]
+  },
+  "quote": "Trance. You don’t need to sleep, and magic can’t put you to sleep. You can finish a long rest in 4 hours if you spend those hours in a trancelike meditation, during which you retain consciousness. Whenever you finish this trance, you can gain two proficiencies that you don’t have, each one with a weapon or a tool of your choice selected from the Player’s Handbook. You mystically acquire these proficiencies by drawing them from shared elven memory, and you retain them until you finish your next long rest."
+ },
+ {
+  "g": "Shadar-Kai",
+  "n": "Fey Ancestry",
+  "set": {
+   "d": "Advantage on saving throws to avoid or end the charmed condition."
+  },
+  "quote": "Fey Ancestry. You have advantage on saving throws you make to avoid or end the charmed condition on yourself."
+ },
+ {
+  "g": "Shadar-Kai",
+  "n": "Trance",
+  "set": {
+   "d": "You don't need to sleep, and magic can't put you to sleep. A 4-hour trance counts as a long rest; after it, gain 2 temporary weapon or tool proficiencies (PHB) of your choice until your next long rest.",
+   "fx": [
+    {
+     "t": "immune",
+     "types": [
+      "magical sleep"
+     ]
+    }
+   ]
+  },
+  "quote": "Trance. You don’t need to sleep, and magic can’t put you to sleep. You can finish a long rest in 4 hours if you spend those hours in a trancelike meditation, during which you retain consciousness. Whenever you finish this trance, you can gain two proficiencies that you don’t have, each one with a weapon or a tool of your choice selected from the Player’s Handbook. You mystically acquire these proficiencies by drawing them from shared elven memory, and you retain them until you finish your next long rest."
+ },
+ {
+  "g": "Sea Elf",
+  "n": "Child of the Sea",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "cold"
+     ]
+    },
+    {
+     "t": "move",
+     "kind": "swim"
+    }
+   ]
+  },
+  "quote": "Speed. Your walking speed is 30 feet, and you have a swimming speed equal to your walking speed. Child of the Sea. You can breathe air and water, and you have resistance to cold damage."
+ },
+ {
+  "g": "Shadar-Kai",
+  "n": "Necrotic Resistance",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "necrotic"
+     ]
+    }
+   ]
+  },
+  "quote": "Necrotic Resistance. You have resistance to necrotic damage."
+ },
+ {
+  "g": "Shadar-Kai",
+  "n": "Blessing of the Raven Queen",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "Blessing of the Raven Queen. As a bonus action, you can magically teleport up to 30 feet to an unoccupied space you can see. You can use this trait a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Darkvision",
+  "row": {
+   "n": "Bestial Instincts",
+   "g": "Shifter",
+   "d": "Proficiency in one of: Acrobatics, Athletics, Intimidation or Survival.",
+   "choices": [
+    {
+     "label": "Skill",
+     "kind": "skill",
+     "of": [
+      "acrobatics",
+      "athletics",
+      "intimidation",
+      "survival"
+     ],
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Bestial Instincts. Channeling the beast within, you have proficiency in one of the following skills of your choice: Acrobatics, Athletics, Intimidation, or Survival."
+ },
+ {
+  "g": "Shifter",
+  "n": "Shifting",
+  "set": {
+   "d": "Bonus action: shift for 1 min. (a bonus action ends it) and gain temp HP equal to 2 × your proficiency bonus. Uses = proficiency bonus, all regained on a long rest. When you switch it on, pick the option you chose with this race.",
+   "combat": true,
+   "actionType": "bonus",
+   "toggle": true,
+   "ends": "short",
+   "rounds": 10,
+   "cost": 1,
+   "onTempHp": "2*PROF",
+   "usesScale": "prof",
+   "usesPer": "long",
+   "modes": [
+    {
+     "n": "Beasthide",
+     "d": "1d6 more temp HP (roll and add it) and +1 AC while shifted.",
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ac",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "n": "Longtooth",
+     "d": "A fang strike as you shift, and as a bonus action on later turns: 1d6 + STR piercing damage.",
+     "fx": [
+      {
+       "t": "attack",
+       "name": "Fangs",
+       "dice": "1d6",
+       "type": "piercing",
+       "ab": "str",
+       "reach": "reach 5 ft.",
+       "kind": "bonus"
+      }
+     ]
+    },
+    {
+     "n": "Swiftstride",
+     "d": "+10 ft. walking speed. Reaction when a creature ends its turn within 5 ft. of you: move up to 10 ft. without provoking opportunity attacks.",
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "speed",
+       "n": 10
+      }
+     ]
+    },
+    {
+     "n": "Wildhunt",
+     "d": "Advantage on Wisdom checks, and no creature within 30 ft. can have advantage on attack rolls against you unless you're incapacitated.",
+     "fx": [
+      {
+       "t": "note",
+       "skills": [
+        "animal",
+        "insight",
+        "medicine",
+        "perception",
+        "survival"
+       ],
+       "kind": "adv"
+      }
+     ]
+    }
+   ]
+  },
+  "unset": [
+   "usesMax"
+  ],
+  "quote": "Shifting. As a bonus action, you can assume a more bestial appearance. This transformation lasts for 1 minute, until you die, or until you revert to your normal appearance as a bonus action. When you shift, you gain temporary hit points equal to 2 x your proficiency bonus. You can shift a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest. Whenever you shift, you gain an additional benefit based on one of the following options (choose when you select this race): Beasthide. You gain 1d6 additional temporary hit points. While shifted, you have a +1 bonus to your Armor Class. Longtooth. When you shift and as a bonus action on your other turns while shifted, you can use your elongated fangs to make an unarmed strike. If you hit with your fangs, you can deal piercing damage equal to 1d6 + your Strength modifier, instead of the bludgeoning damage normal for an unarmed strike. Swiftstride. While shifted, your walking speed increases by 10 feet. Additionally, you can move up to 10 feet as a reaction when a creature ends its turn within 5 feet of you. This reactive movement doesn’t provoke opportunity attacks. Wildhunt. While shifted, you have advantage on Wisdom checks, and no creature within 30 feet of you can make an attack roll with advantage against you unless you’re incapacitated."
+ },
+ {
+  "g": "Tabaxi",
+  "n": "Feline Agility",
+  "set": {
+   "d": "When you move on your turn in combat, you can double your speed until the end of the turn. Then you can't do it again until you move 0 ft. on one of your turns.",
+   "combat": true,
+   "actionType": "other"
+  },
+  "quote": "Feline Agility. Your reflexes and agility allow you to move with a burst of speed. When you move on your turn in combat, you can double your speed until the end of the turn. Once you use this trait, you can’t use it again until you move 0 feet on one of your turns."
+ },
+ {
+  "g": "Tabaxi",
+  "n": "Cat's Claws",
+  "set": {
+   "d": "Unarmed strikes with your claws deal 1d6 + STR slashing damage. You also have a climbing speed equal to your walking speed.",
+   "fx": [
+    {
+     "t": "attack",
+     "name": "Claws",
+     "dice": "1d6",
+     "type": "slashing",
+     "ab": "str",
+     "reach": "reach 5 ft."
+    },
+    {
+     "t": "move",
+     "kind": "climb"
+    }
+   ]
+  },
+  "quote": "Speed. Your walking speed is 30 feet, and you have a climbing speed equal to your walking speed. Cat's Claws. You can use your claws to make unarmed strikes. When you hit with them, the strike deals 1d6 + your Strength modifier slashing damage, instead of the bludgeoning damage normal for an unarmed strike."
+ },
+ {
+  "g": "Tabaxi",
+  "n": "Cat's Talent",
+  "set": {
+   "fx": [
+    {
+     "t": "skill",
+     "skills": [
+      "perception",
+      "stealth"
+     ],
+     "grant": "prof"
+    }
+   ]
+  },
+  "quote": "Cat's Talent. You have proficiency in the Perception and Stealth skills."
+ },
+ {
+  "g": "Tiefling",
+  "n": "Hellish Resistance",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "fire"
+     ]
+    }
+   ]
+  },
+  "quote": "Hellish Resistance. You have resistance to fire damage."
+ },
+ {
+  "g": "Tortle",
+  "n": "Natural Armor",
+  "set": {
+   "fx": [
+    {
+     "t": "acbase",
+     "n": 17
+    }
+   ]
+  },
+  "quote": "Natural Armor. Your shell provides you a base AC of 17 (your Dexterity modifier doesn’t affect this number). You can’t wear light, medium, or heavy armor, but if you are using a shield, you can apply the shield’s bonus as normal."
+ },
+ {
+  "g": "Tortle",
+  "n": "Claws",
+  "set": {
+   "d": "Unarmed strikes with your claws deal 1d6 + STR slashing damage.",
+   "fx": [
+    {
+     "t": "attack",
+     "name": "Claws",
+     "dice": "1d6",
+     "type": "slashing",
+     "ab": "str",
+     "reach": "reach 5 ft."
+    }
+   ]
+  },
+  "quote": "Claws. You have claws that you can use to make unarmed strikes. When you hit with them, the strike deals 1d6 + your Strength modifier slashing damage, instead of the bludgeoning damage normal for an unarmed strike."
+ },
+ {
+  "g": "Tortle",
+  "n": "Shell Defense",
+  "set": {
+   "actionType": "action",
+   "toggle": true,
+   "ends": "short",
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ac",
+     "n": 4
+    },
+    {
+     "t": "savenote",
+     "ab": "str"
+    },
+    {
+     "t": "savenote",
+     "ab": "con"
+    },
+    {
+     "t": "savenote",
+     "ab": "dex",
+     "kind": "dis"
+    }
+   ]
+  },
+  "quote": "Shell Defense. You can withdraw into your shell as an action. Until you emerge, you gain a +4 bonus to your AC, and you have advantage on Strength and Constitution saving throws. While in your shell, you are prone, your speed is 0 and can’t increase, you have disadvantage on Dexterity saving throws, you can’t take reactions, and the only action you can take is a bonus action to emerge from your shell."
+ },
+ {
+  "op": "rename",
+  "g": "Triton",
+  "n": "Guardians of the Depths",
+  "to": "Guardian of the Depths",
+  "quote": "Guardian of the Depths. Adapted to the frigid ocean depths, you have resistance to cold damage."
+ },
+ {
+  "g": "Triton",
+  "n": "Guardian of the Depths",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "cold"
+     ]
+    }
+   ],
+   "d": "Resistance to cold damage."
+  },
+  "quote": "Guardian of the Depths. Adapted to the frigid ocean depths, you have resistance to cold damage."
+ },
+ {
+  "g": "Triton",
+  "n": "Amphibious",
+  "set": {
+   "d": "Breathe air and water. Swimming speed equal to your walking speed.",
+   "fx": [
+    {
+     "t": "move",
+     "kind": "swim"
+    }
+   ]
+  },
+  "quote": "Speed. Your walking speed is 30 feet, and you have a swimming speed equal to your walking speed. Amphibious. You can breathe air and water."
+ },
+ {
+  "g": "Triton",
+  "n": "Control Air and Water",
+  "set": {
+   "d": "Cast Fog Cloud once per long rest without a spell slot, or with your spell slots. INT, WIS or CHA is the ability (your choice).",
+   "spells": [
+    {
+     "s": "Fog Cloud"
+    }
+   ],
+   "spellUses": true
+  },
+  "quote": "Control Air and Water. You can cast Fog Cloud with this trait. Starting at 3rd level, you can cast the Gust of Wind spell with this trait. Starting at 5th level, you can also cast the Water Walk spell with it. Once you cast any of these spells with this trait, you can’t cast that spell with it again until you finish a long rest. You can also cast these spells using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells when you cast them with this trait (choose when you select this race)."
+ },
+ {
+  "g": "Triton",
+  "n": "Control Air and Water — Gust of Wind",
+  "set": {
+   "d": "Cast Gust of Wind once per long rest without a spell slot, or with your spell slots of 2nd level or higher.",
+   "spells": [
+    {
+     "s": "Gust of Wind"
+    }
+   ],
+   "spellUses": true,
+   "choices": [
+    {
+     "label": "Spellcasting Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "cast": true
+    }
+   ]
+  },
+  "quote": "Control Air and Water. You can cast Fog Cloud with this trait. Starting at 3rd level, you can cast the Gust of Wind spell with this trait. Starting at 5th level, you can also cast the Water Walk spell with it. Once you cast any of these spells with this trait, you can’t cast that spell with it again until you finish a long rest. You can also cast these spells using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells when you cast them with this trait (choose when you select this race)."
+ },
+ {
+  "g": "Triton",
+  "n": "Control Air and Water — Water Walk",
+  "set": {
+   "d": "Cast Water Walk once per long rest without a spell slot, or with your spell slots of 3rd level or higher.",
+   "spells": [
+    {
+     "s": "Water Walk"
+    }
+   ],
+   "spellUses": true
+  },
+  "quote": "Control Air and Water. You can cast Fog Cloud with this trait. Starting at 3rd level, you can cast the Gust of Wind spell with this trait. Starting at 5th level, you can also cast the Water Walk spell with it. Once you cast any of these spells with this trait, you can’t cast that spell with it again until you finish a long rest. You can also cast these spells using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells when you cast them with this trait (choose when you select this race)."
+ },
+ {
+  "g": "Verdan",
+  "n": "Limited Telepathy",
+  "set": {
+   "d": "Speak telepathically to a creature you can see within 30 ft. No shared language is needed, but it must understand at least one language; only simple ideas pass, slowly, both ways."
+  },
+  "quote": "Limited Telepathy. You can telepathically speak to any creature you can see within 30 feet. You don't need to share a language with the creature for it to understand your telepathy, but it must be able to understand at least one language. This process of communication is slow and limited, allowing you to transmit and receive only simple ideas and straightforward concepts."
+ },
+ {
+  "op": "rename",
+  "g": "Yuan-Ti",
+  "n": "Innate Spellcasting",
+  "to": "Serpentine Spellcasting",
+  "quote": "Serpentine Spellcasting. You know the Poison Spray cantrip. You can cast Animal Friendship an unlimited number of times with this trait, but you can target only snakes with it. Starting at 3rd level, you can also cast Suggestion with this trait. Once you cast it, you can’t do so again until you finish a long rest. You can also cast it using any spell slots you have of 2nd level or higher. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells when you cast them with this trait (choose when you select this race)."
+ },
+ {
+  "g": "Yuan-Ti",
+  "n": "Serpentine Spellcasting",
+  "set": {
+   "d": "You know Poison Spray and can cast Animal Friendship at will, on snakes only. Suggestion follows at 3rd level. INT, WIS or CHA is the ability (your choice).",
+   "spells": [
+    {
+     "s": "Poison Spray"
+    },
+    {
+     "s": "Animal Friendship",
+     "per": "will"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Spellcasting Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "cast": true
+    }
+   ]
+  },
+  "quote": "Serpentine Spellcasting. You know the Poison Spray cantrip. You can cast Animal Friendship an unlimited number of times with this trait, but you can target only snakes with it. Starting at 3rd level, you can also cast Suggestion with this trait. Once you cast it, you can’t do so again until you finish a long rest. You can also cast it using any spell slots you have of 2nd level or higher. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells when you cast them with this trait (choose when you select this race)."
+ },
+ {
+  "op": "add",
+  "lib": "RACE_LIB",
+  "after": "Serpentine Spellcasting",
+  "row": {
+   "n": "Serpentine Spellcasting — Suggestion",
+   "g": "Yuan-Ti",
+   "l": 3,
+   "d": "Cast Suggestion once per long rest without a spell slot, or with your spell slots of 2nd level or higher.",
+   "spells": [
+    {
+     "s": "Suggestion"
+    }
+   ],
+   "choices": [
+    {
+     "label": "Spellcasting Ability",
+     "kind": "ab",
+     "of": [
+      "int",
+      "wis",
+      "cha"
+     ],
+     "cast": true
+    }
+   ]
+  },
+  "quote": "Serpentine Spellcasting. You know the Poison Spray cantrip. You can cast Animal Friendship an unlimited number of times with this trait, but you can target only snakes with it. Starting at 3rd level, you can also cast Suggestion with this trait. Once you cast it, you can’t do so again until you finish a long rest. You can also cast it using any spell slots you have of 2nd level or higher. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells when you cast them with this trait (choose when you select this race)."
+ },
+ {
+  "g": "Yuan-Ti",
+  "n": "Magic Resistance",
+  "set": {
+   "d": "Advantage on saving throws against spells."
+  },
+  "quote": "Magic Resistance. You have advantage on saving throws against spells."
+ },
+ {
+  "op": "rename",
+  "g": "Yuan-Ti",
+  "n": "Poison Immunity",
+  "to": "Poison Resilience",
+  "quote": "Poison Resilience. You have advantage on saving throws you make to avoid or end the poisoned condition on yourself. You also have resistance to poison damage."
+ },
+ {
+  "g": "Yuan-Ti",
+  "n": "Poison Resilience",
+  "set": {
+   "d": "Advantage on saving throws to avoid or end the poisoned condition; resistance to poison damage.",
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "poison"
+     ]
+    },
+    {
+     "t": "savenote",
+     "ab": "con",
+     "cond": "against being poisoned"
+    }
+   ]
+  },
+  "quote": "Poison Resilience. You have advantage on saving throws you make to avoid or end the poisoned condition on yourself. You also have resistance to poison damage."
+ }
+]

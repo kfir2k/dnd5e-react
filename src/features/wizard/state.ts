@@ -7,6 +7,7 @@ import { subclassNamesForClass } from '../../rules/buildSub';
 import { backgroundEntryToFeature, libEntryToFeature, raceEntryToFeature } from '../../rules/features';
 import { grantedPlan } from '../../rules/grants';
 import { grantLibSpells } from '../../rules/innate';
+import { addSubclassSpells } from '../../rules/subclassSpells';
 import { defaultState, S } from '../../store/state';
 import type { Character, Item } from '../../types';
 import { num } from '../../util';
@@ -356,6 +357,7 @@ export function wizGrantLibraryFeatures() {
           },
         },
       ];
+  addSubclassSpells();
 }
 export function wizFinalize() {
   const data = defaultState();

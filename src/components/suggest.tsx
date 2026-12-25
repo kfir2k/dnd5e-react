@@ -11,6 +11,7 @@ import { FEAT_SUGGESTIONS } from '../rules/features';
 import { S } from '../store/state';
 import { srch } from '../util';
 import { useEscape } from './common';
+import { FeatChoices } from './FeatChoices';
 import { Field } from './fields';
 
 // Subclass and feat pickers: a themed, always-centered sheet with a live search that also takes free text. (A
@@ -21,6 +22,8 @@ export interface SuggestOptions {
   value: string;
   /** What clearing the field does, when it isn't obvious. */
   clearNote?: string;
+  /** More than the first list holds, behind a button (spells outside the class's list). */
+  wide?: { label: string; items: { n: string; d?: string }[] };
   onCommit: (v: string) => void;
 }
 const state = observable.box<SuggestOptions | null>(null, { deep: false });
@@ -39,8 +42,12 @@ const Sheet = ({ o }: { o: SuggestOptions }) => {
   };
   const text = q.trim();
   const ql = text.toLowerCase();
-  const items = o.items.filter(x => !ql || srch(x.n).includes(ql));
-  const exact = o.items.some(x => x.n.toLowerCase() === ql || (I18N.lang === 'he' && I18N.t(x.n).toLowerCase() === ql));
+  const [wide, setWide] = useState(false);
+  const pool = wide && o.wide ? o.wide.items : o.items;
+  const items = pool.filter(x => !ql || srch(x.n).includes(ql));
+  const exact = (o.wide?.items || o.items).some(
+    x => x.n.toLowerCase() === ql || (I18N.lang === 'he' && I18N.t(x.n).toLowerCase() === ql),
+  );
   return (
     <div className="ui-dlg-bg sel-sheet-bg open" onClick={e => e.target === e.currentTarget && close()}>
       <div className="sel-sheet sug-sheet" role="dialog" aria-label={o.label}>
@@ -83,6 +90,11 @@ const Sheet = ({ o }: { o: SuggestOptions }) => {
           ) : text ? null : (
             <div className="empty">Start typing to search…</div>
           )}
+          {o.wide && !wide ? (
+            <button type="button" className="sel-opt sel-opt-wide" onClick={() => setWide(true)}>
+              <span>{o.wide.label}</span>
+            </button>
+          ) : null}
         </div>
       </div>
     </div>
@@ -148,26 +160,29 @@ export const FeatField = observer(({ at }: { at: AsiRef }) => {
   const linked = asiLinkedFeat(at);
   const name = linked ? linked.title || '' : asiEntry(at).feat || '';
   return (
-    <span className="sug-wrap asi-feat-wrap">
-      <SuggestField
-        value={name}
-        placeholder="Tap to choose a feat…"
-        options={() => ({
-          label: 'Choose a Feat',
-          items: FEAT_SUGGESTIONS,
-          value: name,
-          onCommit: v => {
-            const feat = asiLinkedFeat(at);
-            // Once linked, this field just renames the real entry in place.
-            if (feat) feat.title = v;
-            else editAsi(at).feat = v;
-            if (feat && !v.trim()) {
-              delete feat.source!.asiLevel; // cleared — unlink, keep the entry itself
-              delete feat.source!.asiExtraId;
-            } else syncAsiFeat(at);
-          },
-        })}
-      />
-    </span>
+    <>
+      <span className="sug-wrap asi-feat-wrap">
+        <SuggestField
+          value={name}
+          placeholder="Tap to choose a feat…"
+          options={() => ({
+            label: 'Choose a Feat',
+            items: FEAT_SUGGESTIONS,
+            value: name,
+            onCommit: v => {
+              const feat = asiLinkedFeat(at);
+              // Once linked, this field just renames the real entry in place.
+              if (feat) feat.title = v;
+              else editAsi(at).feat = v;
+              if (feat && !v.trim()) {
+                delete feat.source!.asiLevel; // cleared — unlink, keep the entry itself
+                delete feat.source!.asiExtraId;
+              } else syncAsiFeat(at);
+            },
+          })}
+        />
+      </span>
+      {linked ? <FeatChoices f={linked} /> : null}
+    </>
   );
 });

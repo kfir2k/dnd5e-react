@@ -5,7 +5,19 @@ import { computedBaseAC } from './attacks';
 import { bovHas, hdReadout } from './build';
 import { spellDCAtk } from './cockpit';
 import { activeSpeedNotes } from './conditions';
-import { allFx, amod, effSkill, fxAcBase, fxAmount, fxStat, fxStatRems, fxVal } from './effects';
+import {
+  allFx,
+  amod,
+  effSkill,
+  fxAcBase,
+  fxAmount,
+  fxMoves,
+  fxStat,
+  fxStatRems,
+  fxVal,
+  halfProf,
+  initTotal,
+} from './effects';
 import { passiveOf, tmEdge, tmFlat, tmFor } from './tempMods';
 // Derived numbers and the always-visible breakdown line under each one.
 //
@@ -18,7 +30,7 @@ import { passiveOf, tmEdge, tmFlat, tmFor } from './tempMods';
 export function calc(key: string): string | number {
   switch (key) {
     case 'initiative':
-      return fmt(amod('dex') + num(S.initiativeMisc) + fxStat('init'));
+      return fmt(initTotal());
     case 'passive':
       return passiveOf('perception', fxStat('passive'));
     case 'passiveInv':
@@ -70,6 +82,7 @@ export function hudBase(k: string): string {
       return [
         `Dex ${fmt(amod('dex'))}`,
         ...(num(S.initiativeMisc) ? [`misc ${fmt(num(S.initiativeMisc))}`] : []),
+        ...(halfProf('dex') ? [`half proficiency ${fmt(halfProf('dex'))}`] : []),
         ...alwaysText('init'),
       ].join(', ');
     case 'prof':
@@ -83,6 +96,7 @@ export function hudBase(k: string): string {
         '10',
         `Wis ${fmt(amod('wis'))}`,
         ...(eff ? [`${eff === 2 ? 'expertise' : 'trained'} ${fmt(eff * num(S.profBonus))}`] : []),
+        ...(!eff && halfProf('wis') ? [`half proficiency ${fmt(halfProf('wis'))}`] : []),
         ...(flat ? [`temp ${fmt(flat)}`] : []),
         ...(edge === 'adv' ? ['advantage +5'] : edge === 'dis' ? ['disadvantage -5'] : []),
         ...alwaysText('passive'),
@@ -92,7 +106,12 @@ export function hudBase(k: string): string {
   const parts = alwaysText(k);
   // The race's own speed first, so the line adds up to the number above it.
   if (k === 'speed' && parts.length && !bovHas('speed')) parts.unshift(String(parseInt(String(S.speed), 10) || 0));
+  if (k === 'speed') for (const [kind, ft] of extraMoves()) parts.push(`${kind} ${ft} ft.`);
   return parts.join(', ');
+}
+/** Ways to move that features give and the Speed field doesn't already mention. */
+function extraMoves() {
+  return Object.entries(fxMoves(speedNow())).filter(([kind]) => !new RegExp(kind, 'i').test(String(S.speed || '')));
 }
 // ----- Speed -----
 // The Speed field holds the race's speed, or whatever the player typed over it. A speed typed by hand may
@@ -109,9 +128,10 @@ export function speedNow(): number | null {
 /** The Speed field's text with its first number brought up to date ("30 ft., fly 60 ft." → "40 ft., fly 60 ft."). */
 export function speedText(): string {
   const now = speedNow();
-  return String(S.speed || '')
+  const own = String(S.speed || '')
     .trim()
     .replace(/^\d+/, m => (now == null ? m : String(now)));
+  return [own, ...extraMoves().map(([kind, ft]) => `${kind} ${ft} ft.`)].filter(Boolean).join(', ');
 }
 // Darkvision is a typed field too: only a bonus from something switched on right now (a mutagen) is added on
 // top, shown as "now N ft.".

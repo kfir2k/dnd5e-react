@@ -1,0 +1,847 @@
+[
+ {
+  "g": "Paladin",
+  "n": "Divine Sense",
+  "set": {
+   "actionType": "action",
+   "d": "Action: until the end of your next turn, know the location of celestials, fiends and undead within 60 ft. that are not behind total cover. 1+CHA uses per long rest."
+  },
+  "quote": "As an action, you can open your awareness to detect such forces."
+ },
+ {
+  "g": "Paladin",
+  "n": "Lay on Hands",
+  "set": {
+   "d": "Action, touch: restore HP from a pool of 5 × your paladin level, or spend 5 of it to cure one disease or neutralize one poison (pay for each). No effect on undead or constructs. The pool refills on a long rest."
+  },
+  "quote": "As an action, you can touch a creature and draw power from the pool to restore a number of hit points to that creature, up to the maximum amount remaining in your pool. Alternatively, you can expend 5 hit points from your pool of healing to cure the target of one disease or neutralize one poison affecting it. This feature has no effect on undead and constructs."
+ },
+ {
+  "g": "Paladin",
+  "n": "Defense",
+  "set": {
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ac",
+     "n": 1,
+     "needs": "armor"
+    }
+   ]
+  },
+  "quote": "Defense. While you are wearing armor, you gain a +1 bonus to AC."
+ },
+ {
+  "g": "Paladin",
+  "n": "Great Weapon Fighting",
+  "set": {
+   "d": "When you roll a 1 or 2 on a damage die for a melee weapon you are wielding with two hands (two-handed or versatile), reroll it and use the new roll — even if it is a 1 or 2."
+  },
+  "quote": "When you roll a 1 or 2 on a damage die for an attack you make with a melee weapon that you are wielding with two hands, you can reroll the die and must use the new roll, even if the new roll is a 1 or a 2. The weapon must have the two-handed or versatile property for you to gain this benefit."
+ },
+ {
+  "g": "Paladin",
+  "n": "Protection",
+  "set": {
+   "d": "While wielding a shield, reaction: when a creature you can see attacks a target other than you within 5 ft. of you, impose disadvantage on the attack roll."
+  },
+  "quote": "When a creature you can see attacks a target other than you that is within 5 feet of you, you can use your reaction to impose disadvantage on the attack roll. You must be wielding a shield."
+ },
+ {
+  "g": "Paladin",
+  "n": "Aura of Protection",
+  "set": {
+   "d": "While you are conscious, you and friendly creatures within 10 ft. (30 ft. at 18th level) add your CHA mod (min +1) to saving throws.",
+   "fx": [
+    {
+     "t": "savebonus",
+     "n": "CHA",
+     "min": 1
+    }
+   ]
+  },
+  "quote": "whenever you or a friendly creature within 10 feet of you must make a saving throw, the creature gains a bonus to the saving throw equal to your Charisma modifier (with a minimum bonus of +1). You must be conscious to grant this bonus. At 18th level, the range of this aura increases to 30 feet."
+ },
+ {
+  "g": "Paladin",
+  "n": "Aura of Courage",
+  "set": {
+   "d": "While you are conscious, you and friendly creatures within 10 ft. (30 ft. at 18th level) can't be frightened.",
+   "fx": [
+    {
+     "t": "immune",
+     "types": [
+      "frightened"
+     ]
+    }
+   ]
+  },
+  "quote": "Starting at 10th level, you and friendly creatures within 10 feet of you can't be frightened while you are conscious. At 18th level, the range of this aura increases to 30 feet."
+ },
+ {
+  "g": "Paladin",
+  "n": "Divine Health",
+  "set": {
+   "fx": [
+    {
+     "t": "immune",
+     "types": [
+      "disease"
+     ]
+    }
+   ]
+  },
+  "quote": "By 3rd level, the divine magic flowing through you makes you immune to disease."
+ },
+ {
+  "g": "Paladin",
+  "n": "Cleansing Touch",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "you can use your action to end one spell on yourself or on one willing creature that you touch."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Harness Divine Power (Paladin)",
+  "row": {
+   "n": "Martial Versatility (Paladin)",
+   "g": "Paladin",
+   "l": 4,
+   "d": "Optional feature: whenever you reach a level in this class that grants an Ability Score Improvement, you can swap a fighting style you know for another paladin fighting style.",
+   "optional": true
+  },
+  "quote": "Whenever you reach a level in this class that grants the Ability Score Improvement feature, you can replace a fighting style you know with another fighting style available to paladins."
+ },
+ {
+  "g": "Paladin — Oath of Devotion",
+  "n": "Sacred Weapon (Channel Divinity)",
+  "set": {
+   "actionType": "action",
+   "d": "Action, Channel Divinity: for 1 minute, add your CHA mod (min +1) to attack rolls with one weapon you hold; it counts as magical and sheds light. Ends if you stop holding it or fall unconscious."
+  },
+  "quote": "As an action, you can imbue one weapon that you are holding with positive energy, using your Channel Divinity."
+ },
+ {
+  "g": "Paladin — Oath of Devotion",
+  "n": "Turn the Unholy (Channel Divinity)",
+  "set": {
+   "d": "Action, Channel Divinity: each fiend or undead within 30 ft. that can see or hear you makes a WIS save or is turned for 1 minute or until damaged: it flees, can't come within 30 ft. of you or take reactions, and can only Dash or try to break free.",
+   "actionType": "action"
+  },
+  "quote": "As an action, you present your holy symbol and speak a prayer censuring fiends and undead, using your Channel Divinity. Each fiend or undead that can see or hear you within 30 feet of you must make a Wisdom saving throw. If the creature fails its saving throw, it is turned for 1 minute or until it takes damage."
+ },
+ {
+  "g": "Paladin — Oath of Devotion",
+  "n": "Aura of Devotion",
+  "set": {
+   "d": "While you are conscious, you and friendly creatures within 10 ft. (30 ft. at 18th level) can't be charmed.",
+   "fx": [
+    {
+     "t": "immune",
+     "types": [
+      "charmed"
+     ]
+    }
+   ]
+  },
+  "quote": "Starting at 7th level, you and friendly creatures within 10 feet of you can't be charmed while you are conscious. At 18th level, the range of this aura increases to 30 feet."
+ },
+ {
+  "g": "Paladin — Oath of Devotion",
+  "n": "Purity of Spirit",
+  "set": {
+   "d": "You are always under the effects of a Protection from Evil and Good spell."
+  },
+  "quote": "Beginning at 15th level, you are always under the effects of a Protection from Evil and Good spell."
+ },
+ {
+  "g": "Paladin — Oath of Devotion",
+  "n": "Holy Nimbus",
+  "set": {
+   "d": "Action: for 1 minute, shed sunlight (bright 30 ft., dim 30 ft. more). An enemy starting its turn in the bright light takes 10 radiant damage, and you have advantage on saves against spells cast by fiends or undead. Once per long rest.",
+   "actionType": "action"
+  },
+  "quote": "At 20th level, as an action, you can emanate an aura of sunlight. For 1 minute, bright light shines from you in a 30-foot radius, and dim light shines 30 feet beyond that. Whenever an enemy creature starts its turn in the bright light, the creature takes 10 radiant damage. In addition, for the duration, you have advantage on saving throws against spells cast by fiends or undead."
+ },
+ {
+  "g": "Paladin — Oath of the Ancients",
+  "n": "Nature's Wrath (Channel Divinity)",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "As an action, you can cause spectral vines to spring up and reach for a creature within 10 feet of you that you can see."
+ },
+ {
+  "g": "Paladin — Oath of the Ancients",
+  "n": "Turn the Faithless (Channel Divinity)",
+  "set": {
+   "actionType": "action",
+   "d": "Action, Channel Divinity: each fey or fiend within 30 ft. that can hear you makes a WIS save or is turned for 1 minute or until damaged: it flees, can't come within 30 ft. of you or take reactions, and can only Dash or try to break free. A hidden true form is revealed meanwhile."
+  },
+  "quote": "As an action, you present your holy symbol, and each fey or fiend within 30 feet of you that can hear you must make a Wisdom saving throw."
+ },
+ {
+  "g": "Paladin — Oath of the Ancients",
+  "n": "Elder Champion",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "Using your action, you undergo a transformation. For 1 minute, you gain the following benefits:"
+ },
+ {
+  "g": "Paladin — Oath of Conquest",
+  "n": "Conquering Presence (Channel Divinity)",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "As an action, you force each creature of your choice that you can see within 30 feet of you to make a Wisdom saving throw."
+ },
+ {
+  "g": "Paladin — Oath of Conquest",
+  "n": "Aura of Conquest",
+  "set": {
+   "d": "While you aren't incapacitated, creatures frightened of you have speed 0 within 10 ft. of you (30 ft. at 18th level), and take psychic damage equal to half your paladin level if they start their turn there."
+  },
+  "quote": "you constantly emanate a menacing aura while you're not incapacitated. If a creature is frightened of you, its speed is reduced to 0 while in the aura, and that creature takes psychic damage equal to half your paladin level if it starts its turn there."
+ },
+ {
+  "g": "Paladin — Oath of Conquest",
+  "n": "Invincible Conqueror",
+  "set": {
+   "d": "Action: for 1 minute you have resistance to all damage, make one extra attack with the Attack action, and your melee weapon attacks score a critical hit on 19-20. Once per long rest.",
+   "actionType": "action"
+  },
+  "quote": "As an action, you can magically become an avatar of conquest, gaining the following benefits for 1 minute: Your melee weapon attacks score a critical hit on a roll of 19 or 20 on the d20."
+ },
+ {
+  "g": "Paladin — Oath of the Crown",
+  "n": "Champion Challenge (Channel Divinity)",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "As a bonus action, you issue a challenge that compels other creatures to do battle with you."
+ },
+ {
+  "g": "Paladin — Oath of the Crown",
+  "n": "Turn the Tide (Channel Divinity)",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "As a bonus action, you can bolster injured creatures with your Channel Divinity."
+ },
+ {
+  "g": "Paladin — Oath of the Crown",
+  "n": "Divine Allegiance",
+  "set": {
+   "actionType": "reaction"
+  },
+  "quote": "you can use your reaction to magically substitute your own health for that of the target creature"
+ },
+ {
+  "g": "Paladin — Oath of the Crown",
+  "n": "Unyielding Saint",
+  "set": {
+   "fx": [
+    {
+     "t": "savenote",
+     "ab": "con",
+     "kind": "adv",
+     "cond": "against being paralyzed or stunned"
+    },
+    {
+     "t": "savenote",
+     "ab": "int",
+     "kind": "adv",
+     "cond": "against being paralyzed or stunned"
+    },
+    {
+     "t": "savenote",
+     "ab": "wis",
+     "kind": "adv",
+     "cond": "against being paralyzed or stunned"
+    }
+   ]
+  },
+  "quote": "Starting at 15th level, you have advantage on saving throws to avoid becoming paralyzed or stunned."
+ },
+ {
+  "g": "Paladin — Oath of the Crown",
+  "n": "Exalted Champion",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "You can use your action to gain the following benefits for 1 hour:"
+ },
+ {
+  "g": "Paladin — Oath of Glory",
+  "n": "Peerless Athlete (Channel Divinity)",
+  "set": {
+   "d": "Bonus action, Channel Divinity: for 10 minutes, advantage on STR (Athletics) and DEX (Acrobatics) checks, carrying capacity doubles, and long and high jumps go 10 ft. farther.",
+   "actionType": "bonus"
+  },
+  "quote": "As a bonus action, you can use your Channel Divinity to augment your athleticism."
+ },
+ {
+  "g": "Paladin — Oath of Glory",
+  "n": "Inspiring Smite (Channel Divinity)",
+  "set": {
+   "d": "Bonus action, Channel Divinity: right after dealing Divine Smite damage, split 2d8 + your paladin level in temporary HP among creatures you choose within 30 ft. (you can be one).",
+   "actionType": "bonus"
+  },
+  "quote": "Immediately after you deal damage to a creature with your Divine Smite feature, you can use your Channel Divinity as a bonus action and distribute temporary hit points to creatures of your choice within 30 feet of you, which can include you."
+ },
+ {
+  "g": "Paladin — Oath of Glory",
+  "n": "Glorious Defense",
+  "set": {
+   "d": "Reaction: when you or a creature you can see within 10 ft. is hit, add your CHA mod (min +1) to its AC against that attack. If it misses, make one weapon attack on the attacker if in your weapon's range. CHA mod uses per long rest (min 1).",
+   "actionType": "reaction"
+  },
+  "quote": "When you or another creature you can see within 10 feet of you is hit by an attack roll, you can use your reaction to grant a bonus to the target's AC against that attack, potentially causing it to miss. If the attack misses, you can make one weapon attack against the attacker as part of this reaction, provided the attacker is within your weapon's range."
+ },
+ {
+  "g": "Paladin — Oath of Glory",
+  "n": "Living Legend",
+  "set": {
+   "d": "Bonus action, 1 minute: advantage on CHA checks; once on each of your turns, turn a missed weapon attack into a hit; use your reaction to reroll a failed save (the new roll stands). Once per long rest, or spend a 5th-level slot to use it again.",
+   "actionType": "bonus"
+  },
+  "quote": "As a bonus action, you gain the following benefits for 1 minute: If you fail a saving throw, you can use your reaction to reroll it. You must use this new roll. Once you use this feature, you can’t use it again until you finish a long rest, unless you expend a 5th-level spell slot to use it again."
+ },
+ {
+  "g": "Paladin — Oath of Redemption",
+  "n": "Emissary of Peace (Channel Divinity)",
+  "set": {
+   "actionType": "bonus",
+   "combat": true
+  },
+  "quote": "As a bonus action, you grant yourself a +5 bonus to Charisma (Persuasion) checks for the next 10 minutes."
+ },
+ {
+  "g": "Paladin — Oath of Redemption",
+  "n": "Rebuke the Violent (Channel Divinity)",
+  "set": {
+   "d": "Reaction, Channel Divinity: right after an attacker within 30 ft. damages a creature other than you with an attack, it makes a WIS save, taking radiant damage equal to the damage it dealt (half on a success).",
+   "actionType": "reaction"
+  },
+  "quote": "Immediately after an attacker within 30 feet of you deals damage with an attack against a creature other than you, you can use your reaction to force the attacker to make a Wisdom saving throw."
+ },
+ {
+  "g": "Paladin — Oath of Redemption",
+  "n": "Aura of the Guardian",
+  "set": {
+   "actionType": "reaction"
+  },
+  "quote": "you can use your reaction to magically take that damage, instead of that creature taking it."
+ },
+ {
+  "g": "Paladin — Oath of Redemption",
+  "n": "Emissary of Redemption",
+  "set": {
+   "d": "Resistance to all damage dealt by other creatures, and a creature that hits you with an attack takes radiant damage equal to half the damage you take from it. Neither works against a creature you attack, cast a spell on or otherwise damage, until your next long rest."
+  },
+  "quote": "You have resistance to all damage dealt by other creatures (their attacks, spells, and other effects). Whenever a creature hits you with an attack, it takes radiant damage equal to half the damage you take from the attack. If you attack a creature, cast a spell on it, or deal damage to it by any means but this feature, neither benefit works against that creature until you finish a long rest."
+ },
+ {
+  "g": "Paladin — Oath of Vengeance",
+  "n": "Abjure Enemy (Channel Divinity)",
+  "set": {
+   "actionType": "action",
+   "d": "Action, Channel Divinity: one creature you can see within 60 ft. makes a WIS save (fiends and undead with disadvantage; no effect if immune to being frightened). Failure: frightened and speed 0. Success: speed halved. Either lasts 1 minute or until it takes damage."
+  },
+  "quote": "As an action, you present your holy symbol and speak a prayer of denunciation, using your Channel Divinity."
+ },
+ {
+  "g": "Paladin — Oath of Vengeance",
+  "n": "Vow of Enmity (Channel Divinity)",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "As a bonus action, you can utter a vow of enmity against a creature you can see within 10 feet of you, using your Channel Divinity."
+ },
+ {
+  "g": "Paladin — Oath of Vengeance",
+  "n": "Soul of Vengeance",
+  "set": {
+   "actionType": "reaction"
+  },
+  "quote": "you can use your reaction to make a melee weapon attack against that creature if it is within range."
+ },
+ {
+  "g": "Paladin — Oath of Vengeance",
+  "n": "Avenging Angel",
+  "set": {
+   "d": "Action, 1 hour: 60 ft. flying speed and a 30 ft. aura of menace. An enemy first entering it or starting its turn there in a battle makes a WIS save or is frightened of you for 1 minute or until damaged; attack rolls against it have advantage. Once per long rest.",
+   "actionType": "action"
+  },
+  "quote": "Using your action, you undergo a transformation. For 1 hour, you gain the following benefits: The first time any enemy creature enters the aura or starts its turn there during a battle, the creature must succeed on a Wisdom saving throw or become frightened of you for 1 minute or until it takes any damage. Attack rolls against the frightened creature have advantage."
+ },
+ {
+  "g": "Paladin — Oath of the Watchers",
+  "n": "Watcher's Will (Channel Divinity)",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "As an action, you can choose a number of creatures you can see within 30 feet of you, up to a number equal to your Charisma modifier (minimum of one creature)."
+ },
+ {
+  "g": "Paladin — Oath of the Watchers",
+  "n": "Abjure the Extraplanar (Channel Divinity)",
+  "set": {
+   "d": "Action, Channel Divinity: each aberration, celestial, elemental, fey or fiend within 30 ft. that can hear you makes a WIS save or is turned for 1 minute or until damaged: it flees, can't end a move within 30 ft. of you, and can only Dash or try to break free.",
+   "actionType": "action"
+  },
+  "quote": "As an action, you present your holy symbol and each aberration, celestial, elemental, fey, or fiend within 30 feet of you that can hear you must make a Wisdom saving throw. On a failed save, the creature is turned for 1 minute or until it takes damage."
+ },
+ {
+  "g": "Paladin — Oath of the Watchers",
+  "n": "Aura of the Sentinel",
+  "set": {
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "init",
+     "n": "PROF"
+    }
+   ]
+  },
+  "quote": "When you and any creatures of your choice within 10 feet of you roll initiative, you all gain a bonus to initiative equal to your proficiency bonus."
+ },
+ {
+  "g": "Paladin — Oath of the Watchers",
+  "n": "Vigilant Rebuke",
+  "set": {
+   "actionType": "reaction"
+  },
+  "quote": "you can use your reaction to deal 2d8 + your Charisma modifier force damage to the creature that forced the saving throw."
+ },
+ {
+  "g": "Paladin — Oath of the Watchers",
+  "n": "Mortal Bulwark",
+  "set": {
+   "d": "Bonus action, 1 minute: truesight 120 ft. and advantage on attacks against aberrations, celestials, elementals, fey and fiends. When you hit and damage a creature, you can force it to make a CHA save: on a failure it is banished to its home plane, on a success it is safe from this for 24 hours. Once per long rest, or spend a 5th-level slot to use it again.",
+   "actionType": "bonus"
+  },
+  "quote": "As a bonus action, you gain the following benefits for 1 minute: When you hit a creature with an attack roll and deal damage to it, you can also force it to make a Charisma saving throw against your spell save DC. On a successful save, the creature can't be banished by this feature for 24 hours."
+ },
+ {
+  "g": "Paladin — Oathbreaker",
+  "n": "Control Undead (Channel Divinity)",
+  "set": {
+   "actionType": "action",
+   "d": "Action, Channel Divinity: one undead you can see within 30 ft. makes a WIS save or obeys your commands for 24 hours, or until you use this option again (immune if its CR is at or above your paladin level)."
+  },
+  "quote": "As an action, you target one undead creature you can see within 30 feet of you."
+ },
+ {
+  "g": "Paladin — Oathbreaker",
+  "n": "Dreadful Aspect (Channel Divinity)",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "As an action, you channel the darkest emotions and focus them into a burst of magical menace."
+ },
+ {
+  "g": "Paladin — Oathbreaker",
+  "n": "Aura of Hate",
+  "set": {
+   "fx": [
+    {
+     "t": "dmg",
+     "n": "CHA",
+     "min": 1,
+     "melee": true
+    }
+   ]
+  },
+  "quote": "gain a bonus to melee weapon damage rolls equal to your Charisma modifier (minimum of +1)."
+ },
+ {
+  "g": "Paladin — Oathbreaker",
+  "n": "Supernatural Resistance",
+  "set": {
+   "d": "Resistance to bludgeoning, piercing, and slashing damage from nonmagical weapons.",
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "bludgeoning",
+      "piercing",
+      "slashing"
+     ],
+     "cond": "from nonmagical weapons"
+    }
+   ]
+  },
+  "quote": "At 15th level, you gain resistance to bludgeoning, piercing, and slashing damage from nonmagical weapons."
+ },
+ {
+  "g": "Paladin — Oathbreaker",
+  "n": "Dread Lord",
+  "set": {
+   "d": "Action, 1 minute: a 30 ft. aura dims bright light. An enemy frightened of you takes 4d10 psychic damage when starting its turn in it. Sight-reliant attackers have disadvantage against you and chosen creatures in it. Bonus action: melee spell attack for 3d10 + CHA mod necrotic. Once per long rest.",
+   "actionType": "action"
+  },
+  "quote": "At 20th level, you can, as an action, surround yourself with an aura of gloom that lasts for 1 minute. Whenever an enemy that is frightened by you starts its turn in the aura, it takes 4d10 psychic damage. Additionally, you and any creatures of your choosing in the aura are draped in deeper shadow. Creatures that rely on sight have disadvantage on attack rolls against creatures draped in this shadow."
+ },
+ {
+  "g": "Rogue",
+  "n": "Sneak Attack",
+  "set": {
+   "d": "Once per turn, extra damage on a hit with a finesse or ranged weapon if you have advantage, or if another enemy of the target is within 5 ft. of it, isn't incapacitated and you don't have disadvantage. 1d6, +1d6 at every odd level (10d6 at 19th).",
+   "dieLv": [
+    [
+     1,
+     "1d6"
+    ],
+    [
+     3,
+     "2d6"
+    ],
+    [
+     5,
+     "3d6"
+    ],
+    [
+     7,
+     "4d6"
+    ],
+    [
+     9,
+     "5d6"
+    ],
+    [
+     11,
+     "6d6"
+    ],
+    [
+     13,
+     "7d6"
+    ],
+    [
+     15,
+     "8d6"
+    ],
+    [
+     17,
+     "9d6"
+    ],
+    [
+     19,
+     "10d6"
+    ]
+   ]
+  },
+  "quote": "Once per turn, you can deal an extra 1d6 damage to one creature you hit with an attack if you have advantage on the attack roll. The attack must use a finesse or a ranged weapon. You don't need advantage on the attack roll if another enemy of the target is within 5 feet of it, that enemy isn't incapacitated, and you don't have disadvantage on the attack roll."
+ },
+ {
+  "g": "Rogue",
+  "n": "Cunning Action",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "You can take a bonus action on each of your turns in combat. This action can be used only to take the Dash, Disengage, or Hide action."
+ },
+ {
+  "g": "Rogue",
+  "n": "Uncanny Dodge",
+  "set": {
+   "actionType": "reaction"
+  },
+  "quote": "you can use your reaction to halve the attack's damage against you."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Cunning Action",
+  "row": {
+   "n": "Steady Aim",
+   "g": "Rogue",
+   "l": 3,
+   "d": "Optional feature: bonus action, advantage on your next attack roll this turn. Only if you haven't moved this turn, and your speed is then 0 until the turn ends.",
+   "optional": true,
+   "combat": true,
+   "actionType": "bonus"
+  },
+  "quote": "At 3rd level, as a bonus action, you give yourself advantage on your next attack roll on the current turn. You can use this bonus action only if you haven't moved during this turn, and after you use the bonus action, your speed is 0 until the end of the current turn."
+ },
+ {
+  "g": "Rogue — Thief",
+  "n": "Fast Hands",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "you can use the bonus action granted by your Cunning Action to make a Dexterity (Sleight of Hand) check, use your thieves' tools to disarm a trap or open a lock, or take the Use an Object action."
+ },
+ {
+  "g": "Rogue — Thief",
+  "n": "Thief's Reflexes",
+  "set": {
+   "d": "Take two turns during the first round of combat: one at your normal initiative, one at initiative −10. Not when you are surprised."
+  },
+  "quote": "You can't use this feature when you are surprised."
+ },
+ {
+  "g": "Rogue — Arcane Trickster",
+  "n": "Spellcasting (Arcane Trickster)",
+  "set": {
+   "d": "Cast wizard spells with INT. Know Mage Hand + 2 cantrips (one more at 10th level). Spells you learn must be enchantment or illusion, except one of your first 3 and those gained at 8th, 14th and 20th level. Save DC = 8 + proficiency + INT mod; attack bonus = proficiency + INT mod."
+  },
+  "quote": "Each of these spells must be an enchantment or illusion spell of your choice, and must be of a level for which you have spell slots. The spells you learn at 8th, 14th, and 20th level can come from any school of magic."
+ },
+ {
+  "g": "Rogue — Arcane Trickster",
+  "n": "Mage Hand Legerdemain",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "In addition, you can use the bonus action granted by your Cunning Action to control the hand."
+ },
+ {
+  "g": "Rogue — Arcane Trickster",
+  "n": "Spell Thief",
+  "set": {
+   "d": "Reaction when a creature casts a spell that targets you or includes you in its area: it saves with its spellcasting ability against your spell save DC. On a failure the spell doesn't affect you, and if it is 1st level+ and of a level you can cast (any class), you know it for 8 hours and the caster can't cast it. Once per long rest."
+  },
+  "quote": "Immediately after a creature casts a spell that targets you or includes you in its area of effect, you can use your reaction to force the creature to make a saving throw with its spellcasting ability modifier. On a failed save, you negate the spell's effect against you, and you steal the knowledge of the spell if it is at least 1st level and of a level you can cast (it doesn't need to be a wizard spell). For the next 8 hours, you know the spell and can cast it using your spell slots. The creature can't cast that spell until the 8 hours have passed."
+ },
+ {
+  "g": "Rogue — Inquisitive",
+  "n": "Unerring Eye",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "As an action, you sense the presence of illusions, shapechangers not in their original form, and other magic designed to deceive the senses within 30 feet of you"
+ },
+ {
+  "g": "Rogue — Phantom",
+  "n": "Tokens of the Departed",
+  "set": {
+   "d": "Reaction when a creature you can see dies within 30 ft.: gain a soul trinket (max = proficiency bonus). While you carry one, advantage on death saves and CON saves. On a Sneak Attack, destroy a carried one to use Wails from the Grave free. Action: destroy one, wherever it is, to ask its spirit a question."
+  },
+  "quote": "While a soul trinket is on your person, you have advantage on death saving throws and Constitution saving throws, for your vitality is enhanced by the life essence within the object. When you deal Sneak Attack damage on your turn, you can destroy one of your soul trinkets that's on your person and then immediately use Wails from the Grave, without expending a use of that feature. As an action, you can destroy one of your soul trinkets, no matter where it's located. When you do so, you can ask the spirit associated with the trinket one question."
+ },
+ {
+  "g": "Rogue — Phantom",
+  "n": "Ghost Walk",
+  "set": {
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "To use this feature again, you must finish a long rest or destroy one of your soul trinkets as part of the bonus action you use to activate Ghost Walk."
+ },
+ {
+  "g": "Rogue — Scout",
+  "n": "Survivalist",
+  "set": {
+   "fx": [
+    {
+     "t": "skill",
+     "skills": [
+      "nature",
+      "survival"
+     ],
+     "grant": "exp"
+    }
+   ]
+  },
+  "quote": "you gain proficiency in the Nature and Survival skills if you don't already have it. Your proficiency bonus is doubled for any ability check you make that uses either of those proficiencies."
+ },
+ {
+  "g": "Rogue — Scout",
+  "n": "Superior Mobility",
+  "set": {
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "speed",
+     "n": 10
+    }
+   ]
+  },
+  "quote": "At 9th level, your walking speed increases by 10 feet."
+ },
+ {
+  "g": "Rogue — Scout",
+  "n": "Sudden Strike",
+  "set": {
+   "d": "Bonus action after the Attack action: make one more attack. It can use Sneak Attack even if you already did this turn, but never twice on the same target in a turn.",
+   "actionType": "bonus"
+  },
+  "quote": "If you take the Attack action on your turn, you can make one additional attack as a bonus action. This attack can benefit from your Sneak Attack even if you have already used it this turn, but you can't use your Sneak Attack against the same target more than once in a turn."
+ },
+ {
+  "g": "Rogue — Soulknife",
+  "n": "Psionic Power (Soulknife)",
+  "set": {
+   "d": "Psionic Energy dice, twice your proficiency bonus: d6 (d8 at 5th level, d10 at 11th, d12 at 17th), all back on a long rest. As a bonus action, regain one (once per short or long rest). They fuel your Soulknife powers.",
+   "actionType": "other",
+   "usesScale": "2*PROF",
+   "usesPer": "long",
+   "dieLv": [
+    [
+     3,
+     "d6"
+    ],
+    [
+     5,
+     "d8"
+    ],
+    [
+     11,
+     "d10"
+    ],
+    [
+     17,
+     "d12"
+    ]
+   ]
+  },
+  "quote": "You have a number of these dice equal to twice your proficiency bonus, and they fuel various psionic powers you have, which are detailed below. You regain all your expended Psionic Energy dice when you finish a long rest. In addition, as a bonus action, you can regain one expended Psionic Energy die, but you can't do so again until you finish a short or long rest. When you reach certain levels in this class, the size of your Psionic Energy dice increases: at 5th level (d8), 11th level (d10), and 17th level (d12)."
+ },
+ {
+  "g": "Rogue — Soulknife",
+  "n": "Psi-Bolstered Knack",
+  "set": {
+   "costFrom": "Psionic Power (Soulknife)"
+  },
+  "quote": "if you fail an ability check using a skill or tool with which you have proficiency, you can roll one Psionic Energy die and add the number rolled to the check, potentially turning failure into success. You expend the die only if the roll succeeds."
+ },
+ {
+  "g": "Rogue — Soulknife",
+  "n": "Psychic Whispers",
+  "set": {
+   "d": "Action: choose up to your proficiency bonus in creatures you can see and roll a psi die; for that many hours you can speak telepathically with them within 1 mile (not with creatures that speak no language). The first use after each long rest doesn't spend the die.",
+   "actionType": "action"
+  },
+  "quote": "As an action, choose one or more creatures you can see, up to a number of creatures equal to your proficiency bonus, and then roll one Psionic Energy die. To send or receive a message (no action required), you and the other creature must be within 1 mile of each other. The first time you use this power after each long rest, you don't expend the Psionic Energy die."
+ },
+ {
+  "g": "Rogue — Soulknife",
+  "n": "Psychic Blades (Soulknife)",
+  "set": {
+   "d": "Attack action: manifest a blade in a free hand and attack with it (simple, finesse, thrown 60 ft.): 1d6 + STR or DEX mod psychic. Then, as a bonus action, you can attack with a second blade (other hand free): 1d4 + the same mod. Each blade vanishes after its attack.",
+   "actionType": "action"
+  },
+  "quote": "Whenever you take the Attack action, you can manifest a psychic blade from your free hand and make the attack with that blade. This magic blade is a simple melee weapon with the finesse and thrown properties. After you attack with the blade, you can make a melee or ranged weapon attack with a second psychic blade as a bonus action on the same turn, provided your other hand is free to create it. The damage die of this bonus attack is 1d4, instead of 1d6."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Psychic Blades (Soulknife)",
+  "row": {
+   "n": "Soul Blades",
+   "g": "Rogue — Soulknife",
+   "l": 9,
+   "d": "Your Psychic Blades gain two powers that use your Psionic Energy dice: Homing Strikes (add a die to a missed attack) and Psychic Teleportation (throw a blade and teleport to it)."
+  },
+  "quote": "Starting at 9th level, your Psychic Blades are now an expression of your psi-suffused soul, giving you these powers that use your Psionic Energy dice:"
+ },
+ {
+  "g": "Rogue — Soulknife",
+  "n": "Homing Strikes",
+  "set": {
+   "d": "When an attack with your Psychic Blades misses, roll a psi die and add it to the attack roll. The die is spent only if this turns it into a hit.",
+   "costFrom": "Psionic Power (Soulknife)"
+  },
+  "quote": "If you make an attack roll with your Psychic Blades and miss the target, you can roll one Psionic Energy die and add the number rolled to the attack roll. If this causes the attack to hit, you expend the Psionic Energy die."
+ },
+ {
+  "g": "Rogue — Soulknife",
+  "n": "Psychic Teleportation",
+  "set": {
+   "d": "Bonus action: expend a psi die and throw a Psychic Blade at an unoccupied space you can see, up to 10 ft. times the number rolled; you teleport there.",
+   "actionType": "bonus",
+   "costFrom": "Psionic Power (Soulknife)"
+  },
+  "quote": "As a bonus action, you manifest one of your Psychic Blades, expend one Psionic Energy die and roll it, and throw the blade at an unoccupied space you can see, up to a number of feet away equal to 10 times the number rolled. You then teleport to that space, and the blade vanishes."
+ },
+ {
+  "g": "Rogue — Soulknife",
+  "n": "Psychic Veil",
+  "set": {
+   "d": "Action: you and what you carry turn invisible for 1 hour, until you dismiss it (no action), deal damage or force a save. Once per long rest, or expend a psi die to use it again.",
+   "actionType": "action",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "As an action, you can magically become invisible, along with anything you are wearing or carrying, for 1 hour or until you dismiss this effect (no action required). This invisibility ends early immediately after you deal damage to a creature, or you force a creature to make a saving throw. Once you use this feature, you can't do so again until you finish a long rest, unless you expend a Psionic Energy die to use this feature again."
+ },
+ {
+  "g": "Rogue — Soulknife",
+  "n": "Rend Mind",
+  "set": {
+   "d": "When you deal Sneak Attack damage with your Psychic Blades, you can force a WIS save (DC 8 + proficiency + DEX mod) or the target is stunned for 1 minute, repeating the save at the end of each of its turns. Once per long rest, or expend three psi dice to use it again.",
+   "actionType": "other",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "When you use your Psychic Blades to deal Sneak Attack damage to a creature, you can force that target to make a Wisdom saving throw (DC equal to 8 + your proficiency bonus + your Dexterity modifier). Once you use this feature, you can't do so again until you finish a long rest, unless you expend three Psionic Energy dice to use it again."
+ },
+ {
+  "g": "Rogue — Swashbuckler",
+  "n": "Rakish Audacity",
+  "set": {
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "init",
+     "n": "CHA",
+     "min": 0
+    }
+   ]
+  },
+  "quote": "You can give yourself a bonus to your initiative rolls equal to your Charisma modifier."
+ },
+ {
+  "g": "Rogue — Swashbuckler",
+  "n": "Panache",
+  "set": {
+   "d": "Action: your Persuasion vs. the Insight of one who hears you and shares a language. If you win, a hostile one has disadvantage attacking others and can't make opportunity attacks on them: 1 minute, until a companion attacks or casts on it, or over 60 ft. apart. Others are charmed 1 minute, until you or companions harm them.",
+   "actionType": "action"
+  },
+  "quote": "As an action, you can make a Charisma (Persuasion) check contested by a creature's Wisdom (Insight) check. The creature must be able to hear you, and the two of you must share a language. This effect lasts for 1 minute, until one of your companions attacks the target or affects it with a spell, or until you and the target are more than 60 feet apart. This effect ends immediately if you or your companions do anything harmful to it."
+ },
+ {
+  "g": "Paladin — Oath of the Ancients",
+  "n": "Undying Sentinel",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "when you are reduced to 0 hit points and are not killed outright, you can choose to drop to 1 hit point instead."
+ },
+ {
+  "g": "Rogue",
+  "n": "Stroke of Luck",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "If your attack misses a target within range, you can turn the miss into a hit."
+ },
+ {
+  "g": "Rogue — Phantom",
+  "n": "Wails from the Grave",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "Immediately after you deal your Sneak Attack damage to a creature on your turn, you can target a second creature"
+ },
+ {
+  "g": "Rogue — Swashbuckler",
+  "n": "Master Duelist",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "If you miss with an attack roll, you can roll it again with advantage."
+ },
+ {
+  "g": "Paladin",
+  "n": "Harness Divine Power (Paladin)",
+  "set": {
+   "optional": true
+  },
+  "quote": "Harness Divine Power (Optional)"
+ }
+]

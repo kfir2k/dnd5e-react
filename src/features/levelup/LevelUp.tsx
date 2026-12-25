@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { gi, replay, useEscape } from '../../components/common';
 import { dialogOpen, uiConfirm } from '../../components/dialogs';
+import { FeatChoices } from '../../components/FeatChoices';
 import { Field, Pick } from '../../components/fields';
 import { FeatField, openSuggest, suggestOpen } from '../../components/suggest';
 import { ABILITIES, CLASS_COLOR, CLASS_ICON, CLASSES, MC_PROFS, SUBCLASS_TYPE_LABEL } from '../../data/classes-races';
@@ -36,6 +37,7 @@ import {
   GRANT_SEP,
   grantedPlan,
   grantLibEntry,
+  optionalPlan,
   poolCapAt,
   poolChosenCount,
   poolKeyFor,
@@ -47,10 +49,11 @@ import {
   quickAddFeature,
   quickRemoveFeature,
 } from '../../rules/grants';
+import { classSpellList } from '../../rules/subclassSpells';
 import { ROSTER } from '../../store/roster';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
-import type { ClassDef, LibEntry } from '../../types';
+import type { ClassDef, LibEntry, SpellDef } from '../../types';
 import { fmt, mod, num } from '../../util';
 import { abilityOptions } from '../build/BuildPage';
 import { wizHexRgb, wizReduced, wizTiltInit } from '../wizard/fx';
@@ -215,7 +218,8 @@ export function levelUpSubclassPickView(c: ClassDef) {
 export function levelUpFeatCardView(p: any, newLevel: number) {
   const ent = p.ent,
     key = p.key;
-  const added = !!S.features.find(f => (f.source || {}).grantKey === key);
+  const card = S.features.find(f => (f.source || {}).grantKey === key);
+  const added = !!card;
   const isCD = /\(Channel Divinity\)$/.test(ent.n);
   // Cards get laid out 2-up to cut down on scrolling; a pool picker's chip grid needs the full
   // width to stay readable, so its card spans both columns instead of getting squeezed to half.
@@ -224,8 +228,8 @@ export function levelUpFeatCardView(p: any, newLevel: number) {
       <div className="lvlup-feat-row">
         <div className="lvlup-feat-body">
           <b>{ent.n}</b>
-          {isCD ? <span className="lvlup-cd-tag">⚡ New Channel Divinity option</span> : null}{' '}
-          <small>{ent.d || ''}</small>
+          {isCD ? <span className="lvlup-cd-tag">⚡ New Channel Divinity option</span> : null}
+          {ent.optional ? <span className="lvlup-cd-tag">Optional</span> : null} <small>{ent.d || ''}</small>
         </div>
         <button
           type="button"
@@ -236,6 +240,7 @@ export function levelUpFeatCardView(p: any, newLevel: number) {
           {added ? '✓ Added' : '＋ Add'}
         </button>
       </div>
+      {card ? <FeatChoices f={card} /> : null}
       {ent.pickCap ? levelUpPoolPickerView(ent, newLevel) : null}
     </div>
   );
@@ -371,7 +376,10 @@ function addGranted(key: string) {
   const ent = grantLibEntry(key);
   if (!ent) return;
   const cls = ascCls();
-  const plan = grantedPlan(levelUpNewLevel(), cls, ASC.sub).find(p => p.key === key);
+  const plan = [
+    ...grantedPlan(levelUpNewLevel(), cls, ASC.sub),
+    ...optionalPlan(cls, ascClassLevel(cls), ascSub()),
+  ].find(p => p.key === key);
   quickAddFeature(ent, plan ? plan.source : { kind: 'class', classId: cls, className: className(cls) }, key, plan?.lib);
 }
 function togglePoolPick(key: string, on: boolean) {
@@ -714,20 +722,26 @@ const SPELLS_SORTED = Object.values(SPELL_DB).sort((a, b) => a.lv - b.lv || a.n.
 const ArcanaScene = observer(() => {
   const a = arcanaInfo();
   const learned = spellsLearned();
-  const pick = () =>
+  const list = classSpellList(a.cls, ascSub());
+  const pick = () => {
+    const open = SPELLS_SORTED.filter(s => s.lv <= a.maxLv || a.arcanum.includes(s.lv));
+    const row = (s: SpellDef) => ({ n: s.n, d: `${ORD[s.lv]} · ${SP_SCHOOL[s.sc] || ''}` });
+    const wide = list
+      ? open.map(s => (list.has(s.n) ? row(s) : { n: s.n, d: `${row(s).d} · Not on the ${className(a.cls)} list` }))
+      : null;
     openSuggest({
       label: 'Learn a Spell',
-      items: SPELLS_SORTED.filter(s => s.lv <= a.maxLv || a.arcanum.includes(s.lv)).map(s => ({
-        n: s.n,
-        d: `${ORD[s.lv]} · ${SP_SCHOOL[s.sc] || ''}`,
-      })),
+      items: (list ? open.filter(s => list.has(s.n)) : open).map(row),
+      ...(wide ? { wide: { label: 'Show every spell', items: wide } } : {}),
       value: '',
       onCommit: v => learnSpell(v, a.maxLv),
     });
+  };
   const count = (label: string, x: { have: number; now: number; was?: number }) => (
     <div className="asc-count">
       <span className="asc-count-l">{label}</span>
       <b className={x.have >= x.now ? 'met' : ''}>{`${x.have} of ${x.now}`}</b>
+      {x.have > x.now ? <span className="asc-count-new">{`${x.have - x.now} over`}</span> : null}
       {x.was != null && x.now > x.was ? <span className="asc-count-new">{`+${x.now - x.was} new`}</span> : null}
     </div>
   );
@@ -800,6 +814,7 @@ const GiftsScene = observer(() => {
     if (p.lib === 'race') return num(p.ent.l ?? 1) === L || (p.ent.pickCap && p.ent.pickCap[L] != null);
     return false;
   });
+  plan.push(...optionalPlan(cls, CL, ascSub()));
   const ri = raceInfo();
   const raceFeats = ri ? RACE_LIB.filter(e => raceEntryIsMine(e) && num(e.l || 1) <= num(S.level)) : [];
   const heading = isMulticlass() || cls !== S.classId ? `What You Gain as ${className(cls)} ${CL}` : undefined;

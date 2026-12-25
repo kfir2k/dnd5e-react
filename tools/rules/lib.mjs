@@ -29,7 +29,7 @@ export async function load(...files) {
 // ---------- Library rows ----------
 // FEATURE_LIB, RACE_LIB and BACKGROUND_LIB hold one row per line, so a row can be read and rewritten on its own.
 export const LIB_FILES = ['src/data/libraries.ts', 'src/data/backgrounds.ts'];
-const isRow = line => /^\s*\{n:'/.test(line);
+const isRow = line => /^\s*\{n:['"]/.test(line);
 export const rowKey = r => `${r.g}|${r.n}`;
 
 export function parseRow(line) {
@@ -89,4 +89,39 @@ export function toText(html) {
     .replace(/\n\s*\n+/g, '\n')
     .split(/\n ?Help\n ?\|/)[0]
     .trim();
+}
+
+// ---------- The page of a subclass ----------
+export const nameKey = s =>
+  String(s ?? '')
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+const subDir = 'wikidot-cache/classes/subclasses';
+let subPages = null;
+/** The saved page of a library group ("Cleric — Life Domain"): `{file, text}`, the site's own words only. */
+export function subclassPage(g) {
+  if (!subPages) {
+    subPages = new Map();
+    for (const file of fs.readdirSync(inRoot(subDir))) {
+      if (!file.endsWith('.md')) continue;
+      const all = fs.readFileSync(inRoot(subDir, file), 'utf8');
+      const text = all.split('\n# Earlier notes\n')[0];
+      const at = text.indexOf('verbatim, not a summary).');
+      subPages.set(/wikidot\.com\/(\S+)/.exec(all)[1], { file, text: text.slice(at + 25).trim() });
+    }
+  }
+  const [cls, sub] = g.split(' — ');
+  const c = nameKey(cls).replace(/ /g, '-');
+  const words = nameKey(sub)
+    .split(' ')
+    .filter(w => !/^(the|of|path|college|circle|way|oath|domain|school|order|patron)$/.test(w));
+  const mine = [...subPages.keys()].filter(s => s.startsWith(`${c}:`));
+  const partsOf = s => s.split(':')[1].split('-');
+  const slug =
+    mine.find(s => partsOf(s).join(' ') === nameKey(sub).replace(/ (domain|magic)$/, '')) ||
+    mine.find(s => words.join('-') === s.split(':')[1].replace(/^the-/, '')) ||
+    mine.find(s => words.some(w => w !== 'magic' && partsOf(s).includes(w)));
+  return slug ? subPages.get(slug) : null;
 }

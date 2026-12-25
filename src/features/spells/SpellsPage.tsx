@@ -6,7 +6,7 @@ import { CloseX, EditSwitch, gi, Modal } from '../../components/common';
 import { Area, Field, Pick } from '../../components/fields';
 import { dmgIconView, resolveIconView } from '../../components/glyphs';
 import { spellDetailView } from '../../components/spellDetail';
-import { ABILITIES } from '../../data/classes-races';
+import { ABILITIES, SPELLCASTING } from '../../data/classes-races';
 import { SPELL_DB, spellRulesCallout, splitMeta } from '../../data/spells';
 import { applyBuild, bovClaim, bovHas, bovReset } from '../../rules/build';
 import {
@@ -25,7 +25,7 @@ import {
   spellMod,
   spellTooHigh,
 } from '../../rules/casting';
-import { classCastAbility, classDef, classLevel, className, extraEntry } from '../../rules/classes';
+import { classCastAbility, classDef, classLevel, className, extraEntry, subclassOf } from '../../rules/classes';
 import { spellDCAtk } from '../../rules/cockpit';
 import { amod } from '../../rules/effects';
 import {
@@ -37,6 +37,7 @@ import {
   spellTier,
   toRoman,
 } from '../../rules/spells';
+import { addSubclassSpells, offListNote, subclassSpellsAsk, subclassSpellsMissing } from '../../rules/subclassSpells';
 import { S } from '../../store/state';
 import { ui } from '../../store/ui';
 import type { FreeCast, Spell } from '../../types';
@@ -94,7 +95,12 @@ function spellBadgesView(sp: Spell, L: number, withHigh = false) {
   if (sp.cls && !classDef(sp.cls)) out.push(<span className="sp-own">Innate</span>);
   else if (multiCaster() && id) out.push(<span className="sp-own">{className(id)}</span>);
   if (sp.free) out.push(<span className="sp-own sp-free">{freeLabel(sp.free)}</span>);
-  if (withHigh) out.push(spellHighView(sp, L));
+  if (sp.always) out.push(<span className="sp-own sp-always">{alwaysWord(sp)}</span>);
+  if (withHigh) {
+    out.push(spellHighView(sp, L));
+    const off = id && !sp.always && !sp.free ? offListNote(sp.name || '', id, subclassOf(id)) : '';
+    if (off) out.push(<span className="sp-own">{off}</span>);
+  }
   return out.some(Boolean) ? Children.toArray(out) : null;
 }
 /** A warning when a spell is of a higher level than its class can learn (a 4th-level spell on a
@@ -129,10 +135,7 @@ export function spellTagsView(sp: Spell) {
 // reflows under the reader.
 function spellCardView(sp: Spell, L: number, i: number) {
   const [, rg, du] = splitMeta(sp.meta);
-  const dot =
-    L === 0 ? null : (
-      <button className={`dot ${sp.prep ? 'on' : ''}`} onClick={e => togglePrep(e, sp)} title="Prepared" />
-    );
+  const dot = L === 0 ? null : <PrepDot sp={sp} />;
   // Spelled out, not abbreviated to a bare letter — a player scanning mid-combat shouldn't have
   // to decode a badge (or hover a tooltip that doesn't exist on a tablet) to know Action from
   // Reaction. Same .sp-pill/.pill-* the modal already uses, so the color coding matches too.
@@ -187,10 +190,7 @@ export function spellModalView(sp: Spell, L: number) {
   const [t, rg, du] = splitMeta(sp.meta);
   const comp = db ? db.cp.split('').join(', ') : '';
   const resolve = spellRulesCallout(sp.desc).resolve;
-  const dot =
-    L === 0 ? null : (
-      <button className={`dot ${sp.prep ? 'on' : ''}`} onClick={e => togglePrep(e, sp)} title="Prepared" />
-    );
+  const dot = L === 0 ? null : <PrepDot sp={sp} />;
   return (
     <>
       <button className="close-x" onClick={closeSpellModal} type="button">
@@ -283,9 +283,7 @@ const SpellRow = observer(({ sp, L, i }: { sp: Spell; L: number; i: number }) =>
   return (
     <div className={`spell-entry${openInfo ? ' open' : ''}`}>
       <div className="spell-row">
-        {L === 0 ? null : (
-          <button className={`dot ${sp.prep ? 'on' : ''}`} onClick={e => togglePrep(e, sp)} title="Prepared" />
-        )}
+        {L === 0 ? null : <PrepDot sp={sp} />}
         <Field
           type="text"
           onText={v => setPath(S, `spellLevels.${L}.spells.${i}.name`, v)}
@@ -337,6 +335,16 @@ const SpellRow = observer(({ sp, L, i }: { sp: Spell; L: number; i: number }) =>
           }}
         >
           Ritual
+        </button>
+        <button
+          className={`tagbtn${sp.always ? ' on' : ''}`}
+          title="Always ready, and not counted among the spells you prepare or know"
+          onClick={() => {
+            if (sp.always) delete sp.always;
+            else sp.always = 'own';
+          }}
+        >
+          {alwaysWord(sp)}
         </button>
       </div>
       <div className="dmg-type-picker">
@@ -739,9 +747,25 @@ function refillSpell(sp: Spell) {
 
 export { spellFromIndex };
 
-function togglePrep(e: React.MouseEvent, sp: Spell) {
-  e.stopPropagation();
-  sp.prep = !sp.prep;
+/** The prepared mark; a spell the subclass keeps prepared has nothing to switch. */
+function PrepDot({ sp }: { sp: Spell }) {
+  if (sp.always)
+    return <span className="dot on always" role="img" aria-label={alwaysWord(sp)} title={alwaysWord(sp)} />;
+  return (
+    <button
+      className={`dot ${sp.prep ? 'on' : ''}`}
+      onClick={e => {
+        e.stopPropagation();
+        sp.prep = !sp.prep;
+      }}
+      title="Prepared"
+    />
+  );
+}
+/** Always prepared for a class that prepares, always known for one that doesn't. */
+function alwaysWord(sp: Spell) {
+  const id = spellClassOf(sp);
+  return id && SPELLCASTING[id]?.known ? 'Always known' : 'Always prepared';
 }
 const closeSpellModal = () => {
   ui.spellModal = null;
@@ -862,6 +886,10 @@ function resetCasterAbility(classId: string, main: boolean) {
   const row = extraEntry(classId);
   if (row?.ov) delete row.ov.ab;
 }
+/** "Known 5/4 (1 over)": more than the class table gives is said, never stopped. */
+const tally = (label: string, have: number, max: number) =>
+  `${label} ${have}/${max}${have > max ? ` (${have - max} over)` : ''}`;
+
 // One line per casting class — ability, save DC, attack, and what the class knows or prepares at its level
 // (shown, never enforced). Unlocked, each line's ability and its DC / attack bonuses can be changed.
 const CasterRows = observer(() => {
@@ -884,9 +912,9 @@ const CasterRows = observer(() => {
         const counts =
           info && have
             ? [
-                info.cantrips ? `Cantrips ${have.cantrips}/${info.cantrips}` : '',
-                info.known ? `Known ${have.leveled}/${info.known}` : '',
-                info.prep ? `Prepared ${have.prepared}/${info.prep}` : '',
+                info.cantrips ? tally('Cantrips', have.cantrips, info.cantrips) : '',
+                info.known ? tally('Known', have.leveled, info.known) : '',
+                info.prep ? tally('Prepared', have.prepared, info.prep) : '',
               ].filter(Boolean)
             : [];
         // A Paladin or Ranger 1 has no Spellcasting yet: no DC, no counts, just when it starts.
@@ -1023,6 +1051,41 @@ function useLedgerTuck() {
   }, []);
   return head;
 }
+/** A domain, oath or circle whose spells aren't on the sheet yet: offered, never forced. */
+const SubclassOffer = observer(() => {
+  const ask = subclassSpellsAsk();
+  const missing = subclassSpellsMissing();
+  if (!missing.length && !ask) return null;
+  return (
+    <div className="sub-offer">
+      {ask ? (
+        <span>
+          <b>{ask[0]}</b> <span>has a choice to make on the Features tab before it can give its spells.</span>
+        </span>
+      ) : (
+        <>
+          <span>
+            <b>{missing[0].g.split(' — ')[1]}</b>{' '}
+            <span>
+              {missing[0].kind === 'known'
+                ? 'gives you spells you always know:'
+                : 'gives you spells that are always prepared:'}
+            </span>{' '}
+            {missing.map((d, i) => (
+              <span key={d.name}>
+                {i ? ', ' : ''}
+                <span>{d.name}</span>
+              </span>
+            ))}
+          </span>
+          <button type="button" className="add-btn" id="subOfferAdd" onClick={() => addSubclassSpells()}>
+            Add them
+          </button>
+        </>
+      )}
+    </div>
+  );
+});
 export const SpellsPage = observer(() => {
   const head = useLedgerTuck();
   return (
@@ -1065,6 +1128,7 @@ export const SpellsPage = observer(() => {
               'Tap a spell to edit it · ◆ = slots remaining · 🔒 when you are done',
             )}
       </p>
+      <SubclassOffer />
       <div id="spellLevels">
         <SpellLevels />
       </div>

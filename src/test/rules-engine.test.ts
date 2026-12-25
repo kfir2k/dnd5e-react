@@ -3,16 +3,19 @@ import { configure, runInAction } from 'mobx';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { FEATURE_LIB } from '../data/libraries';
 import { ascSeal, conModAfter, hpFromCon, hpGain, openLevelUp } from '../features/levelup/ascension';
+import { cycleSkill } from '../features/skills/SkillsPage';
 import { computedBaseAC } from '../rules/attacks';
 import { applyBuild, bovClaim, editAsi } from '../rules/build';
 import { spellActionType } from '../rules/cockpit';
-import { fxSaveProf, fxStat } from '../rules/effects';
+import { choicesLeft, fxImmunes, fxSaveProf, fxStat, score } from '../rules/effects';
 import { libEntryToFeature } from '../rules/features';
+import { optionalPlan, syncGrantedFeatures } from '../rules/grants';
 import { calc, hudLive, speedNow, speedText } from '../rules/hud';
-import { spellDmgNow, spellFromIndex } from '../rules/spells';
+import { spellDmgAt, spellDmgNow, spellFromIndex } from '../rules/spells';
+import { saveTotal, skillTotal } from '../rules/tempMods';
 import { migrateAll, startDerived } from '../store/migrate';
 import { defaultState, replaceState, S } from '../store/state';
-import type { Character, Spell } from '../types';
+import type { Character, Effect, LibEntry, Spell } from '../types';
 
 configure({ enforceActions: 'never' });
 beforeAll(() => startDerived());
@@ -86,6 +89,21 @@ describe('unarmored AC', () => {
     build({ classId: 'barbarian', level: 1, abilities });
     S.equip.shield = true;
     expect(computedBaseAC()).toBe(16);
+  });
+});
+
+describe('a higher slot', () => {
+  const at = (name: string, ...lv: number[]) => lv.map(l => spellDmgAt(spell(name), l));
+  it('adds the dice the spell says', () => {
+    expect(at('Fireball', 3, 5, 9)).toEqual(['8d6 Fire', '10d6 Fire', '14d6 Fire']);
+    expect(at('Disintegrate', 6, 7)).toEqual(['10d6+40 Force', '13d6+40 Force']);
+    expect(at('Flame Blade', 2, 3, 4, 6)).toEqual(['3d6 Fire', '3d6 Fire', '4d6 Fire', '5d6 Fire']);
+    expect(at('Hail of Thorns', 5, 6, 9)).toEqual(['5d10 Piercing', '6d10 Piercing', '6d10 Piercing']);
+    expect(at('Cure Wounds', 3)).toEqual(['3d8 Healing']);
+  });
+  it('says nothing where it is not sure', () => {
+    for (const name of ['Ice Knife', 'Magic Missile', 'Scorching Ray', 'Bless', 'Chaos Bolt', 'Fly'])
+      expect(at(name, 5)).toEqual(['']);
   });
 });
 
@@ -171,4 +189,93 @@ it('a Blood Hunter picks their blood curses instead of getting all six', () => {
   expect(titles).toContain('Blood Maledict');
   expect(titles.filter(t => t.startsWith('Blood Curse of'))).toEqual([]);
   expect(S.features.find(f => f.title === 'Blood Maledict')!.usesMax).toBe(2);
+});
+
+describe('what a feature adds by itself', () => {
+  const own = (over: Partial<LibEntry>, source: Record<string, unknown> = {}) => {
+    S.features.push(libEntryToFeature({ n: 'Test', g: 'Bard', d: 'x', ...over }, { kind: 'class', ...source }));
+    return S.features[S.features.length - 1];
+  };
+  const fx = (x: Effect) => own({ fx: [x] });
+  it('a flat save bonus counts in every save, never below its minimum', () => {
+    build({ classId: 'paladin', level: 5, abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 16 } });
+    expect(saveTotal('dex')).toBe(0);
+    fx({ t: 'savebonus', n: 'CHA', min: 1 });
+    expect(saveTotal('dex')).toBe(3);
+    S.abilities.cha = 8;
+    expect(saveTotal('dex')).toBe(1);
+  });
+  it('a save bonus with a condition waits for it', () => {
+    build({ classId: 'fighter', level: 5 });
+    const was = saveTotal('dex');
+    fx({ t: 'savebonus', n: 2, cond: 'while raging' });
+    expect(saveTotal('dex')).toBe(was);
+  });
+  it('half proficiency reaches untrained skills and initiative, and gives way to the real thing', () => {
+    build({ classId: 'fighter', level: 5, abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 } });
+    fx({ t: 'halfprof' });
+    expect(skillTotal('stealth')).toBe(1);
+    expect(calc('initiative')).toBe('+1');
+    cycleSkill('stealth');
+    expect(skillTotal('stealth')).toBe(3);
+    S.features.pop();
+    fx({ t: 'halfprof', abs: ['str', 'dex', 'con'], up: true });
+    expect(skillTotal('acrobatics')).toBe(2);
+    expect(skillTotal('arcana')).toBe(0);
+  });
+  it('immunities and other ways to move', () => {
+    build({ classId: 'fighter', level: 5, raceId: 'human' });
+    fx({ t: 'immune', types: ['poison', 'poisoned'] });
+    fx({ t: 'move', kind: 'fly' });
+    expect(fxImmunes()).toEqual(['poison', 'poisoned']);
+    expect(speedText()).toBe('30 ft., fly 30 ft.');
+    S.speed = '30 ft., fly 60 ft.';
+    expect(speedText()).toBe('30 ft., fly 60 ft.');
+  });
+  it('a choice on the card does nothing until it is made, then counts everywhere', () => {
+    build({ classId: 'fighter', level: 5, abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 11, cha: 10 } });
+    const f = own({
+      choices: [
+        {
+          label: 'Ability',
+          kind: 'ab',
+          fx: [
+            { t: 'stat', stat: 'ab-$', n: 1 },
+            { t: 'save', ab: '$' },
+          ],
+        },
+        { label: 'Skills', kind: 'skill', n: 2, opts: ['a tool'], fx: [{ t: 'skill', skills: ['$'], grant: 'prof' }] },
+        { label: 'Later', kind: 'skill', from: 9, fx: [{ t: 'skill', skills: ['$'], grant: 'exp' }] },
+      ],
+    });
+    expect(choicesLeft(f)).toBe(3);
+    expect(score('wis')).toBe(11);
+    f.chosen = { Ability: ['wis'], Skills: ['a tool', 'arcana'], Later: ['arcana'] };
+    expect(choicesLeft(f)).toBe(0);
+    expect(score('wis')).toBe(12);
+    expect(saveTotal('wis')).toBe(4);
+    expect(skillTotal('arcana')).toBe(3);
+  });
+  it('a feat that raises Constitution during Level Up is worth hit points for the levels before', () => {
+    build({ classId: 'fighter', level: 5, abilities: { str: 10, dex: 10, con: 13, int: 10, wis: 10, cha: 10 } });
+    openLevelUp();
+    expect(hpFromCon()).toBe(0);
+    fx({ t: 'stat', stat: 'ab-con', n: 1 });
+    expect(hpFromCon()).toBe(5);
+  });
+  it('an optional feature is offered at its level and never added by itself', () => {
+    const row: LibEntry = { n: 'Test Option', g: 'Fighter', l: 4, d: 'x', optional: true };
+    FEATURE_LIB.push(row);
+    try {
+      build({ classId: 'fighter', level: 5 });
+      expect(S.features.some(f => f.title === row.n)).toBe(false);
+      const [p] = optionalPlan('fighter', 4).filter(x => x.ent === row);
+      expect(p.key).toBe('class|fighter|Test Option');
+      S.features.push({ ...libEntryToFeature(row, { ...p.source, grantKey: p.key }) });
+      syncGrantedFeatures();
+      expect(S.features.some(f => f.title === row.n)).toBe(true);
+    } finally {
+      FEATURE_LIB.splice(FEATURE_LIB.indexOf(row), 1);
+    }
+  });
 });

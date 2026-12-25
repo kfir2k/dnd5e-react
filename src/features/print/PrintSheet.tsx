@@ -423,7 +423,7 @@ const SpellsPage = observer(() => {
                         : [];
                       return (
                         <li key={i}>
-                          {L > 0 ? <Dot on={!!sp?.prep} /> : null}
+                          {L > 0 ? <Dot on={!!(sp?.prep || sp?.always)} /> : null}
                           <span className="ps-sp">
                             {sp ? (
                               <>

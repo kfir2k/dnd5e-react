@@ -16,6 +16,24 @@ export const KNOWN = [
     why: 'part of the subclass’s Spellcasting card',
   },
   { id: /Arcane Archer \/ Arcane Shot Options$/, why: 'the heading over the options; each one is a row' },
+  { id: /^classes: Barbarian Brutal Critical \(/, why: 'one card whose dice grow (dieLv), not a card per die' },
+  {
+    id: 'classes: Sorcerer Font of Magic',
+    why: 'the card is called Sorcery Points: that is the pool everything spends',
+  },
+  {
+    id: /^subclasses: Warlock — .* \/ Expanded Spell List$/,
+    why: 'the spells themselves are offered (data/spell-lists.ts)',
+  },
+  {
+    id: /^subclasses: Monk — Way of the Four Elements \/ /,
+    why: 'a discipline is one option of the pool that opens at 3rd level; its own level is its prerequisite (req)',
+  },
+  {
+    id: /^subclasses: Wizard — .*(Master Scriviner|Benign Transportation)$/,
+    why: 'misspelled on the page (Scrivener, Transposition)',
+  },
+  { id: 'feats: dwarven resilience', why: 'the site’s address for the page of Dwarven Fortitude' },
   { id: 'backgrounds: optional features', why: 'an index page, not a background' },
   { id: /^gear: (Net|Unarmed Strike)$/, why: 'no damage die in the site’s table' },
 ];

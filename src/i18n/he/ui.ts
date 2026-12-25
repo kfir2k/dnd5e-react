@@ -901,6 +901,7 @@ Object.assign(I18N_HE,{
   '10 + your Insight bonus (±5 for advantage/disadvantage)':'10 + בונוס התובנה שלך (±5 ביתרון/חיסרון)',
   'Tap a circle: proficient → expertise → none':'הקש על עיגול: מיומנות ← מומחיות ← כלום',
   'Granted by a feature':'מוענק מיכולת',
+  'Granted by a feature — tap to set manually':'מוענק מיכולת — הקש כדי לקבוע ידנית',
   'Situational — apply it yourself':'מצבי — יש להחיל ידנית',
   'Temporary effect — already in the number':'השפעה זמנית — כבר כלולה במספר',
   'Bloodline':'שושלת',
@@ -1661,6 +1662,7 @@ Object.assign(I18N_HE,{
   const scope=(m: string|undefined,ab: string|undefined,tr: Tr)=>`${m?'התקפות נשק בקרב קרוב':'התקפות'}${ab?` ב${tr(ab)}`:''}`;
   const when=(c: string|undefined,tr: Tr,has: Has)=>c==null?'':has(c)?` (${tr(c)})`:null;
   const STAT: Record<string,string>={AC:'ל-AC',initiative:'ליוזמה','passive Perception':'לתפיסה פסיבית','hit point maximum':'למקסימום נקודות החיים'};
+  const MOVE: Record<string,string>={Flying:'תעופה',Swimming:'שחייה',Climbing:'טיפוס',Burrowing:'חפירה'};
   const STAT_NAME: Record<string,string>={AC:'AC',speed:'מהירות',initiative:'יוזמה','passive Perception':'תפיסה פסיבית','hit point maximum':'מקסימום נקודות החיים',darkvision:'ראיית חושך'};
   I18N_HE_RX.push(
     // "+2 damage on melee weapon attacks made with Strength" · "+1d8 radiant damage on melee weapon attacks, once per turn"
@@ -1669,8 +1671,19 @@ Object.assign(I18N_HE,{
       const w=when(m[6],tr,has); if(w===null) return null;
       return `${m[1]} נזק${m[2]?` ${tr(cap(m[2]))}`:''} ב${scope(m[3],m[4],tr)}${m[5]?', פעם בתור':''}${w}`;
     }],
-    [/^Resistance to all damage except (\w+)$/,(m,tr,has)=>has(cap(m[1]))?`עמידות לכל הנזק חוץ מ${tr(cap(m[1]))}`:null],
-    [/^Resistance to (.+) damage$/,(m,tr,has)=>{const l=words(m[1],tr,has);return l?`עמידות לנזק ${l}`:null;}],
+    [/^Resistance to all damage except (\w+)(?: \((.+)\))?$/,(m,tr,has)=>{const w=when(m[2],tr,has);return has(cap(m[1]))&&w!==null?`עמידות לכל הנזק חוץ מ${tr(cap(m[1]))}${w}`:null;}],
+    [/^(Resistance|Immunity) to (.+) damage(?: \((.+)\))?$/,(m,tr,has)=>{const l=words(m[2],tr,has);const w=when(m[3],tr,has);return l&&w!==null?`${m[1]==='Immunity'?'חסינות':'עמידות'} לנזק ${l}${w}`:null;}],
+    // "Immune to: poisoned, charmed"
+    [/^Immune to: ([^(]+?)(?: \((.+)\))?$/,(m,tr,has)=>{const l=words(m[1],tr,has);const w=when(m[2],tr,has);return l&&w!==null?`חסינות מפני: ${l}${w}`:null;}],
+    [/^([+−-]\d+) to (?:all|(\w+)) saving throws(?: \((.+)\))?$/,(m,tr,has)=>{const w=when(m[3],tr,has);return w===null?null:`${m[1]} ${m[2]?`להצלות ${tr(m[2])}`:'לכל ההצלות'}${w}`;}],
+    [/^Half your proficiency bonus on (?:ability checks|(.+) checks) without proficiency$/,(m,tr,has)=>{
+      if(!m[1]) return 'חצי מבונוס המיומנות בבדיקות תכונה ללא מיומנות';
+      const l=words(m[1],tr,has); return l?`חצי מבונוס המיומנות בבדיקות ${l} ללא מיומנות`:null;
+    }],
+    [/^(Flying|Swimming|Climbing|Burrowing) speed (?:equal to your walking speed|(\d+) ft\.)(?: \((.+)\))?$/,(m,tr,has)=>{
+      const w=when(m[3],tr,has); if(w===null) return null;
+      return `מהירות ${MOVE[m[1]]} ${m[2]?`${m[2]} רגל`:'שווה למהירות ההליכה'}${w}`;
+    }],
     [/^([+−-]\d+) to your (\w+) score$/,(m,tr)=>`${m[1]} לציון ה${tr(m[2])}`],
     [/^([+−-]\d+) ft\. speed$/,m=>`${m[1]} רגל למהירות`],
     [/^([+−-]\d+) ft\. darkvision$/,m=>`${m[1]} רגל לראיית חושך`],
@@ -1698,6 +1711,44 @@ Object.assign(I18N_HE,{
     [/^Unarmored AC = (.+)$/,m=>`AC ללא שריון = ${m[1]}`],
   );
 }
+// ---- Card choices, optional features, defences in the damage pad, ways to move ----
+Object.assign(I18N_HE,{
+  'Choose…':'לבחירה…',
+  'Optional':'אופציונלי',
+  'Asks you to choose':'דורש בחירה',
+  'Resistant':'עמידות',
+  'Immune':'חסינות',
+  'not proficient':'ללא מיומנות',
+  'half proficiency':'חצי מיומנות',
+});
+I18N_HE_RX.push(
+  // An option of a card's choice: "Stealth (proficient)"
+  [/^(.+) \((proficient|not proficient|expertise)\)$/,(m,tr,has)=>has(m[1])?`${tr(m[1])} (${tr(m[2])})`:null],
+  // Speed line: "30, Unarmored Movement +15, fly 45 ft."
+  [/^(.*?)((?:(?:, |^)(?:fly|swim|climb|burrow) \d+ ft\.)+)$/,(m,tr)=>{
+    const W: Record<string,string>={fly:'תעופה',swim:'שחייה',climb:'טיפוס',burrow:'חפירה'};
+    return `${m[1]?tr(m[1]):''}${m[2].replace(/(fly|swim|climb|burrow) (\d+) ft\./g,(_,k,n)=>`${W[k]} ${n} רגל`)}`;
+  }],
+);
+// ---- Class spell lists and the spells a subclass gives ----
+Object.assign(I18N_HE,{
+  'All spells':'כל הכישופים',
+  'Which spells':'אילו כישופים',
+  'Always prepared':'מוכן תמיד',
+  'Always known':'ידוע תמיד',
+  'Always ready, and not counted among the spells you prepare or know':'מוכן תמיד, ולא נספר בין הכישופים המוכנים או הידועים',
+  'Show every spell':'הצגת כל הכישופים',
+  'Add them':'להוסיף אותם',
+  'gives you spells that are always prepared:':'— כישופים שמוכנים תמיד:',
+  'gives you spells you always know:':'— כישופים שידועים תמיד:',
+  'has a choice to make on the Features tab before it can give its spells.':'— יש לבחור בלשונית היכולות לפני שהכישופים ניתנים.',
+});
+I18N_HE_RX.push(
+  [/^Not on the (.+) list$/,(m,tr,has)=>has(m[1])?`לא ברשימה של ${tr(m[1])}`:null],
+  [/^(\d+) more outside the (.+) list$/,(m,tr,has)=>has(m[2])?`עוד ${m[1]} מחוץ לרשימה של ${tr(m[2])}`:null],
+  [/^(Artificer|Bard|Cleric|Druid|Paladin|Ranger|Sorcerer|Warlock|Wizard|Fighter|Rogue|Blood Hunter) spells$/,(m,tr)=>`כישופי ${tr(m[1])}`],
+  [/^(Cantrips|\d(?:st|nd|rd|th)) · (\w+) · (Not on the .+ list)$/,(m,tr)=>`${tr(`${m[1]} · ${m[2]}`)} · ${tr(m[3])}`],
+);
 // ---- Condition picker: grouped cards, search, active row, exhaustion levels ----
 Object.assign(I18N_HE,{
   'Conditions':'מצבים',
@@ -2071,7 +2122,7 @@ Object.assign(I18N_HE,{
     [/^(\d+)\/(LR|SR)$/,m=>`${m[1]}/${restWord(m[2])}`],
     [/^(\d+)\/(LR|SR) · (\d+) left$/,m=>`${m[1]}/${restWord(m[2])} · נותרו ${m[3]}`],
     [/^Class's \((\w+|—)\)$/,m=>`של המקצוע (${m[1]})`],
-    [/^((?:Cantrips|Known|Prepared) \d+\/\d+)(?: · ((?:Cantrips|Known|Prepared) \d+\/\d+))*$/,m=>m[0].replace(/Cantrips/g,'קנטריפים').replace(/Known/g,'ידועים').replace(/Prepared/g,'מוכנים')],
+    [/^(?:(?:Cantrips|Known|Prepared) \d+\/\d+(?: \(\d+ over\))?(?: · |$))+$/,m=>m[0].replace(/\((\d+) over\)/g,'($1 מעל)').replace(/Cantrips/g,'קנטריפים').replace(/Known/g,'ידועים').replace(/Prepared/g,'מוכנים')],
     // Multiclass casting: each class's spells go only as high as they would single-classed.
     [/^Spells up to (\d)(?:st|nd|rd|th) level$/,m=>`כישופים עד רמה ${m[1]}`],
     [/^Spellcasting from (.+) (\d+)$/,(m,tr)=>{const c=cls(m[1],tr);return c?`הטלת כישופים החל מ${c} ${m[2]}`:null;}],
@@ -2639,6 +2690,7 @@ Object.assign(I18N_HE,{
   'Show unprepared spells too':'הצגת גם כישופים לא מוכנים',
   'to hit':'לפגיעה',
   'piercing':'דוקר','slashing':'חותך','bludgeoning':'מוחץ','fire':'אש','cold':'קור','lightning':'ברק','thunder':'רעם',
+  'poisoned':'מורעל','magical sleep':'שינה קסומה','charmed':'מכושף','frightened':'מפוחד','blinded':'עיוור','deafened':'חירש','paralyzed':'משותק','petrified':'מאובן','grappled':'אחוז','restrained':'כבול','stunned':'המום','prone':'שרוע','exhaustion':'תשישות','disease':'מחלה',
   'poison':'רעל','acid':'חומצה','necrotic':'נקרוטי','radiant':'זוהר','force':'כוח','psychic':'נפשי',
   // the card
   'Feature':'יכולת',
@@ -2675,7 +2727,11 @@ I18N_HE_RX.push(
   [/^Step (\d+) of (\d+)$/,m=>`שלב ${m[1]} מתוך ${m[2]}`],
   [/^(\d+) left$/,m=>heN(m[1],'נשאר 1',`נשארו ${m[1]}`)],
   [/^Pact slots \((\d+)(?:st|nd|rd|th)\)$/,m=>`משבצות ברית (רמה ${m[1]})`],
-  [/^(STR|DEX|CON|INT|WIS|CHA) Save( · half on success)?$/,m=>`הצלת ${m[1]}${m[2]?' · חצי בהצלחה':''}`],
+  [/^(STR|DEX|CON|INT|WIS|CHA) Save( · half on success)?( DC \d+)?$/,m=>`הצלת ${m[1]}${m[2]?' · חצי בהצלחה':''}${m[3]||''}`],
+  [/^(\d+) over$/,m=>`${m[1]} מעל`],
+  [/^active → (-?\d+)$/,m=>`פעיל ← ${m[1]}`],
+  // The damage pad's defences: a list of damage types and conditions.
+  [/^[a-z -]+(?:, [a-z -]+)+$/,(m,tr,has)=>{const p=m[0].split(', ');return p.every(has)?p.map(x=>tr(x)).join(', '):null;}],
   [/^Cast (.+)\.$/,(m,tr)=>`הוטל ${tr(m[1])}.`],
   [/^Done: (.+)\.$/,(m,tr)=>`בוצע: ${tr(m[1])}.`],
 );

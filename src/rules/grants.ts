@@ -61,7 +61,8 @@ export function grantedPlan(atLevel?: number, cls: string = S.classId, sub = '')
   const out: Grant[] = [],
     L = atLevel != null ? num(atLevel) : num(S.level);
   const classes = atLevel != null && L > num(S.level) ? classesAfterLevel(cls, sub) : charClasses();
-  const notPoolOnly = (e: any) => !(e.pool && !e.pickCap);
+  // An optional feature is offered beside these, never handed out (see optionalPlan).
+  const notPoolOnly = (e: LibEntry) => !(e.pool && !e.pickCap) && !e.optional;
   for (const cc of classes) {
     const c = CLASSES[cc.classId];
     if (!c) continue;
@@ -130,6 +131,23 @@ export function grantedPlan(atLevel?: number, cls: string = S.classId, sub = '')
   }
   return out;
 }
+/** The optional class features (Tasha's Cauldron) that open at this very level: the table decides about them. */
+export function optionalPlan(classId: string, level: number, subclass = ''): Grant[] {
+  const c = CLASSES[classId];
+  if (!c) return [];
+  const sub = subclass ? `${c.name} — ${subclass}` : '';
+  return FEATURE_LIB.filter(e => e.optional && num(e.l) === level && (e.g === c.name || e.g === sub)).map(e => {
+    const own = e.g === c.name;
+    return {
+      key: (own ? ['class', classId, e.n] : ['sub', classId, subclass, e.n]).join(GRANT_SEP),
+      ent: e,
+      lib: 'feature',
+      source: own
+        ? { kind: 'class', classId, className: c.name }
+        : { kind: 'subclass', classId, className: sub, subclassName: subclass },
+    };
+  });
+}
 export function grantLibEntry(key: string) {
   const parts = String(key).split(GRANT_SEP),
     name = parts[parts.length - 1];
@@ -145,11 +163,11 @@ export function featureIsPristine(f: Feature) {
   if (!o) return false;
   return f.title === o.n && isLibraryText(o.g, o.n, f.desc || '') && !num(f.usesUsed) && !f.combatEdited;
 }
-/** A maneuver, invocation or fighting style the player picked: theirs for as long as they still have what offered it. */
+/** A maneuver, invocation, fighting style or optional feature the player picked: theirs for as long as they still have what offered it. */
 function pickStands(key: string) {
   const [kind, owner, sub] = key.split(GRANT_SEP);
   const ent = grantLibEntry(key);
-  if (!ent?.pool || ent.pickCap) return false;
+  if (!ent || !(ent.optional || (ent.pool && !ent.pickCap))) return false;
   if (kind === 'race') return raceInfo()?.r.name === owner;
   return charClasses().some(c => c.classId === owner && (kind === 'class' || c.subclass === sub));
 }
@@ -269,7 +287,8 @@ export function poolCapAt(ent: LibEntry, level: number) {
 // there's nothing stopping a player from adding a 4th if their table allows it.
 export function poolChosenCount(poolId: string) {
   const names = new Set(poolOptions(poolId).map(e => e.n));
-  return S.features.filter(f => names.has((f.title || '').trim())).length;
+  // What a feat brought (Martial Adept's maneuvers) is on top of the class's own number.
+  return S.features.filter(f => names.has((f.title || '').trim()) && !f.source?.by).length;
 }
 // The umbrella entry (the one carrying `pickCap`) that introduces a given pool id — e.g. looking
 // up "Fighting Style" from one of its "Archery"/"Dueling"/... options' `pool` tag.

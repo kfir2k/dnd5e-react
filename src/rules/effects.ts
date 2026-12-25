@@ -1,7 +1,7 @@
 import { ABILITIES, RACES, SKILLS } from '../data/classes-races';
 import { ARMORS } from '../data/equipment';
 import { S } from '../store/state';
-import type { Effect, Feature, LiveEffect } from '../types';
+import type { Effect, Feature, LibChoice, LiveEffect } from '../types';
 import { fmt, mod, num } from '../util';
 import { bovHas } from './build';
 import { earnedAsiKeys, featureLevel } from './classes';
@@ -190,7 +190,38 @@ export function featMode(f: Feature) {
 }
 export function featFx(f: Feature): Effect[] {
   const m = featMode(f);
-  return m ? [...(f.fx || []), ...(m.fx || [])] : f.fx || [];
+  const own = m ? [...(f.fx || []), ...(m.fx || [])] : f.fx || [];
+  return f.choices?.length ? [...own, ...choiceFx(f)] : own;
+}
+// ----- Choices made on a card -----
+// Resilient asks for an ability, Skilled for three skills: the card carries the question (choices) and what
+// was picked (chosen, by the question's label), and each pick adds its effects with `$` filled in.
+/** The questions a card asks at the level it is at. */
+export function openChoices(f: Feature): LibChoice[] {
+  return (f.choices || []).filter(c => !c.from || featureLevel(f) >= c.from);
+}
+export const picksOf = (f: Feature, c: LibChoice) => (f.chosen?.[c.label] || []).slice(0, c.n || 1);
+export const choicesLeft = (f: Feature) =>
+  openChoices(f).reduce((n, c) => n + (c.n || 1) - picksOf(f, c).filter(Boolean).length, 0);
+const fill = (v: any, pick: string): any =>
+  typeof v === 'string'
+    ? v.replaceAll('$', pick)
+    : Array.isArray(v)
+      ? v.map(x => fill(x, pick))
+      : v && typeof v === 'object'
+        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x, pick)]))
+        : v;
+export function choiceFx(f: Feature, always = false): Effect[] {
+  const out: Effect[] = [];
+  for (const c of openChoices(f)) {
+    if (always && !c.always) continue;
+    for (const p of picksOf(f, c)) {
+      // "A tool" picked instead of a skill has nothing the sheet can count.
+      if (!p || (c.kind === 'skill' && !SKILLS.some(s => s[0] === p))) continue;
+      for (const x of c.fx || []) out.push(fill(x, p));
+    }
+  }
+  return out;
 }
 /** Is what the sheet has equipped the armor an effect asks for (Effect.needs)? */
 export function armorFits(needs: Effect['needs']) {
@@ -198,13 +229,14 @@ export function armorFits(needs: Effect['needs']) {
   const worn = S.equip?.armor && S.equip.armor !== 'none' ? ARMORS[S.equip.armor] : null;
   if (needs === 'armor') return !!worn;
   if (needs === 'no-heavy') return !worn || !/heavy/i.test(worn.n);
+  if (needs === 'light') return !worn || /light/i.test(worn.n);
   return !worn && !(needs === 'no-armor-shield' && S.equip?.shield);
 }
 export function allFx() {
   const out: LiveEffect[] = [];
   (S.features || []).forEach(f => {
-    if (!featIsOn(f)) return;
-    featFx(f).forEach(x => {
+    // Switched off, only what its picks give for good still counts (LibChoice.always).
+    (featIsOn(f) ? featFx(f) : choiceFx(f, true)).forEach(x => {
       if (x.side && f.sideOff) return;
       if (!armorFits(x.needs)) return;
       out.push({
@@ -257,6 +289,20 @@ export function fxResists() {
   });
   return out;
 }
+/** Damage types and conditions that can't hurt right now. */
+export function fxImmunes() {
+  return [...new Set(allFx().flatMap(x => (x.t === 'immune' && fxApplies(x) ? x.types || [] : [])))];
+}
+/** Other ways to move ({t:'move', kind:'fly', n?}); without an amount it is the walking speed. */
+export function fxMoves(walk: number | null) {
+  const best: Record<string, number> = {};
+  for (const x of allFx())
+    if (x.t === 'move' && x.kind && fxApplies(x)) {
+      const v = x.n == null && !x.lv ? (walk ?? 0) : fxVal(x);
+      if (v > num(best[x.kind])) best[x.kind] = v;
+    }
+  return best;
+}
 // Base AC formula used while unarmored (Unarmored Defense: 10+DEX+CON). Highest one wins.
 export function fxAcBase(): { v: number; src: string } | null {
   let best: { v: number; src: string } | null = null;
@@ -295,6 +341,10 @@ export function fxSummary(f: Feature): string[] {
         const amt = [flat ? fmt(flat) : '', dice ? `+${dice}` : ''].filter(Boolean).join(' ');
         if (amt) bits.push(`${amt}${x.melee ? ' melee' : ''} dmg`);
       } else if (x.t === 'resist' && (x.types || []).length) bits.push(`Resist ${resistLabel(x.types!)}`);
+      else if (x.t === 'immune' && (x.types || []).length) bits.push(`Immune: ${x.types!.join(', ')}`);
+      else if (x.t === 'savebonus' && fxVal(x))
+        bits.push(x.ab ? `${fmt(fxVal(x))} ${AB_SHORT[x.ab] || x.ab} saves` : `${fmt(fxVal(x))} saves`);
+      else if (x.t === 'move' && x.kind) bits.push(x.n == null && !x.lv ? x.kind : `${x.kind} ${fxVal(x)} ft.`);
       else if (x.t === 'stat' && x.stat && !x.side) {
         const v = fxVal(x);
         if (v)
@@ -329,6 +379,15 @@ const STAT_LONG: Record<string, string> = {
   hpmax: 'hit point maximum',
   vision: 'darkvision',
 };
+export const MOVE_LONG: Record<string, string> = {
+  fly: 'Flying',
+  swim: 'Swimming',
+  climb: 'Climbing',
+  burrow: 'Burrowing',
+};
+const DMG_TYPES = new Set(
+  'acid bludgeoning cold fire force lightning necrotic piercing poison psychic radiant slashing thunder'.split(' '),
+);
 const SKILL_LONG: Record<string, string> = Object.fromEntries(SKILLS.map(s => [s[0], s[1]]));
 function andList(xs: string[]) {
   return xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
@@ -360,7 +419,29 @@ export function fxDescribe(f: Feature): { text: string; side: boolean }[] {
           );
       } else if (x.t === 'resist' && (x.types || []).length) {
         const all = x.types!.find(t => t.startsWith('all-but:'));
-        push(all ? `Resistance to all damage except ${all.slice(8)}` : `Resistance to ${andList(x.types!)} damage`, x);
+        push(
+          `${all ? `Resistance to all damage except ${all.slice(8)}` : `Resistance to ${andList(x.types!)} damage`}${when}`,
+          x,
+        );
+      } else if (x.t === 'immune') {
+        const dmg = (x.types || []).filter(t => DMG_TYPES.has(t));
+        const cond = (x.types || []).filter(t => !DMG_TYPES.has(t));
+        if (dmg.length) push(`Immunity to ${andList(dmg)} damage${when}`, x);
+        if (cond.length) push(`Immune to: ${cond.join(', ')}${when}`, x);
+      } else if (x.t === 'savebonus') {
+        const v = fxVal(x);
+        if (v) push(`${fmt(v)} to ${x.ab ? `${AB_LONG[x.ab]} saving throws` : 'all saving throws'}${when}`, x);
+      } else if (x.t === 'halfprof') {
+        const on = x.abs?.length ? `${andList(x.abs.map(a => AB_LONG[a] || a))} checks` : 'ability checks';
+        push(`Half your proficiency bonus on ${on} without proficiency`, x);
+      } else if (x.t === 'move' && x.kind) {
+        const own = x.n == null && !x.lv;
+        push(
+          own
+            ? `${MOVE_LONG[x.kind]} speed equal to your walking speed${when}`
+            : `${MOVE_LONG[x.kind]} speed ${fxVal(x)} ft.${when}`,
+          x,
+        );
       } else if (x.t === 'stat' && x.stat) {
         const v = fxVal(x);
         if (!v) return;
@@ -398,6 +479,10 @@ export function fxLive(x: Effect & { on?: boolean }) {
 // An effect's amount: n (number or formula), or lv — a level table [[fromLevel,amount],…] for
 // bonuses that step up at set levels (a mutagen's +3, +4 at 11th, +5 at 18th).
 export function fxVal(x: Effect & { lvl?: number }): number {
+  const v = effectAmount(x);
+  return x.min == null ? v : Math.max(x.min, v);
+}
+function effectAmount(x: Effect & { lvl?: number }): number {
   return withLevel(x.lvl, () => {
     if (Array.isArray(x.lv)) {
       const v = lvAt(x.lv);
@@ -469,6 +554,28 @@ export function fxSkillGrant(k: string) {
   });
   return g;
 }
+/** What Jack of All Trades or Remarkable Athlete adds to a check with this ability that has no proficiency in it. */
+export function halfProf(ab: string) {
+  const P = num(S.profBonus) / 2;
+  return allFx().reduce(
+    (n, x) =>
+      x.t === 'halfprof' && (!x.abs?.length || x.abs.includes(ab))
+        ? Math.max(n, x.up ? Math.ceil(P) : Math.floor(P))
+        : n,
+    0,
+  );
+}
+/** The proficiency part of a skill's total: full, doubled, half, or none. */
+export function skillProf(k: string, ab: string) {
+  const eff = effSkill(k);
+  return eff ? eff * num(S.profBonus) : halfProf(ab);
+}
+/** Initiative is a Dexterity check, so half proficiency counts there too. */
+export const initTotal = () => amod('dex') + num(S.initiativeMisc) + fxStat('init') + halfProf('dex');
+/** Flat bonuses to a save that count right now (Aura of Protection). */
+export function fxSaveBonuses(k: string) {
+  return allFx().filter(x => x.t === 'savebonus' && (!x.ab || x.ab === k) && fxApplies(x) && fxVal(x));
+}
 export function effSkill(k: string) {
   return Math.max(S.skills[k] || 0, fxSkillGrant(k));
 }
@@ -490,7 +597,7 @@ export function fxNotes(k: string) {
 export function noteMath(k: string, ab: string, x: Effect) {
   const P = num(S.profBonus),
     eff = effSkill(k);
-  const base = amod(ab) + eff * P;
+  const base = amod(ab) + skillProf(k, ab);
   const kind = x.kind === 'prof' ? 'dprof' : x.kind;
   if (kind === 'adv') return 'roll with advantage';
   if (kind === 'dis') return 'roll with disadvantage';
@@ -513,6 +620,6 @@ export function noteBadge(k: string, ab: string, x: Effect) {
   if (kind === 'adv') return 'adv';
   if (kind === 'dis') return 'dis';
   if (kind === 'dprof') return eff >= 2 ? null : fmt(amod(ab) + (eff >= 1 ? 2 : 1) * P);
-  if (kind === 'flat') return fmt(amod(ab) + eff * P + fxAmount(x.n));
+  if (kind === 'flat') return fmt(amod(ab) + skillProf(k, ab) + fxAmount(x.n));
   return x.text || null;
 }

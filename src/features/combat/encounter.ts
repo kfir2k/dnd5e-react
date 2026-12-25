@@ -1,7 +1,7 @@
 import { toJS } from 'mobx';
 import { uiDialog } from '../../components/dialogs';
 import { SPELL_DB } from '../../data/spells';
-import { amod, fxStat } from '../../rules/effects';
+import { initTotal } from '../../rules/effects';
 import { inForm } from '../../rules/forms';
 import { saveTotal } from '../../rules/tempMods';
 import { S } from '../../store/state';
@@ -17,7 +17,7 @@ import { deactivateFeature } from '../features/switches';
 // (Reckless Attack, 1 round: "until your next turn"). Everything else on the sheet is untouched.
 
 /** The raw initiative bonus — the number behind calc('initiative'). */
-export const initBonus = () => amod('dex') + num(S.initiativeMisc) + fxStat('init');
+export const initBonus = initTotal;
 
 /** A d20 initiative roll. */
 export const rollInit = (d20 = 1 + Math.floor(Math.random() * 20)) => d20 + initBonus();

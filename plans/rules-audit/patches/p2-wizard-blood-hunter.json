@@ -1,0 +1,1364 @@
+[
+ {
+  "g": "Wizard",
+  "n": "Cantrip Formulas",
+  "set": {
+   "d": "After a long rest, consult the formulas in your spellbook to replace one wizard cantrip you know with another from the wizard spell list.",
+   "optional": true
+  },
+  "quote": "Whenever you finish a long rest and consult those formulas in your spellbook, you can replace one wizard cantrip you know with another cantrip from the wizard spell list."
+ },
+ {
+  "g": "Wizard",
+  "n": "Signature Spells",
+  "set": {
+   "usesMax": 2,
+   "usesPer": "short",
+   "choices": [
+    {
+     "label": "3rd-level spells",
+     "kind": "spell",
+     "lv": 3,
+     "n": 2,
+     "lists": [
+      "wizard"
+     ],
+     "give": {
+      "n": 1,
+      "per": "short",
+      "ab": "int"
+     }
+    }
+   ],
+   "spellUses": true
+  },
+  "quote": "you can cast each of them once at 3rd level without expending a spell slot. When you do so, you can't do so again until you finish a short or long rest."
+ },
+ {
+  "g": "Wizard — School of Evocation",
+  "n": "Sculpt Spells",
+  "set": {
+   "d": "When your Evocation spell affects creatures you can see, choose 1 + the spell's level of them: they succeed on its saves automatically and take no damage where a success would mean half."
+  },
+  "quote": "you can choose a number of them equal to 1 + the spell's level. The chosen creatures automatically succeed on their saving throws against the spell, and they take no damage if they would normally take half damage on a successful save."
+ },
+ {
+  "g": "Wizard — School of Evocation",
+  "n": "Overchannel",
+  "set": {
+   "d": "A wizard spell of 1st to 5th level that deals damage can deal maximum damage. The first time is free; the next use before a long rest costs you 2d12 necrotic damage per spell level, and each further one 1d12 more per level. This damage ignores resistance and immunity."
+  },
+  "quote": "If you use this feature again before you finish a long rest, you take 2d12 necrotic damage for each level of the spell, immediately after you cast it. Each time you use this feature again before finishing a long rest, the necrotic damage per spell level increases by 1d12. This damage ignores resistance and immunity."
+ },
+ {
+  "g": "Wizard — School of Abjuration",
+  "n": "Arcane Ward",
+  "set": {
+   "usesScale": "2*LVL+INT",
+   "usesPer": "long"
+  },
+  "quote": "The ward has hit points equal to twice your wizard level + your Intelligence modifier."
+ },
+ {
+  "g": "Wizard — School of Abjuration",
+  "n": "Spell Resistance",
+  "set": {
+   "fx": [
+    {
+     "t": "savenote",
+     "ab": "str",
+     "kind": "adv",
+     "cond": "against spells"
+    },
+    {
+     "t": "savenote",
+     "ab": "dex",
+     "kind": "adv",
+     "cond": "against spells"
+    },
+    {
+     "t": "savenote",
+     "ab": "con",
+     "kind": "adv",
+     "cond": "against spells"
+    },
+    {
+     "t": "savenote",
+     "ab": "int",
+     "kind": "adv",
+     "cond": "against spells"
+    },
+    {
+     "t": "savenote",
+     "ab": "wis",
+     "kind": "adv",
+     "cond": "against spells"
+    },
+    {
+     "t": "savenote",
+     "ab": "cha",
+     "kind": "adv",
+     "cond": "against spells"
+    }
+   ]
+  },
+  "quote": "Starting at 14th level, you have advantage on saving throws against spells."
+ },
+ {
+  "g": "Wizard — Bladesinging",
+  "n": "Bladesong",
+  "set": {
+   "d": "Bonus action, without medium or heavy armor or a shield: for 1 minute, +INT mod (min +1) AC, +10 ft. speed, advantage on Acrobatics, and +INT mod (min +1) to concentration saves. Ends early if you are incapacitated, don such armor or a shield, or attack with a weapon two-handed; you can dismiss it. Proficiency bonus uses per long rest.",
+   "toggle": true,
+   "ends": "short",
+   "rounds": 10,
+   "cost": 1,
+   "state": "bladesong",
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ac",
+     "n": "INT",
+     "min": 1
+    },
+    {
+     "t": "stat",
+     "stat": "speed",
+     "n": 10
+    },
+    {
+     "t": "note",
+     "skills": [
+      "acrobatics"
+     ],
+     "kind": "adv",
+     "cond": "while Bladesong is active"
+    }
+   ]
+  },
+  "quote": "You can use a bonus action to start the Bladesong, which lasts for 1 minute. It ends early if you are incapacitated, if you don medium or heavy armor or a shield, or if you use two hands to make an attack with a weapon."
+ },
+ {
+  "g": "Wizard — Bladesinging",
+  "n": "Song of Victory",
+  "set": {
+   "fx": [
+    {
+     "t": "dmg",
+     "n": "INT",
+     "min": 1,
+     "melee": true,
+     "cond": "while Bladesong is active"
+    }
+   ]
+  },
+  "quote": "you can add your Intelligence modifier (minimum of +1) to the damage of your melee weapon attacks while your Bladesong is active."
+ },
+ {
+  "g": "Wizard — Chronurgy Magic",
+  "n": "Temporal Awareness",
+  "set": {
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "init",
+     "n": "INT"
+    }
+   ]
+  },
+  "quote": "you can add your Intelligence modifiers to your initiative rolls."
+ },
+ {
+  "g": "Wizard — Chronurgy Magic",
+  "n": "Momentary Stasis",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "When you reach 6th level, as an action, you can magically force a Large or smaller creature you can see within 60 feet of you to make a Constitution saving throw against your spell save DC."
+ },
+ {
+  "g": "Wizard — Chronurgy Magic",
+  "n": "Arcane Abeyance",
+  "set": {
+   "d": "When you cast a spell with a slot of 4th level or lower, you can freeze it in a Tiny bead (AC 15, 1 HP) for 1 hour instead. A creature holding the bead can use its action to release it, with your spell attack and save DC. If the bead is destroyed or the hour ends, the spell is lost. Once per short or long rest."
+  },
+  "quote": "A creature holding the bead can use its action to release the spell within, whereupon the bead disappears."
+ },
+ {
+  "g": "Wizard — School of Conjuration",
+  "n": "Minor Conjuration",
+  "set": {
+   "actionType": "action",
+   "combat": true,
+   "d": "Action: conjure a nonmagical object you have seen (≤3 ft., ≤10 lb.) in your hand or on the ground within 10 ft. It is visibly magical and vanishes after an hour, when you use this again, or if it takes or deals damage."
+  },
+  "quote": "you can use your action to conjure up an inanimate object"
+ },
+ {
+  "g": "Wizard — School of Conjuration",
+  "n": "Benign Transposition",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "you can use your action to teleport up to 30 feet to an unoccupied space that you can see."
+ },
+ {
+  "g": "Wizard — School of Divination",
+  "n": "Portent",
+  "set": {
+   "d": "After each long rest, roll two d20s and record them. You can replace an attack roll, save, or ability check by you or a creature you can see with one of these rolls, choosing before the roll, no more than once per turn. Each is used once; unused ones are lost at your next long rest.",
+   "usesLv": [
+    [
+     2,
+     2
+    ],
+    [
+     14,
+     3
+    ]
+   ],
+   "usesPer": "long"
+  },
+  "quote": "You must choose to do so before the roll, and you can replace a roll in this way only once per turn."
+ },
+ {
+  "g": "Wizard — School of Divination",
+  "n": "The Third Eye",
+  "set": {
+   "actionType": "action",
+   "combat": true
+  },
+  "quote": "you can use your action to increase your powers of perception."
+ },
+ {
+  "g": "Wizard — School of Enchantment",
+  "n": "Hypnotic Gaze",
+  "set": {
+   "d": "Action: a creature within 5 ft. that can see or hear you makes a WIS save or is charmed (speed 0, incapacitated) until the end of your next turn; your action keeps it going each turn. Ends if you move over 5 ft. away, it can neither see nor hear you, or it takes damage. Then, or after a successful save, you can't use this on it again until a long rest.",
+   "actionType": "action"
+  },
+  "quote": "the effect ends if you move more than 5 feet away from the creature, if the creature can neither see nor hear you, or if the creature takes damage."
+ },
+ {
+  "g": "Wizard — School of Enchantment",
+  "n": "Instinctive Charm",
+  "set": {
+   "d": "Reaction: when a creature you can see within 30 ft. attacks you and another creature is in the attack's range, it makes a WIS save or must target the creature closest to it (not you or itself). Choose before knowing if it hits. If it saves, you can't use this on it again until a long rest. Creatures that can't be charmed are immune."
+  },
+  "quote": "On a successful save, you can't use this feature on the attacker again until you finish a long rest."
+ },
+ {
+  "g": "Wizard — School of Enchantment",
+  "n": "Alter Memories",
+  "set": {
+   "d": "When you cast an Enchantment spell to charm, one of the charmed can stay unaware of it. Once before the spell ends, use your action: it makes an INT save or forgets 1 + CHA mod hours (min 1) of its time charmed, or less if you choose, never more than the spell's duration.",
+   "actionType": "action",
+   "combat": true
+  },
+  "quote": "once before the spell expires, you can use your action to try to make the chosen creature forget some of the time it spent charmed."
+ },
+ {
+  "g": "Wizard — School of Illusion",
+  "n": "Improved Minor Illusion",
+  "set": {
+   "d": "Learn Minor Illusion (another wizard cantrip if you already know it); it doesn't count against your cantrips known. One casting of Minor Illusion can create both a sound and an image."
+  },
+  "quote": "If you already know this cantrip, you learn a different wizard cantrip of your choice."
+ },
+ {
+  "g": "Wizard — School of Illusion",
+  "n": "Malleable Illusions",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "you can use your action to change the nature of that illusion"
+ },
+ {
+  "g": "Wizard — School of Illusion",
+  "n": "Illusory Reality",
+  "set": {
+   "d": "Bonus action on your turn while your Illusion spell of 1st level or higher is ongoing: make one inanimate, nonmagical object in the illusion real for 1 minute. It can't deal damage or directly harm anyone."
+  },
+  "quote": "You can do this on your turn as a bonus action while the spell is ongoing."
+ },
+ {
+  "g": "Wizard — School of Necromancy",
+  "n": "Inured to Undeath",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "necrotic"
+     ]
+    }
+   ]
+  },
+  "quote": "you have resistance to necrotic damage, and your hit point maximum can't be reduced."
+ },
+ {
+  "g": "Wizard — School of Necromancy",
+  "n": "Command Undead",
+  "set": {
+   "d": "Action: an undead you can see within 60 ft. makes a CHA save or is friendly and obeys you until you use this again; if it saves, you can't use this on it again. INT 8 or higher: advantage on the save. INT 12 or higher: it can repeat the save every hour to break free.",
+   "actionType": "action"
+  },
+  "quote": "If the target has an Intelligence of 8 or higher, it has advantage on the saving throw. If it fails the saving throw and has an Intelligence of 12 or higher, it can repeat the saving throw at the end of every hour until it succeeds and breaks free."
+ },
+ {
+  "g": "Wizard — Order of Scribes",
+  "n": "Wizardly Quill",
+  "set": {
+   "actionType": "bonus",
+   "combat": true
+  },
+  "quote": "as a bonus action, you can magically create a Tiny quill in your free hand."
+ },
+ {
+  "g": "Wizard — Order of Scribes",
+  "n": "Awakened Spellbook",
+  "set": {
+   "d": "Your spellbook is a spellcasting focus. While holding it, a wizard spell cast with a slot can borrow the damage type of another spell in the book of that slot's level, and once per long rest you can cast a ritual at its normal casting time."
+  },
+  "quote": "The latter spell must be of the same level as the spell slot you expend."
+ },
+ {
+  "g": "Wizard — Order of Scribes",
+  "n": "Manifest Mind",
+  "set": {
+   "d": "Bonus action: your spellbook's mind appears as a Tiny sensor within 60 ft. (darkvision 60 ft., you share its senses); a bonus action moves it 30 ft. Cast wizard spells from its space on your turn, proficiency bonus times per long rest. Summon it once per long rest, or again by spending a spell slot. It ends beyond 300 ft., by Dispel Magic, if the book is destroyed, if you die, or if dismissed (bonus action).",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "unset": [
+   "usesScale"
+  ],
+  "quote": "Once you conjure the mind, you can't do so again until you finish a long rest, unless you expend a spell slot of any level to conjure it again."
+ },
+ {
+  "g": "Wizard — Order of Scribes",
+  "n": "One with the Word",
+  "set": {
+   "d": "Advantage on Arcana checks while your spellbook is on you. Reaction when you take damage with its mind manifested: dismiss the mind to prevent all that damage to you, then roll 3d6. The book loses spells of your choice totaling at least that many levels (if it can't, you drop to 0 HP); you can't cast them for 1d6 long rests. Once per long rest.",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "The spellbook temporarily loses spells of your choice that have a combined spell level equal to that roll or higher."
+ },
+ {
+  "g": "Wizard — School of Transmutation",
+  "n": "Minor Alchemy",
+  "set": {
+   "d": "Turn a nonmagical object of wood, stone (not a gemstone), iron, copper, or silver into another of these, 1 cubic foot per 10 minutes of work. It reverts after 1 hour or when your concentration ends."
+  },
+  "quote": "After 1 hour, or until you lose your concentration (as if you were concentrating on a spell), the material reverts to its original substance."
+ },
+ {
+  "g": "Wizard — School of Transmutation",
+  "n": "Master Transmuter",
+  "set": {
+   "d": "Action: consume your Transmuter's Stone for one effect: turn a nonmagical object up to a 5-ft. cube into another of similar size and mass and no greater value (10 minutes of handling); end all curses, diseases, and poisons on a creature you touch and restore all its HP; cast Raise Dead on it without a slot; or make a willing creature 3d10 years younger (minimum 13). No new stone until a long rest.",
+   "actionType": "action",
+   "combat": true
+  },
+  "quote": "The creature also regains all its hit points."
+ },
+ {
+  "g": "Wizard — War Magic",
+  "n": "Tactical Wit",
+  "set": {
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "init",
+     "n": "INT"
+    }
+   ]
+  },
+  "quote": "You can give yourself a bonus to your initiative rolls equal to your Intelligence modifier."
+ },
+ {
+  "g": "Wizard — War Magic",
+  "n": "Power Surge",
+  "set": {
+   "d": "Store power surges up to your INT mod (min 1). A long rest resets you to 1. Gain 1 when you end a spell with Counterspell or Dispel Magic, or finish a short rest with none. Once per turn when a wizard spell deals damage, spend 1 to deal extra force damage equal to half your wizard level."
+  },
+  "quote": "Whenever you finish a long rest, your number of power surges resets to one. Whenever you successfully end a spell with Dispel Magic or Counterspell, you gain one power surge, as you steal magic from the spell you foiled. If you end a short rest with no power surges, you gain one power surge."
+ },
+ {
+  "g": "Wizard — War Magic",
+  "n": "Durable Magic",
+  "set": {
+   "toggle": true,
+   "ends": "short",
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ac",
+     "n": 2
+    },
+    {
+     "t": "savebonus",
+     "n": 2
+    }
+   ]
+  },
+  "quote": "While you maintain concentration on a spell, you have a +2 bonus to AC and all saving throws."
+ },
+ {
+  "g": "Wizard — Graviturgy Magic",
+  "n": "Adjust Density",
+  "set": {
+   "d": "Action, concentration up to 1 minute: halve or double the weight of a Large or smaller creature or object within 30 ft. (Huge at 10th level). Halved: +10 ft. speed, jumps twice as far, disadvantage on STR checks and saves. Doubled: -10 ft. speed, advantage on STR checks and saves.",
+   "actionType": "action"
+  },
+  "quote": "While the weight of a creature is halved by this effect, the creature's speed increases by 10 feet, it can jump twice as far as normal, and it has disadvantage on Strength checks and Strength saving throws."
+ },
+ {
+  "g": "Wizard — Graviturgy Magic",
+  "n": "Gravity Well",
+  "set": {
+   "d": "When you cast a spell on a creature, you can move it 5 ft. to an unoccupied space of your choice if it is willing, the spell's attack hits it, or it fails a save against the spell."
+  },
+  "quote": "you can move the target 5 feet to an unoccupied space of your choice if the target is willing to move"
+ },
+ {
+  "g": "Wizard — Graviturgy Magic",
+  "n": "Violent Attraction",
+  "set": {
+   "d": "Reaction: when another creature you can see within 60 ft. hits with a weapon, its target takes an extra 1d10 damage of the weapon's type; or add 2d10 to the fall damage of a creature within 60 ft. INT mod uses (min 1) per long rest."
+  },
+  "quote": "when another creature that you can see within 60 feet of you hits with a weapon attack"
+ },
+ {
+  "g": "Wizard — Graviturgy Magic",
+  "n": "Event Horizon",
+  "set": {
+   "d": "Action, concentration up to 1 minute: hostile creatures starting their turn within 30 ft. make a STR save. Failure: 2d10 force damage and speed 0 until their next turn. Success: half damage, and each foot moved that turn costs 2 extra feet. Once per long rest, or again by spending a 3rd-level or higher slot.",
+   "actionType": "action"
+  },
+  "quote": "every foot it moves this turn costs 2 extra feet of movement."
+ },
+ {
+  "g": "Blood Hunter",
+  "n": "Hunter's Bane",
+  "set": {
+   "d": "Advantage on Survival checks to track, and Intelligence checks to recall lore about, fey, fiends, and undead. Hemocraft save DC = 8 + proficiency bonus + your hemocraft modifier (INT or WIS, your choice).",
+   "fx": [
+    {
+     "t": "note",
+     "skills": [
+      "survival"
+     ],
+     "kind": "adv",
+     "cond": "tracking fey, fiends, or undead"
+    },
+    {
+     "t": "note",
+     "skills": [
+      "arcana",
+      "history",
+      "nature",
+      "religion"
+     ],
+     "kind": "adv",
+     "cond": "recalling lore about fey, fiends, or undead"
+    }
+   ]
+  },
+  "quote": "Hemocraft save DC = 8 + your proficiency bonus + your Hemocraft modifier (your choice between Intelligence and Wisdom)"
+ },
+ {
+  "g": "Blood Hunter",
+  "n": "Blood Maledict",
+  "set": {
+   "dieLv": [
+    [
+     1,
+     "d4"
+    ],
+    [
+     5,
+     "d6"
+    ],
+    [
+     11,
+     "d8"
+    ],
+    [
+     17,
+     "d10"
+    ]
+   ]
+  },
+  "quote": "| 5th | +3 | 1d6 | 1 | Extra Attack |"
+ },
+ {
+  "g": "Blood Hunter",
+  "n": "Crimson Rite",
+  "set": {
+   "d": "Bonus action: imbue a weapon you're holding with a rite you know until a short or long rest, taking necrotic damage equal to one hemocraft die (can't be reduced). Its attacks are magical and add a hemocraft die of the rite's type. One rite per weapon. You know one rite, another at 7th and 14th: Flame (fire), Frozen (cold), Storm (lightning); from 14th also Dead (necrotic), Oracle (psychic), Roar (thunder).",
+   "actionType": "bonus",
+   "dieLv": [
+    [
+     2,
+     "d4"
+    ],
+    [
+     5,
+     "d6"
+    ],
+    [
+     11,
+     "d8"
+    ],
+    [
+     17,
+     "d10"
+    ]
+   ],
+   "modes": [
+    {
+     "n": "Flame",
+     "d": "Fire damage.",
+     "fx": [
+      {
+       "t": "dmg",
+       "lv": [
+        [
+         2,
+         "1d4"
+        ],
+        [
+         5,
+         "1d6"
+        ],
+        [
+         11,
+         "1d8"
+        ],
+        [
+         17,
+         "1d10"
+        ]
+       ],
+       "type": "fire"
+      }
+     ]
+    },
+    {
+     "n": "Frozen",
+     "d": "Cold damage.",
+     "fx": [
+      {
+       "t": "dmg",
+       "lv": [
+        [
+         2,
+         "1d4"
+        ],
+        [
+         5,
+         "1d6"
+        ],
+        [
+         11,
+         "1d8"
+        ],
+        [
+         17,
+         "1d10"
+        ]
+       ],
+       "type": "cold"
+      }
+     ]
+    },
+    {
+     "n": "Storm",
+     "d": "Lightning damage.",
+     "fx": [
+      {
+       "t": "dmg",
+       "lv": [
+        [
+         2,
+         "1d4"
+        ],
+        [
+         5,
+         "1d6"
+        ],
+        [
+         11,
+         "1d8"
+        ],
+        [
+         17,
+         "1d10"
+        ]
+       ],
+       "type": "lightning"
+      }
+     ]
+    },
+    {
+     "n": "Dead",
+     "d": "Necrotic damage. Needs 14th level.",
+     "fx": [
+      {
+       "t": "dmg",
+       "lv": [
+        [
+         2,
+         "1d4"
+        ],
+        [
+         5,
+         "1d6"
+        ],
+        [
+         11,
+         "1d8"
+        ],
+        [
+         17,
+         "1d10"
+        ]
+       ],
+       "type": "necrotic"
+      }
+     ]
+    },
+    {
+     "n": "Oracle",
+     "d": "Psychic damage. Needs 14th level.",
+     "fx": [
+      {
+       "t": "dmg",
+       "lv": [
+        [
+         2,
+         "1d4"
+        ],
+        [
+         5,
+         "1d6"
+        ],
+        [
+         11,
+         "1d8"
+        ],
+        [
+         17,
+         "1d10"
+        ]
+       ],
+       "type": "psychic"
+      }
+     ]
+    },
+    {
+     "n": "Roar",
+     "d": "Thunder damage. Needs 14th level.",
+     "fx": [
+      {
+       "t": "dmg",
+       "lv": [
+        [
+         2,
+         "1d4"
+        ],
+        [
+         5,
+         "1d6"
+        ],
+        [
+         11,
+         "1d8"
+        ],
+        [
+         17,
+         "1d10"
+        ]
+       ],
+       "type": "thunder"
+      }
+     ]
+    },
+    {
+     "n": "Dawn",
+     "d": "Order of the Ghostslayer only. Radiant damage, 20 ft. of bright light, resistance to necrotic damage, and an extra hemocraft die against undead.",
+     "fx": [
+      {
+       "t": "dmg",
+       "lv": [
+        [
+         2,
+         "1d4"
+        ],
+        [
+         5,
+         "1d6"
+        ],
+        [
+         11,
+         "1d8"
+        ],
+        [
+         17,
+         "1d10"
+        ]
+       ],
+       "type": "radiant"
+      },
+      {
+       "t": "resist",
+       "types": [
+        "necrotic"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "When you activate a rite, you take necrotic damage equal to one roll of your hemocraft die. This damage can’t be reduced in any way."
+ },
+ {
+  "g": "Blood Hunter",
+  "n": "Great Weapon Fighting",
+  "set": {
+   "d": "When you roll a 1 or 2 on a non-rite damage die of a two-handed or versatile melee weapon held in both hands, you can reroll it and must use the new roll."
+  },
+  "quote": "When you roll a 1 or 2 on a non-rite damage die for an attack you make with a melee weapon that you are wielding with two hands, you can reroll the die and must use the new roll."
+ },
+ {
+  "g": "Blood Hunter",
+  "n": "Brand of Castigation",
+  "set": {
+   "d": "When you damage a creature with your rite weapon, you can brand it (no action). You always know its direction, and when it damages you or a creature you see within 5 ft. of you, it takes psychic damage equal to your hemocraft modifier (min 1). Lasts until you dismiss it or brand another; Dispel Magic ends it (spell level = half your blood hunter level, max 9th). Once per short or long rest.",
+   "actionType": "other",
+   "usesMax": 1,
+   "usesPer": "short"
+  },
+  "quote": "Once you use this feature, you can’t use it again until you finish a short or long rest."
+ },
+ {
+  "g": "Blood Hunter",
+  "n": "Brand of Tethering",
+  "set": {
+   "d": "Brand of Castigation's damage becomes twice your hemocraft modifier (min 2). A branded creature can't Dash, and if it tries to teleport or leave its plane, it takes 4d6 psychic damage and makes a WIS save; on a failure the attempt fails."
+  },
+  "quote": "if it attempts to teleport or to leave its current plane by any means, it takes 4d6 psychic damage and must make a Wisdom saving throw. On a failure, the attempt to teleport or leave the plane fails."
+ },
+ {
+  "g": "Blood Hunter",
+  "n": "Dark Augmentation",
+  "set": {
+   "d": "+5 ft. speed, and add your hemocraft modifier (min +1) to Strength, Dexterity, and Constitution saving throws.",
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "speed",
+     "n": 5
+    },
+    {
+     "t": "savebonus",
+     "ab": "str",
+     "n": "INT",
+     "min": 1
+    },
+    {
+     "t": "savebonus",
+     "ab": "dex",
+     "n": "INT",
+     "min": 1
+    },
+    {
+     "t": "savebonus",
+     "ab": "con",
+     "n": "INT",
+     "min": 1
+    }
+   ]
+  },
+  "quote": "Your speed increases by 5 feet, and you have a bonus to Strength, Dexterity, and Constitution saving throws equal to your Hemocraft modifier (minimum of +1)."
+ },
+ {
+  "g": "Blood Hunter",
+  "n": "Sanguine Mastery",
+  "set": {
+   "d": "Once per turn, when a blood hunter feature has you roll a hemocraft die, you can reroll it and use either roll. A critical hit with your rite weapon gives back one use of Blood Maledict."
+  },
+  "quote": "Once per turn, whenever a blood hunter feature requires you to roll a hemocraft die, you can reroll the die and use either roll."
+ },
+ {
+  "g": "Blood Hunter",
+  "n": "Blood Curse of Bloated Agony",
+  "set": {
+   "d": "Blood Maledict: a creature you can see within 30 ft. swells until the end of your next turn: disadvantage on STR and DEX checks, and 1d8 necrotic damage if it makes more than one attack on its turn. Amplify: lasts 1 minute; it can make a CON save at the end of each of its turns to end it."
+  },
+  "quote": "causing its body to swell until the end of your next turn."
+ },
+ {
+  "g": "Blood Hunter",
+  "n": "Blood Curse of Exposure",
+  "set": {
+   "d": "Blood Maledict (reaction): when a creature you can see within 30 ft. takes damage from an attack or spell, it loses resistance to those damage types until the end of its next turn, that damage included. Amplify: instead, its immunity to those types becomes resistance for that time."
+  },
+  "quote": "The target instead loses invulnerability to the damage types of the triggering attack or spell, but has resistance to those damage types until the end of its next turn."
+ },
+ {
+  "g": "Blood Hunter",
+  "n": "Blood Curse of the Eyeless",
+  "set": {
+   "d": "Blood Maledict (reaction): when a creature you can see within 30 ft. makes an attack, subtract a hemocraft die from its roll; you may see the roll first, but not the result. Amplify: applies to all its attacks until the end of its turn, rolling each time. Creatures immune to blinded are immune."
+  },
+  "quote": "The creature is immune to this curse if it is immune to the blinded condition."
+ },
+ {
+  "g": "Blood Hunter",
+  "n": "Blood Curse of the Marked",
+  "set": {
+   "d": "Blood Maledict: mark a creature you can see within 30 ft. Until the end of your turn, every hit on it with your rite weapon rolls an extra hemocraft die of rite damage. Amplify: your next attack against it before the turn ends has advantage."
+  },
+  "quote": "Until the end of your turn, whenever you hit the cursed creature with a weapon for which you have an active crimson rite, you roll an additional hemocraft die"
+ },
+ {
+  "g": "Blood Hunter",
+  "n": "Blood Curse of the Muddled Mind",
+  "set": {
+   "d": "Blood Maledict: a creature you can see within 30 ft. that is concentrating has disadvantage on its next CON save to maintain concentration before the end of your next turn. Amplify: disadvantage on all such saves until then."
+  },
+  "quote": "That creature has disadvantage on the next Constitution saving throw it makes to maintain concentration before the end of your next turn."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Blood Curse of the Muddled Mind",
+  "row": {
+   "n": "Blood Curse of the Anxious",
+   "g": "Blood Hunter",
+   "l": 1,
+   "pool": "blood-curses",
+   "combat": true,
+   "actionType": "bonus",
+   "d": "Blood Maledict: a creature within 30 ft. becomes open to pressure: Intimidation checks against it have advantage until the end of your next turn. Amplify: its next Wisdom save before the curse ends has disadvantage."
+  },
+  "quote": "Until the end of your next turn, Charisma (Intimidation) checks made against the cursed creature have advantage."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Blood Curse of the Anxious",
+  "row": {
+   "n": "Blood Curse of the Fallen Puppet",
+   "g": "Blood Hunter",
+   "l": 1,
+   "pool": "blood-curses",
+   "combat": true,
+   "actionType": "reaction",
+   "d": "Blood Maledict (reaction): when a creature you can see within 30 ft. drops to 0 HP, it makes one weapon attack against a target you choose in its range. Amplify: it can first move up to half its speed, and adds your hemocraft modifier (min +1) to the attack roll."
+  },
+  "quote": "When a creature you can see within 30 feet of you drops to 0 hit points, you can use your reaction to instill that creature with a final act of aggression."
+ },
+ {
+  "g": "Blood Hunter — Order of the Mutant",
+  "n": "Mutagencraft",
+  "set": {
+   "d": "When you finish a short or long rest, concoct 1 mutagen (2 at 7th, 3 at 15th) from formulas you know: 4, then 5 at 7th, 6 at 11th, 7 at 15th, 8 at 18th (a new one can replace another). Bonus action: drink one; it lasts until a short or long rest. An action flushes all mutagens, effects and side effects. They work only on you; unused ones spoil at your next rest."
+  },
+  "quote": "As a bonus action, you consume a mutagen, whose effects and side effects last until you finish a short or long rest unless otherwise specified. While one or more mutagens are affecting you, you can use an action to focus and flush all mutagens from your system, ending their effects and side effects."
+ },
+ {
+  "g": "Blood Hunter — Order of the Mutant",
+  "n": "Mutagen: Embers",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "fire"
+     ]
+    }
+   ]
+  },
+  "quote": "You have resistance to fire damage and vulnerability to cold damage."
+ },
+ {
+  "g": "Blood Hunter — Order of the Mutant",
+  "n": "Mutagen: Gelid",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "cold"
+     ]
+    }
+   ]
+  },
+  "quote": "You have resistance to cold damage and vulnerability to fire damage."
+ },
+ {
+  "g": "Blood Hunter — Order of the Mutant",
+  "n": "Mutagen: Impermeable",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "piercing"
+     ]
+    }
+   ]
+  },
+  "quote": "You have resistance to piercing damage and vulnerability to slashing damage."
+ },
+ {
+  "g": "Blood Hunter — Order of the Mutant",
+  "n": "Mutagen: Shielded",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "slashing"
+     ]
+    }
+   ]
+  },
+  "quote": "You have resistance to slashing damage, and you have vulnerability to bludgeoning damage."
+ },
+ {
+  "g": "Blood Hunter — Order of the Mutant",
+  "n": "Mutagen: Unbreakable",
+  "set": {
+   "fx": [
+    {
+     "t": "resist",
+     "types": [
+      "bludgeoning"
+     ]
+    }
+   ]
+  },
+  "quote": "You have resistance to bludgeoning damage, and you have vulnerability to piercing damage."
+ },
+ {
+  "g": "Blood Hunter — Order of the Mutant",
+  "n": "Mutagen: Mobility",
+  "set": {
+   "fx": [
+    {
+     "t": "immune",
+     "types": [
+      "grappled",
+      "restrained"
+     ]
+    },
+    {
+     "t": "note",
+     "skills": [
+      "athletics"
+     ],
+     "kind": "dis",
+     "cond": "Strength checks",
+     "side": true
+    }
+   ]
+  },
+  "quote": "You have immunity to the grappled and restrained conditions."
+ },
+ {
+  "g": "Blood Hunter — Order of the Mutant",
+  "n": "Strange Metabolism",
+  "set": {
+   "actionType": "bonus",
+   "fx": [
+    {
+     "t": "immune",
+     "types": [
+      "poison",
+      "poisoned"
+     ]
+    }
+   ]
+  },
+  "quote": "You gain immunity to poison damage and the poisoned condition. … As a bonus action, you can ignore the negative side effect of one mutagen affecting you for 1 minute."
+ },
+ {
+  "g": "Blood Hunter — Order of the Mutant",
+  "n": "Brand of Axiom",
+  "set": {
+   "d": "Branding a creature ends its illusions and invisibility, and blocks both while branded. If it is in another form (Polymorph, Wild Shape, and the like), it makes a WIS save or reverts and is stunned. Any later try to change form needs a WIS save too: on a failure it fails and the creature is stunned. Stuns last until the end of your next turn."
+  },
+  "quote": "Whenever a branded creature attempts to alter its form, it must succeed on a Wisdom saving throw or have the attempt fail, and it is stunned until the end of your next turn."
+ },
+ {
+  "g": "Blood Hunter — Order of the Mutant",
+  "n": "Blood Curse of Corrosion",
+  "set": {
+   "d": "Blood Maledict: a creature within 30 ft. is poisoned; it can make a CON save at the end of each of its turns to end it. Amplify: it takes 4d6 necrotic damage when cursed, and again each time it fails that save. Doesn't count against your curses known.",
+   "actionType": "bonus",
+   "combat": true
+  },
+  "quote": "As a bonus action, you cause a creature within 30 feet of you to become poisoned. The cursed creature can make a Constitution saving throw at the end of each of its turns, ending the curse on itself on a success."
+ },
+ {
+  "g": "Blood Hunter — Order of the Mutant",
+  "n": "Exalted Mutation",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "As a bonus action, choose one mutagen currently affecting you."
+ },
+ {
+  "g": "Blood Hunter — Order of the Ghostslayer",
+  "n": "Aether Walk",
+  "set": {
+   "d": "At the start of your turn (no action, not while incapacitated), step between planes for rounds equal to your hemocraft modifier (min 1): pass through creatures and objects as difficult terrain, and see and affect the Ethereal Plane. Ending a turn inside an object: 1d10 force damage. If it ends while you're inside one, you're shunted out and take force damage equal to twice the feet moved. 1 use per short or long rest (2 at 15th).",
+   "actionType": "other",
+   "usesLv": [
+    [
+     7,
+     1
+    ],
+    [
+     15,
+     2
+    ]
+   ]
+  },
+  "unset": [
+   "usesMax"
+  ],
+  "quote": "at the start of your turn, you can magically step into the veil between the planes as long as you aren’t incapacitated."
+ },
+ {
+  "g": "Blood Hunter — Order of the Ghostslayer",
+  "n": "Blood Curse of the Exorcist",
+  "set": {
+   "d": "Blood Maledict: a creature you can see within 30 ft. that is charmed, frightened, or possessed is freed of it. Amplify: whoever caused it takes 3d6 psychic damage and makes a WIS save or is stunned until the end of your next turn. Doesn't count against your curses known.",
+   "actionType": "bonus",
+   "combat": true
+  },
+  "quote": "As a bonus action, you choose one creature you can see within 30 feet of you that is charmed or frightened, or which is under a possession effect. The target creature is no longer charmed, frightened, or possessed."
+ },
+ {
+  "g": "Blood Hunter — Order of the Lycan",
+  "n": "Hybrid Transformation",
+  "set": {
+   "d": "Bonus action: hybrid form, up to 1 hour. Advantage on STR checks and saves; +1 melee damage (+2 at 11th, +3 at 18th); resist nonmagical, unsilvered bludgeoning, piercing, slashing; +1 AC without heavy armor. Unarmed strikes: 1d6 (1d8 at 11th), STR or DEX, can take a rite; after one with the Attack action, another as a bonus action. Start a turn below half HP: DC 8 WIS save or attack the nearest creature (auto-fail if concentrating or raging). 1 use per short or long rest (2 at 11th, unlimited at 18th).",
+   "usesLv": [
+    [
+     3,
+     1
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     18,
+     -1
+    ]
+   ],
+   "fx": [
+    {
+     "t": "stat",
+     "stat": "ac",
+     "n": 1,
+     "needs": "no-heavy"
+    },
+    {
+     "t": "savenote",
+     "ab": "str",
+     "cond": ""
+    },
+    {
+     "t": "note",
+     "skills": [
+      "athletics"
+     ],
+     "kind": "adv",
+     "cond": "Strength checks"
+    },
+    {
+     "t": "dmg",
+     "lv": [
+      [
+       3,
+       1
+      ],
+      [
+       11,
+       2
+      ],
+      [
+       18,
+       3
+      ]
+     ],
+     "melee": true
+    },
+    {
+     "t": "resist",
+     "types": [
+      "bludgeoning",
+      "piercing",
+      "slashing"
+     ]
+    },
+    {
+     "t": "attack",
+     "name": "Predatory Strike",
+     "lv": [
+      [
+       3,
+       "1d6"
+      ],
+      [
+       11,
+       "1d8"
+      ]
+     ],
+     "type": "slashing",
+     "ab": "best",
+     "reach": "5 ft."
+    }
+   ]
+  },
+  "unset": [
+   "usesMax"
+  ],
+  "quote": "You have advantage on Strength checks and Strength saving throws, and you have a +1 bonus to melee damage rolls. This bonus increases to +2 at 11th level and to +3 at 18th level. … You can use Dexterity instead of Strength for the attack and damage rolls of your unarmed strikes, which deal 1d6 bludgeoning or slashing damage (your choice). This damage increases to 1d8 at 11th level. … If you start your turn with fewer hit points than half your hit point maximum, you must succeed on a DC 8 Wisdom saving throw"
+ },
+ {
+  "g": "Blood Hunter — Order of the Lycan",
+  "n": "Stalker's Prowess",
+  "set": {
+   "d": "+10 ft. speed, +10 ft. long jump, and +3 ft. high jump. In hybrid form: +1 to unarmed strike attack rolls (+2 at 11th, +3 at 18th), and unarmed strikes with an active rite count as magical."
+  },
+  "quote": "Your hybrid form also gains the following additional benefit."
+ },
+ {
+  "g": "Blood Hunter — Order of the Lycan",
+  "n": "Blood Curse of the Howl",
+  "set": {
+   "d": "Blood Maledict (action): each creature within 30 ft. that can hear you (you may spare any you see) makes a WIS save or is frightened of you until the end of your next turn; failing by 5 or more also stuns it meanwhile. A success makes it immune for 24 hours. Amplify: range 60 ft. Doesn't count against your curses known.",
+   "actionType": "action",
+   "combat": true
+  },
+  "quote": "As an action, you unleash a bloodcurdling howl. Each creature within 30 feet of you that can hear you must succeed on a Wisdom saving throw or become frightened of you until the end of your next turn. If a creature fails its saving throw by 5 or more, it is stunned while frightened in this way."
+ },
+ {
+  "op": "rename",
+  "g": "Blood Hunter — Order of the Profane Soul",
+  "n": "Profane Soul Spellcasting",
+  "to": "Pact Magic (Blood Hunter)",
+  "quote": "Spell Slots. The Profane Soul Spellcasting table shows how many spell slots you have. The table also shows what the level of those slots is; all of your spell slots are the same level."
+ },
+ {
+  "g": "Blood Hunter — Order of the Profane Soul",
+  "n": "Pact Magic (Blood Hunter)",
+  "set": {
+   "d": "Cast warlock spells with INT or WIS. Cantrips: 2 (3 at 10th). Spells known: 2, one more at each odd level from 5th to 19th and at 20th. Slots: 1 (2 at 6th), of 1st level (2nd at 7th, 3rd at 13th, 4th at 19th), back on a short or long rest. Spell save DC = 8 + proficiency bonus + INT or WIS; spell attack = proficiency bonus + INT or WIS."
+  },
+  "quote": "You regain all expended spell slots when you finish a short or long rest."
+ },
+ {
+  "g": "Blood Hunter — Order of the Profane Soul",
+  "n": "Otherworldly Patron (Blood Hunter)",
+  "set": {
+   "pool": "bh-patron",
+   "poolLabel": "Patron",
+   "pickCap": {
+    "3": 1
+   }
+  },
+  "quote": "When you reach 3rd level, you strike a bargain with an otherworldly being of your choice:"
+ },
+ {
+  "g": "Blood Hunter — Order of the Profane Soul",
+  "n": "Rite Focus",
+  "set": {
+   "d": "While a Crimson Rite is active, your weapon is a spellcasting focus for your warlock spells and you gain your patron's benefit (chosen under Otherworldly Patron)."
+  },
+  "quote": "While you have an active crimson rite, you can use your weapon as a spellcasting focus for your warlock spells, and you gain a specific benefit based on your chosen pact."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Rite Focus",
+  "row": {
+   "n": "Rite Focus: The Archfey",
+   "g": "Blood Hunter — Order of the Profane Soul",
+   "l": 3,
+   "pool": "bh-patron",
+   "combat": true,
+   "d": "While a Crimson Rite is active: a creature you damage with that weapon glows faintly until the end of your next turn, gaining nothing from cover or from being invisible."
+  },
+  "quote": "When you damage a creature with a weapon for which you have an active crimson rite, that creature glows with faint light until the end of your next turn. For the duration, the creature gains no benefit from any cover or from being invisible."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Rite Focus: The Archfey",
+  "row": {
+   "n": "Rite Focus: The Celestial",
+   "g": "Blood Hunter — Order of the Profane Soul",
+   "l": 3,
+   "pool": "bh-patron",
+   "combat": true,
+   "d": "While a Crimson Rite is active, bonus action: spend a Blood Maledict use to heal a creature you can see within 60 ft. for one hemocraft die + your hemocraft modifier (min +1).",
+   "actionType": "bonus",
+   "costFrom": "Blood Maledict"
+  },
+  "quote": "As a bonus action, you expend one use of your Blood Maledict feature to heal one creature you can see within 60 feet of you."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Rite Focus: The Celestial",
+  "row": {
+   "n": "Rite Focus: The Fathomless",
+   "g": "Blood Hunter — Order of the Profane Soul",
+   "l": 3,
+   "pool": "bh-patron",
+   "combat": true,
+   "d": "While a Crimson Rite is active: you can breathe underwater, and once per turn when you damage a creature with that weapon, you can reduce its speed by 10 ft. until the start of your next turn."
+  },
+  "quote": "Additionally, once per turn when you damage a creature with a weapon for which you have an active crimson rite, you can reduce that creature’s speed by 10 feet until the start of your next turn."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Rite Focus: The Fathomless",
+  "row": {
+   "n": "Rite Focus: The Fiend",
+   "g": "Blood Hunter — Order of the Profane Soul",
+   "l": 3,
+   "pool": "bh-patron",
+   "combat": true,
+   "d": "While using the Rite of the Flame: when a rite damage die shows 1 or 2, you can reroll it and choose which roll to use."
+  },
+  "quote": "While using the Rite of the Flame, if you roll a 1 or 2 on a damage die when you roll the extra damage from the rite, you can reroll the die and choose which roll to use."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Rite Focus: The Fiend",
+  "row": {
+   "n": "Rite Focus: The Genie",
+   "g": "Blood Hunter — Order of the Profane Soul",
+   "l": 3,
+   "pool": "bh-patron",
+   "combat": true,
+   "d": "While a Crimson Rite is active, bonus action: spend a Blood Maledict use for a flying speed of 30 ft. that lasts rounds equal to your hemocraft modifier (min 1).",
+   "actionType": "bonus",
+   "costFrom": "Blood Maledict",
+   "toggle": true,
+   "ends": "short",
+   "fx": [
+    {
+     "t": "move",
+     "kind": "fly",
+     "n": 30
+    }
+   ]
+  },
+  "quote": "As a bonus action, you expend a use of your Blood Maledict feature to give yourself a flying speed of 30 feet, which lasts for a number of rounds equal to your Hemocraft modifier (minimum of 1 round)."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Rite Focus: The Genie",
+  "row": {
+   "n": "Rite Focus: The Great Old One",
+   "g": "Blood Hunter — Order of the Profane Soul",
+   "l": 3,
+   "pool": "bh-patron",
+   "combat": true,
+   "d": "While a Crimson Rite is active: on a critical hit, the creature and any others you choose within 10 ft. of it are frightened of you until the end of your next turn."
+  },
+  "quote": "When you score a critical hit against a creature, that creature and any other creatures of your choice within 10 feet of it are frightened of you until the end of your next turn."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Rite Focus: The Great Old One",
+  "row": {
+   "n": "Rite Focus: The Hexblade",
+   "g": "Blood Hunter — Order of the Profane Soul",
+   "l": 3,
+   "pool": "bh-patron",
+   "combat": true,
+   "d": "While a Crimson Rite is active: after you target a creature with a blood curse, your next hit on it while the curse lasts deals extra damage equal to your proficiency bonus."
+  },
+  "quote": "When you successfully target a creature with a blood curse, the next time you hit that creature with an attack while the curse is in effect, the attack deals additional damage equal to your proficiency modifier."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Rite Focus: The Hexblade",
+  "row": {
+   "n": "Rite Focus: The Undead",
+   "g": "Blood Hunter — Order of the Profane Soul",
+   "l": 3,
+   "pool": "bh-patron",
+   "combat": true,
+   "d": "While a Crimson Rite is active: reaction when you take necrotic damage, to halve it. Your appearance also takes on a trace of your patron.",
+   "actionType": "reaction"
+  },
+  "quote": "When you take necrotic damage, you can use your reaction to halve that damage."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Rite Focus: The Undead",
+  "row": {
+   "n": "Rite Focus: The Undying",
+   "g": "Blood Hunter — Order of the Profane Soul",
+   "l": 3,
+   "pool": "bh-patron",
+   "combat": true,
+   "d": "While a Crimson Rite is active: when you reduce a hostile creature of at least mild threat (DM's call) to 0 HP, you regain one hemocraft die of HP."
+  },
+  "quote": "When you reduce a hostile creature of at least mild threat (DM’s discretion) to 0 hit points, you regain a number of hit points equal to one roll of your hemocraft die."
+ },
+ {
+  "g": "Blood Hunter — Order of the Profane Soul",
+  "n": "Revealed Arcana",
+  "set": {
+   "d": "Once per long rest, cast your patron's spell with a pact spell slot. Archfey: Blur. Celestial: Lesser Restoration. Fathomless: Gust of Wind. Fiend: Scorching Ray. Genie: Phantasmal Force. Great Old One: Detect Thoughts. Hexblade: Branding Smite. Undead: Blindness/Deafness. Undying: Silence."
+  },
+  "quote": "You cast this spell using any pact magic spell slot, and can’t do so again until you finish a long rest."
+ },
+ {
+  "g": "Blood Hunter — Order of the Profane Soul",
+  "n": "Unsealed Arcana",
+  "set": {
+   "d": "Once per long rest, cast your patron's second spell without a spell slot. Archfey: Slow. Celestial: Revivify. Fathomless: Lightning Bolt. Fiend: Fireball. Genie: Protection from Energy. Great Old One: Haste. Hexblade: Blink. Undead: Speak with Dead. Undying: Bestow Curse."
+  },
+  "quote": "At 15th level, your patron grants you the use of an additional spell based on your pact. You cast this spell without expending a spell slot, and can’t do so again until you finish a long rest."
+ },
+ {
+  "g": "Blood Hunter — Order of the Profane Soul",
+  "n": "Blood Curse of the Souleater",
+  "set": {
+   "d": "Blood Maledict (reaction): when a creature that isn't a construct or undead drops to 0 HP within 30 ft., until the end of your next turn your attacks have advantage and you resist all damage. Amplify: also regain a warlock spell slot (once per long rest). Doesn't count against your curses known.",
+   "actionType": "reaction",
+   "combat": true
+  },
+  "quote": "When a creature that isn’t a construct or undead is reduced to 0 hit points within 30 feet of you, you can use your reaction to offer their life energy to your patron in exchange for power."
+ },
+ {
+  "g": "Wizard — Order of Scribes",
+  "n": "Master Scrivener",
+  "set": {
+   "d": "After a long rest, use your quill to copy a 1st/2nd-level spell (casting time 1 action) from your book onto a scroll: only you can read it, as an action, it counts as one level higher, and it vanishes when cast or at your next long rest. Crafting other spell scrolls with the quill costs half the gold and time."
+  },
+  "quote": "the spell vanishes from the scroll when you cast it or when you finish your next long rest."
+ }
+]

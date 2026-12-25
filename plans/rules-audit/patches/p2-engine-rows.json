@@ -1,0 +1,6 @@
+[
+  { "g": "Aarakocra", "n": "Flight", "set": { "fx": [{ "t": "move", "kind": "fly", "needs": "light" }] }, "quote": "You can’t use this flying speed if you’re wearing medium or heavy armor." },
+  { "g": "Fairy", "n": "Flight", "set": { "fx": [{ "t": "move", "kind": "fly", "needs": "light" }] }, "quote": "You can’t use this flying speed if you’re wearing medium or heavy armor." },
+  { "g": "Owlin", "n": "Flight", "set": { "fx": [{ "t": "move", "kind": "fly", "needs": "light" }] }, "quote": "You can't use this flying speed if you're wearing medium or heavy armor." },
+  { "g": "Feats", "n": "Mystic Conflux", "set": { "fx": [{ "t": "stat", "stat": "attune", "n": 1 }] }, "quote": "You can attune to up to four magic items at once." }
+]

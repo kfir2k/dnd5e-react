@@ -48,6 +48,21 @@ export function spellDmgNow(sp: Spell): string {
   if (n === 1) return own;
   return BEAMS.test(text) ? `${n}×${own}` : own.replace(/^1d/, `${n}d`);
 }
+// ---------- Damage by slot ----------
+// "+1d6 per slot level above 3rd", "+1d8 per two slot levels above 2nd", "+1d10 per slot level above 1st, max 6d10".
+const UPCAST =
+  /\+(\d+)d(\d+)(?: [a-z]+)?(?: damage)? per (two )?slot levels? above (\d)(?:st|nd|rd|th)(?:, max (\d+)d\2)?/i;
+/** What a spell deals or heals when cast with a slot of this level, or '' when a higher slot adds nothing to its dice that can
+ *  be said for sure (more targets, a second kind of dice): then the button says nothing rather than something wrong. */
+export function spellDmgAt(sp: Spell, lv: number): string {
+  const own = (sp.dmg || '').trim();
+  const dice = /^(\d+)d(\d+)/.exec(own);
+  const up = UPCAST.exec(sp.desc || '');
+  if (!dice || !up || dice[2] !== up[2]) return '';
+  const steps = Math.floor((lv - +up[4]) / (up[3] ? 2 : 1));
+  const n = Math.min(+dice[1] + Math.max(0, steps) * +up[1], up[5] ? +up[5] : Number.POSITIVE_INFINITY);
+  return `${n}d${dice[2]}${own.slice(dice[0].length)}`;
+}
 // Power-tier accent (mirrors the elemental accents on Ability Scores/Skills): cantrips read as
 // cool silver sparks, low-level spells arcane blue, mid-level mystic violet, and 7th-9th the
 // same legendary gold as the rest of the sheet's "this is powerful" language.

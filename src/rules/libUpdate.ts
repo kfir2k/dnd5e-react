@@ -6,6 +6,7 @@ import { num } from '../util';
 import { libEntryToFeature } from './features';
 import { syncGrantedFeatures } from './grants';
 import { cardOrigin, cardRow, isLibraryText, libRow, rowPast, textHash } from './library';
+import { addSubclassSpells } from './subclassSpells';
 // ---------- Corrections to the rules library, brought to the cards already on a sheet ----------
 // Every card is the sheet's own copy. When a library row is corrected, its earlier wording and mechanics are
 // recorded in data/superseded.ts; on load a card follows the correction wherever it still says exactly what
@@ -133,12 +134,13 @@ export function updateLibraryCards() {
   // Rows the library gained or lost reach a sheet that keeps its class features filled in by itself. A sheet
   // without cards yet has nothing to bring up to date.
   if (had.length) syncGrantedFeatures();
+  const spells = had.length && S.autoGrant ? addSubclassSpells() : [];
   const has = names();
   S.libV = LIB_V;
   Object.assign(LIB_NOTE, {
     updated,
     kept,
-    added: has.filter(n => !had.includes(n)),
+    added: [...has.filter(n => !had.includes(n)), ...spells],
     removed: had.filter(n => !has.includes(n)),
   });
   if (updated.length || LIB_NOTE.added.length || LIB_NOTE.removed.length) before = snap;

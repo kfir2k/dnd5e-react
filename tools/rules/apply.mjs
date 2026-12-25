@@ -14,19 +14,60 @@ import { inRoot, LIB_FILES, load, parseRow, readRows, rowKey, show } from './lib
 const args = process.argv.slice(2);
 const dry = args.includes('--dry');
 const files = args.filter(a => !a.startsWith('--'));
-const { LIB_V, SUPERSEDED, textHash } = await load('/src/data/superseded.ts', '/src/rules/library.ts');
+const { LIB_V, SUPERSEDED, textHash, SKILLS, SPELL_DB, CLASS_SPELLS } = await load(
+  '/src/data/superseded.ts',
+  '/src/rules/library.ts',
+  '/src/data/classes-races.ts',
+  '/src/data/spells.ts',
+  '/src/data/spell-lists.ts',
+);
 const version = args.includes('--same') ? LIB_V : LIB_V + 1;
 
 const USES = ['usesMax', 'usesPer', 'usesScale', 'usesScaleBonus', 'usesLv'];
 /** What a card copies from its row; everything else is read from the library itself. */
 const ON_CARD =
-  'combat actionType toggle ends fx cost costFrom state modes step form onTempHp usesPerLv dieLv costOpts slotDice slotConvert slotRecover rounds'.split(
+  'combat actionType toggle ends fx cost costFrom state modes step form onTempHp usesPerLv dieLv costOpts slotDice slotConvert slotRecover rounds choices fills'.split(
     ' ',
   );
-const KEYS = new Set(['n', 'g', 'l', 'd', 'spells', 'pool', 'poolLabel', 'pickCap', 'req', ...USES, ...ON_CARD]);
-const ORDER = ['n', 'g', 'l', 'd', 'pool', 'poolLabel', 'pickCap', 'req', 'combat', 'actionType'];
+const KEYS = new Set([
+  'n',
+  'g',
+  'l',
+  'd',
+  'spells',
+  'pool',
+  'poolLabel',
+  'pickCap',
+  'req',
+  'optional',
+  'fills',
+  'spellUses',
+  ...USES,
+  ...ON_CARD,
+]);
+const ORDER = ['n', 'g', 'l', 'd', 'pool', 'poolLabel', 'pickCap', 'req', 'optional', 'combat', 'actionType'];
 const FX =
-  'stat skill save savenote savebonus statformula note statnote dmg atknote resist attack acbase speedset'.split(' ');
+  'stat skill save savenote savebonus halfprof statformula note statnote dmg atknote resist immune attack acbase move'.split(
+    ' ',
+  );
+const FX_KEYS = new Set(
+  't stat n skills grant ab kind cond label text needs min abs up side lv dice type melee once types name hit reach'.split(
+    ' ',
+  ),
+);
+const ABS = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+const STATS = new Set([
+  ...['ac', 'speed', 'init', 'passive', 'passiveinv', 'hpmax', 'vision', 'attune', 'ab-$'],
+  ...ABS.map(a => `ab-${a}`),
+]);
+const SKILL_KEYS = new Set(SKILLS.map(s => s[0]));
+const CHOICE_KEYS = {
+  ab: ['of', 'cast'],
+  skill: ['of', 'opts'],
+  opt: ['opts'],
+  spell: ['of', 'lv', 'lists', 'listFrom', 'schools', 'ritual', 'attack', 'give'],
+  row: ['pool'],
+};
 const problems = [];
 const check = (row, where) => {
   const bad = m => problems.push(`${where}: ${m}`);
@@ -38,8 +79,39 @@ const check = (row, where) => {
   if ((row.usesMax || row.usesScale || row.usesLv) && !row.usesPer && !row.usesPerLv) bad('uses without usesPer');
   if (row.usesLv && !row.usesLv.every(r => r.length === 2 && r.every(Number.isInteger)))
     bad('usesLv must be [[level, uses], …]');
-  for (const x of [...(row.fx || []), ...(row.modes || []).flatMap(m => m.fx || [])])
+  const all = [row, ...(row.modes || []), ...(row.choices || [])].flatMap(m => m.fx || []);
+  for (const x of all) {
     if (!FX.includes(x.t)) bad(`effect kind "${x.t}"`);
+    for (const k of Object.keys(x)) if (!FX_KEYS.has(k)) bad(`effect field "${k}"`);
+    if (x.ab && !['best', '$', ...ABS].includes(x.ab)) bad(`ability "${x.ab}"`);
+    if (x.needs && !['armor', 'no-armor', 'no-armor-shield', 'no-heavy', 'light'].includes(x.needs))
+      bad(`needs "${x.needs}"`);
+    for (const s of x.skills || []) if (s !== '$' && !SKILL_KEYS.has(s)) bad(`skill "${s}"`);
+    if (['stat', 'statnote'].includes(x.t) && !STATS.has(x.stat)) bad(`stat "${x.stat}"`);
+    if (x.t === 'move' && !['fly', 'swim', 'climb', 'burrow'].includes(x.kind)) bad(`move "${x.kind}"`);
+  }
+  const labels = (row.choices || []).map(c => c.label);
+  if (new Set(labels).size !== labels.length) bad('two choices with one label');
+  for (const c of row.choices || []) {
+    if (!c.label || !['ab', 'skill', 'opt', 'spell', 'row'].includes(c.kind)) bad(`choice ${JSON.stringify(c)}`);
+    if (c.kind === 'opt' && !c.opts?.length) bad(`choice "${c.label}" offers nothing`);
+    for (const k of Object.keys(c))
+      if (!CHOICE_KEYS[c.kind]?.includes(k) && !['label', 'kind', 'n', 'from', 'fx', 'always'].includes(k))
+        bad(`choice field "${k}"`);
+    const known = {
+      ab: k => ABS.includes(k),
+      skill: k => SKILL_KEYS.has(k),
+      spell: k => SPELL_DB[k.toLowerCase()]?.n === k,
+    };
+    for (const k of c.of || []) if (!known[c.kind]?.(k)) bad(`choice of "${k}"`);
+    if (c.kind === 'spell' && !c.of && !Number.isInteger(c.lv)) bad(`choice "${c.label}" needs a spell level`);
+    if (c.listFrom && !row.choices.some(x => x.label === c.listFrom && x.kind === 'opt'))
+      bad(`no choice "${c.listFrom}"`);
+    for (const id of c.lists || []) if (!CLASS_SPELLS[id]) bad(`spell list "${id}"`);
+    if (c.give && Object.keys(c.give).some(k => !['lv', 'n', 'per', 'ab', 'noSlot'].includes(k)))
+      bad(`choice "${c.label}" gives`);
+  }
+  if (row.optional && row.pool) bad('optional and from a pool');
   if (/[“”]|\s\s/.test(row.d || '')) bad('curly double quotes or double spaces in the text');
 };
 const ordered = row => {
@@ -96,8 +168,11 @@ for (const file of files)
         group[group.length - 1] ||
         lib.rows.filter(r => r.array === p.lib).pop();
       const row = ordered(p.row);
-      (at.extra ||= []).push(row);
-      lib.rows.push({ line: at.line, row, array: p.lib, file: lib.file, added: true });
+      // After a row that is itself new: it waits with the one that has a line of its own, right behind it.
+      const host = at.host || at;
+      const extra = (host.extra ||= []);
+      extra.splice(at.host ? extra.indexOf(at.row) + 1 : extra.length, 0, row);
+      lib.rows.push({ line: host.line, row, array: p.lib, file: lib.file, added: true, host });
       added.add(rowKey(row));
       changed++;
       continue;
@@ -160,7 +235,7 @@ if (!dry) {
         out[r.line] = [out[r.line], ...r.extra.map(x => `${pad}${show(x)},`)].filter(x => x != null).join('\n');
     }
     const text = out.filter(l => l != null).join('\n');
-    for (const l of text.split('\n')) if (/^\s*\{n:'/.test(l)) parseRow(l);
+    for (const l of text.split('\n')) if (/^\s*\{n:['"]/.test(l)) parseRow(l);
     fs.writeFileSync(inRoot(lib.file), text);
   }
   const past = inRoot('src/data/superseded.ts');

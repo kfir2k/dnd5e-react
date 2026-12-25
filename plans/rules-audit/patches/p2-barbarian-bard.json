@@ -1,0 +1,761 @@
+[
+ {
+  "g": "Barbarian",
+  "n": "Rage",
+  "set": {
+   "d": "Bonus action, 1 minute: advantage on STR checks and saves, rage damage on STR melee attacks (+2; +3 at 9th, +4 at 16th), resistance to bludgeoning, piercing and slashing. Not in heavy armor. No casting or concentrating. Ends early if you are knocked unconscious, or your turn ends with no attack on a hostile and no damage taken since your last turn. Bonus action to end it."
+  },
+  "quote": "If you are able to cast spells, you can't cast them or concentrate on them while raging. Your rage lasts for 1 minute. It ends early if you are knocked unconscious or if your turn ends and you haven't attacked a hostile creature since your last turn or taken damage since then. You can also end your rage on your turn as a bonus action."
+ },
+ {
+  "g": "Barbarian",
+  "n": "Danger Sense",
+  "set": {
+   "d": "Advantage on DEX saves against effects you can see (traps, spells). Not while blinded, deafened or incapacitated.",
+   "fx": [
+    {
+     "t": "savenote",
+     "ab": "dex",
+     "cond": "against effects you can see, not while blinded, deafened or incapacitated"
+    }
+   ]
+  },
+  "quote": "To gain this benefit, you can't be blinded, deafened, or incapacitated."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Primal Path",
+  "row": {
+   "n": "Primal Knowledge",
+   "g": "Barbarian",
+   "l": 3,
+   "d": "Gain proficiency in one more skill from the barbarian list, and another at 10th level.",
+   "optional": true,
+   "choices": [
+    {
+     "label": "Skill",
+     "kind": "skill",
+     "of": [
+      "animal",
+      "athletics",
+      "intimidation",
+      "nature",
+      "perception",
+      "survival"
+     ],
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    },
+    {
+     "label": "Skill (10th level)",
+     "kind": "skill",
+     "of": [
+      "animal",
+      "athletics",
+      "intimidation",
+      "nature",
+      "perception",
+      "survival"
+     ],
+     "from": 10,
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "When you reach 3rd level and again at 10th level, you gain proficiency in one skill of your choice from the list of skills available to barbarians at 1st level."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Feral Instinct",
+  "row": {
+   "n": "Instinctive Pounce",
+   "g": "Barbarian",
+   "l": 7,
+   "d": "As part of the bonus action that starts your rage, you can move up to half your speed.",
+   "optional": true,
+   "combat": true,
+   "actionType": "other"
+  },
+  "quote": "At 7th level, as part of the bonus action you take to enter your rage, you can move up to half your speed."
+ },
+ {
+  "g": "Barbarian — Path of the Berserker",
+  "n": "Intimidating Presence",
+  "set": {
+   "d": "Action: a creature you see within 30 ft. that can see or hear you makes a WIS save (DC 8 + proficiency + CHA mod) or is frightened until the end of your next turn; use your action to extend it. Ends if it ends its turn out of sight or over 60 ft. away. On a success, it is immune for 24 hours.",
+   "actionType": "action"
+  },
+  "quote": "Beginning at 10th level, you can use your action to frighten someone with your menacing presence. When you do so, choose one creature that you can see within 30 feet of you. If the creature can see or hear you, it must succeed on a Wisdom saving throw (DC equal to 8 + your proficiency bonus + your Charisma modifier) or be frightened of you until the end of your next turn. On subsequent turns, you can use your action to extend the duration of this effect on the frightened creature until the end of your next turn."
+ },
+ {
+  "g": "Barbarian — Path of the Berserker",
+  "n": "Retaliation",
+  "set": {
+   "actionType": "reaction"
+  },
+  "quote": "when you take damage from a creature that is within 5 feet of you, you can use your reaction to make a melee weapon attack against that creature."
+ },
+ {
+  "g": "Barbarian — Path of the Ancestral Guardian",
+  "n": "Ancestral Protectors",
+  "set": {
+   "d": "While raging, the first creature you hit with an attack on your turn is haunted by spectral warriors until the start of your next turn: disadvantage on attack rolls that aren't against you, and a creature other than you that it hits has resistance to that damage. Ends if your rage ends."
+  },
+  "quote": "Until the start of your next turn, that target has disadvantage on any attack roll that isn't against you, and when the target hits a creature other than you with an attack, that creature has resistance to the damage dealt by the attack. The effect on the target ends early if your rage ends."
+ },
+ {
+  "g": "Barbarian — Path of the Ancestral Guardian",
+  "n": "Spirit Shield",
+  "set": {
+   "dieLv": [
+    [
+     6,
+     "2d6"
+    ],
+    [
+     10,
+     "3d6"
+    ],
+    [
+     14,
+     "4d6"
+    ]
+   ],
+   "d": "While raging, reaction: when another creature you can see within 30 ft. takes damage, reduce it by 2d6 (3d6 at 10th level, 4d6 at 14th)."
+  },
+  "quote": "When you reach certain levels in this class, you can reduce the damage by more: by 3d6 at 10th level and by 4d6 at 14th level."
+ },
+ {
+  "g": "Barbarian — Path of the Battlerager",
+  "n": "Battlerager Armor",
+  "set": {
+   "d": "While wearing spiked armor and raging: bonus action to attack with your armor spikes (1d4 piercing), and a successful grapple made with the Attack action deals 3 extra piercing damage. Dwarves only (unless your DM says otherwise)."
+  },
+  "quote": "Only dwarves can follow the Path of the Battlerager."
+ },
+ {
+  "g": "Barbarian — Path of the Beast",
+  "n": "Bestial Soul",
+  "set": {
+   "d": "Your natural weapons count as magical. After a short or long rest, pick one until the next: swim speed equal to your walking speed and water breathing; climb speed equal to it, ceilings included, with no check; or once per turn a STR (Athletics) check when you jump, adding its total in feet."
+  },
+  "quote": "When you jump, you can make a Strength (Athletics) check and extend your jump by a number of feet equal to the check’s total. You can make this special check only once per turn."
+ },
+ {
+  "g": "Barbarian — Path of the Beast",
+  "n": "Infectious Fury",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "when you hit a creature with your natural weapons while you are raging, the beast within you can curse your target with rabid fury."
+ },
+ {
+  "g": "Barbarian — Path of the Beast",
+  "n": "Call the Hunt",
+  "set": {
+   "actionType": "other"
+  },
+  "quote": "When you enter your rage, you can choose a number of other willing creatures you can see within 30 feet of you equal to your Constitution modifier (minimum of one creature)."
+ },
+ {
+  "g": "Barbarian — Path of the Giant",
+  "n": "Giant's Power",
+  "set": {
+   "d": "Learn to speak/read/write Giant (or another language if you already know it) and learn the druidcraft or thaumaturgy cantrip (WIS).",
+   "choices": [
+    {
+     "label": "Cantrip",
+     "kind": "spell",
+     "of": [
+      "Druidcraft",
+      "Thaumaturgy"
+     ],
+     "give": {
+      "ab": "wis"
+     }
+    }
+   ]
+  },
+  "quote": "you learn a cantrip of your choice: either druidcraft or thaumaturgy. Wisdom is your spellcasting ability for this spell."
+ },
+ {
+  "g": "Barbarian — Path of the Giant",
+  "n": "Elemental Cleaver",
+  "set": {
+   "d": "On entering rage, infuse a held weapon with acid, cold, fire, lightning or thunder: its damage becomes that type, it deals +1d6 more of it on a hit (2d6 at 14th) and can be thrown (20/60 ft.), returning to your hand. While raging and holding it, bonus action to change the type. Only that weapon gets the extra die.",
+   "actionType": "bonus"
+  },
+  "unset": [
+   "fx"
+  ],
+  "quote": "While you wield the infused weapon during your rage, the weapon’s damage type changes to the chosen type, it deals an extra 1d6 damage of the chosen type when it hits, and it gains the thrown property, with a normal range of 20 feet and a long range of 60 feet. If you throw the weapon, it reappears in your hand the instant after it hits or misses a target."
+ },
+ {
+  "g": "Barbarian — Path of the Storm Herald",
+  "n": "Storm Aura",
+  "set": {
+   "d": "While raging, a 10-ft. aura; its effect happens as you rage and again as a bonus action each turn. Pick an environment (may change on each barbarian level). Desert: others in it take 2 fire (3 at 5th, 4 at 10th, 5 at 15th, 6 at 20th). Sea: one creature, DEX save, 1d6 lightning, half on success (2d6 at 10th, 3d6 at 15th, 4d6 at 20th). Tundra: chosen creatures get temp HP, same numbers as desert. DC 8 + proficiency + CON mod."
+  },
+  "quote": "You can change your environment choice whenever you gain a level in this class. Sea. When this effect is activated, you can choose one other creature you can see in your aura. The target must make a Dexterity saving throw. The target takes 1d6 lightning damage on a failed save, or half as much damage on a successful one."
+ },
+ {
+  "g": "Barbarian — Path of the Storm Herald",
+  "n": "Storm Soul",
+  "set": {
+   "choices": [
+    {
+     "label": "Resistance",
+     "kind": "opt",
+     "opts": [
+      "fire",
+      "lightning",
+      "cold"
+     ],
+     "fx": [
+      {
+       "t": "resist",
+       "types": [
+        "$"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Desert. You gain resistance to fire damage, and you don’t suffer the effects of extreme heat, as described in the Dungeon Master's Guide."
+ },
+ {
+  "g": "Barbarian — Path of the Storm Herald",
+  "n": "Raging Storm",
+  "set": {
+   "d": "By environment. Desert: reaction when a creature in your aura hits you: DEX save or fire damage = half your barbarian level. Sea: reaction when you hit a creature in your aura: STR save or knocked prone. Tundra (no reaction): when the aura activates, one creature you see in it makes a STR save or has speed 0 until the start of your next turn."
+  },
+  "quote": "Tundra. Whenever the effect of your Storm Aura is activated, you can choose one creature you can see in the aura. That creature must succeed on a Strength saving throw, or its speed is reduced to 0 until the start of your next turn, as magical frost covers it."
+ },
+ {
+  "g": "Barbarian — Path of the Totem Warrior",
+  "n": "Totem Spirit: Eagle",
+  "set": {
+   "actionType": "bonus"
+  },
+  "quote": "you can use the Dash action as a bonus action on your turn."
+ },
+ {
+  "g": "Barbarian — Path of the Totem Warrior",
+  "n": "Aspect of the Beast: Tiger",
+  "set": {
+   "d": "Proficiency in two of Athletics, Acrobatics, Stealth, Survival.",
+   "choices": [
+    {
+     "label": "Skill",
+     "kind": "skill",
+     "n": 2,
+     "of": [
+      "athletics",
+      "acrobatics",
+      "stealth",
+      "survival"
+     ],
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "You gain proficiency in two skills from the following list: Athletics, Acrobatics, Stealth, and Survival."
+ },
+ {
+  "g": "Barbarian — Path of the Totem Warrior",
+  "n": "Totemic Attunement: Bear",
+  "set": {
+   "d": "While raging, hostile creatures within 5 ft. of you have disadvantage on attack rolls against anyone but you or another with this feature. Immune: one that can't see or hear you, or can't be frightened."
+  },
+  "quote": "any creature within 5 feet of you that's hostile to you has disadvantage on attack rolls against targets other than you or another character with this feature. An enemy is immune to this effect if it can't see or hear you or if it can't be frightened."
+ },
+ {
+  "g": "Barbarian — Path of the Totem Warrior",
+  "n": "Totemic Attunement: Elk",
+  "set": {
+   "d": "While raging, bonus action during your move: pass through a Large or smaller creature's space; it makes a STR save (DC 8 + STR mod + proficiency) or is knocked prone and takes 1d12 + STR mod bludgeoning damage.",
+   "actionType": "bonus"
+  },
+  "quote": "While raging, you can use a bonus action during your move to pass through the space of a Large or smaller creature."
+ },
+ {
+  "g": "Barbarian — Path of the Totem Warrior",
+  "n": "Totemic Attunement: Tiger",
+  "set": {
+   "d": "While raging, if you move 20+ ft. in a straight line toward a Large or smaller creature right before a melee weapon attack on it, bonus action: one more melee weapon attack against it.",
+   "actionType": "bonus"
+  },
+  "quote": "if you move at least 20 feet in a straight line toward a Large or smaller target right before making a melee weapon attack against it, you can use a bonus action to make an additional melee weapon attack against it."
+ },
+ {
+  "g": "Barbarian — Path of the Totem Warrior",
+  "n": "Totemic Attunement: Wolf",
+  "set": {
+   "d": "While raging, bonus action: knock a Large or smaller creature prone when you hit it with a melee weapon attack.",
+   "actionType": "bonus"
+  },
+  "quote": "While you're raging, you can use a bonus action on your turn to knock a Large or smaller creature prone when you hit it with melee weapon attack."
+ },
+ {
+  "g": "Barbarian — Path of Wild Magic",
+  "n": "Wild Surge",
+  "set": {
+   "d": "On entering rage, roll d8 on the Wild Magic table and switch this on with that result; it lasts until the rage ends. Save DC = 8 + proficiency + CON mod.",
+   "toggle": true,
+   "ends": "short",
+   "rounds": 10,
+   "actionType": "other",
+   "modes": [
+    {
+     "n": "1. Necrotic burst",
+     "d": "Creatures you choose that you see within 30 ft.: CON save or 1d12 necrotic. You gain 1d12 temp HP.",
+     "fx": []
+    },
+    {
+     "n": "2. Teleport",
+     "d": "Teleport up to 30 ft. to a space you see. Again as a bonus action on each of your turns.",
+     "fx": []
+    },
+    {
+     "n": "3. Exploding spirit",
+     "d": "A spirit appears within 5 ft. of a creature you see within 30 ft. and bursts at the end of the turn: creatures within 5 ft. of it make a DEX save or take 1d6 force. Again as a bonus action.",
+     "fx": []
+    },
+    {
+     "n": "4. Force weapon",
+     "d": "A weapon you hold deals force damage and gains light and thrown (20/60 ft.); if it leaves your hand, it returns at the end of the turn.",
+     "fx": []
+    },
+    {
+     "n": "5. Retaliation",
+     "d": "A creature that hits you with an attack roll takes 1d6 force.",
+     "fx": []
+    },
+    {
+     "n": "6. Protective lights",
+     "d": "+1 AC to you, and to your allies while within 10 ft. of you.",
+     "fx": [
+      {
+       "t": "stat",
+       "stat": "ac",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "n": "7. Flowers and vines",
+     "d": "The ground within 15 ft. of you is difficult terrain for your enemies.",
+     "fx": []
+    },
+    {
+     "n": "8. Bolt of light",
+     "d": "Another creature you see within 30 ft.: CON save or 1d6 radiant and blinded until the start of your next turn. Again as a bonus action.",
+     "fx": []
+    }
+   ]
+  },
+  "quote": "When you enter your rage, roll on the Wild Magic table to determine the magical effect produced. If the effect requires a saving throw, the DC equals 8 + your proficiency bonus + your Constitution modifier."
+ },
+ {
+  "g": "Barbarian — Path of Wild Magic",
+  "n": "Bolstering Magic",
+  "set": {
+   "d": "Action, touch a creature (or yourself), one of: for 10 minutes it adds d3 to every attack roll and ability check; or roll d3 and it regains a spent spell slot of that level or lower (once per long rest for each creature). Proficiency-bonus uses per long rest.",
+   "combat": true,
+   "actionType": "action"
+  },
+  "quote": "For 10 minutes, the creature can roll a d3 whenever making an attack roll or an ability check and add the number rolled to the d20 roll. Once a creature receives this benefit, that creature can’t receive it again until after a long rest. You can take this action a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
+ },
+ {
+  "g": "Barbarian — Path of Wild Magic",
+  "n": "Controlled Surge",
+  "set": {
+   "d": "Whenever you roll on the Wild Magic Surge table, roll twice and choose which result to apply. On doubles, choose any effect on the table."
+  },
+  "quote": "If you roll the same number on both dice, you can ignore the number and choose any effect on the table."
+ },
+ {
+  "g": "Barbarian — Path of the Zealot",
+  "n": "Divine Fury",
+  "set": {
+   "d": "While raging, the first creature you hit on each of your turns with a weapon attack takes extra necrotic or radiant damage (your choice, fixed at 3rd level) equal to 1d6 + half your barbarian level."
+  },
+  "quote": "While you're raging, the first creature you hit on each of your turns with a weapon attack takes extra damage equal to 1d6 + half your Barbarian level."
+ },
+ {
+  "g": "Barbarian — Path of the Zealot",
+  "n": "Zealous Presence",
+  "set": {
+   "d": "Bonus action: up to ten allies within 60 ft. who can hear you gain advantage on attack rolls and saving throws until the start of your next turn. Once per long rest.",
+   "usesMax": 1,
+   "usesPer": "long"
+  },
+  "quote": "Once you use this feature, you can’t use it again until you finish a long rest."
+ },
+ {
+  "g": "Bard",
+  "n": "Bardic Inspiration",
+  "set": {
+   "d": "Bonus action: another creature within 60 ft. that can hear you gets a die (d6; d8 at 5th, d10 at 10th, d12 at 15th) for 10 minutes, to add to one ability check, attack roll or save, after the d20 but before the result. One die per creature. CHA mod uses per long rest (short or long rest from 5th level)."
+  },
+  "quote": "you use a bonus action on your turn to choose one creature other than yourself within 60 feet of you who can hear you. That creature gains one Bardic Inspiration die, a d6. Once within the next 10 minutes, the creature can roll the die and add the number rolled to one ability check, attack roll, or saving throw it makes."
+ },
+ {
+  "g": "Bard",
+  "n": "Jack of All Trades",
+  "set": {
+   "fx": [
+    {
+     "t": "halfprof"
+    }
+   ]
+  },
+  "quote": "you can add half your proficiency bonus, rounded down, to any ability check you make that doesn't already include your proficiency bonus."
+ },
+ {
+  "g": "Bard",
+  "n": "Song of Rest",
+  "set": {
+   "d": "During a short rest, you and friends who hear your performance regain an extra 1d6 HP when spending hit dice (1d8 at 9th, 1d10 at 13th, 1d12 at 17th).",
+   "dieLv": [
+    [
+     2,
+     "d6"
+    ],
+    [
+     9,
+     "d8"
+    ],
+    [
+     13,
+     "d10"
+    ],
+    [
+     17,
+     "d12"
+    ]
+   ]
+  },
+  "quote": "each of those creatures regains an extra 1d6 hit points. The extra Hit Points increase when you reach certain levels in this class: to 1d8 at 9th level, to 1d10 at 13th level, and to 1d12 at 17th level."
+ },
+ {
+  "g": "Bard",
+  "n": "Countercharm",
+  "set": {
+   "d": "Action: until the end of your next turn, you and friendly creatures within 30 ft. that can hear you have advantage on saves vs. fear and charm. Ends early if you are incapacitated or silenced, or you end it (no action).",
+   "actionType": "action"
+  },
+  "quote": "As an action, you can start a performance that lasts until the end of your next turn. During that time, you and any friendly creatures within 30 feet of you have advantage on saving throws against being frightened or charmed. A creature must be able to hear you to gain this benefit. The performance ends early if you are incapacitated or silenced or if you voluntarily end it (no action required)."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Song of Rest",
+  "row": {
+   "n": "Magical Inspiration",
+   "g": "Bard",
+   "l": 2,
+   "d": "A creature holding your Bardic Inspiration die that casts a spell which restores HP or deals damage can roll the die and add it to the healing or damage on one target of the spell. The die is then spent.",
+   "optional": true,
+   "combat": true
+  },
+  "quote": "if a creature has a Bardic Inspiration die from you and casts a spell that restores hit points or deals damage, the creature can roll that die and choose a target affected by the spell. Add the number rolled as a bonus to the hit points regained or the damage dealt."
+ },
+ {
+  "op": "add",
+  "lib": "FEATURE_LIB",
+  "after": "Expertise (Bard)",
+  "row": {
+   "n": "Bardic Versatility",
+   "g": "Bard",
+   "l": 4,
+   "d": "Whenever this class gives you an Ability Score Improvement, you may either move one Expertise to another of your skill proficiencies, or swap one bard cantrip for another from the bard list.",
+   "optional": true
+  },
+  "quote": "Whenever you reach a level in this class that grants the Ability Score Improvement feature, you can do one of the following"
+ },
+ {
+  "g": "Bard — College of Creation",
+  "n": "Animating Performance",
+  "set": {
+   "d": "Action: animate a Large or smaller nonmagical item within 30 ft. that isn't worn or carried as a Dancing Item (AC 16, HP 10 + 5x bard level) for 1 hour. It acts right after you and only Dodges unless you command it with a bonus action (can be the Bardic Inspiration one). Slam: your spell attack, 1d10 + proficiency bonus force. Once per long rest, or spend a 3rd-level+ slot.",
+   "actionType": "action"
+  },
+  "quote": "the only action it takes on its turn is the Dodge action, unless you take a bonus action on your turn to command it to take another action."
+ },
+ {
+  "g": "Bard — College of Creation",
+  "n": "Creative Crescendo",
+  "set": {
+   "d": "Performance of Creation can create several items at once (up to your CHA modifier, minimum two), only one at your maximum size and the rest Small or Tiny, with no gp value limit."
+  },
+  "quote": "Only one of these items can be of the maximum size you can create; the rest must be Small or Tiny."
+ },
+ {
+  "g": "Bard — College of Eloquence",
+  "n": "Unsettling Words",
+  "set": {
+   "d": "Bonus action: expend a Bardic Inspiration use and roll the die; a creature you see within 60 ft. subtracts it from its next saving throw before the start of your next turn.",
+   "costFrom": "Bardic Inspiration"
+  },
+  "quote": "As a bonus action, you can expend one use of your Bardic Inspiration and choose one creature you can see within 60 feet of you."
+ },
+ {
+  "g": "Bard — College of Glamour",
+  "n": "Mantle of Inspiration",
+  "set": {
+   "d": "Bonus action: expend a Bardic Inspiration use; up to CHA modifier creatures within 60 ft. who see you gain 5 temp HP (8 at 5th, 11 at 10th, 14 at 15th), and each can use its reaction to move up to its speed without provoking opportunity attacks.",
+   "costFrom": "Bardic Inspiration"
+  },
+  "quote": "As a bonus action, you can expend one use of your Bardic Inspiration to grant yourself a wondrous appearance. The number of temporary hit points increases when you reach certain levels in this class, increasing to 8 at 5th level, 11 at 10th level, and 14 at 15th level."
+ },
+ {
+  "g": "Bard — College of Glamour",
+  "n": "Mantle of Majesty",
+  "set": {
+   "d": "Bonus action: cast Command with no slot and gain an otherworldly presence for 1 minute (concentration); cast it again as a bonus action each turn while it lasts, and creatures already charmed by you auto-fail the save. Once per long rest."
+  },
+  "quote": "you take on an appearance of unearthly beauty for 1 minute or until your concentration ends (as if you were concentrating on a spell)."
+ },
+ {
+  "g": "Bard — College of Glamour",
+  "n": "Unbreakable Majesty",
+  "set": {
+   "d": "Bonus action, 1 minute (ends if you are incapacitated): the first time each turn a creature tries to attack you, it makes a CHA save. Fail: it can't attack you this turn and must pick another target or waste the attack. Success: it attacks, with disadvantage on saves vs. your spells on your next turn. Once per short/long rest."
+  },
+  "quote": "On a failed save, it can't attack you on this turn, and it must choose a new target for its attack or the attack is wasted. On a successful save, it can attack you on this turn, but it has disadvantage on any saving throw it makes against your spells on your next turn."
+ },
+ {
+  "g": "Bard — College of Lore",
+  "n": "Bonus Proficiencies (Lore)",
+  "set": {
+   "d": "Proficiency in three skills of your choice.",
+   "choices": [
+    {
+     "label": "Skill",
+     "kind": "skill",
+     "n": 3,
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "prof"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "you gain proficiency with three skills of your choice."
+ },
+ {
+  "g": "Bard — College of Lore",
+  "n": "Cutting Words",
+  "set": {
+   "d": "Reaction: when a creature you see within 60 ft. makes an attack roll, ability check or damage roll, expend a Bardic Inspiration use and subtract the die (after the roll, before the outcome or damage). Immune: one that can't hear you or can't be charmed.",
+   "actionType": "reaction",
+   "costFrom": "Bardic Inspiration"
+  },
+  "quote": "When a creature that you can see within 60 feet of you makes an attack roll, an ability check, or a damage roll, you can use your reaction to expend one of your uses of Bardic Inspiration, rolling a Bardic Inspiration die and subtracting the number rolled from the creature's roll. The creature is immune if it can't hear you or if it's immune to being charmed."
+ },
+ {
+  "g": "Bard — College of Lore",
+  "n": "Additional Magical Secrets",
+  "set": {
+   "d": "Learn two spells from any class list (a level you can cast, or cantrips); they count as Bard spells for you and don't count against spells known."
+  },
+  "quote": "The chosen spells count as bard spells for you but don't count against the number of bard spells you know."
+ },
+ {
+  "g": "Bard — College of Lore",
+  "n": "Peerless Skill",
+  "set": {
+   "d": "When you make an ability check, expend a Bardic Inspiration use and add the die (after the d20, before the result).",
+   "actionType": "other",
+   "costFrom": "Bardic Inspiration"
+  },
+  "quote": "when you make an ability check, you can expend one use of Bardic Inspiration."
+ },
+ {
+  "g": "Bard — College of Spirits",
+  "n": "Tales from Beyond",
+  "set": {
+   "d": "Bonus action, holding your Spiritual Focus: expend a Bardic Inspiration use, roll the die and switch this on with that tale. Action: bestow it on a creature you see within 30 ft. (can be you), then switch off. One tale at a time, kept until used or a short/long rest. Save DC = your spell save DC.",
+   "costFrom": "Bardic Inspiration",
+   "toggle": true,
+   "ends": "short",
+   "modes": [
+    {
+     "n": "1. Clever Animal",
+     "d": "For 10 minutes, on INT, WIS and CHA checks the target can roll an extra Inspiration die and add it.",
+     "fx": []
+    },
+    {
+     "n": "2. Renowned Duelist",
+     "d": "Melee spell attack on the target; on a hit, force damage = two Inspiration dice + CHA mod.",
+     "fx": []
+    },
+    {
+     "n": "3. Beloved Friends",
+     "d": "The target and another creature it sees within 5 ft. of it gain temp HP = Inspiration die + CHA mod.",
+     "fx": []
+    },
+    {
+     "n": "4. Runaway",
+     "d": "The target can use its reaction to teleport up to 30 ft.; creatures it picks within 30 ft. of it (up to your CHA mod, minimum 0) can do the same.",
+     "fx": []
+    },
+    {
+     "n": "5. Avenger",
+     "d": "For 1 minute, a creature that hits the target with a melee attack takes force damage = Inspiration die.",
+     "fx": []
+    },
+    {
+     "n": "6. Traveler",
+     "d": "Temp HP = Inspiration die + bard level; while they last, +10 ft. walking speed and +1 AC.",
+     "fx": []
+    },
+    {
+     "n": "7. Beguiler",
+     "d": "WIS save or psychic damage = two Inspiration dice, and incapacitated until the end of its next turn.",
+     "fx": []
+    },
+    {
+     "n": "8. Phantom",
+     "d": "Invisible until the end of its next turn or until it hits; a creature it hits while invisible takes necrotic damage = Inspiration die and is frightened of the target until the end of its next turn.",
+     "fx": []
+    },
+    {
+     "n": "9. Brute",
+     "d": "Creatures the target picks within 30 ft. of it: STR save or thunder damage = three Inspiration dice and prone; on a success, half and not prone.",
+     "fx": []
+    },
+    {
+     "n": "10. Dragon",
+     "d": "The target breathes a 30-ft. cone of fire: DEX save, fire damage = four Inspiration dice, half on a success.",
+     "fx": []
+    },
+    {
+     "n": "11. Angel",
+     "d": "The target regains HP = two Inspiration dice + CHA mod, and you end one of: blinded, deafened, paralyzed, petrified or poisoned.",
+     "fx": []
+    },
+    {
+     "n": "12. Mind-Bender",
+     "d": "INT save or psychic damage = three Inspiration dice, and stunned until the end of its next turn.",
+     "fx": []
+    }
+   ]
+  },
+  "quote": "you can use a bonus action to expend one use of your Bardic Inspiration and roll on the Spirit Tales table using your Bardic Inspiration die to determine the tale the spirits direct you to tell. You retain the tale in mind until you bestow the tale’s effect or you finish a short or long rest. If the tale requires a saving throw, the DC equals your spell save DC."
+ },
+ {
+  "g": "Bard — College of Spirits",
+  "n": "Spirit Session",
+  "set": {
+   "d": "Hour-long ritual during a rest with willing creatures (up to your proficiency bonus, including you): until you start a long rest, you know one Divination or Necromancy spell from any class, of a level you can cast and no higher than the number of participants. Once per long rest.",
+   "usesPer": "long"
+  },
+  "quote": "At the end of the ritual, you temporarily learn one spell of your choice from any class. Once you perform the ritual, you can’t do so again until you start a long rest, and you know the chosen spell until you start a long rest."
+ },
+ {
+  "g": "Bard — College of Swords",
+  "n": "Blade Flourish",
+  "set": {
+   "d": "Attack action: +10 ft. speed until end of turn. Once per turn on a weapon hit, expend a Bardic Inspiration use to add the die to the damage, plus one flourish: Defensive (die to AC until your next turn), Slashing (same damage to others you pick within 5 ft. of you) or Mobile (push the target 5 ft. + die; you may use your reaction to move up to your speed to within 5 ft. of it).",
+   "actionType": "other",
+   "costFrom": "Bardic Inspiration"
+  },
+  "quote": "You can then immediately use your reaction to move up to your walking speed to an unoccupied space within 5 feet of the target."
+ },
+ {
+  "g": "Bard — College of Whispers",
+  "n": "Psychic Blades",
+  "set": {
+   "actionType": "other",
+   "costFrom": "Bardic Inspiration",
+   "dieLv": [
+    [
+     3,
+     "2d6"
+    ],
+    [
+     5,
+     "3d6"
+    ],
+    [
+     10,
+     "5d6"
+    ],
+    [
+     15,
+     "8d6"
+    ]
+   ],
+   "d": "Once per round, on your turn: when you hit with a weapon, expend a Bardic Inspiration use to deal an extra 2d6 psychic damage (3d6 at 5th level, 5d6 at 10th, 8d6 at 15th)."
+  },
+  "quote": "When you hit a creature with a weapon attack, you can expend one use of your Bardic Inspiration to deal an additional 2d6 psychic damage to that target. increasing to 3d6 at 5th level, 5d6 at 10th level, and 8d6 at 15th level."
+ },
+ {
+  "g": "Bard — College of Whispers",
+  "n": "Words of Terror",
+  "set": {
+   "d": "After 1 minute alone with a humanoid: WIS save or it is frightened of you or a creature you choose for 1 hour (ends if it, or an ally it sees, is attacked or damaged). A success leaves no hint. Once per short/long rest."
+  },
+  "quote": "At the end of the conversation, the target must succeed on a Wisdom saving throw against your spell save DC or be frightened of you or another creature of your choice. The target is frightened in this way for 1 hour, until it is attacked or damaged, or until it witnesses its allies being attacked or damaged."
+ },
+ {
+  "g": "Bard — College of Whispers",
+  "n": "Mantle of Whispers",
+  "set": {
+   "d": "Reaction: when a humanoid dies within 30 ft., capture its shadow (once per short/long rest); it is kept until used or a long rest. Action: wear it for 1 hour as a disguise with its basic knowledge (bonus action to end). An observer's Insight vs. your Deception +5 sees through it.",
+   "usesMax": 1,
+   "usesPer": "short"
+  },
+  "quote": "Once you capture a shadow with this feature, you can't capture another one with it until you finish a short or long rest."
+ },
+ {
+  "g": "Bard — College of Whispers",
+  "n": "Shadow Lore",
+  "set": {
+   "d": "Action: whisper to a creature within 30 ft.: WIS save or charmed for 8 hours, sure you know its darkest secret; it obeys you but won't risk its life or fight for you. Ends if you or your allies attack or damage it. Auto-succeeds if it shares no language or can't hear you. Once per long rest.",
+   "actionType": "action"
+  },
+  "quote": "It won’t risk its life for you or fight for you, unless it was already inclined to do so."
+ },
+ {
+  "g": "Barbarian — Path of Wild Magic",
+  "n": "Magic Awareness",
+  "set": {
+   "actionType": "action"
+  },
+  "quote": "as an action, you can open your awareness to the presence of concentrated magic."
+ }
+]

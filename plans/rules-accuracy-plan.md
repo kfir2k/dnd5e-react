@@ -151,6 +151,13 @@ Elemental Disciplines were not checkable from the pages fetched: fetch their own
 
 *Done when:* a Life Cleric 5 has its six domain spells, always prepared and uncounted, and removing the domain removes only those.
 
+**Phases 2, 3 and 4 done 2026-12-25.** 885 reviewed changes in `rules-audit/patches/` (each with the site's words), written by Sonnet per class, checked by
+other Sonnet agents against the page and by Opus. New: `savebonus`, `halfprof`, `immune`, `move`, choices on cards (ability, skill, spell, pool option), optional
+features, class spell lists, always-prepared spells, damage per slot, counts that say when they are over.
+Left as text, because the app can't work it out: uses that several cards share in an unusual way (Curse Specialist's extra Blood Maledict), Profane Soul's
+pact slots, Sorcerous Restoration's 4 points, damage tied to one chosen weapon (Crimson Rite, Elemental Cleaver), resistance that depends on a condition (not shown on the damage
+pad), the other background features a page offers (Bad Reputation, Retainers), and the +1/+1/+1 option of *Monsters of the Multiverse* races (Phase 7).
+
 ### Phase 5. Level Up
 1. **"What improves"** beside "What is new": compare the class at both levels and list each change, e.g. "Sneak Attack 5d6 → 6d6". It is computed
    from the same tables the sheet uses, so it can't disagree with it. "HP only" appears only when true.

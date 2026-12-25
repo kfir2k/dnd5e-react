@@ -34,9 +34,10 @@ import {
   hasClass,
   isCustomClass,
 } from './classes';
-import { flexCount, raceInfo, racialBonus, racialBonusRules } from './effects';
+import { flexCount, fxStat, raceInfo, racialBonus, racialBonusRules } from './effects';
 import { AB_NAMES, libEntryToFeature } from './features';
 import { syncGrantedFeatures } from './grants';
+import { syncSubclassSpells } from './subclassSpells';
 export interface AsiRef {
   L?: number;
   id?: string;
@@ -85,8 +86,7 @@ export const coinsInGold = () =>
 // The 3-item limit, raised by the Artificer's Magic Item Adept/Savant/Master (4 at 10th, 5 at 14th, 6 at 18th).
 export function attuneLimit() {
   const l = classLevel('artificer');
-  if (!l) return 3;
-  return l >= 18 ? 6 : l >= 14 ? 5 : l >= 10 ? 4 : 3;
+  return (l >= 18 ? 6 : l >= 14 ? 5 : l >= 10 ? 4 : 3) + fxStat('attune');
 }
 // Stress is tracked, not wired into every ability/save/skill/attack number the way a feature
 // effect would be — same idea as every other situational modifier on this sheet (see the ★
@@ -165,7 +165,8 @@ export function liveRaceChips() {
 export function backgroundSummaryText(bg: BackgroundDef) {
   const parts = [];
   if (bg.tools.length) parts.push('Proficiencies: ' + bg.tools.join(', ') + '.');
-  if (bg.languages) parts.push(`+${bg.languages} language${bg.languages > 1 ? 's' : ''} of your choice.`);
+  if (bg.languageNote) parts.push(`${bg.languageNote}.`);
+  else if (bg.languages) parts.push(`+${bg.languages} language${bg.languages > 1 ? 's' : ''} of your choice.`);
   const coinParts = [];
   if (bg.gold) coinParts.push(bg.gold + ' gp');
   if (bg.silver) coinParts.push(bg.silver + ' sp');
@@ -602,6 +603,7 @@ export function applyBuild() {
   if (c && c.cast && !S.spellClass) S.spellClass = c.name;
   syncSubclass();
   syncGrantedFeatures();
+  syncSubclassSpells();
   dropUnearnedAsi();
   dropForeignSkillPicks();
 }
