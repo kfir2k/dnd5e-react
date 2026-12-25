@@ -378,7 +378,10 @@ opening takes a `toJS(S)` snapshot that Abandon and Undo restore (always via `re
 does). The stage list is fixed on opening (`ascStages()`). Spells known/prepared come from `SPELLCASTING` in
 `data/classes-races.ts`, shown and never enforced. The Vitality stage picks which class gains the level (`ASC.cls`,
 `setAscClass()` recomputes the later stages; read it through `ascCls()`); a class joined there that picks its subclass at
-1st level holds it in `ASC.sub` until the Seal.
+1st level holds it in `ASC.sub` until the Seal. **What improves** (`rules/improves.ts`) is read from the same rows as the sheet: uses, dice and effects by level;
+growth a row says only in words ("30 ft. at 18th level") shows the row's text, found by `stepsNamed()`, so write a step in a text as "at 11th", never "at level 11".
+`stillOpen()` names decisions not made, `asksNow()` puts the new cards' questions on the Ledger; neither blocks. `level-up.test.ts` holds every class level against
+the cached class tables.
 
 **Multiclassing** (`rules/classes.ts`): the first class stays in `classId`/`subclass`; every other class is a row in
 `S.multiclass` (`{classId, level, subclass, skills?}`, optional — written only once a second class is added). **`S.level`

@@ -2735,3 +2735,28 @@ I18N_HE_RX.push(
   [/^Cast (.+)\.$/,(m,tr)=>`הוטל ${tr(m[1])}.`],
   [/^Done: (.+)\.$/,(m,tr)=>`בוצע: ${tr(m[1])}.`],
 );
+Object.assign(I18N_HE,{
+  // Level Up: what improves, what is still open
+  "What Improves":"מה משתפר",
+  "Spells from Your Subclass":"כישופים מתת-המקצוע",
+  "Proficiency bonus":"בונוס מיומנות",
+  "Goes into your attacks, proficient skills and saves, and save DCs.":"נכנס להתקפות, לכישורים ולהצלות עם מיומנות ול-DC של ההצלות.",
+  "Cantrips that deal damage deal more of it.":"קנטריפים שגורמים נזק גורמים יותר ממנו.",
+  "No new class or subclass feature this level.":"אין יכולת מקצוע או תת-מקצוע חדשה ברמה הזו.",
+  "Added to your Spells tab when you ascend. They never count against your limit.":"נוספים ללשונית הכישופים עם העלייה ברמה. הם לא נספרים במכסה.",
+  "The Spells tab offers them once you ascend. They never count against your limit.":"לשונית הכישופים תציע אותם אחרי העלייה ברמה. הם לא נספרים במכסה.",
+  "Still to choose":"נותר לבחור",
+  "You can ascend now and choose later on the sheet.":"אפשר לעלות ברמה עכשיו ולבחור אחר כך בגיליון.",
+  "Ability Score Improvement or feat":"שיפור תכונות או כישרון",
+  "Comes back on a":"חוזר אחרי",
+  "short or long rest":"מנוחה קצרה או ארוכה",
+  "Slot levels back":"רמות משבצת שחוזרות",
+  "unlimited":"ללא הגבלה",
+  "Extra Attack from two classes doesn't add up: you still attack twice, unless one of them says more.":"התקפה נוספת משני מקצועות לא מצטברת: עדיין מתקיפים פעמיים, אלא אם אחת מהן אומרת יותר.",
+  "You already have Unarmored Defense, so by the rules you don’t gain it a second time.":"הגנה ללא שריון כבר קיימת, ולכן לפי החוקים היא לא מתקבלת פעם שנייה.",
+  "You gain this class’s Channel Divinity options, but no additional use: uses come only from a class level that says so.":"מתקבלות אפשרויות הערוץ האלוהי של המקצוע הזה, אך לא שימוש נוסף: שימושים מגיעים רק מרמת מקצוע שמציינת זאת.",
+  "Choose a Feat":"בחירת כישרון",
+  "Tap to choose a feat…":"הקש לבחירת כישרון…",
+  "✓ Added":"✓ נוסף",
+});
+I18N_HE_RX.push([/^(\d)(?:st|nd|rd|th)-level spells are now open to you$/,m=>`כישופים ברמה ${m[1]} פתוחים מעכשיו`]);

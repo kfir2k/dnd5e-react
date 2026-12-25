@@ -966,4 +966,13 @@ heAdd([
   [`Legacy`,`מורשת`],
   [`Trait`,`תכונה גזעית`],
   [`Spell (3rd level)`,`כישוף (רמה 3)`],
+  // ---- Phase 5: Expertise ----
+  [`Expertise (Bard, 10th)`,`מומחיות (בארד, רמה 10)`],
+  [`Choose two of your skill proficiencies: your proficiency bonus is doubled for checks with them.`,`בחירת שני כישורים שיש בהם מיומנות: בונוס מיומנות כפול בבדיקות שלהם.`],
+  [`Choose two more of your skill proficiencies: your proficiency bonus is doubled for checks with them.`,`בחירת שני כישורים נוספים שיש בהם מיומנות: בונוס מיומנות כפול בבדיקות שלהם.`],
+  [`Choose two of your skill proficiencies, or one of them and thieves' tools: your proficiency bonus is doubled for checks with them.`,`בחירת שני כישורים שיש בהם מיומנות, או אחד מהם וכלי גנבים: בונוס מיומנות כפול בבדיקות שלהם.`],
+  [`Choose two more of your proficiencies (in skills or with thieves' tools): your proficiency bonus is doubled for checks with them.`,`בחירת שתי מיומנויות נוספות (בכישורים או בכלי גנבים): בונוס מיומנות כפול בבדיקות שלהן.`],
+  // ---- Phase 5: Expertise ----
+  [`Skills`,`כישורים`],
+  [`Thieves' Tools`,`כלי גנבים`],
 ]);

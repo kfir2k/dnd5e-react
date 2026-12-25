@@ -168,6 +168,9 @@ pad), the other background features a page offers (Bad Reputation, Retainers), a
 
 *Done when:* all 14 classes × 20 levels match the class table by script.
 
+**Done 2026-12-25** (`rules/improves.ts`, `level-up.test.ts`: 14 classes × 19 level-ups against the site's tables). Expertise is now asked on its card, and a
+Bard's second Expertise at 10th level, which never reached the sheet because both rows had one name, does.
+
 ### Phase 6. Presentation in both designs
 One shared description of a card (`rules/describe.ts`): kind, cost, uses left, recharge, short text, full text. Each design draws it in its own style.
 - Badge with icon **and** word: Action, Bonus Action, Reaction, Passive, Free / Special. Never colour alone.

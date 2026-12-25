@@ -1,0 +1,104 @@
+[
+ {
+  "g": "Bard",
+  "n": "Expertise (Bard)",
+  "set": {
+   "d": "Choose two of your skill proficiencies: your proficiency bonus is doubled for checks with them.",
+   "choices": [
+    {
+     "label": "Skills",
+     "kind": "skill",
+     "n": 2,
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "exp"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "choose two of your skill proficiencies. Your proficiency bonus is doubled for any ability check you make that uses either of the chosen proficiencies."
+ },
+ {
+  "g": "Bard",
+  "n": "Expertise (Bard, 10th)",
+  "set": {
+   "d": "Choose two more of your skill proficiencies: your proficiency bonus is doubled for checks with them.",
+   "choices": [
+    {
+     "label": "Skills",
+     "kind": "skill",
+     "n": 2,
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "exp"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "choose two of your skill proficiencies. Your proficiency bonus is doubled for any ability check you make that uses either of the chosen proficiencies."
+ },
+ {
+  "g": "Rogue",
+  "n": "Expertise (Rogue)",
+  "set": {
+   "d": "Choose two of your skill proficiencies, or one of them and thieves' tools: your proficiency bonus is doubled for checks with them.",
+   "choices": [
+    {
+     "label": "Skills",
+     "kind": "skill",
+     "n": 2,
+     "opts": [
+      "Thieves' Tools"
+     ],
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "exp"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Your proficiency bonus is doubled for any ability check you make that uses either of the chosen proficiencies."
+ },
+ {
+  "g": "Rogue",
+  "n": "Expertise (Rogue, 6th)",
+  "set": {
+   "d": "Choose two more of your proficiencies (in skills or with thieves' tools): your proficiency bonus is doubled for checks with them.",
+   "choices": [
+    {
+     "label": "Skills",
+     "kind": "skill",
+     "n": 2,
+     "opts": [
+      "Thieves' Tools"
+     ],
+     "fx": [
+      {
+       "t": "skill",
+       "skills": [
+        "$"
+       ],
+       "grant": "exp"
+      }
+     ]
+    }
+   ]
+  },
+  "quote": "Your proficiency bonus is doubled for any ability check you make that uses either of the chosen proficiencies."
+ }
+]

@@ -1,8 +1,15 @@
 import { observable, runInAction, toJS } from 'mobx';
-import { ABILITIES, asiLevels, CLASSES } from '../../data/classes-races';
+import { ABILITIES, asiLevels, CLASSES, SUBCLASS_TYPE_LABEL } from '../../data/classes-races';
 import { SPELL_DB } from '../../data/spells';
 import { computedBaseAC } from '../../rules/attacks';
-import { applyBuild, gainClassLevel, levelUpHitDieAvg, levelUpNewLevel, subclassLevel } from '../../rules/build';
+import {
+  applyBuild,
+  asiLinkedFeat,
+  gainClassLevel,
+  levelUpHitDieAvg,
+  levelUpNewLevel,
+  subclassLevel,
+} from '../../rules/build';
 import {
   arcanumLevels,
   castingClasses,
@@ -23,17 +30,20 @@ import {
   classLevel,
   className,
   featureClassId,
+  featureLevel,
   hasClass,
   subclassOf,
 } from '../../rules/classes';
 import { spellDCAtk } from '../../rules/cockpit';
-import { allFx, fxStat, fxVal, score } from '../../rules/effects';
+import { allFx, fxStat, fxVal, openChoices, score } from '../../rules/effects';
+import { grantedPlan, optionalPlan, poolCapAt, poolChosenCount } from '../../rules/grants';
+import { cardsAsking } from '../../rules/picks';
 import { ordinalLevel } from '../../rules/spells';
 import { saveTotal } from '../../rules/tempMods';
 import { ROSTER, resetView, showTab } from '../../store/roster';
 import { replaceState, S } from '../../store/state';
 import { ui } from '../../store/ui';
-import type { Character } from '../../types';
+import type { Character, Feature } from '../../types';
 import { mod, num } from '../../util';
 import { spellFromIndex } from '../spells/SpellsPage';
 
@@ -327,6 +337,59 @@ export function ascDiscard() {
   clearGuard();
 }
 
+/** What this level brings, as cards: the levelling class's features, options that opened or grew, race traits. */
+export function giftPlan() {
+  // A pool umbrella (Eldritch Invocations, Combat Superiority, ...) only unlocks once (its own
+  // `l`), but its pick cap keeps growing at later levels (e.g. Invocations at 5/7/9/12/15/18) —
+  // resurface its card (picker included) at each of those growth levels too, not just the level
+  // it first appeared, or the extra picks it allows would never get a place to be made.
+  // Class features are new at the levelling class's own level (multiclass); race traits at the character's.
+  const L = ASC.newLevel,
+    cls = ascCls(),
+    CL = ascClassLevel(cls);
+  const plan = grantedPlan(L, cls, ASC.sub).filter(p => {
+    if (p.lib === 'feature') {
+      if (p.source.classId !== cls) return false;
+      return num(p.ent.l) === CL || (p.ent.pickCap && p.ent.pickCap[CL] != null);
+    }
+    if (p.lib === 'race') return num(p.ent.l ?? 1) === L || (p.ent.pickCap && p.ent.pickCap[L] != null);
+    return false;
+  });
+  return [...plan, ...optionalPlan(cls, CL, ascSub())];
+}
+/** Decisions of this level nobody has made yet. Sealing is allowed all the same: each can be made later on its tab. */
+export function stillOpen(): string[] {
+  const cls = ascCls(),
+    CL = ascClassLevel(cls),
+    out: string[] = [];
+  if (ASC.stages.includes('power')) {
+    const e = S.asi[asiKey(cls, CL)];
+    if (!e?.choice || (e.choice === 'asi' ? !e.a || !e.b : !(e.feat || '').trim() && !asiLinkedFeat({ L: CL, cls })))
+      out.push('Ability Score Improvement or feat');
+  }
+  if (ASC.stages.includes('path') && !ascSub()) out.push(SUBCLASS_TYPE_LABEL[cls] || 'Subclass');
+  if (ASC.stages.includes('arcana')) {
+    const a = arcanaInfo();
+    if (a.cantrips && a.cantrips.have < a.cantrips.now) out.push('Cantrips');
+    if (a.known && a.known.have < a.known.now) out.push('Spells');
+  }
+  for (const p of giftPlan())
+    if (
+      p.ent.pool &&
+      p.ent.pickCap &&
+      poolChosenCount(p.ent.pool) < poolCapAt(p.ent, p.lib === 'race' ? ASC.newLevel : CL)
+    )
+      out.push(p.ent.poolLabel || p.ent.n);
+  return [...new Set(out)];
+}
+/** After the Seal: cards that came with this level, or ask something new at it, and still wait for an answer. */
+export function asksNow() {
+  const had = new Set(ASC.before?.feats);
+  const fresh = (f: Feature) =>
+    !had.has((f.title || '').trim()) || openChoices(f).some(c => c.from && c.from === featureLevel(f));
+  return cardsAsking().filter(fresh);
+}
+
 // ----- Arcana: spells known / prepared at the new level (shown, never enforced) -----
 // Multiclass: the counts are the levelling class's own (as if single-classed); the slots are the whole
 // sheet's, before and after (the Multiclass Spellcaster table when two classes cast), plus pact slots.
@@ -366,6 +429,8 @@ export function arcanaInfo() {
     known: now?.known ? { have: have.leveled, was: prev?.known || 0, now: now.known } : null,
     prep: now?.prep ? { have: have.prepared, now: now.prep } : null,
     book: now?.book || 0,
+    /** A spell level this class reaches with this level. */
+    opens: maxLv > (was ? maxSpellLevel(cls, was, sub) : 0) ? maxLv : 0,
   };
 }
 /** Spells on the sheet that weren't there when the ritual opened: [level, index, name]. */

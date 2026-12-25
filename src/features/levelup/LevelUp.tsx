@@ -13,6 +13,7 @@ import {
   abbr3,
   applyBuild,
   asiEntry,
+  asiLinkedFeat,
   classArtSrc,
   editAsi,
   levelUpHitDieAvg,
@@ -49,6 +50,7 @@ import {
   quickAddFeature,
   quickRemoveFeature,
 } from '../../rules/grants';
+import { characterImproves, improvements, newSubclassSpells, twiceNotes } from '../../rules/improves';
 import { classSpellList } from '../../rules/subclassSpells';
 import { ROSTER } from '../../store/roster';
 import { S } from '../../store/state';
@@ -74,9 +76,11 @@ import {
   ascUndo,
   ascUndoDismiss,
   asiUp,
+  asksNow,
   canAscend,
   conModAfter,
   forgetSpell,
+  giftPlan,
   hpFromCon,
   hpFromFeatures,
   hpGain,
@@ -88,6 +92,7 @@ import {
   STAGE_META,
   setAscClass,
   spellsLearned,
+  stillOpen,
 } from './ascension';
 export function levelUpHpLineView() {
   const c = classDef(ascCls());
@@ -117,7 +122,8 @@ export function levelUpAsiCardsView(newLevel: number, cls: string = S.classId) {
       L: newLevel,
       cls,
     },
-    e = asiEntry(at);
+    e = asiEntry(at),
+    feat = asiLinkedFeat(at);
   return (
     <>
       <div className="lvlup-choice-cards">
@@ -168,6 +174,7 @@ export function levelUpAsiCardsView(newLevel: number, cls: string = S.classId) {
         </div>
       ) : null}
       {e.choice === 'feat' ? <FeatField at={at} /> : null}
+      {e.choice === 'feat' && feat?.desc ? <p className="prep-note asc-featd">{feat.desc}</p> : null}
     </>
   );
 }
@@ -306,7 +313,16 @@ export function levelUpGainView(
   raceFeats: LibEntry[],
   classLevel: number = newLevel,
   heading = `What You Gain at Level ${newLevel}`,
+  cls = S.classId,
+  sub = S.subclass,
 ) {
+  const arcana = ASC.stages.includes('arcana');
+  const better = [...improvements(cls, sub, classLevel - 1, classLevel), ...characterImproves(newLevel - 1, newLevel)];
+  const spells = newSubclassSpells(cls, sub, classLevel);
+  const twice = twiceNotes(
+    cls,
+    plan.map(p => p.ent.n),
+  );
   const cards = plan.map(p => levelUpFeatCardView(p, classLevel));
   const ri = raceInfo();
   const raceCards = ri
@@ -332,9 +348,54 @@ export function levelUpGainView(
             margin: '4px 0 10px',
           }}
         >
-          No named class or subclass feature this level — HP only.
+          {better.length || spells.length || arcana
+            ? 'No new class or subclass feature this level.'
+            : 'No named class or subclass feature this level — HP only.'}
         </p>
       )}
+      {twice.map(t => (
+        <p key={t} className="prep-note asc-twice">
+          {t}
+        </p>
+      ))}
+      {better.length ? (
+        <>
+          <h4 className="asc-better-h">What Improves</h4>
+          <div className="asc-better">
+            {better.map((x, i) => (
+              <div key={`${x.title}${i}`} className="asc-up">
+                <b>{x.title}</b>
+                {x.now ? (
+                  <span className="asc-up-v">
+                    {x.label ? <span className="asc-up-l">{x.label}</span> : null}
+                    <span>{x.was}</span>
+                    <i aria-hidden="true">→</i>
+                    <em>{x.now}</em>
+                  </span>
+                ) : null}
+                {x.text ? <small>{x.text}</small> : null}
+              </div>
+            ))}
+          </div>
+        </>
+      ) : null}
+      {spells.length ? (
+        <>
+          <h4 className="asc-better-h">Spells from Your Subclass</h4>
+          <div className="lvlup-pool-chips">
+            {spells.map(n => (
+              <span key={n} className="lvlup-pool-chip on">
+                {n}
+              </span>
+            ))}
+          </div>
+          <p className="prep-note asc-twice">
+            {S.autoGrant
+              ? 'Added to your Spells tab when you ascend. They never count against your limit.'
+              : 'The Spells tab offers them once you ascend. They never count against your limit.'}
+          </p>
+        </>
+      ) : null}
       <h4 className="lvlup-heritage-h">{`${raceDisplayName() || 'Heritage'} Traits`}</h4>
       {raceFeats.length ? (
         <div className="lvlup-featgrp">{raceCards}</div>
@@ -772,6 +833,9 @@ const ArcanaScene = observer(() => {
           {a.known ? count('Spells known', a.known) : null}
           {a.prep ? count('Spells prepared', a.prep) : null}
           {a.book ? <div className="asc-count asc-count-note">{`Add ${a.book} spells to your spellbook`}</div> : null}
+          {a.opens ? (
+            <div className="asc-count asc-count-note">{`${ORD[a.opens]}-level spells are now open to you`}</div>
+          ) : null}
           {a.ceilingNote ? <div className="asc-count asc-count-note">{a.ceilingNote}</div> : null}
         </div>
         <button type="button" className="lvlup-addbtn asc-learn" id="ascLearn" onClick={pick}>
@@ -797,36 +861,43 @@ const ArcanaScene = observer(() => {
   );
 });
 
+// What this level still asks, before the Seal: a reminder, not a lock.
+const StillOpen = observer(() => {
+  const open = stillOpen();
+  if (!open.length) return null;
+  return (
+    <div className="asc-open" role="note">
+      <b>Still to choose</b>
+      {open.map(t => (
+        <span key={t}>{t}</span>
+      ))}
+      <small>You can ascend now and choose later on the sheet.</small>
+    </div>
+  );
+});
+
 const GiftsScene = observer(() => {
   const L = ASC.newLevel;
-  // A pool umbrella (Eldritch Invocations, Combat Superiority, ...) only unlocks once (its own
-  // `l`), but its pick cap keeps growing at later levels (e.g. Invocations at 5/7/9/12/15/18) —
-  // resurface its card (picker included) at each of those growth levels too, not just the level
-  // it first appeared, or the extra picks it allows would never get a place to be made.
-  // Class features are new at the levelling class's own level (multiclass); race traits at the character's.
   const cls = ascCls(),
     CL = ascClassLevel(cls);
-  const plan = grantedPlan(L, cls, ASC.sub).filter(p => {
-    if (p.lib === 'feature') {
-      if (p.source.classId !== cls) return false;
-      return num(p.ent.l) === CL || (p.ent.pickCap && p.ent.pickCap[CL] != null);
-    }
-    if (p.lib === 'race') return num(p.ent.l ?? 1) === L || (p.ent.pickCap && p.ent.pickCap[L] != null);
-    return false;
-  });
-  plan.push(...optionalPlan(cls, CL, ascSub()));
+  const plan = giftPlan();
   const ri = raceInfo();
   const raceFeats = ri ? RACE_LIB.filter(e => raceEntryIsMine(e) && num(e.l || 1) <= num(S.level)) : [];
   const heading = isMulticlass() || cls !== S.classId ? `What You Gain as ${className(cls)} ${CL}` : undefined;
   return (
     <>
       <Head eyebrow="Gifts" title="What the Level Brings" lede="Tap a gift to add it to your Features." />
-      <div className="asc-panel asc-gifts lvlup-sec-heritage">{levelUpGainView(L, plan, raceFeats, CL, heading)}</div>
+      <div className="asc-panel asc-gifts lvlup-sec-heritage">
+        {levelUpGainView(L, plan, raceFeats, CL, heading, cls, ascSub())}
+      </div>
+      <StillOpen />
     </>
   );
 });
 
 const LedgerScene = observer(() => {
+  // Answering the last question of a card must not make it vanish under the finger: the list is the one shown first.
+  const [asks] = useState(asksNow);
   const b = ASC.before;
   if (!b) return null;
   const a = readout();
@@ -893,6 +964,17 @@ const LedgerScene = observer(() => {
           </div>
         ) : null}
       </div>
+      {asks.length ? (
+        <div className="asc-panel asc-asks">
+          <h4>Still to choose</h4>
+          {asks.map((f, i) => (
+            <div key={`${f.title}${i}`} className="asc-ask">
+              <b>{f.title}</b>
+              <FeatChoices f={f} />
+            </div>
+          ))}
+        </div>
+      ) : null}
       <div className="asc-final-btns">
         <button type="button" className="wiz-rail-nav" id="ascUndo" onClick={ascUndo}>
           ↶ Undo level-up

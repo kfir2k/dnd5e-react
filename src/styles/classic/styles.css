@@ -5267,6 +5267,24 @@ html[lang="he"] .title-block{min-width:360px}
 .asc-count b.met{color:var(--gold-lt)}
 .asc-count-new{font-size:.76rem;font-weight:700;color:var(--lvlc)}
 .asc-count-note{align-items:center;font-size:.88rem;color:var(--muted)}
+/* What improves, what is still open (rules/improves.ts, ascension.ts stillOpen). */
+.asc-gifts .asc-better-h{margin-top:18px}
+.asc-featd{margin:12px 4px 0;text-align:start}
+.asc-better{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-bottom:12px}
+.asc-up{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 14px;border-radius:8px;border:1px solid var(--border);background:var(--panel2)}
+.asc-up b{flex:1 1 auto;color:var(--text);font-size:.92rem}
+.asc-up-v{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:7px;color:var(--muted);font-size:.88rem}
+.asc-up-v i{font-style:normal;color:var(--gold-lt)}
+[dir=rtl] .asc-up-v i{transform:scaleX(-1)}
+.asc-up-v em{font-style:normal;font-weight:700;color:var(--gold-lt)}
+.asc-up small{flex:1 1 100%;color:var(--muted);font-size:.8rem;line-height:1.45}
+.asc-twice{margin:2px 0 12px}
+.asc-open{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:860px;margin:14px auto 0;padding:10px 14px;border-radius:10px;border:1px solid var(--gold-dim);background:var(--panel2);color:var(--text)}
+.asc-open b{color:var(--gold-lt)}
+.asc-open span{padding:3px 11px;border-radius:999px;border:1px solid var(--border-lt);font-size:.88rem}
+.asc-open small{text-align:start;flex:1 1 100%;color:var(--muted);font-size:.8rem}
+.asc-ask{display:grid;gap:4px;padding:8px 0}
+.asc-ask+.asc-ask{border-top:1px solid var(--border)}
 .asc-learn{display:block;margin:0 auto}
 .asc-learned{justify-content:center;margin-top:12px}
 
