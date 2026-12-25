@@ -1,10 +1,12 @@
 import { observer } from 'mobx-react-lite';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { CLASSIC } from '../app/look';
 import { KIND_WORD, type Kind, kindsOf, limitsOf } from '../rules/describe';
 import { usesUnlimited } from '../rules/effects';
 import type { Feature, LibEntry } from '../types';
 import { num } from '../util';
+import { LineIcon } from './common';
+import { freeColumns, holdColumns, resize } from './opening';
 
 const PILL: Record<Kind, string> = {
   action: 'pill-action',
@@ -76,9 +78,63 @@ export const FeatureFacts = observer(({ f }: { f: Feature }) => {
 });
 /** A long rule shows its beginning; the rest is a tap away. */
 const LONG = 230;
+/** How many lines of it are shown; the stylesheet cuts at the same (`.rt`). */
+const LINES = 3;
+const DOWN = 'M6 9.5l6 6 6-6';
+/** The new design: the text itself is what is tapped. It fades out over a small arrow, and unrolls where it stands. */
+function Unrolling({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  // On a wide card a long rule may fit after all: then nothing promises more.
+  const [more, setMore] = useState(true);
+  const ref = useRef<HTMLDivElement>(null);
+  const cards = () => ref.current?.closest<HTMLElement>('.fv-group-cards,.fv-tl-cards') ?? null;
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const measure = () => {
+      if (el.offsetWidth) setMore(el.scrollHeight > (LINES + 0.6) * Number.parseFloat(getComputedStyle(el).lineHeight));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    const list = cards();
+    return () => {
+      ro.disconnect();
+      freeColumns(list);
+    };
+  }, []);
+  const turn = () => {
+    // Marking words to copy them is not a tap.
+    if (!more || getSelection()?.toString()) return;
+    const list = cards();
+    holdColumns(list);
+    const settle = resize(ref.current);
+    setOpen(!open);
+    requestAnimationFrame(() => {
+      const moving = settle();
+      const done = () => {
+        if (!list?.querySelector('.rt.open')) freeColumns(list);
+      };
+      if (moving) moving.onfinish = done;
+      else done();
+    });
+  };
+  return (
+    <div className={`rt${more ? ' more' : ''}${open ? ' open' : ''}`} onClick={turn}>
+      <div ref={ref} className="locked-desc">
+        {text}
+      </div>
+      {more ? (
+        <button type="button" className="rt-key" aria-expanded={open} aria-label={open ? 'Show less' : 'Full rule'}>
+          <LineIcon d={DOWN} size={18} />
+        </button>
+      ) : null}
+    </div>
+  );
+}
 export function RuleText({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
   if (text.length <= LONG) return <div className="locked-desc">{text}</div>;
+  if (!CLASSIC) return <Unrolling text={text} />;
   return (
     <>
       <div className={`locked-desc${open ? '' : ' cut'}`}>{text}</div>

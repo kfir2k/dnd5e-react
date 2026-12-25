@@ -2055,6 +2055,57 @@
     line-height: 1.5;
     color: var(--soft);
   }
+  /* A long rule: three lines that fade out over a small arrow. The whole of it is tapped, and unrolls (components/badges.tsx). */
+  & .rt.more {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  & .rt .locked-desc {
+    transition: color 0.2s ease;
+  }
+  & .rt.more:not(.open) .locked-desc {
+    max-height: calc(4px + 4.5em);
+    overflow: hidden;
+    mask-image: linear-gradient(#000 calc(100% - 1.7em), color-mix(in srgb, #000 22%, transparent));
+  }
+  & .rt-key {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r);
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  & .rt-key svg {
+    transition: rotate 0.3s ease, translate 0.2s ease;
+  }
+  & .rt.open .rt-key svg {
+    rotate: 180deg;
+  }
+  @media (hover: hover) {
+    & .rt.more:hover .locked-desc {
+      color: var(--text);
+    }
+    & .rt.more:hover .rt-key {
+      color: var(--gold-lt);
+    }
+    & .rt.more:hover .rt-key svg {
+      translate: 0 3px;
+    }
+    & .rt.open:hover .rt-key svg {
+      translate: 0 -3px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .rt :is(.locked-desc, .rt-key, svg) {
+      transition: none;
+    }
+  }
   & .fx-chip-row {
     gap: 4px var(--s1);
     margin: var(--s1) 0 0;

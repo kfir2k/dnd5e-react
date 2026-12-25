@@ -459,7 +459,8 @@ they are added with `Spell.always` (always prepared, not counted) and offered on
 
 **At a glance** (`rules/describe.ts`, drawn by `components/badges.tsx` in both designs): what a card takes (Action, Bonus Action, Reaction, No action, Passive: a
 shape and a word, never colour alone), what is left, when it comes back, what it costs. A store others draw on (Ki) names no action; a card the player wrote says
-nothing until they set it. Limited uses are one control everywhere, `UsePips`: a tap spends one or gives it back (the old design's cards say it in words). Long rules are cut at three lines with "Full rule".
+nothing until they set it. Limited uses are one control everywhere, `UsePips`: a tap spends one or gives it back (the old design's cards say it in words). Long rules are cut at three lines: the text is tapped and unrolls (`Unrolling`;
+`holdColumns()` keeps the other cards in their columns meanwhile); the old design has a "Full rule" link.
 
 **Speed**: `S.speed` is the race's speed or what the player typed; show `speedNow()`/`speedText()` (`rules/hud.ts`), never the field. An effect can ask for armor:
 `needs: 'armor' | 'light' | 'no-armor' | 'no-armor-shield' | 'no-heavy'` (`light` = light or none). A cantrip's shown damage is `spellDmgNow()`.

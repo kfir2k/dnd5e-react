@@ -326,3 +326,50 @@ test('skills: a reminder on many skills is named once, and its number stands on 
   await page.click('#skLegendBtn');
   await expect(page.locator('.sk-legend')).toBeVisible();
 });
+
+test('features: a long rule unrolls from its own text, and no card changes column meanwhile', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('dnd5e-binder-roster-v1')) return;
+    const f = (n: number) => ({
+      title: `Card ${n}`,
+      desc: n % 2 ? 'Short.' : 'A long rule that goes on for a while, said once more. '.repeat(18),
+      fx: [],
+      source: { kind: 'custom' },
+    });
+    const hero = { charName: 'Tovi', level: 5, featuresLocked: true, features: [0, 1, 2, 3, 4, 5].map(f) };
+    localStorage.setItem('dnd5e-binder-char-t1', JSON.stringify(hero));
+    localStorage.setItem('dnd5e-binder-roster-v1', '{"list":["t1"],"active":"t1","meta":{"t1":{"t":0}}}');
+  });
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto('/');
+  await page.click('#tab-features');
+  const card = page.locator('.feature-card', { hasText: 'Card 0' });
+  const text = card.locator('.locked-desc');
+  const key = card.getByRole('button', { name: 'Full rule' });
+  const tall = async () => (await text.boundingBox())!.height;
+  const columns = () =>
+    page.locator('.feature-card').evaluateAll(all => all.map(c => Math.round(c.getBoundingClientRect().left)));
+  await expect(key).toHaveAttribute('aria-expanded', 'false');
+  const [was, stood] = [await tall(), await columns()];
+  expect(new Set(stood).size).toBeGreaterThan(1);
+  // Every frame of it, from the tap to the end.
+  const seen = await page.evaluate(async () => {
+    const cards = [...document.querySelectorAll<HTMLElement>('.feature-card')];
+    const el = cards[0].querySelector<HTMLElement>('.locked-desc')!;
+    const out: { h: number; x: string }[] = [];
+    el.click();
+    for (const end = performance.now() + 700; performance.now() < end; ) {
+      await new Promise(requestAnimationFrame);
+      out.push({ h: el.offsetHeight, x: cards.map(c => Math.round(c.getBoundingClientRect().left)).join() });
+    }
+    return out;
+  });
+  expect(new Set(seen.map(s => s.x))).toEqual(new Set([stood.join()]));
+  const full = await tall();
+  expect(full).toBeGreaterThan(was * 2);
+  expect(seen.some(s => s.h > was + 5 && s.h < full - 5)).toBe(true);
+  // back by the keyboard
+  await card.getByRole('button', { name: 'Show less' }).press('Enter');
+  await expect.poll(tall).toBe(was);
+  expect(await columns()).toEqual(stood);
+});

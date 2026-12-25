@@ -209,12 +209,12 @@ function fold(el: HTMLElement | null, done: () => void) {
 
 /** For a part whose room changes with the next change of the sheet: call this first, then what it returns in a frame. */
 export function resize(el: HTMLElement | null) {
-  if (!el || !answered()) return () => {};
+  if (!el || !answered()) return () => null;
   const was = el.offsetHeight;
   return () => {
     const now = el.offsetHeight;
     const held = { maxHeight: 'none', overflow: 'clip' };
-    el.animate(
+    return el.animate(
       [
         { height: `${was}px`, opacity: was ? 1 : 0, ...held },
         { height: `${now}px`, opacity: now ? 1 : 0, ...held },
@@ -223,6 +223,35 @@ export function resize(el: HTMLElement | null) {
     );
   };
 }
+
+/** Lists whose cards are kept in their columns, each with what lets them go. */
+const columns = new Map<HTMLElement, () => void>();
+/**
+ * Cards in balanced columns: when one of them grows, the browser deals them all out again, and what was tapped may jump to
+ * another column. Call this before it grows: each stays in its column until `freeColumns()`, or until there are other
+ * cards or another width.
+ */
+export function holdColumns(list: HTMLElement | null) {
+  if (!list || columns.has(list)) return;
+  const cards = [...list.children] as HTMLElement[];
+  const at = cards.map(c => Math.round(c.getBoundingClientRect().left));
+  for (const [i, c] of cards.entries()) c.style.breakBefore = i && at[i] !== at[i - 1] ? 'column' : 'avoid';
+  const width = list.offsetWidth;
+  const free = () => {
+    columns.delete(list);
+    ro.disconnect();
+    mo.disconnect();
+    for (const c of cards) c.style.breakBefore = '';
+  };
+  const ro = new ResizeObserver(() => list.offsetWidth !== width && free());
+  const mo = new MutationObserver(free);
+  ro.observe(list);
+  mo.observe(list, { childList: true });
+  columns.set(list, free);
+}
+export const freeColumns = (list: HTMLElement | null) => {
+  if (list) columns.get(list)?.();
+};
 
 const inSight = (r: DOMRect) => r.height > 0 && r.bottom > 0 && r.top < innerHeight;
 /**
