@@ -571,6 +571,32 @@ const NoTable = observer(({ m }: { m: GameMap | null }) => (
   </div>
 ));
 
+/** Whether the map gets to each player: it goes from this device straight to theirs. */
+const REACH = { on: 'Has the map', connecting: 'Connecting…', failed: 'Can’t be reached', off: 'Connecting…' };
+const People = observer(() => {
+  const people = partyOrder();
+  if (!people.length) return null;
+  const how = (id: string) => PARTY.links[id] ?? 'connecting';
+  return (
+    <>
+      <ul className="lm-people" id="lmPeople">
+        {people.map(([id, p]) => (
+          <li key={id} data-link={how(id)}>
+            <bdi translate="no">{p.card.name || '—'}</bdi>
+            <small>{REACH[how(id)]}</small>
+          </li>
+        ))}
+      </ul>
+      {people.some(([id]) => how(id) === 'failed') ? (
+        <p className="lm-small" id="lmReach">
+          The map goes straight from this device to theirs. They need to be on the same Wi-Fi, with their binder up to
+          date.
+        </p>
+      ) : null}
+    </>
+  );
+});
+
 /** Everything about sharing, behind its one key. */
 export const SharePanel = observer(({ m }: { m: GameMap | null }) => {
   const [text, setText] = useState('');
@@ -663,15 +689,7 @@ export const SharePanel = observer(({ m }: { m: GameMap | null }) => {
             </Setting>
           </div>
           <h3>{people.length ? `At the table: ${people.length}` : 'Nobody has joined yet'}</h3>
-          {people.length ? (
-            <p className="lm-people" id="lmPeople">
-              {people.map(([id, p]) => (
-                <bdi key={id} translate="no">
-                  {p.card.name || '—'}
-                </bdi>
-              ))}
-            </p>
-          ) : null}
+          <People />
           <Invite inside />
         </>
       ) : (

@@ -18,6 +18,9 @@ changes.
 - **How long it's kept:** a card is deleted when its player leaves the table or closes the binder.
 - **Tables expire:** after 24 hours a table can no longer be read or joined.
 
+- **Never put in Firebase:** the DM's maps and pictures. They go straight from the DM's device to the players' (see
+  "The DM's live map").
+
 ## 1. Create the project (free plan)
 
 1. Go to <https://console.firebase.google.com> and click **Create a project**. Any name works, for example
@@ -84,7 +87,8 @@ A copy of the binder on any other website can no longer use your key.
 - **The one rule: never click "Upgrade" / "Blaze".** That is the only step that turns billing on. Nothing in
   the binder needs it.
 - **How much a session uses:** a card is about 1–2 KB. A six-player, four-hour session uses roughly 20–30 MB,
-  against a free allowance of about 10 GB a month.
+  against a free allowance of about 10 GB a month. Maps and pictures add nothing: only a few KB per player, to connect
+  the devices.
 - **Checking usage:** you can see it any time under **Realtime Database → Usage**.
 - **If the table ever stops:** the Table panel says *"The table is unavailable right now"*. The character sheet
   keeps working exactly as before.
@@ -122,6 +126,19 @@ On the **DM Screen** tap **Map** and add a picture (choose it, drop it on the wi
 **Reveal** already in hand: drag over what the players may see. **Share with players** does the rest. If no table is open it opens one and
 shows the link, code and QR to send. Covered areas are painted black on the DM's device before anything is sent, so they can't be found in
 what the players receive; **Preview** shows the map as they see it.
+
+**The picture doesn't pass through Firebase.** It goes straight from the DM's device to each player's (WebRTC, as in a video call), in squares, and
+only the squares that changed. Firebase carries a short text each way so the devices can find each other, and it is deleted as soon as they have.
+
+- **Everyone should be on the same Wi‑Fi.** Home networks normally let devices talk to each other. Guest, café, school and office networks often don't,
+  and a phone on mobile data may not get through.
+- **The DM's device has to stay open and awake.** If it sleeps, the players keep the last map they saw, and it goes on when it wakes.
+- **Size:** a map is kept at up to 16 megapixels (4096 × 4096, or about 5400 × 3000), the most an iPad's browser can draw as one picture; a
+  larger file is shrunk to that. Maps added before this were shrunk to 2400 px: use **Replace** or add them again to have them sharper.
+
+**If a player doesn't get the map:** the Live key says so beside their name ("Can't be reached"), and their own map window offers **Try again**.
+Check, in this order: the same Wi‑Fi (not the guest one, no VPN); their binder is up to date (close it and open it again); the current database rules are
+published. If the DM sees "The table didn't accept the map", it is the rules.
 
 - **Hold a finger on the map, or right-click it**, to point at that spot, call everyone to it, or put a pin there. A pin is the DM's alone until
   **Players see it** is ticked.

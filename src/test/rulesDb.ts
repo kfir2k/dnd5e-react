@@ -63,6 +63,7 @@ function oldRules() {
   const r = structuredClone(RULES);
   const room = r.rooms.$code;
   delete room.dm;
+  delete room.rtc;
   delete room.members.$uid.more;
   room.created['.write'] =
     'auth != null && $code.matches(/^[A-HJKMNP-Z2-9]{6}$/) && ((!data.exists() && newData.exists()) || (data.exists() && !newData.exists() && !data.parent().child("members").exists()))';

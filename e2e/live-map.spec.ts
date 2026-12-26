@@ -22,7 +22,7 @@ const local = (ctx: BrowserContext) =>
   });
 
 /** A player's own device: its own character, table memory and maps, though the tabs share one storage. */
-async function player(ctx: BrowserContext, code: string) {
+async function player(ctx: BrowserContext, code: string, busy = false) {
   const page = await ctx.newPage();
   watch(page);
   await page.setViewportSize({ width: 1180, height: 820 });
@@ -48,10 +48,11 @@ async function player(ctx: BrowserContext, code: string) {
       set.call(this, k, v);
     };
   });
+  await tap(page);
   await page.goto(`/#table=${code}`);
   await page.click('.pt-invite .pt-primary');
   await expect(page.locator('#ptGrid')).toContainText('Mira');
-  await page.click('#partyModal .close-x');
+  if (!busy) await page.click('#partyModal .close-x');
   return page;
 }
 
@@ -71,7 +72,7 @@ async function twoHalves(page: Page) {
   return { name: 'The_Valley.png', mimeType: 'image/png', buffer: Buffer.from(url.split(',')[1], 'base64') };
 }
 
-/** Listens to the table itself: everything that was sent, whatever a player's screen makes of it. */
+/** Listens to the table itself: everything that was sent there, whatever a player's screen makes of it. */
 async function listen(ctx: BrowserContext, code: string) {
   const spy = await ctx.newPage();
   await spy.goto('/');
@@ -80,33 +81,62 @@ async function listen(ctx: BrowserContext, code: string) {
     new BroadcastChannel(`dnd5e-binder-party-${c}`).onmessage = e => (window as any).heard.push(e.data);
   }, code);
   return {
-    sent: () =>
-      spy.evaluate(() => (window as any).heard.filter((m: any) => m.t === 'live' || m.t === 'picture')) as Promise<
-        any[]
-      >,
-    /** The colour at a spot (fractions) of every map picture sent so far. */
-    pixels: (x: number, y: number) =>
-      spy.evaluate(
-        async ([px, py]) => {
-          const out: number[][] = [];
-          for (const m of (window as any).heard) {
-            if (m.t !== 'picture' || m.slot !== 'map' || !m.url) continue;
-            const img = new Image();
-            img.src = m.url;
-            await img.decode();
-            const c = document.createElement('canvas');
-            c.width = img.width;
-            c.height = img.height;
-            const g = c.getContext('2d')!;
-            g.drawImage(img, 0, 0);
-            out.push([...g.getImageData(Math.floor(px * img.width), Math.floor(py * img.height), 1, 1).data]);
-          }
-          return out;
-        },
-        [x, y],
-      ),
+    sent: () => spy.evaluate(() => (window as any).heard.filter((m: any) => m.t === 'live')) as Promise<any[]>,
+    everything: () => spy.evaluate(() => JSON.stringify((window as any).heard)),
   };
 }
+/** Keeps all that reaches a player's device over the direct link, before the binder makes anything of it. */
+const tap = (page: Page) =>
+  page.addInitScript(() => {
+    const got: { i: number; bytes: number[] }[] = [];
+    const heads: any[] = [];
+    Object.assign(window, { got, heads });
+    const real = RTCPeerConnection.prototype.createDataChannel;
+    RTCPeerConnection.prototype.createDataChannel = function (...a) {
+      const ch = real.apply(this, a);
+      ch.addEventListener('message', e => {
+        if (typeof e.data === 'string') {
+          const m = JSON.parse(e.data);
+          heads.push(m);
+          if (m.t === 'tile') got.push({ i: m.i, bytes: [] });
+        } else if (heads.at(-1).t === 'tile') got.at(-1)!.bytes.push(...new Uint8Array(e.data));
+      });
+      return ch;
+    };
+  });
+/** Every square that ever came, as the brightest red and green in it. */
+const squares = (page: Page) =>
+  page.evaluate(async () => {
+    const out: { i: number; red: number; green: number }[] = [];
+    for (const { i, bytes } of (window as any).got) {
+      if (!bytes.length) continue;
+      const img = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/jpeg' }));
+      const c = new OffscreenCanvas(img.width, img.height);
+      const g = c.getContext('2d')!;
+      g.drawImage(img, 0, 0);
+      const { data } = g.getImageData(0, 0, img.width, img.height);
+      let [red, green] = [0, 0];
+      for (let p = 0; p < data.length; p += 4) {
+        red = Math.max(red, data[p] - data[p + 1]);
+        green = Math.max(green, data[p + 1] - data[p]);
+      }
+      out.push({ i, red, green });
+    }
+    return out;
+  });
+/** The colour of a spot (fractions) on the player's map: 'red', 'green' or 'black'. */
+const colour = (page: Page, x: number, y: number) =>
+  page.locator('#lmImg').evaluate(
+    (el, [px, py]) => {
+      // The map at every size it is kept in: they have to agree.
+      const all = [...el.querySelectorAll('canvas')].map(c => {
+        const [r, g, b] = c.getContext('2d')!.getImageData(px * c.width, py * c.height, 1, 1).data;
+        return r + g + b < 12 ? 'black' : r > g ? 'red' : 'green';
+      });
+      return [...new Set(all)].join(' and ');
+    },
+    [x, y],
+  );
 
 /** A spot of the DM's map, by fractions of the picture, on screen. */
 async function spot(page: Page, x: number, y: number) {
@@ -167,19 +197,28 @@ test('the DM uncovers, pins and talks; players get only that', async ({ page, co
 
   await page.click('#lmGo');
   await expect(page.locator('#lmState')).toHaveText('Live · 1');
-  await expect.poll(async () => (await table.pixels(0.25, 0.5)).length).toBeGreaterThan(0);
-  // It starts fully covered.
-  for (const [r, g, b] of await table.pixels(0.25, 0.5)) expect(r + g + b).toBeLessThan(12);
+  // It starts fully covered: the map is there, and nothing of its picture has been sent.
+  await expect(mira.locator('#lmImg')).toBeVisible();
+  expect(await colour(mira, 0.25, 0.5)).toBe('black');
+  expect(await squares(mira)).toEqual([]);
 
   // On a new map the DM's next drag already uncovers.
   await expect(page.locator('#lmTool-reveal')).toHaveAttribute('aria-pressed', 'true');
   await drag(page, [0.02, 0.2], [0.45, 0.8]);
   await page.keyboard.press('KeyV');
   await expect(page.locator('#lmTool-move')).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(async () => (await table.pixels(0.25, 0.5)).at(-1)![0]).toBeGreaterThan(150);
-  // The covered half is black in every picture that was ever sent, not just dimmed.
-  for (const at of [0.55, 0.75, 0.98])
-    for (const [r, g, b] of await table.pixels(at, 0.5)) expect(r + g + b).toBeLessThan(12);
+  await expect.poll(() => colour(mira, 0.25, 0.5)).toBe('red');
+  for (const at of [0.55, 0.75, 0.98]) expect(await colour(mira, at, 0.5)).toBe('black');
+  expect(await colour(mira, 0.25, 0.1)).toBe('black');
+  // Nothing of the covered half has ever reached their device, and no picture at all went through the table.
+  const secret = async () => {
+    for (const s of await squares(mira)) {
+      expect(s.green).toBeLessThan(12);
+      expect([0, 2]).toContain(s.i);
+    }
+  };
+  await secret();
+  expect(await table.everything()).not.toMatch(/data:image/);
   const said = JSON.stringify(await table.sent());
   expect(said).toContain('Old Mill');
   expect(said).not.toContain('Lich');
@@ -209,7 +248,7 @@ test('the DM uncovers, pins and talks; players get only that', async ({ page, co
   await expect(mira.locator('#lmPlayer .map-pin')).toHaveCount(1);
 
   await page.click('#lmLive');
-  await expect(page.locator('#lmPeople')).toHaveText('Mira');
+  await expect(page.locator('#lmPeople li')).toHaveText('MiraHas the map');
   await page.fill('#lmMsg', 'The wheel is still turning.');
   await page.press('#lmMsg', 'Enter');
   await expect(mira.locator('#lmFeed')).toContainText('The wheel is still turning.');
@@ -249,23 +288,35 @@ test('the DM uncovers, pins and talks; players get only that', async ({ page, co
   await page.click('#dmMapBtn');
   await expect(page.locator('#lmState')).toHaveText('Live · 1');
   await expect(page.locator('#lmFog')).toBeVisible();
-  const src = () => mira.locator('#lmImg').getAttribute('src');
-  const old = await src();
+  await expect.poll(() => colour(mira, 0.25, 0.5)).toBe('red');
   // What was uncovered is still uncovered, and more can be.
   await page.click('#lmTool-reveal');
   await page.click('#lmShape-32');
-  await drag(page, [0.3, 0.4], [0.4, 0.4]);
-  await expect.poll(src).not.toBe(old);
-  expect((await table.pixels(0.25, 0.5)).at(-1)![0]).toBeGreaterThan(150);
-  for (const [r, g, b] of await table.pixels(0.75, 0.5)) expect(r + g + b).toBeLessThan(12);
+  await page.keyboard.press('0');
+  await page.waitForTimeout(350);
+  expect(await colour(mira, 0.2, 0.9)).toBe('black');
+  await drag(page, [0.15, 0.9], [0.25, 0.9]);
+  await expect.poll(() => colour(mira, 0.2, 0.9)).toBe('red');
+  expect(await colour(mira, 0.25, 0.5)).toBe('red');
+  await secret();
   expect(JSON.stringify(await table.sent())).not.toContain('Lich');
   await page.click('#lmUndo');
+  await expect.poll(() => colour(mira, 0.2, 0.9)).toBe('black');
+  // Somebody who joins late has it all as well.
+  const late = await player(context, code);
+  await late.click('#mapBtn');
+  await expect.poll(() => colour(late, 0.25, 0.5)).toBe('red');
+  await late.close();
+  await page.bringToFront();
   await page.keyboard.press('Escape');
   await page.click('#mapMenuBtn');
   const chooser = page.waitForEvent('filechooser');
   await page.click('#mapReplaceBtn');
   await (await chooser).setFiles(await twoHalves(page));
-  await expect.poll(async () => (await table.pixels(0.25, 0.5)).at(-1)![0]).toBeLessThan(12);
+  await expect.poll(() => colour(mira, 0.25, 0.5)).toBe('black');
+  // Something for them to keep.
+  await drag(page, [0.02, 0.2], [0.45, 0.8]);
+  await expect.poll(() => colour(mira, 0.25, 0.5)).toBe('red');
 
   // Stop: nothing more is sent, and the player keeps what they saw, also after a reload.
   await page.click('#lmLive');
@@ -277,11 +328,47 @@ test('the DM uncovers, pins and talks; players get only that', async ({ page, co
   await page.click('#lmAll');
   await page.waitForTimeout(800);
   expect((await table.sent()).length).toBe(count);
+  expect(await colour(mira, 0.75, 0.5)).toBe('black');
   await mira.reload();
   await mira.click('#mapBtn');
   await expect(mira.locator('#lmImg')).toBeVisible();
   await expect(mira.locator('#lmPlayer .map-pin')).toHaveCount(1);
   await expect(mira.locator('#lmFeed')).toContainText('The wheel is still turning.');
+  await expect.poll(() => colour(mira, 0.25, 0.5)).toBe('red');
+  expect(await colour(mira, 0.75, 0.5)).toBe('black');
+});
+
+test('a player the DM’s device can’t reach is told so, and one tap tries again', async ({ page, context }) => {
+  const code = await setUp(page, context);
+  const mira = await player(context, code);
+  // A network that keeps devices apart: their introductions never lead anywhere.
+  await mira.evaluate(() => {
+    const real = RTCPeerConnection.prototype.setRemoteDescription;
+    (window as any).join = () => {
+      RTCPeerConnection.prototype.setRemoteDescription = real;
+    };
+    RTCPeerConnection.prototype.setRemoteDescription = () => Promise.resolve();
+  });
+  await page.bringToFront();
+  await page.click('#dmMapBtn');
+  await page.setInputFiles('#mapImageFile', await twoHalves(page));
+  await expect(page.locator('#lmFog')).toBeVisible();
+  await drag(page, [0.02, 0.2], [0.45, 0.8]);
+  await page.click('#lmGo');
+  await page.click('#lmLive');
+  await expect(page.locator('#lmPeople li')).toHaveAttribute('data-link', 'connecting');
+  await expect(page.locator('#lmPeople li')).toHaveText('MiraCan’t be reached', { timeout: 20_000 });
+  await expect(page.locator('#lmReach')).toBeVisible();
+  // The words still come through, and say why the map doesn't.
+  await mira.bringToFront();
+  await expect(mira.locator('#lmNotice')).toContainText('The DM is showing a map');
+  await mira.click('#lmLook');
+  await expect(mira.locator('#lmLost')).toContainText('Join the same Wi-Fi');
+  await mira.evaluate(() => (window as any).join());
+  await mira.click('#lmRetry');
+  await expect.poll(() => colour(mira, 0.25, 0.5)).toBe('red');
+  await expect(mira.locator('#lmLost')).toHaveCount(0);
+  await expect(page.locator('#lmPeople li')).toHaveAttribute('data-link', 'on');
 });
 
 test('covering needs no table, and nothing about a player’s own maps changes', async ({ page, context }) => {
@@ -322,8 +409,9 @@ test('one tap opens a table and shares; a busy player is asked, and a view can b
   await expect(page.locator('#lmPanel .pt-qrbox')).toBeVisible();
   const code = (await page.locator('#lmPanel .pt-code').textContent())!.replace('-', '');
   // The party's window was open when the map arrived, so it waited to be asked for.
-  const mira = await player(context, code);
+  const mira = await player(context, code, true);
   await expect(mira.locator('#lmNotice')).toContainText('The DM is showing a map');
+  await mira.click('#partyModal .close-x');
   await expect(mira.locator('#mapModal')).toBeHidden();
   await mira.click('#lmLook');
   await expect(mira.locator('#lmImg')).toBeVisible();

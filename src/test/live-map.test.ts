@@ -1,8 +1,8 @@
 // The DM's live map: what goes into the payload, and whether the database takes it.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { parseFog } from '../features/map/fog';
-import { buildLive, type LiveSource, pictureRev, type SourceMap, tagPicture } from '../features/map/payload';
-import { type LiveNote, MAX_FEED, MAX_NOTE, MAX_PICTURE, MAX_PINS, normalizeLive } from '../party/dmLive';
+import { type FogOp, parseFog, tileAt, touched } from '../features/map/fog';
+import { buildLive, type LiveSource, type SourceMap } from '../features/map/payload';
+import { type LiveNote, MAX_FEED, MAX_NOTE, MAX_PINS, normalizeLive } from '../party/dmLive';
 
 const db = await vi.hoisted(async () => (await import('./rulesDb')).makeDb());
 vi.mock('firebase/app', () => ({ getApps: () => [], initializeApp: () => ({}) }));
@@ -78,19 +78,43 @@ describe('what goes to the players', () => {
     expect(live.map?.ping).toEqual({ x: 5, y: 6, at: 7 });
   });
 
-  it('a picture keeps its number, so it is only put with its own pins', () => {
-    const url = `data:image/jpeg;base64,${btoa('\xff\xd8\xff\xe0\x00\x10JFIF and the rest of it')}`;
-    const tagged = tagPicture(url, 1_800_000_000_123);
-    expect(pictureRev(tagged)).toBe(1_800_000_000_123);
-    expect(atob(tagged.split(',')[1]).endsWith('JFIF and the rest of it')).toBe(true);
-    expect(pictureRev(url)).toBe(0);
-    expect(pictureRev('')).toBe(0);
-  });
-
   it('covered areas that can’t be read mean everything covered', () => {
     expect(parseFog(null)).toEqual([]);
     expect(parseFog('{"ops"')).toEqual([]);
     expect(parseFog('[{"k":"all","hide":false},{"k":"nonsense"}]')).toEqual([{ k: 'all', hide: false }]);
+  });
+});
+
+describe('the map in squares', () => {
+  // 2000 × 1000: four across, two down.
+  const at = (was: FogOp[], now: FogOp[]) => {
+    const { tiles, covers } = touched(was, now, 2000, 1000);
+    return { tiles: [...tiles].sort((a, b) => a - b), covers };
+  };
+  const rect = (x: number, y: number, w: number, h: number, hide = false): FogOp => ({ k: 'rect', hide, x, y, w, h });
+  const a = rect(0.05, 0.1, 0.1, 0.1);
+  const b = rect(0.8, 0.7, 0.1, 0.1);
+
+  it('has its last ones as large as what is left', () => {
+    expect(tileAt(0, 2000, 1000)).toEqual({ x: 0, y: 0, w: 512, h: 512 });
+    expect(tileAt(7, 2000, 1000)).toEqual({ x: 1536, y: 512, w: 464, h: 488 });
+  });
+  it('draws again only what a stroke lies on', () => {
+    expect(at([], [a])).toEqual({ tiles: [0], covers: false });
+    expect(at([a], [a, b])).toEqual({ tiles: [7], covers: false });
+    expect(at([a], [a, rect(0.2, 0.2, 0.2, 0.1)])).toEqual({ tiles: [0, 1], covers: false });
+    expect(at([a, b], [a, b])).toEqual({ tiles: [], covers: false });
+    // Up to the very edge, and a little beyond it for a soft one.
+    expect(at([], [{ k: 'brush', hide: false, r: 0.01, pts: [0.26, 0.2] }]).tiles).toEqual([0, 1]);
+    expect(at([], [{ k: 'brush', hide: false, r: 0.01, pts: [1, 1] }]).tiles).toEqual([7]);
+    expect(at([a], [a, { k: 'all', hide: false }]).tiles).toHaveLength(8);
+  });
+  it('knows when something is covered, also by an undo', () => {
+    expect(at([a], [a, rect(0.05, 0.1, 0.02, 0.02, true)])).toEqual({ tiles: [0], covers: true });
+    expect(at([a, b], [a])).toEqual({ tiles: [7], covers: true });
+    const over = rect(0, 0, 0.1, 0.1, true);
+    expect(at([a, over], [a])).toEqual({ tiles: [0], covers: false });
+    expect(at([a, b], [])).toEqual({ tiles: [0, 7], covers: true });
   });
 });
 
@@ -130,8 +154,6 @@ describe('under the rules in database.rules.json', () => {
     expect(read).toEqual(live);
     expect(read?.map?.pins).toHaveLength(MAX_PINS);
     expect(read?.feed).toHaveLength(MAX_FEED);
-    const big = tagPicture(`data:image/jpeg;base64,${btoa('\xff\xd8rest')}`, 5).padEnd(MAX_PICTURE.map, 'A');
-    await t.publishPicture('map', big);
   });
 
   it('takes a session with only a message, one with nothing yet, and its end', async () => {

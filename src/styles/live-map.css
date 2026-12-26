@@ -33,9 +33,15 @@
 .lm-sets.late{order:1;border-bottom:none;padding-bottom:0}
 .lm-sets .dm-check{min-height:44px;align-items:flex-start;padding-block:4px}
 .lm-sets .lm-entry small{line-height:1.25}
-.lm-people{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--soft)}
-.lm-people bdi{display:inline-flex;align-items:center;gap:6px}
-.lm-people bdi::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green)}
+.lm-people{display:grid;gap:6px;margin:0;padding:0;list-style:none;color:var(--soft)}
+.lm-people li{display:flex;align-items:center;gap:8px;min-width:0}
+.lm-people bdi{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm-people small{margin-inline-start:auto;flex:none;color:var(--muted)}
+/* Full: they have it. A ring: on its way. A cross: out of reach. */
+.lm-people li::before{content:'';flex:none;box-sizing:border-box;width:10px;height:10px;border-radius:50%;border:2px solid var(--gold)}
+.lm-people li[data-link=on]::before{border:0;background:var(--green)}
+.lm-people li[data-link=failed]::before{content:'✕';width:auto;height:auto;border:0;color:var(--red-lt);font:700 .8125rem/10px var(--f-ui)}
+.lm-people li[data-link=failed] small{color:var(--red-lt)}
 .lm-panel .pt-bar{margin:0}
 
 /* ---------- The dock ---------- */
@@ -95,6 +101,8 @@
 .map-stage:is(.lm-reveal,.lm-hide)::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border:3px solid var(--t)}
 /* While drawing, pins are only looked at, so a stroke can pass over them. */
 :is(.lm-reveal,.lm-hide) .map-pin{pointer-events:none}
+.lm-sheets{position:relative;background:#000}
+.lm-sheets canvas{position:absolute;inset:0;width:100%;height:100%}
 .lm-fog{position:absolute;top:0;left:0;opacity:.55;pointer-events:none}
 /* As the players see it: nothing through the cover, and no pin of the DM's own. */
 .lm-preview .lm-fog{opacity:1}

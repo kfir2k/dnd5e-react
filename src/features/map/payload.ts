@@ -19,7 +19,7 @@ export interface SourceMap {
   name: string;
   pins: SourcePin[];
 }
-/** The picture as composed for the players: covered areas already painted out. */
+/** The picture the players get, by its number and size. */
 export interface SentPicture {
   rev: number;
   w: number;
@@ -79,29 +79,4 @@ export function buildLive(s: LiveSource, map: SourceMap | null, picture: SentPic
     out.map.ping = { x: hundredth(x), y: hundredth(y), at };
   }
   return out;
-}
-
-// The picture and the rest of the payload travel apart, so each could arrive first. The picture carries its own number
-// in a JPEG comment, and a device only puts the two together when the numbers match.
-const HEAD = 'data:image/jpeg;base64,';
-
-export function tagPicture(url: string, rev: number): string {
-  if (!url.startsWith(HEAD)) return url;
-  const bin = atob(url.slice(HEAD.length));
-  const text = `hc:${rev}`;
-  const comment = `\xff\xfe\x00${String.fromCharCode(text.length + 2)}${text}`;
-  return HEAD + btoa(bin.slice(0, 2) + comment + bin.slice(2));
-}
-/** 0 when the picture carries no number. */
-export function pictureRev(url: string): number {
-  if (!url.startsWith(HEAD)) return 0;
-  try {
-    const bytes = atob(url.slice(HEAD.length, HEAD.length + 64));
-    // Start of image, then our comment: ff d8, ff fe, two bytes of length, the text.
-    if (bytes.charCodeAt(2) !== 0xff || bytes.charCodeAt(3) !== 0xfe) return 0;
-    const found = /^hc:(\d+)/.exec(bytes.slice(6, 4 + bytes.charCodeAt(5)));
-    return found ? Number(found[1]) : 0;
-  } catch {
-    return 0;
-  }
 }

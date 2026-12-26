@@ -6,10 +6,12 @@ import { windowOpen } from '../../app/layout';
 import { CloseX } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
 import type { LiveNote, LivePin } from '../../party/dmLive';
+import { PARTY, retryDirect } from '../../party/party';
 import { ui } from '../../store/ui';
 import { pinIcon, pinName, st } from './atlas';
+import { levelFor, Picture } from './Picture';
 import { PingMark } from './PingMark';
-import { forgetSeen, isCall, isLed, isLiveNow, markSeen, news, SEEN } from './seen';
+import { forgetSeen, hasPicture, isCall, isLed, isLiveNow, markSeen, news, SEEN } from './seen';
 import { createStage, useStageGestures } from './stage';
 
 // ---------- The DM's map, as the players have it ----------
@@ -28,9 +30,10 @@ export const pv = observable({
 });
 
 const stage = createStage(
-  () => (SEEN.pic ? SEEN.map : null),
+  () => (hasPicture() ? SEEN.map : null),
   () => 72,
 );
+stage.onView(() => levelFor(stage.view.scale));
 /** The DM's view where it is to be followed, or else the whole map. */
 const place = () => {
   const f = SEEN.map?.focus;
@@ -70,6 +73,9 @@ const Pin = observer(({ p, w, h }: { p: LivePin; w: number; h: number }) => (
   </button>
 ));
 
+/** The picture here is the one that note speaks of (one kept by an older binder doesn't say). */
+const shotIs = (at: number) => !!SEEN.shot && (!SEEN.shotAt || SEEN.shotAt === at);
+
 /** One line of what was shown, as a button where tapping it leads somewhere. */
 const Entry = observer(({ f, latestPic }: { f: LiveNote; latestPic: number }) => {
   const pin = f.k === 'pin' ? SEEN.map?.pins.find(p => p.id === f.pin) : undefined;
@@ -81,7 +87,7 @@ const Entry = observer(({ f, latestPic }: { f: LiveNote; latestPic: number }) =>
           stage.centerOn(pin);
           if (matchMedia('(max-width:700px)').matches) pv.feed = false;
         }
-      : f.k === 'pic' && f.at === latestPic && SEEN.shot
+      : f.k === 'pic' && f.at === latestPic && shotIs(f.at)
         ? () => {
             pv.shot = true;
           }
@@ -125,7 +131,7 @@ export const PlayerMap = observer(() => {
   useStageGestures(ref, stage, {
     ignore: '.map-pin,.map-dock,.lm-card,.map-empty,.lm-strip',
     wheelIgnore: '.lm-card',
-    has: () => !!(SEEN.map && SEEN.pic),
+    has: hasPicture,
     open: () => ui.map,
     clear: () => {
       pv.sel = null;
@@ -134,8 +140,8 @@ export const PlayerMap = observer(() => {
     fit: place,
   });
   const map = SEEN.map;
-  const ready = !!(map && SEEN.pic);
-  const shape = ready ? `${map.id}:${map.w}x${map.h}` : '';
+  const ready = hasPicture();
+  const shape = ready && map ? `${map.id}:${map.w}x${map.h}` : '';
   useEffect(() => {
     if (!shape) return;
     pv.free = false;
@@ -143,7 +149,7 @@ export const PlayerMap = observer(() => {
   }, [shape]);
 
   const n = news();
-  const newest = Math.max(0, ...SEEN.feed.map(f => f.at));
+  const newest = n.notes.at(-1)?.at ?? 0;
   // What the DM has just done: follow it here, and count it as noticed.
   useEffect(() => {
     const fresh = news();
@@ -165,6 +171,8 @@ export const PlayerMap = observer(() => {
   const sel = map?.pins.find(p => p.id === pv.sel);
   const latestPic = [...SEEN.feed].reverse().find(f => f.k === 'pic')?.at ?? 0;
   const live = isLiveNow();
+  const coming = live && !!PARTY.live?.map;
+  const lost = live && PARTY.direct === 'failed';
   return (
     <div className="lm-player" id="lmPlayer">
       <div className="lm-status">
@@ -206,7 +214,7 @@ export const PlayerMap = observer(() => {
             stage.setStage(el);
           }}
         >
-          {ready ? (
+          {ready && map ? (
             <div
               className="map-viewport"
               ref={el => {
@@ -214,14 +222,7 @@ export const PlayerMap = observer(() => {
                 stage.apply();
               }}
             >
-              <img
-                className="map-img"
-                id="lmImg"
-                alt="The DM’s map"
-                draggable={false}
-                src={SEEN.pic}
-                style={{ width: `${map.w}px`, height: `${map.h}px` }}
-              />
+              <Picture m={map} />
               <div className="map-pin-layer" style={{ width: `${map.w}px`, height: `${map.h}px` }}>
                 {map.pins.map(p => (
                   <Pin key={p.id} p={p} w={map.w} h={map.h} />
@@ -236,10 +237,23 @@ export const PlayerMap = observer(() => {
               <span className="map-empty-mark" aria-hidden="true">
                 🗺
               </span>
-              <p>The DM hasn’t shown a map yet.</p>
+              <p>
+                {!coming
+                  ? 'The DM hasn’t shown a map yet.'
+                  : lost
+                    ? 'The map comes straight from the DM’s device, and this one can’t reach it.'
+                    : 'The map is on its way from the DM’s device…'}
+              </p>
             </div>
           )}
-          {pv.free && isLed() ? (
+          {lost ? (
+            <div className="lm-strip bad" id="lmLost" role="status">
+              <span>Can’t reach the DM’s device. Join the same Wi-Fi and try again.</span>
+              <button type="button" className="icon-btn" id="lmRetry" onClick={retryDirect}>
+                Try again
+              </button>
+            </div>
+          ) : pv.free && isLed() ? (
             <div className="lm-strip tip">
               <button
                 type="button"
@@ -342,7 +356,7 @@ export const PlayerMap = observer(() => {
           </aside>
         ) : null}
       </div>
-      {pv.shot && SEEN.shot ? (
+      {pv.shot && shotIs(latestPic) ? (
         <div className="lm-shot" id="lmShot" role="dialog" aria-modal="true" aria-label="A picture from the DM">
           <img src={SEEN.shot} alt="From the DM" />
           <button

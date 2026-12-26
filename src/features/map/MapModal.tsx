@@ -6,6 +6,7 @@ import { windowOpen } from '../../app/layout';
 import { CloseX, useEscape } from '../../components/common';
 import { dialogOpen, uiAlert, uiConfirm } from '../../components/dialogs';
 import { Field } from '../../components/fields';
+import { MAX_PIXELS, MAX_SIDE } from '../../party/dmLive';
 import { MEDIA, readImage } from '../../store/media';
 import { ui } from '../../store/ui';
 import { genId } from '../../util';
@@ -49,7 +50,6 @@ import { useStageGestures } from './stage';
 // This device's own maps (atlas.ts). Opened from the DM Screen it also has the DM's tools: covered areas, pins the
 // players may see, and sharing. A player at that table gets one more tab: the DM's map, read-only.
 
-const MAP_MAX_DIM = 2400;
 const DRAG_THRESHOLD = 8;
 
 const refit = () => atlasStage.refit();
@@ -59,7 +59,7 @@ async function handleFile(file: File | undefined, mode: 'new' | 'replace') {
   if (!file) return;
   let pic: { url: string; w: number; h: number };
   try {
-    pic = await readImage(file, MAP_MAX_DIM, 0.85);
+    pic = await readImage(file, MAX_SIDE, 0.92, { pixels: MAX_PIXELS, keep: true });
   } catch {
     uiAlert('Could not load that image file.');
     return;

@@ -70,8 +70,16 @@ export const MEDIA = {
   },
 };
 
-/** Reads an image file and shrinks it so its longest side is at most maxDim, as a JPEG data URL. */
-export function readImage(file: File, maxDim: number, quality = 0.85): Promise<{ url: string; w: number; h: number }> {
+/**
+ * Reads an image file and shrinks it so its longest side is at most maxDim (and it has at most `pixels` in all), as a
+ * JPEG data URL. `keep`: a JPEG that fits already is taken as it is, so it loses nothing.
+ */
+export function readImage(
+  file: File,
+  maxDim: number,
+  quality = 0.85,
+  { pixels = Number.POSITIVE_INFINITY, keep = false } = {},
+): Promise<{ url: string; w: number; h: number }> {
   return new Promise((resolve, reject) => {
     if (!/^image\//.test(file.type || '')) {
       reject(new Error('not an image'));
@@ -83,9 +91,15 @@ export function readImage(file: File, maxDim: number, quality = 0.85): Promise<{
       const img = new Image();
       img.onerror = () => reject(new Error('bad image'));
       img.onload = () => {
-        const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
-        const w = Math.max(1, Math.round(img.naturalWidth * scale));
-        const h = Math.max(1, Math.round(img.naturalHeight * scale));
+        const { naturalWidth: W, naturalHeight: H } = img;
+        const scale = Math.min(1, maxDim / Math.max(W, H), Math.sqrt(pixels / (W * H)));
+        if (keep && scale === 1 && file.type === 'image/jpeg') {
+          resolve({ url: reader.result as string, w: W, h: H });
+          return;
+        }
+        // Down, so the limit holds.
+        const w = Math.max(1, Math.floor(W * scale));
+        const h = Math.max(1, Math.floor(H * scale));
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;

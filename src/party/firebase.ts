@@ -14,7 +14,8 @@ import {
   update,
 } from 'firebase/database';
 import { normalizeCard, normalizeMore, type PartyCard, type PartyMore } from './card';
-import { type DmLive, type LivePicture, normalizeLive, normalizePicture } from './dmLive';
+import { directPictures } from './direct';
+import { type DmLive, normalizeLive } from './dmLive';
 import { type DmTurn, normalizeTurn } from './dmTurn';
 import { type DmView, normalizeView } from './dmView';
 import type { FIREBASE_CONFIG } from './firebaseConfig';
@@ -32,7 +33,8 @@ import { type Members, PartyError, type PartyTransport } from './transport';
 //   rooms/<CODE>/dm/view             what that DM shows the players (dmView.ts): the round and the effects on them
 //   rooms/<CODE>/dm/turn             whose turn it is among the players (dmTurn.ts), never anyone else's
 //   rooms/<CODE>/dm/live             the DM's live map and feed (dmLive.ts), only while the DM is live
-//   rooms/<CODE>/dm/mapPic, shot     that map's picture with the covered areas painted out, and the last picture shown
+//   rooms/<CODE>/rtc/<uid>           how a player's device and the DM's find each other (direct.ts): two short texts, gone
+//                                    once they have. The pictures themselves never come here
 // A DM never appears under members. Beyond the two lines above, a DM's device writes nothing.
 // Each device signs in anonymously; its card is removed when it leaves or its connection drops (onDisconnect).
 // Only the fields that changed are sent, so a session costs a few megabytes, not gigabytes.
@@ -54,7 +56,11 @@ function readable(e: unknown, joining: boolean): Error {
   return e instanceof Error ? e : new Error(String(e));
 }
 
-const PICTURE_PATH: Record<LivePicture, string> = { map: 'mapPic', shot: 'shot' };
+/**
+ * Helps two devices find each other where their own addresses aren't enough. It is told a network address and nothing
+ * else: no picture ever passes through it.
+ */
+const STUN = 'stun:stun.l.google.com:19302';
 
 /** What the database stores for a value: it has no empty lists, and `undefined` is refused outright. */
 const stored = (v: unknown) => (v === undefined || (Array.isArray(v) && !v.length) ? null : v);
@@ -77,15 +83,46 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
   let view: DmView | null = null;
   let turn: DmTurn | null = null;
   let live: DmLive | null = null;
-  const pics: Record<LivePicture, string> = { map: '', shot: '' };
   /** Everything a DM's device has put up, by its name under `dm/`. */
   const shown = (): Record<string, unknown> => ({
     view,
     turn,
     live,
-    mapPic: pics.map || null,
-    shot: pics.shot || null,
   });
+  const rtc = (uid: string) => ref(db, `rooms/${code}/rtc/${uid}`);
+  const direct = directPictures(
+    {
+      async offer(text) {
+        if (text) await onDisconnect(rtc(me)).remove();
+        // The whole of it, so an answer to an earlier one goes too.
+        await set(rtc(me), text ? { offer: text } : null);
+      },
+      answer: (to, text) => set(ref(db, `rooms/${code}/rtc/${to}/answer`), text),
+      onAnswer: cb =>
+        onValue(
+          ref(db, `rooms/${code}/rtc/${me}/answer`),
+          s => typeof s.val() === 'string' && cb(s.val()),
+          () => {},
+        ),
+      onOffers: cb =>
+        onValue(
+          ref(db, `rooms/${code}/rtc`),
+          s => {
+            const out: Record<string, string> = {};
+            for (const [uid, v] of Object.entries((s.val() ?? {}) as Record<string, { offer?: unknown }>))
+              if (typeof v?.offer === 'string') out[uid] = v.offer;
+            cb(out);
+          },
+          () => {},
+        ),
+      // Rules from before the direct links refuse every word of an introduction. Better to learn it at once.
+      async check() {
+        await set(rtc(me), { offer: '?' });
+        await remove(rtc(me));
+      },
+    },
+    () => new RTCPeerConnection({ iceServers: [{ urls: STUN }] }),
+  );
   let stopConn: (() => void) | null = null;
   let me = '';
   /** Players at the table besides this device, as last seen: the last one out deletes the room. */
@@ -137,6 +174,7 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
   }
 
   return {
+    ...direct.api,
     async join(c, create, watch = false) {
       try {
         goOnline(db);
@@ -222,6 +260,7 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
                   more: normalizeMore(v.more),
                 };
             });
+            if (dm) direct.seats(Object.keys(out).filter(id => id !== me));
             cb(out);
           },
           lost,
@@ -261,25 +300,22 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
       live = v && JSON.parse(JSON.stringify(v));
       if (dm) await set(ref(db, `rooms/${code}/dm/live`), live);
     },
-    async publishPicture(slot, url) {
-      pics[slot] = url;
-      if (dm) await set(ref(db, `rooms/${code}/dm/${PICTURE_PATH[slot]}`), url || null);
-    },
     subscribeLive(cb) {
       return onValue(
         ref(db, `rooms/${code}/dm/live`),
-        s => cb(normalizeLive(s.val())),
-        () => cb(null),
-      );
-    },
-    subscribePicture(slot, cb) {
-      return onValue(
-        ref(db, `rooms/${code}/dm/${PICTURE_PATH[slot]}`),
-        s => cb(normalizePicture(slot, s.val())),
-        () => cb(''),
+        s => {
+          const v = normalizeLive(s.val());
+          direct.live(v);
+          cb(v);
+        },
+        () => {
+          direct.live(null);
+          cb(null);
+        },
       );
     },
     async leave() {
+      direct.stop();
       stopConn?.();
       stopConn = null;
       const b = base;
@@ -291,7 +327,6 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
         view = null;
         turn = null;
         live = null;
-        pics.map = pics.shot = '';
         const path = `rooms/${code}/dm`;
         for (const key of Object.keys(shown())) {
           await onDisconnect(ref(db, `${path}/${key}`))

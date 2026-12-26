@@ -51,7 +51,7 @@ Node 22+ is required.
 | `src/features/combat/board/` | Combat in the new design: `board.ts` (what stands where, using, the plan; no React), `Lanes`, `Drawn` (the card), `Plan`, `face.tsx` (what a row says), `art.tsx` (stones, seals). |
 | `src/features/dm/` | DM Screen. Logic without React: `fight.ts`, `effects.ts`, `link.ts` (party), `library.ts`, `dice.ts`, `store.ts`. The rest is views. |
 | `tools/monsters/` | Generator of `src/data/monsters.ts` from SRD records. |
-| `src/party/` | Party Table: the shared card (`card.ts`), the session (`party.ts`), transports, the panel, the live map’s types (`dmLive.ts`). |
+| `src/party/` | Party Table: the shared card (`card.ts`), the session (`party.ts`), transports, the panel, the live map’s types (`dmLive.ts`), pictures from device to device (`direct.ts`). |
 | `src/app/` | The shell: `layout.ts` (which shape), `Tabs`, `Header` (the hero panel), `Keypad` (damage pad), `Finder` (search), `tools.tsx`, `App`; `look.ts` (which design, which theme), `themes.ts`, `LookWindow` (Appearance), `design.tsx` (the new design as one module). |
 | `src/classic/` | The old design as one module: its shell, Combat and Overview. |
 | `src/i18n/` | Language switch, the Hebrew overlay engine, `he/` dictionaries. |
@@ -345,8 +345,12 @@ The last player to leave deletes the room's `created` stamp (the rules allow it 
 top (`ShareKey`; what is behind it is `SharePanel`: message, picture, who is there, the three settings `LIVE.set`, invite, stop), one dock (`DmDock`), and the menu of a spot (hold or
 right-click, `SpotMenu`). A new button belongs in the panel or that menu, not in a new row. A map starts covered and is uncovered by rectangle or brush (`fog.ts`), pins are hidden until
 "Players see it", and "Share with players" is the only way anything leaves the device (`dmShare.ts`): one tap, which opens a table first if there is none.
-**Hidden areas must never leave it**: the DM's device composes the picture with covered areas painted black, and `payload.ts` builds what is sent field by field from visible pins only.
-Picture and pins travel apart (`dm/mapPic`, `dm/shot`, `dm/live`), written only from the DM seat. Players get a read-only "DM's map" view in the Map window (`PlayerMap.tsx`), kept after the
+**Hidden areas must never leave it**: the DM's device composes the picture with covered areas painted black (a square covered all over is never sent), and `payload.ts` builds what is said
+field by field from visible pins only. **No picture goes through Firebase** (asked for; the only exception is a player's 64 px portrait): `dm/live` holds words and numbers, written only from the DM seat, and pictures go
+straight from the DM's device to each player's over WebRTC (`party/direct.ts`; the wire format is at its top). The database only introduces the devices (`rtc/<uid>`: the player's offer, the DM's answer, deleted once linked). There
+is no fallback: a player out of reach is told, and the DM sees it by their name (`PARTY.direct`, `PARTY.links`). The map travels in 512 px squares: `composeTiles()` (`fog.ts`) draws again only those a stroke touched, the link sends
+each player what they lack, and what covers something goes first. `rev` names the picture, not its state, and joins squares to pins whichever comes first (`seen.ts`); `Picture.tsx` draws them on one canvas. A map has at most
+16 megapixels (`MAX_PIXELS`, an iPad's limit for a canvas). The tests use real links between tabs. Players get a read-only "DM's map" view in the Map window (`PlayerMap.tsx`), kept after the
 session (`seen.ts`). **What `focus` means is told by its time**, so the database shape stayed as it was (top of `dmShare.ts`, `isCall()`): the time of a new map's note = open it on their
 screens, the time of the ping = call everyone, its own time = the DM's view moved (followed only by a map that is open and not moved by hand, `pv.free`; never news). The map opens by itself only when
 the player isn't `busy()`; otherwise `MapNotice` asks. Pan and zoom are shared (`stage.ts`). The styles are `styles/live-map.css` for both designs; `classic/live-map.css` imports it and adds the
@@ -501,8 +505,8 @@ Everything is `localStorage`, no backend:
 - `dnd5e-binder-bestiary-v1` — the bestiary entries (`{list:[…]}`, text only); pictures in IndexedDB under `beast:<id>`.
   **Neither the maps nor the bestiary are part of `S`, a character export, or "Back up all".**
 - `dnd5e-binder-live-dm-v1` — the DM's live session (which map, the notes). `dnd5e-binder-live-map-v1` — what the DM last
-  showed this device. Covered areas are in IndexedDB under `fog:<mapId>`; pictures under `live:map`, `live:shot`,
-  `live:dm-shot`.
+  showed this device. Covered areas are in IndexedDB under `fog:<mapId>`; pictures under `live:tile:<rev>:<square>`, `live:shot`,
+  `live:dm-shot` (`live:map`: a map in one piece, from before the squares).
 - `dnd5e-binder-wide-v1` — UI-only: hero panel folded / DM Screen widened, independent of character/roster
 - `dnd5e-binder-tab-v1` — UI-only last-open tab (restored at boot by `restoreView()`), independent of character/roster
 - `dnd5e-binder-table-v1` — UI-only `{code, t, watch?}`: the Party Table this device last joined, quietly rejoined on reload

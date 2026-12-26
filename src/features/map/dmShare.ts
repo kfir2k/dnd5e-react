@@ -1,12 +1,12 @@
 import { autorun, compareShallow, observable, reaction, runInAction, toJS } from 'mobx';
 import { uiAlert } from '../../components/dialogs';
-import { type LiveNote, MAX_FEED, MAX_NOTE } from '../../party/dmLive';
-import { openTable, PARTY, partyAvailable, shareLive, sharePicture } from '../../party/party';
+import { type LiveNote, MAX_FEED, MAX_NOTE, type SentShot, toBytes } from '../../party/dmLive';
+import { openTable, PARTY, partyAvailable, shareLive, shareMap, shareShot } from '../../party/party';
 import { MEDIA } from '../../store/media';
 import { ui } from '../../store/ui';
 import { atlas, atlasStage, fogs, type GameMap, loadFog, loadPicture, mapById, type Pin, saveNow, st } from './atlas';
-import { composeMap, composeShot, type FogOp } from './fog';
-import { buildLive, type LiveSource, type SentPicture } from './payload';
+import { type Cut, composeShot, composeTiles } from './fog';
+import { buildLive, type LiveSource } from './payload';
 
 // ---------- The DM's live session ----------
 // "Share with players" is the only way anything about a map leaves this device. The session (which map, the notes) is
@@ -136,11 +136,11 @@ export function stopLive() {
     LIVE.on = false;
     LIVE.failed = false;
   });
-  sent = {};
+  sent = '';
   // Refused quietly where this device isn't the DM; players keep what they last saw.
   shareLive(null);
-  sharePicture('map', '');
-  sharePicture('shot', '');
+  shareMap(null);
+  shareShot(null);
 }
 
 export function setPinShown(m: GameMap, p: Pin, shown: boolean) {
@@ -223,20 +223,31 @@ export function setSharing(key: keyof typeof LIVE.set, on: boolean) {
 }
 
 // ---- Sending ----
-// One thing at a time and in order: the picture first, then what goes on it. A change while sending is sent after.
+// The words go through the table; the pictures go to the players' own devices (direct.ts), which are handed only the
+// squares that have changed. One thing at a time and in order. A change while sending is sent after.
 let generation = 0;
 let running = false;
 let dirty = false;
 /** What is at the table now, so nothing is sent twice. */
-let sent: { map?: string; shot?: string; live?: string } = {};
-let composed: (SentPicture & { url: string; id: string; from: string; ops: FogOp[] }) | null = null;
+let sent = '';
+let composed: { id: string; cut: Cut } | null = null;
+let shot: { url: string; at: number; sent: SentShot } | null = null;
 
 async function picture(m: GameMap) {
   const [url, ops] = await Promise.all([loadPicture(m.id), loadFog(m.id)]);
   if (!url) return null;
-  if (!composed || composed.id !== m.id || composed.from !== url || composed.ops !== ops)
-    composed = { ...(await composeMap(url, ops, stamp())), id: m.id, from: url, ops };
-  return composed;
+  const was = composed?.id === m.id && composed.cut.url === url ? composed.cut : null;
+  if (was?.ops === ops) return was;
+  const cut = await composeTiles(url, ops, was?.rev ?? stamp(), was);
+  composed = { id: m.id, cut };
+  return cut;
+}
+/** The picture being shown, under the time of the note that speaks of it. */
+function shown() {
+  const at = LIVE.feed.findLast(f => f.k === 'pic')?.at;
+  if (!at || !LIVE.shot) return null;
+  if (shot?.at !== at || shot.url !== LIVE.shot) shot = { url: LIVE.shot, at, sent: { at, data: toBytes(LIVE.shot) } };
+  return shot.sent;
 }
 
 async function send() {
@@ -252,19 +263,14 @@ async function send() {
       // The map may have changed while it was being drawn.
       if (!current()) break;
       if (dirty) continue;
-      let ok = true;
-      const put = async (key: 'map' | 'shot' | 'live', value: string, go: () => Promise<boolean>) => {
-        if (!current() || sent[key] === value) return;
-        if (await go()) {
-          if (mine === generation) sent[key] = value;
-        } else ok = false;
-      };
-      const mapUrl = pic?.url ?? '';
-      await put('map', mapUrl, () => sharePicture('map', mapUrl));
-      const shot = LIVE.feed.some(f => f.k === 'pic') ? LIVE.shot : '';
-      await put('shot', shot, () => sharePicture('shot', shot));
+      let ok = (await shareMap(pic)) && (await shareShot(shown()));
       const live = buildLive(toJS({ feed: LIVE.feed, focus: LIVE.focus, ping: LIVE.ping }), toJS(m), pic);
-      await put('live', JSON.stringify(live), () => shareLive(live));
+      const text = JSON.stringify(live);
+      if (current() && sent !== text) {
+        if (await shareLive(live)) {
+          if (mine === generation) sent = text;
+        } else ok = false;
+      }
       if (current()) runInAction(() => (LIVE.failed = !ok));
     } catch {
       if (current()) runInAction(() => (LIVE.failed = true));
@@ -324,7 +330,7 @@ export function startDmShare() {
       on => {
         generation++;
         running = false;
-        sent = {};
+        sent = '';
         if (on) kick();
       },
       { fireImmediately: true },

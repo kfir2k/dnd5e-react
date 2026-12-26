@@ -1,5 +1,6 @@
 import type { PartyCard, PartyMore } from './card';
-import type { DmLive, LivePicture } from './dmLive';
+import { type Direct, directPictures, type Pictures } from './direct';
+import type { DmLive } from './dmLive';
 import type { DmTurn } from './dmTurn';
 import type { DmView } from './dmView';
 
@@ -17,7 +18,7 @@ export interface Member {
 }
 export type Members = Record<string, Member>;
 
-export interface PartyTransport {
+export interface PartyTransport extends Pictures {
   /**
    * Opens (`create`) or joins the room; resolves to this device's member id. Rejects with a readable message.
    * `watch`: only to read (a DM). Nothing is published, so no member appears, and the table is kept open.
@@ -38,10 +39,7 @@ export interface PartyTransport {
   subscribeTurn(cb: (turn: DmTurn | null) => void): () => void;
   /** The DM's live map and feed; null takes them back. Does nothing unless `isDm()`. Rejects when refused. */
   publishLive(live: DmLive | null): Promise<void>;
-  /** One of the live pictures as a JPEG data URL; '' takes it back. Same conditions as `publishLive`. */
-  publishPicture(slot: LivePicture, url: string): Promise<void>;
   subscribeLive(cb: (live: DmLive | null) => void): () => void;
-  subscribePicture(slot: LivePicture, cb: (url: string) => void): () => void;
   /** Removes this device's card and disconnects. */
   leave(): Promise<void>;
 }
@@ -58,7 +56,8 @@ type Msg =
   | { t: 'view'; from: string; view: DmView | null }
   | { t: 'turn'; from: string; turn: DmTurn | null }
   | { t: 'live'; from: string; live: DmLive | null }
-  | { t: 'picture'; from: string; slot: LivePicture; url: string }
+  | { t: 'offer'; from: string; text: string | null }
+  | { t: 'answer'; from: string; to: string; text: string }
   | { t: 'bye'; from: string };
 
 export function localTransport(): PartyTransport {
@@ -89,18 +88,37 @@ export function localTransport(): PartyTransport {
   const liveSubs = new Set<(v: DmLive | null) => void>();
   const seenLive = (v: DmLive | null) => {
     live = v;
+    direct.live(v);
     for (const cb of liveSubs) cb(v);
   };
-  const pics: Record<LivePicture, string> = { map: '', shot: '' };
-  const picSubs: Record<LivePicture, Set<(url: string) => void>> = { map: new Set(), shot: new Set() };
-  const seenPic = (slot: LivePicture, url: string) => {
-    pics[slot] = url;
-    for (const cb of picSubs[slot]) cb(url);
-  };
+  const post = (m: Msg) => ch?.postMessage(m);
+  const offers: Record<string, string> = {};
+  let onOffers = (_: Record<string, string>) => {};
+  let onAnswer = (_: string) => {};
+  // Pictures go tab to tab over a real direct link here too, so the tests go the same way as a game does.
+  const direct: Direct = directPictures(
+    {
+      offer: async text => post({ t: 'offer', from: me, text }),
+      answer: async (to, text) => post({ t: 'answer', from: me, to, text }),
+      onAnswer(cb) {
+        onAnswer = cb;
+        return () => {
+          onAnswer = () => {};
+        };
+      },
+      onOffers(cb) {
+        onOffers = cb;
+        return () => {
+          onOffers = () => {};
+        };
+      },
+    },
+    () => new RTCPeerConnection(),
+  );
   const emit = () => {
+    direct.seats(Object.keys(members).filter(id => id !== me));
     for (const cb of subs) cb({ ...members });
   };
-  const post = (m: Msg) => ch?.postMessage(m);
   const onMsg = (e: MessageEvent<Msg>) => {
     const m = e.data;
     if (m.from === me) return;
@@ -108,9 +126,6 @@ export function localTransport(): PartyTransport {
       if (dm && view) post({ t: 'view', from: me, view });
       if (dm && turn) post({ t: 'turn', from: me, turn });
       if (dm && live) post({ t: 'live', from: me, live });
-      if (dm)
-        for (const slot of ['map', 'shot'] as const)
-          if (pics[slot]) post({ t: 'picture', from: me, slot, url: pics[slot] });
       // A newcomer: tell them who is here.
       if (mine) {
         post({ t: 'card', from: me, card: mine.card });
@@ -131,17 +146,20 @@ export function localTransport(): PartyTransport {
       dmFrom = m.from;
       return seenLive(m.live);
     }
-    if (m.t === 'picture') {
-      dmFrom = m.from;
-      return seenPic(m.slot, m.url);
+    if (m.t === 'offer') {
+      if (m.text) offers[m.from] = m.text;
+      else delete offers[m.from];
+      return onOffers({ ...offers });
+    }
+    if (m.t === 'answer') {
+      if (m.to === me) onAnswer(m.text);
+      return;
     }
     // The DM is gone: so is everything they were showing.
     if (m.t === 'bye' && m.from === dmFrom) {
       seen(null);
       seenTurn(null);
       seenLive(null);
-      seenPic('map', '');
-      seenPic('shot', '');
     }
     if (m.t === 'bye') delete members[m.from];
     else if (m.t === 'card') members[m.from] = { ...members[m.from], card: m.card };
@@ -151,6 +169,7 @@ export function localTransport(): PartyTransport {
   };
   const bye = () => post({ t: 'bye', from: me });
   return {
+    ...direct.api,
     async join(code, _create, watch = false) {
       dm = watch;
       ch = new BroadcastChannel(`dnd5e-binder-party-${code}`);
@@ -210,22 +229,13 @@ export function localTransport(): PartyTransport {
       live = v;
       post({ t: 'live', from: me, live: v });
     },
-    async publishPicture(slot, url) {
-      if (!dm) return;
-      pics[slot] = url;
-      post({ t: 'picture', from: me, slot, url });
-    },
     subscribeLive(cb) {
       liveSubs.add(cb);
       cb(live);
       return () => liveSubs.delete(cb);
     },
-    subscribePicture(slot, cb) {
-      picSubs[slot].add(cb);
-      cb(pics[slot]);
-      return () => picSubs[slot].delete(cb);
-    },
     async leave() {
+      direct.stop();
       bye();
       removeEventListener('pagehide', bye);
       ch?.close();

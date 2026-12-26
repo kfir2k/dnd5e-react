@@ -6,7 +6,7 @@ import { addCombatants, byId, damage, heal, label, nextTurn, setNum, startFight,
 import { addMember, dmView, isLive, setAbsent, syncParty, unlink, waiting } from '../features/dm/link';
 import { DM, LIB } from '../features/dm/store';
 import { buildMore, normalizeCard, normalizeMore, type PartyCard } from '../party/card';
-import { type DmLive, MAX_PICTURE, normalizeLive, normalizePicture } from '../party/dmLive';
+import { type DmLive, normalizeLive, normalizePicture } from '../party/dmLive';
 import { normalizeTurn } from '../party/dmTurn';
 import { normalizeView } from '../party/dmView';
 import { PARTY } from '../party/party';
@@ -280,7 +280,7 @@ describe('the Firebase table, under the rules in database.rules.json', () => {
     );
     expect(seen).toEqual([view]);
     // All gone if the DM's connection drops.
-    expect(db.armed).toEqual(['view', 'turn', 'live', 'mapPic', 'shot'].map(k => `${R}/dm/${k}`));
+    expect(db.armed).toEqual(['view', 'turn', 'live'].map(k => `${R}/dm/${k}`));
     await t.leave();
     expect(seen.at(-1)).toBe(null);
     expect([db.peek(`${R}/dm`), db.peek(`${R}/members/me`), db.peek(`${R}/members/p1/card/name`)]).toEqual([
@@ -447,16 +447,11 @@ describe('the Firebase table, under the rules in database.rules.json', () => {
     feed: [{ at: 7, k: 'pin', text: 'Mill', pin: 'pin1' }],
   };
 
-  it('the DM who opened the table shows a live map and pictures, and they go when the DM does', async () => {
+  it('the DM who opened the table shows a live map, and it goes when the DM does', async () => {
     const t = await start();
     await t.join('K7FQ2M', true, true);
     await t.publishLive(live);
-    await t.publishPicture('map', jpg());
-    await t.publishPicture('shot', jpg());
     expect(normalizeLive(as('p1', () => db.read(`${R}/dm/live`)).val())).toEqual(live);
-    expect(as('p1', () => db.read(`${R}/dm/mapPic`)).val()).toBe(jpg());
-    await t.publishPicture('shot', '');
-    expect(db.peek(`${R}/dm/shot`)).toBe(null);
     await t.leave();
     expect(db.peek(`${R}/dm`)).toBe(null);
   });
@@ -464,12 +459,7 @@ describe('the Firebase table, under the rules in database.rules.json', () => {
   it('only the DM’s seat can write the live map, and only in its shape and size', async () => {
     const t = await start();
     await t.join('K7FQ2M', true, true);
-    for (const [path, v] of [
-      ['live', live],
-      ['mapPic', jpg()],
-      ['shot', jpg()],
-    ] as const)
-      expect(() => as('mallory', () => db.write({ [`${R}/dm/${path}`]: v })), path).toThrow('permission');
+    expect(() => as('mallory', () => db.write({ [`${R}/dm/live`]: live }))).toThrow('permission');
     const pin = live.map!.pins[0];
     const bad = [
       { map: { ...live.map!, secret: 'the lich is here' }, feed: [] },
@@ -478,9 +468,50 @@ describe('the Firebase table, under the rules in database.rules.json', () => {
       { map: null, feed: [{ at: 1, k: 'msg', text: 'x'.repeat(301) }] },
     ];
     for (const v of bad) await expect(t.publishLive(v as never), JSON.stringify(v).slice(0, 80)).rejects.toThrow();
-    await expect(t.publishPicture('map', jpg(MAX_PICTURE.map + 1))).rejects.toThrow('permission');
-    await expect(t.publishPicture('shot', jpg(MAX_PICTURE.shot + 1))).rejects.toThrow('permission');
-    await expect(t.publishPicture('shot', 'data:text/html,x')).rejects.toThrow('permission');
-    expect(normalizePicture('map', 'data:image/svg+xml,x')).toBe('');
+  });
+
+  it('no picture of the DM’s can be put in the database, by anyone', async () => {
+    const t = await start();
+    await t.join('K7FQ2M', true, true);
+    for (const path of ['dm/mapPic', 'dm/shot', 'dm/tiles', 'dm/live/pic'])
+      expect(() => db.write({ [`${R}/${path}`]: jpg() }), path).toThrow('permission');
+    expect(normalizePicture(jpg())).toBe(jpg());
+    expect(normalizePicture('data:image/svg+xml,x')).toBe('');
+  });
+
+  it('two devices are introduced by themselves alone: a player asks, the table’s DM answers', async () => {
+    const t = await start();
+    await t.join('K7FQ2M', true, true);
+    const rtc = `${R}/rtc/p1`;
+    // An answer to nobody's question is not taken.
+    expect(() => db.write({ [`${rtc}/answer`]: 'a' })).toThrow('permission');
+    expect(() => as('mallory', () => db.write({ [rtc]: { offer: 'o' } }))).toThrow('permission');
+    as('p1', () => db.write({ [rtc]: { offer: 'o' } }));
+    expect(() => as('mallory', () => db.write({ [`${rtc}/answer`]: 'a' }))).toThrow('permission');
+    db.write({ [`${rtc}/answer`]: 'a' });
+    expect(as('p1', () => db.read(`${rtc}/answer`)).val()).toBe('a');
+    // Nothing the size of a picture, and nothing else.
+    expect(() => as('p1', () => db.write({ [rtc]: { offer: 'x'.repeat(10_001) } }))).toThrow('permission');
+    expect(() => as('p1', () => db.write({ [rtc]: { offer: 'o', pic: jpg() } }))).toThrow('permission');
+    // Their own can always be taken back, also once the table has run out.
+    db.pass(25 * 3600 * 1000);
+    expect(() => as('p1', () => db.write({ [rtc]: { offer: 'o' } }))).toThrow('permission');
+    as('p1', () => db.write({ [rtc]: null }));
+    expect(db.peek(`${R}/rtc`)).toBe(null);
+  });
+
+  it('a database with the older rules is noticed at once, and nothing is left behind by asking', async () => {
+    const t = await start();
+    await t.join('K7FQ2M', true, true);
+    const map = { rev: 1, w: 10, h: 10, tiles: new Map() };
+    await t.publishMap(map);
+    expect(db.peek(`${R}/rtc`)).toBe(null);
+    await t.publishMap(null);
+    db.reset(true);
+    await expect(t.publishMap(map)).rejects.toThrow('permission');
+    // Asked again once they are up to date.
+    db.reset();
+    await t.join('K7FQ2M', true, true);
+    await t.publishMap(map);
   });
 });

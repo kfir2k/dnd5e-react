@@ -2,7 +2,8 @@ import { compareStructural, observable, observableRef, reaction, runInAction, wh
 import { S } from '../store/state';
 import { ui } from '../store/ui';
 import { buildCard, buildMore, newRoomCode, parseRoomCode } from './card';
-import type { DmLive, LivePicture } from './dmLive';
+import type { DirectState, Links } from './direct';
+import type { DmLive, SeenShot, SeenTiles, SentMap, SentShot } from './dmLive';
 import type { DmTurn } from './dmTurn';
 import type { DmView } from './dmView';
 import { FIREBASE_CONFIG } from './firebaseConfig';
@@ -41,15 +42,27 @@ export const PARTY = observable(
     dm: null as DmView | null,
     /** For a player: whose turn it is among the players, while the DM says. */
     turn: null as DmTurn | null,
-    /** For a player: the DM's live map and feed, and their pictures (data URLs, '' for none). */
+    /** For a player: the DM's live map and feed, and the pictures as they arrive from the DM's own device. */
     live: null as DmLive | null,
-    mapPic: '',
-    shot: '',
+    tiles: null as SeenTiles | null,
+    shot: null as SeenShot | null,
+    /** For a player: the link those come over. */
+    direct: 'off' as DirectState,
+    /** For the DM: each player's link, while something is shared. */
+    links: {} as Links,
     error: '',
     /** A code from an invite link, waiting for the player to say "Join". */
     pending: '',
   },
-  { members: observableRef, dm: observableRef, turn: observableRef, live: observableRef },
+  {
+    members: observableRef,
+    dm: observableRef,
+    turn: observableRef,
+    live: observableRef,
+    tiles: observableRef,
+    shot: observableRef,
+    links: observableRef,
+  },
 );
 
 export function partyMode(): 'firebase' | 'local' | '' {
@@ -139,8 +152,10 @@ async function connect(code: string, create: boolean, quiet = false, watch = fal
     PARTY.dm = null;
     PARTY.turn = null;
     PARTY.live = null;
-    PARTY.mapPic = '';
-    PARTY.shot = '';
+    PARTY.tiles = null;
+    PARTY.shot = null;
+    PARTY.direct = 'off';
+    PARTY.links = {};
   });
   try {
     const t = await makeTransport();
@@ -164,9 +179,10 @@ async function connect(code: string, create: boolean, quiet = false, watch = fal
       stops.push(t.subscribeView(v => runInAction(() => (PARTY.dm = v))));
       stops.push(t.subscribeTurn(v => runInAction(() => (PARTY.turn = v))));
       stops.push(t.subscribeLive(v => runInAction(() => (PARTY.live = v))));
-      stops.push(t.subscribePicture('map', u => runInAction(() => (PARTY.mapPic = u))));
-      stops.push(t.subscribePicture('shot', u => runInAction(() => (PARTY.shot = u))));
-    }
+      stops.push(t.subscribeMap(v => runInAction(() => (PARTY.tiles = v))));
+      stops.push(t.subscribeShot(v => runInAction(() => (PARTY.shot = v))));
+      stops.push(t.subscribeDirect(v => runInAction(() => (PARTY.direct = v))));
+    } else stops.push(t.subscribeLinks(v => runInAction(() => (PARTY.links = v))));
     runInAction(() => {
       PARTY.me = me;
       PARTY.lead = t.isDm();
@@ -237,7 +253,11 @@ export function shareTurn(v: DmTurn | null) {
 
 /** For the DM who opened the table: the live map and feed (null: nothing any more). False when it didn't get there. */
 export const shareLive = (v: DmLive | null) => asLead(t => t.publishLive(v));
-export const sharePicture = (slot: LivePicture, url: string) => asLead(t => t.publishPicture(slot, url));
+/** The pictures go to the players' devices themselves. False when the table couldn't introduce them. */
+export const shareMap = (m: SentMap | null) => asLead(t => t.publishMap(m));
+export const shareShot = (s: SentShot | null) => asLead(t => t.publishShot(s));
+/** For a player: look for the DM's device again, now. */
+export const retryDirect = () => tp?.retryDirect();
 async function asLead(send: (t: PartyTransport) => Promise<void>) {
   if (!PARTY.lead || !tp) return false;
   try {
@@ -277,8 +297,10 @@ export async function leaveTable() {
     PARTY.dm = null;
     PARTY.turn = null;
     PARTY.live = null;
-    PARTY.mapPic = '';
-    PARTY.shot = '';
+    PARTY.tiles = null;
+    PARTY.shot = null;
+    PARTY.direct = 'off';
+    PARTY.links = {};
     PARTY.error = '';
   });
 }

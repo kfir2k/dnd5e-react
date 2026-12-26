@@ -96,15 +96,18 @@
             },
             "$other": { ".validate": false }
           },
-          "mapPic": {
-            ".write": "auth != null && data.parent().child('uid').val() == auth.uid && root.child('rooms').child($code).child('created').val() > now - 86400000",
-            ".validate": "newData.isString() && newData.val().length <= 900000 && newData.val().beginsWith('data:image/jpeg;base64,')"
-          },
-          "shot": {
-            ".write": "auth != null && data.parent().child('uid').val() == auth.uid && root.child('rooms').child($code).child('created').val() > now - 86400000",
-            ".validate": "newData.isString() && newData.val().length <= 300000 && newData.val().beginsWith('data:image/jpeg;base64,')"
-          },
           "$other": { ".validate": false }
+        },
+        "rtc": {
+          "$uid": {
+            ".write": "auth != null && auth.uid == $uid && (!newData.exists() || root.child('rooms').child($code).child('created').val() > now - 86400000)",
+            "offer": { ".validate": "newData.isString() && newData.val().length <= 10000" },
+            "answer": {
+              ".write": "auth != null && data.parent().child('offer').exists() && root.child('rooms').child($code).child('dm/uid').val() == auth.uid && root.child('rooms').child($code).child('created').val() > now - 86400000",
+              ".validate": "newData.isString() && newData.val().length <= 10000"
+            },
+            "$other": { ".validate": false }
+          }
         },
         "members": {
           "$uid": {
