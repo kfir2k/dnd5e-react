@@ -74,6 +74,7 @@ const VIEWS = {
   // Last: these leave a table and a map behind them.
   'the DM’s map': [shownMap, press('#mapBtn'), p => p.waitForSelector('#lmFeed')],
   'live map': [press('#dmBtn'), liveMap],
+  'map tools': [press('#dmBtn'), mapTools],
 };
 /** Two heroes against a monster with a full stat block, the first of them acting. */
 async function fight(p) {
@@ -106,25 +107,29 @@ async function shownMap(p) {
   await p.reload();
   await p.waitForSelector('.tab-page.active');
 }
-/** The DM, live, with a tool in hand and a pin chosen. */
+/** The DM, live, with the panel open. A second visit finds the table and the first map still on show. */
 async function liveMap(p) {
-  await p.click('#dmPartyBtn');
-  await p.click('#dmParty #ptOpen');
-  await p.waitForSelector('#dmParty .pt-code');
-  await p.click('#dmParty .close-x');
   await p.click('#dmMapBtn');
   await p.setInputFiles('#mapImageFile', 'public/class-art/artificer-hero.jpg');
+  await p.click('#lmPins');
   await p.click('.map-pintool');
   await p.locator('#mapStage').click({ position: { x: 300, y: 200 } });
   await p.fill('#mapSelLabel', 'Old Mill');
-  await p.click('#lmGo');
+  if (await p.locator('#lmGo').count()) await p.click('#lmGo');
+  else await p.click('#lmLive');
   await p.fill('#lmMsg', 'The wheel is still turning.');
   await p.press('#lmMsg', 'Enter');
-  await press('#lmTool-reveal')(p);
-  await p.waitForSelector('#lmShape-brush');
-  await press('#lmShape-brush')(p);
+}
+/** The same map with the panel put away: the tools, the pins and their list. */
+async function mapTools(p) {
+  await liveMap(p);
+  await p.keyboard.press('Escape');
+  await press('#lmPins')(p);
   await press('#mapPinsBtn')(p);
   await press('.map-pinrow')(p);
+  await press('#lmTool-reveal')(p);
+  await p.waitForSelector('#lmShape-32');
+  await press('#lmPins')(p);
 }
 const views = process.env.VIEWS ? process.env.VIEWS.split(',') : Object.keys(VIEWS);
 

@@ -1,19 +1,23 @@
 import { observer } from 'mobx-react-lite';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { LineIcon } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
 import { MAX_NOTE } from '../../party/dmLive';
-import { PARTY } from '../../party/party';
+import { Invite } from '../../party/PartyPanel';
+import { PARTY, partyAvailable, partyOrder, retryTable } from '../../party/party';
 import { ui } from '../../store/ui';
-import { atlasStage, cur, fogs, loadFog, mapById, setFog, st } from './atlas';
+import { atlasStage, closePops, cur, fogs, type GameMap, loadFog, mapById, PIN_TYPES, setFog, st } from './atlas';
 import {
-  bringHere,
+  callEveryone,
   canShare,
-  goLive,
   isOn,
   LIVE,
+  openTableFor,
+  ping,
   retrySend,
   sendMessage,
+  setSharing,
+  share,
   showMap,
   showPicture,
   stopLive,
@@ -22,14 +26,17 @@ import { drawOp, type FogOp, fogSize, paintFog } from './fog';
 import type { Gestures } from './stage';
 
 // ---------- The DM's tools on the map ----------
-// Covering and uncovering, going live, and what can be done while live. Shown only when the map is opened from the
-// DM Screen.
+// Three places, so the picture keeps the screen: one key at the top (share, and everything about sharing behind it),
+// one dock at the bottom (what a drag does, pins, the view), and the menu of a spot (hold, or right-click). Shown only
+// when the map is opened from the DM Screen.
 
 let layer: HTMLCanvasElement | null = null;
 let ring: HTMLDivElement | null = null;
 let stroke: { map: string; op: FogOp; base: HTMLCanvasElement; x: number; y: number } | null = null;
 
-const painting = () => st.tool === 'reveal' || st.tool === 'hide';
+const painting = () => st.tool !== 'move';
+/** While a stroke is drawn the dock steps aside, so the map under it can be seen and reached. */
+const drawing = (on: boolean) => layer?.closest('.map-stage')?.toggleAttribute('data-drawing', on);
 const round = (v: number) => Math.round(v * 10000) / 10000;
 const frac = (e: PointerEvent) => {
   const p = atlasStage.toPercent(e);
@@ -73,6 +80,7 @@ export const fogPaint: NonNullable<Gestures['paint']> = {
         ? { k: 'brush', hide, r: round(st.brush / atlasStage.view.scale / Math.max(m.w, m.h)), pts: [p.x, p.y] }
         : { k: 'rect', hide, x: p.x, y: p.y, w: 0, h: 0 };
     stroke = { map: m.id, op, base, ...p };
+    drawing(true);
     preview();
   },
   move(e) {
@@ -96,6 +104,7 @@ export const fogPaint: NonNullable<Gestures['paint']> = {
   end() {
     const s = stroke;
     stroke = null;
+    drawing(false);
     const m = s && mapById(s.map);
     const ops = m && fogs.get(m.id);
     if (!s || !m || !ops) return;
@@ -106,6 +115,7 @@ export const fogPaint: NonNullable<Gestures['paint']> = {
   },
   cancel() {
     stroke = null;
+    drawing(false);
     redraw();
   },
   hover(e) {
@@ -158,268 +168,515 @@ export const BrushRing = () => (
   />
 );
 
-const BRUSHES = [
+// ---------- The dock ----------
+const TOOL_ICON = {
+  move: 'M12 3v18M3 12h18M9.5 5.5L12 3l2.5 2.5M9.5 18.5L12 21l2.5-2.5M5.5 9.5L3 12l2.5 2.5M18.5 9.5L21 12l-2.5 2.5',
+  reveal:
+    'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7',
+  hide: 'M7 18h10.2a3.9 3.9 0 00.5-7.75A6 6 0 006.2 11 3.55 3.55 0 007 18z',
+};
+const UNDO = 'M8.5 5L4 9.5 8.5 14M4 9.5h10.5a5 5 0 010 10H11';
+const PIN = 'M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11zM12 7.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z';
+const EYE = 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 100 6 3 3 0 000-6z';
+const FIT = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5';
+const POINT = 'M12 12h.01M8 12a4 4 0 108 0 4 4 0 10-8 0M3.5 12a8.5 8.5 0 1017 0 8.5 8.5 0 10-17 0';
+const CALL =
+  'M9 11a3 3 0 100-6 3 3 0 000 6zM3 19c0-3.2 2.6-5.2 6-5.2s6 2 6 5.2M16 5.2a3 3 0 010 5.6M17.5 14.2c2.1.6 3.5 2.3 3.5 4.8';
+
+const TOOLS = [
+  ['move', 'Move', 'Drag the map (V)'],
+  ['reveal', 'Reveal', 'Drag over what the players may see (R)'],
+  ['hide', 'Cover', 'Drag over what they may not see any more (C)'],
+] as const;
+/** What the tool draws with: one choice instead of a shape and then a size. 0 = a rectangle. */
+const SHAPES = [
+  [0, 'Rectangle'],
   [16, 'Small brush'],
   [32, 'Medium brush'],
   [72, 'Large brush'],
 ] as const;
 
-function pickTool(tool: typeof st.tool) {
+export function pickTool(tool: typeof st.tool) {
   st.tool = st.tool === tool ? 'move' : tool;
   st.armed = null;
   st.sel = null;
+  closePops();
   if (ring) ring.style.display = 'none';
 }
-
-export const FogTools = observer(() => {
+export function undoFog() {
   const m = cur();
-  if (!m) return null;
+  const ops = m && fogs.get(m.id);
+  if (m && ops?.length) setFog(m.id, ops.slice(0, -1));
+}
+
+const Tool = ({
+  id,
+  d,
+  label,
+  title,
+  on,
+  menu,
+  disabled,
+  className = '',
+  onClick,
+}: {
+  id: string;
+  d: string;
+  label: string;
+  title: string;
+  /** Pressed or not, for what stays on. */
+  on?: boolean;
+  /** Opens a list, and whether it is open. */
+  menu?: boolean;
+  disabled?: boolean;
+  className?: string;
+  onClick: () => void;
+}) => (
+  <button
+    type="button"
+    id={id}
+    className={`map-tool${on || menu ? ' active' : ''}${className ? ` ${className}` : ''}`}
+    title={title}
+    aria-label={label}
+    aria-pressed={on}
+    aria-expanded={menu}
+    disabled={disabled}
+    onClick={onClick}
+  >
+    <LineIcon d={d} size={22} />
+    <span className="lm-tool">{label}</span>
+  </button>
+);
+
+export const DmDock = observer(({ m }: { m: GameMap }) => {
   const ops = fogs.get(m.id);
-  const all = (hide: boolean) => ops && setFog(m.id, [...ops, { k: 'all', hide }]);
+  const hide = st.tool === 'hide';
+  const all = () => ops && setFog(m.id, [...ops, { k: 'all', hide }]);
   return (
-    <div className="dm lm-tools">
-      <div className="lm-group" role="group" aria-label="What dragging does">
-        {(
-          [
-            ['move', 'Move'],
-            ['reveal', 'Reveal'],
-            ['hide', 'Hide'],
-          ] as const
-        ).map(([t, label]) => (
-          <button
-            key={t}
-            type="button"
-            id={`lmTool-${t}`}
-            className={`dm-btn sm lm-t-${t}`}
-            aria-pressed={st.tool === t}
-            onClick={() => pickTool(t)}
-          >
-            <span className="lm-tool">{label}</span>
-          </button>
-        ))}
-      </div>
+    <div className="map-dock lm-dock" id="mapDock">
       {painting() ? (
-        <div className="lm-group" role="group" aria-label="Shape">
+        <div className={`map-dock-group lm-opts ${st.tool}`} role="group" aria-label="What to draw with">
+          {SHAPES.map(([r, label], i) => {
+            const on = r ? st.shape === 'brush' && st.brush === r : st.shape === 'rect';
+            return (
+              <button
+                key={r}
+                type="button"
+                id={`lmShape-${r}`}
+                className={`map-tool${on ? ' active' : ''}`}
+                aria-label={label}
+                title={label}
+                aria-pressed={on}
+                onClick={() => {
+                  st.shape = r ? 'brush' : 'rect';
+                  if (r) st.brush = r;
+                }}
+              >
+                <i className={`lm-dot s${i}`} />
+              </button>
+            );
+          })}
           <button
             type="button"
-            id="lmShape-rect"
-            className="dm-btn sm"
-            aria-pressed={st.shape === 'rect'}
+            id="lmAll"
+            className="map-tool lm-wide"
+            disabled={!ops}
             onClick={() => {
-              st.shape = 'rect';
+              // What has been seen can't be taken back.
+              if (hide || !isOn() || LIVE.mapId !== m.id) return all();
+              uiConfirm('The players will see every part of this map at once.', {
+                title: 'Reveal the whole map?',
+                ok: 'Reveal all',
+              }).then(ok => {
+                if (ok) all();
+              });
             }}
           >
-            Rectangle
+            {hide ? 'Cover all' : 'Reveal all'}
           </button>
-          <button
-            type="button"
-            id="lmShape-brush"
-            className="dm-btn sm"
-            aria-pressed={st.shape === 'brush'}
-            onClick={() => {
-              st.shape = 'brush';
-            }}
-          >
-            Brush
-          </button>
-          {st.shape === 'brush'
-            ? BRUSHES.map(([r, label], i) => (
-                <button
-                  key={r}
-                  type="button"
-                  className="dm-btn sm sq"
-                  aria-label={label}
-                  title={label}
-                  aria-pressed={st.brush === r}
-                  onClick={() => {
-                    st.brush = r;
-                  }}
-                >
-                  <i className={`lm-dot s${i}`} />
-                </button>
-              ))
-            : null}
         </div>
       ) : null}
-      <div className="lm-group">
-        <button
-          type="button"
-          id="lmRevealAll"
-          className="dm-btn sm"
-          disabled={!ops}
-          onClick={() => {
-            // What has been seen can't be taken back.
-            if (!isOn() || LIVE.mapId !== m.id) return all(false);
-            uiConfirm('The players will see every part of this map at once.', {
-              title: 'Reveal the whole map?',
-              ok: 'Reveal all',
-            }).then(ok => {
-              if (ok) all(false);
-            });
-          }}
-        >
-          Reveal all
-        </button>
-        <button type="button" id="lmCoverAll" className="dm-btn sm" disabled={!ops} onClick={() => all(true)}>
-          Cover all
-        </button>
-        <button
-          type="button"
+      {st.pop === 'pins' ? (
+        <div className="lm-pop lm-pins" role="group" aria-label="Pins">
+          {PIN_TYPES.map(([t, icon, name, title]) => (
+            <button
+              key={t}
+              type="button"
+              className="map-pintool"
+              title={title}
+              onClick={() => {
+                st.armed = t;
+                st.tool = 'move';
+                st.pop = '';
+              }}
+            >
+              <span aria-hidden="true">{icon}</span>
+              <span>{name}</span>
+            </button>
+          ))}
+          {m.pins.length ? (
+            <button
+              type="button"
+              id="mapPinsBtn"
+              className="lm-line"
+              onClick={() => {
+                st.list = true;
+                st.pop = '';
+              }}
+            >
+              {`List of pins (${m.pins.length})`}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      <div className="map-dock-group">
+        {TOOLS.map(([t, label, title]) => (
+          <Tool
+            key={t}
+            id={`lmTool-${t}`}
+            d={TOOL_ICON[t]}
+            label={label}
+            title={title}
+            on={st.tool === t}
+            className={`lm-t-${t}`}
+            onClick={() => pickTool(t)}
+          />
+        ))}
+        <Tool
           id="lmUndo"
-          className="dm-btn sm"
-          title="Undo the last reveal or hide"
+          d={UNDO}
+          label="Undo"
+          title="Undo the last reveal or cover (Ctrl+Z)"
           disabled={!ops?.length}
-          onClick={() => ops && setFog(m.id, ops.slice(0, -1))}
-        >
-          Undo
-        </button>
+          onClick={undoFog}
+        />
+        <i className="lm-sep" />
+        <Tool
+          id="lmPins"
+          d={PIN}
+          label="Pin"
+          title="Put a pin on the map"
+          menu={st.pop === 'pins' || !!st.armed}
+          onClick={() => {
+            st.pop = st.armed || st.pop === 'pins' ? '' : 'pins';
+            st.armed = null;
+          }}
+        />
+        <Tool
+          id="lmPreview"
+          d={EYE}
+          label="Preview"
+          title="See the map as the players see it"
+          on={st.preview}
+          onClick={() => {
+            st.preview = !st.preview;
+          }}
+        />
+        <Tool
+          id="mapZoomReset"
+          d={FIT}
+          label="Fit"
+          title="Fit the whole map on screen (0)"
+          onClick={() => atlasStage.fitAll(true)}
+        />
       </div>
-      {st.tool !== 'move' ? (
-        <div className={`lm-banner ${st.tool}`} role="status">
-          <b>{st.tool === 'reveal' ? 'Revealing' : st.tool === 'hide' ? 'Hiding' : 'Pointing'}</b>
-          <span>
-            {st.tool === 'ping'
-              ? 'Tap the spot you want everyone to look at.'
-              : 'Drag on the map. To move it: right-drag, the wheel or two fingers.'}
-          </span>
-          <button type="button" className="dm-btn sm" id="lmToolDone" onClick={() => pickTool('move')}>
-            Done
-          </button>
-        </div>
-      ) : null}
     </div>
   );
 });
 
-/** Why the map can't be shown from here yet, in words that say what to do about it. */
-const needTable = () =>
-  PARTY.status === 'connecting'
-    ? 'Connecting to the table…'
-    : PARTY.status === 'on'
-      ? 'This device didn’t open this table, so it can’t show the map. Leave it, then on the DM Screen invite the players again.'
-      : 'To show players this map, open a table first: DM Screen → Invite players.';
-
-export const LiveBar = observer(() => {
-  const [text, setText] = useState('');
-  const [last, setLast] = useState('');
-  const fileRef = useRef<HTMLInputElement>(null);
-  const m = cur();
-  const on = isOn();
-  const ready = canShare();
-  const shown = mapById(LIVE.mapId);
-  const here = !!m && LIVE.mapId === m.id;
-  return (
-    <div className="dm lm-bar" id="lmBar">
-      <div className="lm-barrow">
-        {on ? (
-          <button type="button" className="dm-btn sm danger" id="lmStop" onClick={stopLive}>
-            Stop
-          </button>
-        ) : ready ? (
-          <button type="button" className="dm-btn go" id="lmGo" onClick={() => goLive(m?.id ?? '')}>
-            Go live
-          </button>
-        ) : null}
-        <span className={`lm-state${on ? ' on' : ''}`} id="lmState" role="status">
-          {on ? (ready ? 'Live' : 'Live, waiting for the table') : 'Not live: nothing is sent'}
-        </span>
-        {!ready && !on ? (
-          <span className="lm-need" id="lmNeed">
-            {needTable()}
-          </span>
-        ) : null}
-        {on && shown && !here ? (
-          <span className="lm-showing">
-            <span>Players see</span>
-            <bdi translate="no">{shown.name}</bdi>
-          </span>
-        ) : null}
-        {on && m && !here ? (
-          <button type="button" className="dm-btn sm gold" id="lmShow" onClick={() => showMap(m.id)}>
-            Show this map instead
-          </button>
-        ) : null}
-        {on && ready ? (
+/** What a spot of the map can be used for, right where it was held or right-clicked. */
+export const SpotMenu = observer(
+  ({ m, addPin }: { m: GameMap; addPin: (type: string, at: { x: number; y: number }) => void }) => {
+    const ref = useRef<HTMLDivElement>(null);
+    const at = st.spot;
+    const live = ui.dm && isOn() && LIVE.mapId === m.id;
+    // Beside the spot, and wholly on the stage.
+    useEffect(() => {
+      const el = ref.current;
+      const stage = el?.offsetParent;
+      if (!el || !stage || !at) return;
+      el.style.left = `${Math.max(8, Math.min(at.left, stage.clientWidth - el.offsetWidth - 8))}px`;
+      el.style.top = `${Math.max(8, Math.min(at.top + 6, stage.clientHeight - el.offsetHeight - 8))}px`;
+      el.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+    }, [at, live]);
+    if (!at) return null;
+    const go = (fn: () => void) => () => {
+      fn();
+      st.spot = null;
+    };
+    return (
+      <div className="lm-pop lm-spot" id="lmSpot" ref={ref} role="group" aria-label="At this spot" style={at}>
+        {live ? (
           <>
-            <form
-              className="lm-msg"
-              onSubmit={e => {
-                e.preventDefault();
-                if (!sendMessage(text)) return;
-                setLast(text.trim());
-                setText('');
-              }}
-            >
-              <input
-                type="text"
-                id="lmMsg"
-                maxLength={MAX_NOTE}
-                dir="auto"
-                autoComplete="off"
-                aria-label="Message to the players"
-                placeholder="A short message to the players"
-                value={text}
-                onChange={e => setText(e.target.value)}
-              />
-              <button type="submit" className="dm-btn sm gold" id="lmSend" disabled={!text.trim()}>
-                Send
-              </button>
-            </form>
-            <button type="button" className="dm-btn sm" id="lmPicture" onClick={() => fileRef.current?.click()}>
-              Show a picture
+            <button type="button" className="lm-line" id="lmPing" onClick={go(() => ping({ x: at.x, y: at.y }))}>
+              <LineIcon d={POINT} />
+              <span>Point here</span>
             </button>
-            <input
-              type="file"
-              id="lmPictureFile"
-              accept="image/*"
-              hidden
-              ref={fileRef}
-              onChange={e => {
-                const f = e.target.files?.[0];
-                e.target.value = '';
-                if (f) showPicture(f).then(() => setLast(''));
-              }}
-            />
-            <button
-              type="button"
-              className="dm-btn sm"
-              id="lmBring"
-              disabled={!here}
-              title="Moves the players' view to what you are looking at"
-              onClick={() => bringHere(atlasStage.middle())}
-            >
-              Bring everyone here
-            </button>
-            <button
-              type="button"
-              className="dm-btn sm"
-              id="lmPing"
-              disabled={!here}
-              aria-pressed={st.tool === 'ping'}
-              onClick={() => pickTool('ping')}
-            >
-              <LineIcon
-                d="M12 12h.01M8 12a4 4 0 108 0 4 4 0 10-8 0M3.5 12a8.5 8.5 0 1017 0 8.5 8.5 0 10-17 0"
-                size={16}
-              />
-              <span>Ping</span>
+            <button type="button" className="lm-line" id="lmBring" onClick={go(() => callEveryone(at))}>
+              <LineIcon d={CALL} />
+              <span>Call everyone here</span>
             </button>
           </>
         ) : null}
-      </div>
-      {on && LIVE.failed ? (
-        <div className="dm-alert" role="alert" id="lmFailed">
-          <span>The table didn’t accept the map. The database rules probably need updating (docs/party-table.md).</span>
-          <button type="button" className="dm-btn sm" onClick={retrySend}>
-            Try again
-          </button>
+        <div className="lm-pins">
+          {PIN_TYPES.map(([t, icon, name, title]) => (
+            <button key={t} type="button" title={title} onClick={go(() => addPin(t, { x: at.x, y: at.y }))}>
+              <span aria-hidden="true">{icon}</span>
+              <span>{name}</span>
+            </button>
+          ))}
         </div>
-      ) : null}
-      {on && last ? (
-        <p className="lm-last">
-          <span>Last message sent:</span> <bdi translate="no">{last}</bdi>
+      </div>
+    );
+  },
+);
+
+/** What has to be known about sharing while working on the map; most of the time, nothing. */
+export const LiveStrip = observer(({ m }: { m: GameMap }) => {
+  const shown = mapById(LIVE.mapId);
+  if (isOn() && LIVE.failed)
+    return (
+      <div className="dm lm-strip bad" role="alert" id="lmFailed">
+        <span>The table didn’t accept the map. The database rules probably need updating (docs/party-table.md).</span>
+        <button type="button" className="dm-btn sm" onClick={retrySend}>
+          Try again
+        </button>
+      </div>
+    );
+  if (st.armed) return null;
+  if (isOn() && shown && shown.id !== m.id)
+    return (
+      <div className="dm lm-strip" id="lmElse">
+        <span className="lm-showing">
+          <span>Players see</span>
+          <bdi translate="no">{shown.name}</bdi>
+        </span>
+        <button type="button" className="dm-btn sm gold" id="lmShow" onClick={() => showMap(m.id)}>
+          Show them this map
+        </button>
+      </div>
+    );
+  if (st.tool === 'reveal' && fogs.get(m.id)?.length === 0)
+    return (
+      <div className="dm lm-strip tip" id="lmTip">
+        <span>The whole map is covered. Drag over the parts players may see.</span>
+      </div>
+    );
+  return null;
+});
+
+// ---------- Sharing ----------
+const count = () => partyOrder().length;
+
+/** Share with the players, and from then on how it is going. One tap is enough: a new map is covered all over. */
+export const ShareKey = observer(({ m }: { m: GameMap | null }) => {
+  const on = isOn();
+  const n = count();
+  const open = st.pop === 'share';
+  const flip = () => {
+    const was = open;
+    closePops();
+    if (!was) st.pop = 'share';
+  };
+  if (!on) {
+    const opening = !!LIVE.want || PARTY.status === 'connecting';
+    if (!m) return null;
+    return (
+      <span className="dm lm-share">
+        <button
+          type="button"
+          className="dm-btn go"
+          id="lmGo"
+          disabled={opening && !open}
+          title="Shows the players the uncovered parts of this map"
+          onClick={() => {
+            const clear = canShare() || (partyAvailable() && PARTY.status === 'off');
+            if (!clear) return flip();
+            share(m.id);
+            // With nobody there yet, what comes next is to let them in.
+            closePops();
+            if (!n) st.pop = 'share';
+          }}
+        >
+          <LineIcon d={CALL} />
+          <span className="lm-long">{opening ? 'Opening a table…' : 'Share with players'}</span>
+        </button>
+      </span>
+    );
+  }
+  const ok = canShare();
+  return (
+    <span className="dm lm-share">
+      <button
+        type="button"
+        className={`dm-btn lm-livekey${ok ? ' on' : ' off'}`}
+        id="lmLive"
+        aria-expanded={open}
+        title="Who is watching, messages, settings, and stop"
+        onClick={flip}
+      >
+        <i className="lm-lamp" />
+        <span id="lmState" role="status">
+          {ok ? (n ? `Live · ${n}` : 'Live') : PARTY.status === 'connecting' ? 'Reconnecting…' : 'Not connected'}
+        </span>
+      </button>
+    </span>
+  );
+});
+
+const Setting = observer(
+  ({ k, id, label, children }: { k: keyof typeof LIVE.set; id: string; label: string; children: ReactNode }) => (
+    <label className="dm-check">
+      <input type="checkbox" id={id} checked={LIVE.set[k]} onChange={e => setSharing(k, e.target.checked)} />
+      <span className="lm-entry">
+        <span>{label}</span>
+        <small>{children}</small>
+      </span>
+    </label>
+  ),
+);
+
+/** Why the map can't be shown from here yet, and the key that puts it right. */
+const NoTable = observer(({ m }: { m: GameMap | null }) => (
+  <div id="lmNeed">
+    {!partyAvailable() ? (
+      <p>The Party Table is not set up on this site yet.</p>
+    ) : PARTY.status === 'connecting' ? (
+      <p>Connecting to the table…</p>
+    ) : (
+      <>
+        <p>
+          {PARTY.status === 'on'
+            ? PARTY.watch
+              ? 'This device didn’t open this table, so it can’t show a map there.'
+              : 'This device is at the table as a player, so it can’t show a map there.'
+            : 'This device lost the table.'}
         </p>
-      ) : null}
-    </div>
+        {PARTY.error ? <p>{PARTY.error}</p> : null}
+        <div className="lm-row">
+          {PARTY.status === 'error' && PARTY.watch ? (
+            <button type="button" className="dm-btn sm gold" onClick={retryTable}>
+              Try again
+            </button>
+          ) : null}
+          {m ? (
+            <button type="button" className="dm-btn sm" id="lmOwnTable" onClick={() => openTableFor(m.id)}>
+              Open a new table and share
+            </button>
+          ) : null}
+        </div>
+        <p className="lm-small">Players need the new table’s link or code to come along.</p>
+      </>
+    )}
+  </div>
+));
+
+/** Everything about sharing, behind its one key. */
+export const SharePanel = observer(({ m }: { m: GameMap | null }) => {
+  const [text, setText] = useState('');
+  const [last, setLast] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
+  const open = st.pop === 'share';
+  if (!open) return null;
+  const ready = canShare();
+  const people = partyOrder();
+  const shown = mapById(LIVE.mapId);
+  return (
+    <section className="dm lm-panel" id="lmPanel" aria-label="Sharing the map">
+      {!ready ? (
+        <NoTable m={m} />
+      ) : isOn() ? (
+        <>
+          <div className="lm-row lm-now">
+            <span className="lm-showing">
+              <span>Players see</span>
+              <bdi translate="no">{shown?.name || '—'}</bdi>
+            </span>
+            <button
+              type="button"
+              className="dm-btn sm danger"
+              id="lmStop"
+              onClick={() => {
+                stopLive();
+                closePops();
+              }}
+            >
+              Stop sharing
+            </button>
+          </div>
+          <form
+            className="lm-msg"
+            onSubmit={e => {
+              e.preventDefault();
+              if (!sendMessage(text)) return;
+              setLast(text.trim());
+              setText('');
+            }}
+          >
+            <input
+              type="text"
+              id="lmMsg"
+              maxLength={MAX_NOTE}
+              dir="auto"
+              autoComplete="off"
+              aria-label="Message to the players"
+              placeholder="A message to the players"
+              value={text}
+              onChange={e => setText(e.target.value)}
+            />
+            {text.trim() ? (
+              <button type="submit" className="dm-btn sm gold" id="lmSend">
+                Send
+              </button>
+            ) : (
+              <button type="button" className="dm-btn sm" id="lmPicture" onClick={() => fileRef.current?.click()}>
+                Send a picture
+              </button>
+            )}
+          </form>
+          <input
+            type="file"
+            id="lmPictureFile"
+            accept="image/*"
+            hidden
+            ref={fileRef}
+            onChange={e => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) showPicture(f).then(() => setLast(''));
+            }}
+          />
+          {last ? (
+            <p className="lm-last" role="status">
+              <span>Sent:</span> <bdi translate="no">{last}</bdi>
+            </p>
+          ) : null}
+          <div className={`lm-sets${people.length ? '' : ' late'}`}>
+            <Setting k="open" id="lmSetOpen" label="Open the map on their screens">
+              When you share a map. Someone who is typing gets a notice instead.
+            </Setting>
+            <Setting k="follow" id="lmSetFollow" label="Their view follows mine">
+              Whoever looks around comes back with one tap.
+            </Setting>
+            <Setting k="pins" id="lmSetPins" label="Players see new pins">
+              Off: a new pin is yours alone until you tick it.
+            </Setting>
+          </div>
+          <h3>{people.length ? `At the table: ${people.length}` : 'Nobody has joined yet'}</h3>
+          {people.length ? (
+            <p className="lm-people" id="lmPeople">
+              {people.map(([id, p]) => (
+                <bdi key={id} translate="no">
+                  {p.card.name || '—'}
+                </bdi>
+              ))}
+            </p>
+          ) : null}
+          <Invite inside />
+        </>
+      ) : (
+        <p>Connecting to the table…</p>
+      )}
+    </section>
   );
 });

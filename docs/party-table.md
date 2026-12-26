@@ -118,10 +118,19 @@ code is not enough to do it: the rules accept only the device that opened the ta
 
 ## The DM's live map
 
-On the **DM Screen** tap **Map**, add a picture, and uncover parts of it with **Reveal** (a rectangle or a brush). A new map starts
-fully covered. Tick **Players see it** on the pins they may see, then tap **Go live**. Covered areas are painted black on the DM's
-device before anything is sent, so they can't be found in what the players receive. Players get a notice and a read-only **DM's map**
-in their Map window. This too needs the current database rules (see Housekeeping).
+On the **DM Screen** tap **Map** and add a picture (choose it, drop it on the window, or paste it). A new map starts fully covered, with
+**Reveal** already in hand: drag over what the players may see. **Share with players** does the rest. If no table is open it opens one and
+shows the link, code and QR to send. Covered areas are painted black on the DM's device before anything is sent, so they can't be found in
+what the players receive; **Preview** shows the map as they see it.
+
+- **Hold a finger on the map, or right-click it**, to point at that spot, call everyone to it, or put a pin there. A pin is the DM's alone until
+  **Players see it** is ticked.
+- **The Live key** opens everything else: a message or a picture for the players, who is at the table, the invite, **Stop sharing**, and three
+  settings: open the map on their screens (on), their view follows mine (off), players see new pins (off).
+- With a keyboard: **V** move, **R** reveal, **C** cover, **Ctrl+Z** undo, **+ − 0** zoom and fit.
+
+Players see the map open by itself; someone who is typing or has a window open gets a notice instead. They can look around freely, and come back to
+the DM's view with one tap. A red dot on their Map button says that a map is being shown. This needs the current database rules (see Housekeeping).
 
 ## How the group uses it
 

@@ -220,13 +220,14 @@ function QrCode({ text }: { text: string }) {
 }
 
 /** The ways in: link, code, QR; and the way out. */
-export const Invite = observer(() => {
+/** `inside` = part of a window about something else: shorter, and leaving the table is not offered there. */
+export const Invite = observer(({ inside = false }: { inside?: boolean }) => {
   const [copied, setCopied] = useState(false);
   // The QR shows while you wait for the others, and folds away once they're in (a tap brings it back).
   const [qrOpen, setQrOpen] = useState<boolean | null>(null);
   const link = inviteLink(PARTY.code);
   const list = partyOrder();
-  const showQr = qrOpen ?? list.length <= 1;
+  const showQr = qrOpen ?? list.length <= (inside ? 0 : 1);
   const copy = () => {
     navigator.clipboard?.writeText(link).then(
       () => {
@@ -263,9 +264,11 @@ export const Invite = observer(() => {
             ↗ Share
           </button>
         ) : null}
-        <button type="button" className="icon-btn sm danger" id="ptLeave" onClick={leaveTable}>
-          Leave table
-        </button>
+        {inside ? null : (
+          <button type="button" className="icon-btn sm danger" id="ptLeave" onClick={leaveTable}>
+            Leave table
+          </button>
+        )}
       </div>
     </>
   );

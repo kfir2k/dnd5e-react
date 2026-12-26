@@ -2,6 +2,7 @@ import { runInAction } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import { Fragment, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { windowOpen } from '../../app/layout';
 import { CloseX, useEscape } from '../../components/common';
 import { dialogOpen, uiAlert, uiConfirm } from '../../components/dialogs';
 import { Field } from '../../components/fields';
@@ -11,6 +12,7 @@ import { genId } from '../../util';
 import {
   atlas,
   atlasStage,
+  closePops,
   coverAgain,
   cur,
   dropFog,
@@ -25,8 +27,19 @@ import {
   selPin,
   st,
 } from './atlas';
-import { BrushRing, FogLayer, FogTools, fogPaint, LiveBar } from './DmTools';
-import { isOn, LIVE, ping, setPinShown, startDmShare } from './dmShare';
+import {
+  BrushRing,
+  DmDock,
+  FogLayer,
+  fogPaint,
+  LiveStrip,
+  pickTool,
+  ShareKey,
+  SharePanel,
+  SpotMenu,
+  undoFog,
+} from './DmTools';
+import { isOn, LIVE, setPinShown, startDmShare } from './dmShare';
 import { PingMark } from './PingMark';
 import { MapNotice, PlayerMap, pv } from './PlayerMap';
 import { hasSeen, isLiveNow, startPlayerFeed } from './seen';
@@ -34,7 +47,7 @@ import { useStageGestures } from './stage';
 
 // ---------- The Map window ----------
 // This device's own maps (atlas.ts). Opened from the DM Screen it also has the DM's tools: covered areas, pins the
-// players may see, and going live. A player at that table gets one more tab: the DM's map, read-only.
+// players may see, and sharing. A player at that table gets one more tab: the DM's map, read-only.
 
 const MAP_MAX_DIM = 2400;
 const DRAG_THRESHOLD = 8;
@@ -72,13 +85,19 @@ async function handleFile(file: File | undefined, mode: 'new' | 'replace') {
           .replace(/\.[^.]+$/, '')
           .replace(/[_-]+/g, ' ')
           .trim()
-          .slice(0, 40) || `Map ${atlas.maps.length + 1}`;
+          .slice(0, 40)
+          .replace(/^image$/i, '') || `Map ${atlas.maps.length + 1}`; // what a pasted picture is called
       atlas.maps.push({ id, name, w: pic.w, h: pic.h, pins: [] });
       atlas.active = id;
+      st.liveTab = false;
     }
     st.menu = false;
     st.sel = null;
+    st.armed = null;
+    // It is covered all over, so uncovering is what comes next.
+    if (ui.dm) st.tool = 'reveal';
   });
+  closePops();
   saveNow();
   refit();
 }
@@ -111,8 +130,27 @@ function switchMap(id: string) {
   st.armed = null;
   st.sel = null;
   st.tool = 'move';
+  closePops();
   save();
   refit();
+}
+const typing = () => !!document.activeElement?.closest('input,textarea,select,[contenteditable="true"]');
+/** The keys of the map: + − 0 for the view, and for the DM the tools (by the key's place, so any layout will do). */
+function mapKey(e: KeyboardEvent) {
+  if (typing() || windowOpen() || st.liveTab || !cur() || e.altKey) return;
+  if (e.ctrlKey || e.metaKey) {
+    if (!ui.dm || e.code !== 'KeyZ' || e.shiftKey) return;
+    undoFog();
+  } else if (e.key === '+' || e.key === '=') atlasStage.zoomMid(1.5);
+  else if (e.key === '-') atlasStage.zoomMid(1 / 1.5);
+  else if (e.key === '0') atlasStage.fitAll(true);
+  else if (!ui.dm) return;
+  else if (e.code === 'KeyV') {
+    if (st.tool !== 'move') pickTool('move');
+  } else if (e.code === 'KeyR') pickTool('reveal');
+  else if (e.code === 'KeyC') pickTool('hide');
+  else return;
+  e.preventDefault();
 }
 
 // ---- Pins ----
@@ -161,25 +199,34 @@ const MapPin = observer(({ p, m }: { p: Pin; m: GameMap }) => {
   );
 });
 
-/** A tap on the map: the armed pin goes there, or the DM points at the spot. */
-function tapMap(e: PointerEvent) {
+function addPin(type: string, at: { x: number; y: number }) {
   const m = cur();
-  if (!m) return false;
-  if (ui.dm && st.tool === 'ping') {
-    if (isOn() && LIVE.mapId === m.id) ping(atlasStage.toPercent(e));
-    return true;
-  }
-  if (!st.armed) return false;
-  const type = st.armed;
+  if (!m) return;
   const id = genId('pin');
   runInAction(() => {
-    m.pins.push({ id, type, label: '', note: '', ...atlasStage.toPercent(e) });
+    m.pins.push({ id, type, label: '', note: '', ...at });
     st.armed = null;
     st.sel = id;
     st.focusLabel = true;
   });
+  if (ui.dm && LIVE.set.pins) setPinShown(m, m.pins[m.pins.length - 1], true);
   save();
+}
+/** A tap on the map: the armed pin goes there. */
+function tapMap(e: PointerEvent) {
+  if (!cur() || !st.armed) return false;
+  addPin(st.armed, atlasStage.toPercent(e));
   return true;
+}
+/** A finger resting on the map, or a right click: what can be done at that spot. */
+function holdMap(e: { clientX: number; clientY: number }) {
+  const p = atlasStage.point(e);
+  runInAction(() => {
+    st.pop = '';
+    st.sel = null;
+    st.armed = null;
+    st.spot = { left: p.x, top: p.y, ...atlasStage.toPercent(e) };
+  });
 }
 
 export function openMap() {
@@ -195,6 +242,7 @@ export function openDmMap() {
   runInAction(() => {
     st.liveTab = false;
     st.tool = 'move';
+    st.preview = false;
     if (isOn() && atlas.maps.some(m => m.id === LIVE.mapId)) atlas.active = LIVE.mapId;
     ui.map = true;
   });
@@ -213,6 +261,7 @@ function closeMap() {
   st.list = false;
   st.sel = null;
   st.tool = 'move';
+  closePops();
   pv.shot = false;
   saveNow();
 }
@@ -358,11 +407,15 @@ export const MapModal = observer(() => {
   const mode = useRef<'new' | 'replace'>('new');
   const stageRef = useRef<HTMLDivElement>(null);
   useStageGestures(stageRef, atlasStage, {
-    ignore: '.map-pin,.map-dock,.map-pinlist,.map-hint,.map-empty',
-    wheelIgnore: '.map-pinlist',
+    ignore: '.map-pin,.map-dock,.map-pinlist,.map-hint,.map-empty,.lm-spot,.lm-strip',
+    wheelIgnore: '.map-pinlist,.lm-spot',
     has: () => !!cur(),
     open: () => ui.map,
     tap: tapMap,
+    hold: holdMap,
+    moved: () => {
+      if (st.spot) st.spot = null;
+    },
     clear: () => {
       if (st.sel) st.sel = null;
     },
@@ -376,6 +429,29 @@ export const MapModal = observer(() => {
       playerStop();
     };
   }, []);
+  // What is open over the map gives way to a tap anywhere else; that tap still does what it was meant for.
+  const popped = !!st.pop || !!st.spot;
+  useEffect(() => {
+    if (!popped) return;
+    const away = (e: PointerEvent) => {
+      if (!(e.target as Element).closest?.('.lm-pop,.lm-panel,.lm-share,#lmPins,.ui-dlg-bg')) closePops();
+    };
+    document.addEventListener('pointerdown', away, true);
+    return () => document.removeEventListener('pointerdown', away, true);
+  }, [popped]);
+  useEffect(() => {
+    if (!ui.map) return;
+    const paste = (e: ClipboardEvent) => {
+      const file = [...(e.clipboardData?.files ?? [])].find(x => x.type.startsWith('image/'));
+      if (file && !typing()) handleFile(file, 'new');
+    };
+    document.addEventListener('keydown', mapKey);
+    document.addEventListener('paste', paste);
+    return () => {
+      document.removeEventListener('keydown', mapKey);
+      document.removeEventListener('paste', paste);
+    };
+  }, [ui.map]);
   const m = cur();
   const id = m?.id;
   const dm = ui.dm;
@@ -398,7 +474,8 @@ export const MapModal = observer(() => {
       if (pv.shot) pv.shot = false;
       else if (pv.sel) pv.sel = null;
       else closeMap();
-    } else if (dm && st.tool !== 'move') st.tool = 'move';
+    } else if (popped) closePops();
+    else if (dm && st.tool !== 'move') st.tool = 'move';
     else if (st.armed) st.armed = null;
     else if (st.menu) st.menu = false;
     else if (st.sel) st.sel = null;
@@ -411,7 +488,18 @@ export const MapModal = observer(() => {
   const none = { display: 'none' };
   const shell = createPortal(
     <div className={`modal-bg map-modal-bg${ui.map ? ' open' : ''}`} id="mapModal">
-      <div className="map-shell">
+      <div
+        className="map-shell"
+        onDragOver={e => {
+          if (e.dataTransfer.types.includes('Files')) e.preventDefault();
+        }}
+        onDrop={e => {
+          const file = [...e.dataTransfer.files].find(x => x.type.startsWith('image/'));
+          if (!e.dataTransfer.types.includes('Files')) return;
+          e.preventDefault();
+          if (file) handleFile(file, 'new');
+        }}
+      >
         <div className="map-top">
           <div className="map-tabs" id="mapTabs">
             {theirs ? (
@@ -460,6 +548,7 @@ export const MapModal = observer(() => {
               handleFile(f, mode.current);
             }}
           />
+          {dm ? <ShareKey m={m} /> : null}
           <button
             className={`icon-btn sm map-menu-btn${st.menu ? ' active' : ''}`}
             id="mapMenuBtn"
@@ -476,8 +565,7 @@ export const MapModal = observer(() => {
             ✕
           </button>
         </div>
-        {dm ? <LiveBar /> : null}
-        {dm && m ? <FogTools /> : null}
+        {dm ? <SharePanel m={m} /> : null}
         <div className="map-menu" id="mapMenu" hidden={!st.menu || live}>
           {m ? (
             <Field
@@ -519,7 +607,9 @@ export const MapModal = observer(() => {
           </button>
         </div>
         <div
-          className={`map-stage${st.armed ? ' placing' : ''}${dm && st.tool !== 'move' ? ` lm-${st.tool}` : ''}`}
+          className={`map-stage${st.armed ? ' placing' : ''}${dm && st.tool !== 'move' ? ` lm-${st.tool}` : ''}${
+            dm && st.preview ? ' lm-preview' : ''
+          }`}
           id="mapStage"
           style={live ? none : undefined}
           ref={el => {
@@ -586,8 +676,11 @@ export const MapModal = observer(() => {
             ) : null}
           </div>
           {dm && m ? <BrushRing /> : null}
+          {dm && m ? <LiveStrip m={m} /> : null}
           {m ? <PinList m={m} /> : null}
-          <div className="map-dock" id="mapDock" style={m ? undefined : none}>
+          {m ? <SpotMenu m={m} addPin={addPin} /> : null}
+          {dm && m ? <DmDock m={m} /> : null}
+          <div className="map-dock" id={dm ? undefined : 'mapDock'} style={m && !dm ? undefined : none}>
             <div className="map-dock-group">
               {PIN_TYPES.map(([t, icon, name, title]) => (
                 <button

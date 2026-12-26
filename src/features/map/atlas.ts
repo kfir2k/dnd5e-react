@@ -1,6 +1,7 @@
 import { observable, runInAction } from 'mobx';
 import { uiAlert } from '../../components/dialogs';
 import { MEDIA } from '../../store/media';
+import { ui } from '../../store/ui';
 import { genId } from '../../util';
 import { type FogOp, parseFog } from './fog';
 import type { SourcePin } from './payload';
@@ -43,12 +44,24 @@ export const st = observable({
   focusLabel: false,
   /** The window shows the DM's live map instead of this device's own. */
   liveTab: false,
-  /** The DM's tools: what a drag or a tap on the map does. */
-  tool: 'move' as 'move' | 'reveal' | 'hide' | 'ping',
+  /** The DM's tools: what a drag on the map does. */
+  tool: 'move' as 'move' | 'reveal' | 'hide',
   shape: 'rect' as 'rect' | 'brush',
   /** The brush's radius on screen. */
   brush: 32,
+  /** The DM looks at the map as the players see it: what is covered is black, and their own pins are gone. */
+  preview: false,
+  /** What is open over the map, one at a time. */
+  pop: '' as '' | 'pins' | 'share',
+  /** The menu of one spot: where it was asked for on the stage, and on the picture (percent). */
+  spot: null as { left: number; top: number; x: number; y: number } | null,
 });
+/** Everything that is open over the map is put away. */
+export const closePops = () =>
+  runInAction(() => {
+    st.pop = '';
+    st.spot = null;
+  });
 
 let saveTimer: ReturnType<typeof setTimeout>;
 export function saveNow() {
@@ -67,7 +80,7 @@ export const mapById = (id: string | null) => atlas.maps.find(m => m.id === id) 
 export const cur = () => mapById(atlas.active);
 export const selPin = () => cur()?.pins.find(p => p.id === st.sel) || null;
 /** Pan and zoom of this device's own maps (and so of the DM's). */
-export const atlasStage = createStage(cur);
+export const atlasStage = createStage(cur, () => (ui.dm ? 88 : 0));
 
 /** The map's picture, read in if it isn't yet; '' when there is none. */
 export async function loadPicture(id: string): Promise<string> {

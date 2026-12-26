@@ -13,6 +13,8 @@ import { nextTurn, undoTurn } from '../features/combat/encounter';
 import { CustomStats, hasCustomStats, QuickView, StatesList, TempAbilities } from '../features/combat/extras';
 import { dmRuns, myTurn } from '../features/combat/follow';
 import { openLevelUp } from '../features/levelup/LevelUp';
+import { openLiveMap } from '../features/map/PlayerMap';
+import { isLiveNow } from '../features/map/seen';
 import { SlotTracker } from '../features/spells/SpellsPage';
 import { classArtSrc } from '../rules/build';
 import { usesUnlimited } from '../rules/effects';
@@ -513,6 +515,17 @@ export const Header = observer(() => {
         ) : (
           <>
             <div className="hero-barbtns">
+              {isLiveNow() ? (
+                <button
+                  type="button"
+                  className="hero-tool lm-live"
+                  id="heroMap"
+                  aria-label="DM’s map"
+                  onClick={openLiveMap}
+                >
+                  <LineIcon d={ICON.map} />
+                </button>
+              ) : null}
               <button
                 type="button"
                 className="hero-tool"

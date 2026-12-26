@@ -2,6 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { LineIcon } from '../components/common';
 import { DmButton } from '../features/dm/open';
 import { openMap } from '../features/map/MapModal';
+import { isLiveNow } from '../features/map/seen';
 import { PartyButton } from '../party/PartyPanel';
 import { ui } from '../store/ui';
 
@@ -51,7 +52,7 @@ export const Tools = observer(() => (
     </button>
     <button
       type="button"
-      className="icon-btn hdr-ic"
+      className={`icon-btn hdr-ic${isLiveNow() ? ' lm-live' : ''}`}
       id="mapBtn"
       onClick={openMap}
       aria-label="Map"

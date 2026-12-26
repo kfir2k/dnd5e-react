@@ -1,50 +1,104 @@
-/* The DM’s live map (new design; the old one has its own copy in classic/). Colours are tokens only. Logical properties
-   only, so it mirrors in Hebrew; positions inside the map stay physical (left/top), as pan and zoom are anchored to the
-   picture's top-left corner in either reading direction. */
+/* The DM’s live map, in both designs: the old one imports this file and gives it the colours it lacks. Colours are tokens
+   only. Logical properties only, so it mirrors in Hebrew; positions inside the map stay physical (left/top), as pan and
+   zoom are anchored to the picture's top-left corner in either reading direction. */
 
-/* ---------- The DM's bar ---------- */
-.lm-bar{padding:8px 12px;border-bottom:1px solid var(--border);background:var(--panel)}
-.lm-barrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.lm-bar .dm-btn.go{--h:40px;padding:0 20px}
-.lm-bar .dm-btn{--h:40px}
-.lm-state{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-weight:700;white-space:nowrap}
-.lm-state::before{content:'';width:10px;height:10px;border-radius:50%;border:1px solid var(--faint)}
-.lm-state.on{color:var(--red-lt)}
-.lm-state.on::before{background:var(--red);border-color:var(--red-lt);box-shadow:0 0 8px var(--red)}
-.lm-need{color:var(--muted);flex:1 1 260px}
-.lm-showing{display:inline-flex;gap:6px;color:var(--muted);min-width:0}
-.lm-showing bdi{color:var(--gold-lt);font-weight:700;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lm-msg{display:flex;gap:6px;flex:1 1 260px;min-width:0}
-.lm-bar .lm-msg input[type=text]{flex:1 1 auto;min-width:0;min-height:40px}
-.lm-bar .dm-alert{margin:8px 0 0}
-.lm-last{margin:6px 0 0;color:var(--muted);font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-/* ---------- Covering and uncovering ---------- */
-/* A row of its own above the map: nothing floats over the part being drawn on. */
-.lm-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--panel)}
-.lm-group{display:flex;align-items:center;gap:4px}
-.lm-group + .lm-group{padding-inline-start:12px;border-inline-start:1px solid var(--border-lt)}
-.lm-group .dm-btn{--h:40px}
-/* What the tool in hand does, in its colour: --t is also the frame round the map. */
-.lm-reveal,.lm-banner.reveal{--t:var(--gold)}
-.lm-hide,.lm-banner.hide{--t:var(--red)}
-.lm-ping,.lm-banner.ping{--t:var(--blue)}
-.lm-banner{
-  flex:1 1 280px;min-width:0;display:flex;align-items:center;gap:10px;padding:4px;border-radius:10px;
-  padding-inline:12px 4px;border:1px solid var(--t);background:color-mix(in srgb,var(--t) 10%,transparent);
+/* ---------- Share: one key, and everything behind it ---------- */
+.map-shell{position:relative}
+.lm-share{flex:none}
+.lm-share .dm-btn{--h:40px;padding:0 16px}
+.lm-share .dm-btn.go{padding:0 18px}
+.lm-livekey{font-weight:700}
+.lm-livekey.on{border-color:var(--red);color:var(--bright)}
+.lm-lamp{flex:none;width:10px;height:10px;border-radius:50%;border:1px solid var(--faint)}
+.lm-livekey.on .lm-lamp,.lm-state.on::before{background:var(--red);border-color:var(--red-lt);box-shadow:0 0 8px var(--red)}
+.lm-panel{
+  position:absolute;top:58px;inset-inline-end:12px;z-index:9;width:min(400px,calc(100% - 24px));max-height:calc(100% - 70px);
+  overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:14px;
+  background:var(--panel);border:1px solid var(--border-lt);box-shadow:0 18px 44px color-mix(in srgb,var(--shadow) 65%,transparent);color:var(--text);
 }
-.lm-banner b{color:var(--bright);white-space:nowrap}
-.lm-banner span{flex:1 1 auto;min-width:0;color:var(--soft);font-size:.95rem;line-height:1.2}
-.lm-dot{display:block;border-radius:50%;background:currentColor;width:7px;height:7px}
-.lm-dot.s1{width:12px;height:12px}
-.lm-dot.s2{width:19px;height:19px}
+.lm-panel .dm-btn{--h:40px}
+.lm-panel h3{margin:4px 0 -4px;font:700 1rem/1.2 var(--f-ui);letter-spacing:0;text-transform:none;color:var(--text)}
+.lm-panel p{margin:0}
+.lm-panel .lm-small,.lm-panel .pt-hint{color:var(--muted);font-size:.9rem}
+#lmNeed{display:flex;flex-direction:column;gap:12px}
+.lm-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lm-now{justify-content:space-between;flex-wrap:nowrap}
+.lm-showing{display:flex;gap:6px;min-width:0;color:var(--muted);white-space:nowrap}
+.lm-showing bdi{min-width:0;color:var(--gold-lt);font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.lm-msg{display:flex;gap:6px;min-width:0}
+.lm-panel .lm-msg input[type=text]{flex:1 1 auto;min-width:0;min-height:40px}
+.lm-last{color:var(--muted);font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm-sets{display:flex;flex-direction:column;gap:4px;padding-block:8px;border-block:1px solid var(--border)}
+/* With nobody there yet, letting them in comes first. */
+.lm-sets.late{order:1;border-bottom:none;padding-bottom:0}
+.lm-sets .dm-check{min-height:44px;align-items:flex-start;padding-block:4px}
+.lm-sets .lm-entry small{line-height:1.25}
+.lm-people{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--soft)}
+.lm-people bdi{display:inline-flex;align-items:center;gap:6px}
+.lm-people bdi::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green)}
+.lm-panel .pt-bar{margin:0}
 
-/* The tool in hand is told by the cursor, the frame round the map and the banner. */
-.map-stage:is(.lm-reveal,.lm-hide,.lm-ping),.map-stage:is(.lm-reveal,.lm-hide):active{cursor:crosshair}
-.map-stage:is(.lm-reveal,.lm-hide,.lm-ping){box-shadow:inset 0 0 0 3px var(--t)}
+/* ---------- The dock ---------- */
+.lm-dock{flex-direction:column;align-items:center;gap:8px;transition:opacity .15s}
+.lm-dock .map-dock-group{align-items:center}
+.lm-dock .map-tool{min-width:58px;gap:3px;font-family:var(--f-ui)}
+.lm-dock .map-tool span{color:inherit;font-size:.86rem}
+.lm-dock .map-tool:disabled{opacity:.4;cursor:default;background:none}
+.lm-sep{flex:none;align-self:stretch;width:1px;margin:6px 4px;background:var(--border-lt)}
+/* What the tool in hand does, in its colour: --t is also the frame round the map. */
+.lm-reveal,.lm-opts.reveal{--t:var(--gold)}
+.lm-hide,.lm-opts.hide{--t:var(--red)}
+.lm-dock .lm-opts{border-color:var(--t)}
+.lm-dock .lm-opts .map-tool{min-width:46px;min-height:44px}
+.lm-dock .lm-opts .lm-wide{padding-inline:12px;font-size:.95rem;font-weight:600}
+.lm-dot{display:block;border-radius:50%;background:currentColor;width:20px;height:14px}
+.lm-dot.s0{border-radius:3px;background:none;border:2px solid currentColor}
+.lm-dot.s1{width:7px;height:7px}
+.lm-dot.s2{width:13px;height:13px}
+.lm-dot.s3{width:21px;height:21px}
+/* A stroke may run under the dock. */
+.map-stage[data-drawing] :is(.lm-dock,.lm-strip){opacity:.15;pointer-events:none}
+
+/* ---------- What opens over the map: the pins, and the menu of a spot ---------- */
+.lm-pop{
+  z-index:6;padding:6px;border-radius:14px;touch-action:none;cursor:default;
+  background:var(--panel);border:1px solid var(--border-lt);box-shadow:0 14px 34px color-mix(in srgb,var(--shadow) 65%,transparent);
+}
+.lm-spot{position:absolute;width:290px}
+.lm-pins{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.lm-pop button{
+  min-height:44px;border:1px solid transparent;border-radius:9px;background:none;color:var(--text);cursor:pointer;
+  font:600 1rem/1.2 var(--f-ui);
+}
+.lm-pop button:is(:hover,:focus-visible){background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--bright)}
+.lm-pop button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.lm-pins>button:not(.lm-line){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:50px;min-height:56px;padding:4px 0;font-size:.82rem;font-weight:500}
+.lm-pins>button:not(.lm-line)>span:first-child{font-size:1.4rem;line-height:1.1}
+.lm-line{display:flex;align-items:center;gap:10px;width:100%;padding:0 12px;text-align:start}
+.lm-pins>.lm-line{grid-column:1/-1;justify-content:center}
+.lm-line + .lm-pins{margin-top:4px;padding-top:4px;border-top:1px solid var(--border)}
+
+/* ---------- A line at the top of the map, only when there is something to know ---------- */
+.lm-strip{
+  position:absolute;top:12px;inset-inline:0;margin-inline:auto;z-index:5;width:max-content;max-width:calc(100% - 24px);
+  display:flex;align-items:center;gap:12px;padding:6px;padding-inline:16px 6px;border-radius:14px;cursor:default;
+  background:var(--panel);border:1px solid var(--border-lt);color:var(--text);
+  box-shadow:0 8px 24px color-mix(in srgb,var(--shadow) 60%,transparent);
+}
+.lm-strip .dm-btn{--h:40px;flex:none}
+.lm-strip.tip{padding:8px 16px;pointer-events:none}
+.lm-strip.tip button{pointer-events:auto;min-height:40px;margin:-4px -12px}
+.lm-strip.bad{border-color:var(--red)}
+
+/* The tool in hand is told by the cursor, the frame round the map and its key. */
+.map-stage:is(.lm-reveal,.lm-hide),.map-stage:is(.lm-reveal,.lm-hide):active{cursor:crosshair}
+.map-stage:is(.lm-reveal,.lm-hide)::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border:3px solid var(--t)}
 /* While drawing, pins are only looked at, so a stroke can pass over them. */
-:is(.lm-reveal,.lm-hide,.lm-ping) .map-pin{pointer-events:none}
+:is(.lm-reveal,.lm-hide) .map-pin{pointer-events:none}
 .lm-fog{position:absolute;top:0;left:0;opacity:.55;pointer-events:none}
+/* As the players see it: nothing through the cover, and no pin of the DM's own. */
+.lm-preview .lm-fog{opacity:1}
+.lm-preview .map-pin.lm-secret,.lm-preview .lm-eye{display:none}
 /* Black and white together, on a picture that may be any colour: no theme's own would show on all of them. */
 .lm-ring{
   display:none;position:absolute;pointer-events:none;border-radius:50%;z-index:3;
@@ -59,14 +113,13 @@
 .lm-seen{margin-inline-start:auto;flex:none;color:var(--muted);font-size:.82rem}
 .lm-pinshow{display:inline-flex;align-items:center;min-height:40px}
 
-/* A map on show is marked on its tab. */
+/* A map on show is marked on its tab, and on the way to it from anywhere in the sheet. */
 .map-tab.lm-onair::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 7px var(--red)}
-
-/* The window's own small print, at the size the rest of the design keeps to. */
-.map-tab{font-size:.95rem}
-.map-tab.on .map-tab-n{color:inherit}
-.map-tool span,.map-pin-label{font-size:.82rem}
-.map-pinlist-h{font-size:.95rem;font-weight:700}
+.icon-btn.lm-live{position:relative}
+.lm-live::after{
+  content:'';position:absolute;top:4px;inset-inline-end:4px;width:10px;height:10px;border-radius:50%;
+  background:var(--red);box-shadow:0 0 0 2px var(--panel),0 0 8px var(--red);
+}
 
 /* ---------- Ping ---------- */
 .lm-pingmark{position:absolute;width:0;height:0;pointer-events:none;transform:scale(var(--inv,1));z-index:4}
@@ -90,6 +143,9 @@
 }
 
 /* ---------- The players' view ---------- */
+.lm-state{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-weight:700;white-space:nowrap}
+.lm-state::before{content:'';width:10px;height:10px;border-radius:50%;border:1px solid var(--faint)}
+.lm-state.on{color:var(--red-lt)}
 .lm-player{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;position:relative}
 .lm-status{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--panel)}
 .lm-mapname{color:var(--title);font:600 1.4rem/1.1 var(--f-display)}
@@ -128,6 +184,8 @@
   padding:8px;padding-inline:16px 8px;border-radius:14px;background:var(--panel);border:1px solid var(--gold);
   box-shadow:0 14px 34px color-mix(in srgb,var(--shadow) 65%,transparent);color:var(--text);
 }
+/* A window keeps its own top edge, where its ✕ is. */
+body:has(.modal-bg.open:not(.map-modal-bg)) .lm-notice{top:auto;bottom:max(12px,env(safe-area-inset-bottom))}
 .lm-notice .lm-entry{flex:1 1 auto}
 .lm-notice b{color:var(--bright)}
 .lm-notice .lm-entry span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -137,27 +195,11 @@
 
 @media (max-width:700px){
   .lm-feed{position:absolute;top:0;bottom:0;inset-inline-end:0;width:min(300px,85%);z-index:6}
-  .lm-tools .dm-btn.sm{padding:0 9px}
-  .lm-group + .lm-group{padding-inline-start:0;border-inline-start:none}
-  .lm-bar .lm-msg{flex-basis:100%}
-}
-
-/* ---------- The DM Screen's top line, which has one more button now ---------- */
-.dm-top #dmWide{flex:none}
-@media (max-width:1100px){
-  .dm-top .dm-saved:not(.bad){font-size:0;gap:0}
-}
-@media (max-width:1100px){
-  .dm-top-btns .dm-btn.dm-searchbtn{width:var(--h);padding:0}
-  .dm-top-btns .dm-searchbtn :is(span,kbd){display:none}
-}
-@media (max-width:860px){
-  .dm-top{flex-wrap:wrap}
-  .dm-top-btns{order:5;flex:1 1 100%}
-  .dm-top-btns .dm-btn:not(.dm-searchbtn){flex:1 1 auto}
-  .dm-top .dm-saved{margin-inline-start:auto}
 }
 @media (max-width:560px){
-  .dm-top-btns{flex-wrap:wrap}
-  .dm-top-btns .dm-btn{padding-inline:10px}
+  .lm-share .dm-btn.go svg{display:none}
+  .lm-share .dm-btn{padding:0 12px}
+  .lm-dock .map-tool{min-width:42px}
+  .lm-dock .map-tool span{display:none}
+  .lm-sep{margin-inline:0}
 }

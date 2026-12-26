@@ -1,14 +1,15 @@
 import { observable, runInAction } from 'mobx';
 import { observer } from 'mobx-react-lite';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { windowOpen } from '../../app/layout';
 import { CloseX } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
 import type { LiveNote, LivePin } from '../../party/dmLive';
 import { ui } from '../../store/ui';
 import { pinIcon, pinName, st } from './atlas';
 import { PingMark } from './PingMark';
-import { forgetSeen, isLiveNow, markSeen, news, SEEN } from './seen';
+import { forgetSeen, isCall, isLed, isLiveNow, markSeen, news, SEEN } from './seen';
 import { createStage, useStageGestures } from './stage';
 
 // ---------- The DM's map, as the players have it ----------
@@ -22,9 +23,23 @@ export const pv = observable({
   shot: false,
   /** The ping being animated. */
   ping: 0,
+  /** The player moved the map themself: the DM's view is no longer followed until they ask for it. */
+  free: false,
 });
 
-const stage = createStage(() => (SEEN.pic ? SEEN.map : null));
+const stage = createStage(
+  () => (SEEN.pic ? SEEN.map : null),
+  () => 72,
+);
+/** The DM's view where it is to be followed, or else the whole map. */
+const place = () => {
+  const f = SEEN.map?.focus;
+  if (f && isLed() && !pv.free) stage.show(f, false);
+  else stage.fitAll(false);
+};
+const own = () => {
+  if (!pv.free) pv.free = true;
+};
 
 export function openLiveMap() {
   runInAction(() => {
@@ -62,6 +77,7 @@ const Entry = observer(({ f, latestPic }: { f: LiveNote; latestPic: number }) =>
     f.k === 'pin' && pin
       ? () => {
           pv.sel = pin.id;
+          own();
           stage.centerOn(pin);
           if (matchMedia('(max-width:700px)').matches) pv.feed = false;
         }
@@ -107,19 +123,23 @@ const Entry = observer(({ f, latestPic }: { f: LiveNote; latestPic: number }) =>
 export const PlayerMap = observer(() => {
   const ref = useRef<HTMLDivElement>(null);
   useStageGestures(ref, stage, {
-    ignore: '.map-pin,.map-dock,.lm-card,.map-empty',
+    ignore: '.map-pin,.map-dock,.lm-card,.map-empty,.lm-strip',
     wheelIgnore: '.lm-card',
     has: () => !!(SEEN.map && SEEN.pic),
     open: () => ui.map,
     clear: () => {
       pv.sel = null;
     },
+    moved: own,
+    fit: place,
   });
   const map = SEEN.map;
   const ready = !!(map && SEEN.pic);
   const shape = ready ? `${map.id}:${map.w}x${map.h}` : '';
   useEffect(() => {
-    if (shape) stage.fitAll(false);
+    if (!shape) return;
+    pv.free = false;
+    place();
   }, [shape]);
 
   const n = news();
@@ -129,8 +149,13 @@ export const PlayerMap = observer(() => {
     const fresh = news();
     if (fresh.notes.some(f => f.k === 'pic')) pv.shot = true;
     if (ready) {
-      if (fresh.focus) stage.show(fresh.focus);
-      if (fresh.ping) pv.ping = fresh.ping.at;
+      // A call is for everyone; a view that only moved is for whoever is following it.
+      if (fresh.focus && isCall()) pv.free = false;
+      if (fresh.focus && !pv.free) stage.show(fresh.focus);
+      if (fresh.ping) {
+        pv.ping = fresh.ping.at;
+        if (!fresh.focus) stage.reach(fresh.ping);
+      }
     }
     // A spot to look at waits for the picture it belongs to.
     if (ready || (!fresh.focus && !fresh.ping)) markSeen();
@@ -214,6 +239,21 @@ export const PlayerMap = observer(() => {
               <p>The DM hasn’t shown a map yet.</p>
             </div>
           )}
+          {pv.free && isLed() ? (
+            <div className="lm-strip tip">
+              <button
+                type="button"
+                className="icon-btn"
+                id="lmBack"
+                onClick={() => {
+                  pv.free = false;
+                  if (map?.focus) stage.show(map.focus);
+                }}
+              >
+                Back to the DM’s view
+              </button>
+            </div>
+          ) : null}
           {sel ? (
             <div className="lm-card lm-pincard" id="lmPinCard">
               <span className="map-pinrow-ico" aria-hidden="true">
@@ -258,7 +298,10 @@ export const PlayerMap = observer(() => {
                 className="map-tool"
                 title="Zoom out"
                 aria-label="Zoom out"
-                onClick={() => stage.zoomMid(1 / 1.5)}
+                onClick={() => {
+                  own();
+                  stage.zoomMid(1 / 1.5);
+                }}
               >
                 −
               </button>
@@ -266,7 +309,10 @@ export const PlayerMap = observer(() => {
                 type="button"
                 className="map-tool"
                 title="Fit the whole map on screen"
-                onClick={() => stage.fitAll(true)}
+                onClick={() => {
+                  own();
+                  stage.fitAll(true);
+                }}
               >
                 ⤢<span>Fit</span>
               </button>
@@ -275,7 +321,10 @@ export const PlayerMap = observer(() => {
                 className="map-tool"
                 title="Zoom in"
                 aria-label="Zoom in"
-                onClick={() => stage.zoomMid(1.5)}
+                onClick={() => {
+                  own();
+                  stage.zoomMid(1.5);
+                }}
               >
                 +
               </button>
@@ -312,22 +361,30 @@ export const PlayerMap = observer(() => {
   );
 });
 
+/** In the middle of something a map must not land on: writing, a window, another screen. */
+const busy = () =>
+  ui.charSelect ||
+  ui.levelUp ||
+  windowOpen() ||
+  !!document.activeElement?.closest('input,textarea,select,[contenteditable="true"]');
+
 /** Wherever the player is in their sheet: the DM has put something up. */
 export const MapNotice = observer(() => {
   const away = isLiveNow() && !ui.dm && !ui.wizard && !ui.printSheet && !(ui.map && st.liveTab);
   const n = away ? news() : null;
-  // "Bring everyone here" moves a map that is already open, too.
-  const pull = ui.map && n?.focus ? n.focus.at : 0;
-  useEffect(() => {
-    if (pull) openLiveMap();
-  }, [pull]);
+  // The DM's own view moving about is nothing to be told of.
+  const call = n?.focus && isCall() ? n.focus.at : 0;
+  // A map put on their screens opens by itself, before the notice is painted; whoever is busy is told instead.
+  useLayoutEffect(() => {
+    if (call && !busy()) openLiveMap();
+  }, [call]);
   if (!n) return null;
   const note = n.notes[n.notes.length - 1];
-  const spot = Math.max(n.focus?.at ?? 0, n.ping?.at ?? 0);
+  const spot = Math.max(call, n.ping?.at ?? 0);
   if (!note && !spot) return null;
   const [title, text] =
     !note || spot > note.at
-      ? [n.focus ? 'The DM wants you to look at the map' : 'The DM is pointing at the map', '']
+      ? [call ? 'The DM wants you to look at the map' : 'The DM is pointing at the map', '']
       : note.k === 'msg'
         ? ['Message from the DM', note.text]
         : note.k === 'pic'

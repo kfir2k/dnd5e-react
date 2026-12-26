@@ -57,6 +57,17 @@ export const hasSeen = () => !!(SEEN.map || SEEN.feed.length);
   });
 })();
 
+/**
+ * A spot the DM asked everyone to look at, or a map put on their screens; otherwise only where the DM’s view
+ * is (dmShare.ts says how the two are told apart).
+ */
+export function isCall() {
+  const f = SEEN.map?.focus;
+  return !!f && (SEEN.map?.ping?.at === f.at || SEEN.feed.some(n => n.k === 'map' && n.at === f.at));
+}
+/** The DM's view is there to be followed. */
+export const isLed = () => isLiveNow() && !!SEEN.map?.focus && !isCall();
+
 /** What the DM has that this device hasn't noticed yet. */
 export function news() {
   const m = SEEN.map;

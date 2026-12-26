@@ -341,13 +341,16 @@ On Combat, `PartyDrawer.tsx` (a portal under `<body>`) shows every player in a s
 a tap or swipe up raises a sheet with the full cards (`ui.partyDrawer`); the Table button among the tools keeps opening, joining and the invite link/QR.
 The last player to leave deletes the room's `created` stamp (the rules allow it only once no members are left).
 
-**DM's live map**: the Map button on the DM Screen opens the atlas with the DM's tools (`features/map/DmTools.tsx`): a
-map starts covered, is uncovered by rectangle or brush (`fog.ts`), pins are hidden until "Players see it", and "Go live"
-is the only way anything leaves the device (`dmShare.ts`). **Hidden areas must never leave it**: the DM's device composes
-the picture with covered areas painted black, and `payload.ts` builds what is sent field by field from visible pins only.
-Picture and pins travel apart (`dm/mapPic`, `dm/shot`, `dm/live`), written only from the DM seat. Players get a
-read-only "DM's map" view in the Map window (`PlayerMap.tsx`), kept after the session (`seen.ts`). Pan and zoom are shared
-(`stage.ts`). The map's styles are `styles/live-map.css` (tokens) and, for the old design, `classic/live-map.css`. `<MapModal />` sits outside `SheetLayer` so it works over the DM Screen.
+**DM's live map**: the Map button on the DM Screen opens the atlas with the DM's tools (`features/map/DmTools.tsx`). Three places, so the picture keeps the screen: one key at the
+top (`ShareKey`; what is behind it is `SharePanel`: message, picture, who is there, the three settings `LIVE.set`, invite, stop), one dock (`DmDock`), and the menu of a spot (hold or
+right-click, `SpotMenu`). A new button belongs in the panel or that menu, not in a new row. A map starts covered and is uncovered by rectangle or brush (`fog.ts`), pins are hidden until
+"Players see it", and "Share with players" is the only way anything leaves the device (`dmShare.ts`): one tap, which opens a table first if there is none.
+**Hidden areas must never leave it**: the DM's device composes the picture with covered areas painted black, and `payload.ts` builds what is sent field by field from visible pins only.
+Picture and pins travel apart (`dm/mapPic`, `dm/shot`, `dm/live`), written only from the DM seat. Players get a read-only "DM's map" view in the Map window (`PlayerMap.tsx`), kept after the
+session (`seen.ts`). **What `focus` means is told by its time**, so the database shape stayed as it was (top of `dmShare.ts`, `isCall()`): the time of a new map's note = open it on their
+screens, the time of the ping = call everyone, its own time = the DM's view moved (followed only by a map that is open and not moved by hand, `pv.free`; never news). The map opens by itself only when
+the player isn't `busy()`; otherwise `MapNotice` asks. Pan and zoom are shared (`stage.ts`). The styles are `styles/live-map.css` for both designs; `classic/live-map.css` imports it and adds the
+colours the old one has no names for. `<MapModal />` sits outside `SheetLayer` so it works over the DM Screen.
 
 **DM Screen**: `src/features/dm/`, opened from character select (`DmEntry`), the tools and the Party Table window. It takes
 the whole page: while `ui.dm` is on, `SheetLayer` in `App.tsx` hides the sheet and its windows in an `<Activity>`, so a new

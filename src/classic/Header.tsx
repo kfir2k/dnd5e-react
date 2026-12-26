@@ -8,6 +8,7 @@ import { CLASS_ICON, CLASSES } from '../data/classes-races';
 import { DmButton } from '../features/dm/open';
 import { openLevelUp } from '../features/levelup/LevelUp';
 import { openMap } from '../features/map/MapModal';
+import { isLiveNow } from '../features/map/seen';
 import { PartyButton } from '../party/PartyPanel';
 import { classArtSrc } from '../rules/build';
 import { isMulticlass } from '../rules/classes';
@@ -178,7 +179,13 @@ export const Header = observer(() => {
         >
           <LineIcon d={HDR_ICON.chars} />
         </button>
-        <button className="icon-btn hdr-ic" id="mapBtn" onClick={openMap} aria-label="Map" title="Open the map">
+        <button
+          className={`icon-btn hdr-ic${isLiveNow() ? ' lm-live' : ''}`}
+          id="mapBtn"
+          onClick={openMap}
+          aria-label="Map"
+          title="Open the map"
+        >
           <LineIcon d={HDR_ICON.map} />
         </button>
         <PartyButton />

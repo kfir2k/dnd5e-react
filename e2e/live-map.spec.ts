@@ -121,21 +121,29 @@ async function drag(page: Page, from: [number, number], to: [number, number]) {
   await page.mouse.move(b.x, b.y, { steps: 6 });
   await page.mouse.up();
 }
-async function addPin(page: Page, x: number, y: number, label: string, shown: boolean) {
-  await page.click('.map-pintool:has-text("Place")');
+/** The menu of a spot, as a mouse asks for it. */
+async function hold(page: Page, x: number, y: number) {
   const at = await spot(page, x, y);
-  await page.mouse.click(at.x, at.y);
+  await page.mouse.click(at.x, at.y, { button: 'right' });
+  await expect(page.locator('#lmSpot')).toBeVisible();
+}
+async function addPin(page: Page, x: number, y: number, label: string, shown: boolean) {
+  await hold(page, x, y);
+  await page.click('#lmSpot button:has-text("Place")');
   await page.fill('#mapSelLabel', label);
   if (shown) await page.check('#lmPinShown');
   await page.click('#mapPinDoneBtn');
 }
 
-async function setUp(page: Page, context: BrowserContext) {
+async function dmScreen(page: Page, context: BrowserContext) {
   await local(context);
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/');
   await page.click('#charsBtn');
   await page.click('#dmOpen');
+}
+async function setUp(page: Page, context: BrowserContext) {
+  await dmScreen(page, context);
   await page.click('#dmPartyBtn');
   await page.click('#dmParty #ptOpen');
   const code = (await page.locator('#dmParty .pt-code').textContent())!.replace('-', '');
@@ -154,18 +162,20 @@ test('the DM uncovers, pins and talks; players get only that', async ({ page, co
   await expect(page.locator('#lmFog')).toBeVisible();
   await addPin(page, 0.2, 0.55, 'Old Mill', true);
   await addPin(page, 0.8, 0.55, 'Lich lair', false);
-  // Nothing at all has been sent before "Go live".
+  // Nothing at all has been sent before "Share with players".
   expect(await table.sent()).toEqual([]);
 
   await page.click('#lmGo');
-  await expect(page.locator('#lmState')).toHaveText('Live');
+  await expect(page.locator('#lmState')).toHaveText('Live · 1');
   await expect.poll(async () => (await table.pixels(0.25, 0.5)).length).toBeGreaterThan(0);
   // It starts fully covered.
   for (const [r, g, b] of await table.pixels(0.25, 0.5)) expect(r + g + b).toBeLessThan(12);
 
-  await page.click('#lmTool-reveal');
-  await drag(page, [0.02, 0.2], [0.45, 0.95]);
-  await page.click('#lmToolDone');
+  // On a new map the DM's next drag already uncovers.
+  await expect(page.locator('#lmTool-reveal')).toHaveAttribute('aria-pressed', 'true');
+  await drag(page, [0.02, 0.2], [0.45, 0.8]);
+  await page.keyboard.press('KeyV');
+  await expect(page.locator('#lmTool-move')).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(async () => (await table.pixels(0.25, 0.5)).at(-1)![0]).toBeGreaterThan(150);
   // The covered half is black in every picture that was ever sent, not just dimmed.
   for (const at of [0.55, 0.75, 0.98])
@@ -174,11 +184,10 @@ test('the DM uncovers, pins and talks; players get only that', async ({ page, co
   expect(said).toContain('Old Mill');
   expect(said).not.toContain('Lich');
 
-  // The player is told, wherever they are, and looks.
+  // It has opened on the player's screen by itself.
   await mira.bringToFront();
-  await expect(mira.locator('#lmNotice')).toBeVisible();
-  await mira.click('#lmLook');
   await expect(mira.locator('#lmImg')).toBeVisible();
+  await expect(mira.locator('#lmNotice')).toHaveCount(0);
   await expect(mira.locator('#lmPlayer .map-pin')).toHaveCount(1);
   // A pin prepared beforehand arrives with the map; it isn't news of its own.
   await expect(mira.locator('#lmFeed')).toContainText('The Valley');
@@ -199,6 +208,8 @@ test('the DM uncovers, pins and talks; players get only that', async ({ page, co
   await page.click('#mapPinDoneBtn');
   await expect(mira.locator('#lmPlayer .map-pin')).toHaveCount(1);
 
+  await page.click('#lmLive');
+  await expect(page.locator('#lmPeople')).toHaveText('Mira');
   await page.fill('#lmMsg', 'The wheel is still turning.');
   await page.press('#lmMsg', 'Enter');
   await expect(mira.locator('#lmFeed')).toContainText('The wheel is still turning.');
@@ -206,24 +217,29 @@ test('the DM uncovers, pins and talks; players get only that', async ({ page, co
   await expect(mira.locator('#lmShot img')).toBeVisible();
   await mira.click('#lmShotClose');
 
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#lmPanel')).toHaveCount(0);
+  await hold(page, 0.3, 0.7);
   await page.click('#lmPing');
-  const at = await spot(page, 0.3, 0.7);
-  await page.mouse.click(at.x, at.y);
   await expect(mira.locator('#lmPlayer .lm-pingmark')).toHaveCount(1);
-  await page.click('#lmToolDone');
 
   const view = () => mira.locator('#lmStage .map-viewport').evaluate(el => (el as HTMLElement).style.transform);
   const before = await view();
-  await page.click('#mapZoomIn');
-  await page.click('#mapZoomIn');
+  await page.keyboard.press('+');
+  await page.keyboard.press('+');
+  await hold(page, 0.3, 0.6);
   await page.click('#lmBring');
   await expect.poll(view).not.toBe(before);
-  // Back in their sheet, they are asked to look; a new picture for this map comes covered all over again.
+  // Back in their sheet, a call brings them to the map; a finger pointing only asks.
   await mira.click('#mapClose');
-  await page.click('#mapZoomReset');
+  await page.keyboard.press('0');
+  await page.waitForTimeout(350);
+  await hold(page, 0.2, 0.7);
+  await page.click('#lmPing');
+  await expect(mira.locator('#lmNotice')).toContainText('pointing at the map');
+  await expect(mira.locator('#lmImg')).toHaveCount(0);
+  await hold(page, 0.2, 0.7);
   await page.click('#lmBring');
-  await expect(mira.locator('#lmNotice')).toContainText('wants you to look');
-  await mira.click('#lmLook');
   await expect(mira.locator('#lmImg')).toBeVisible();
 
   // A reload of the DM's tab picks the session up again.
@@ -231,20 +247,20 @@ test('the DM uncovers, pins and talks; players get only that', async ({ page, co
   await expect(page.locator('#dmMapBtn')).toContainText('Live');
   await expect(mira.locator('#lmPlayerState')).toHaveText('Live: the DM is showing this');
   await page.click('#dmMapBtn');
-  await expect(page.locator('#lmState')).toHaveText('Live');
+  await expect(page.locator('#lmState')).toHaveText('Live · 1');
   await expect(page.locator('#lmFog')).toBeVisible();
   const src = () => mira.locator('#lmImg').getAttribute('src');
   const old = await src();
   // What was uncovered is still uncovered, and more can be.
   await page.click('#lmTool-reveal');
-  await page.click('#lmShape-brush');
+  await page.click('#lmShape-32');
   await drag(page, [0.3, 0.4], [0.4, 0.4]);
   await expect.poll(src).not.toBe(old);
   expect((await table.pixels(0.25, 0.5)).at(-1)![0]).toBeGreaterThan(150);
   for (const [r, g, b] of await table.pixels(0.75, 0.5)) expect(r + g + b).toBeLessThan(12);
   expect(JSON.stringify(await table.sent())).not.toContain('Lich');
   await page.click('#lmUndo');
-  await page.click('#lmToolDone');
+  await page.keyboard.press('Escape');
   await page.click('#mapMenuBtn');
   const chooser = page.waitForEvent('filechooser');
   await page.click('#mapReplaceBtn');
@@ -252,12 +268,13 @@ test('the DM uncovers, pins and talks; players get only that', async ({ page, co
   await expect.poll(async () => (await table.pixels(0.25, 0.5)).at(-1)![0]).toBeLessThan(12);
 
   // Stop: nothing more is sent, and the player keeps what they saw, also after a reload.
+  await page.click('#lmLive');
   await page.click('#lmStop');
-  await expect(page.locator('#lmState')).toHaveText('Not live: nothing is sent');
+  await expect(page.locator('#lmGo')).toBeVisible();
   await expect(mira.locator('#lmPlayerState')).toHaveText('Not live: this is what you saw last');
   await expect(mira.locator('#lmImg')).toBeVisible();
   const count = (await table.sent()).length;
-  await page.click('#lmRevealAll');
+  await page.click('#lmAll');
   await page.waitForTimeout(800);
   expect((await table.sent()).length).toBe(count);
   await mira.reload();
@@ -267,10 +284,7 @@ test('the DM uncovers, pins and talks; players get only that', async ({ page, co
   await expect(mira.locator('#lmFeed')).toContainText('The wheel is still turning.');
 });
 
-test('without a table of their own the DM is told what to do, and nothing about a player’s own maps changes', async ({
-  page,
-  context,
-}) => {
+test('covering needs no table, and nothing about a player’s own maps changes', async ({ page, context }) => {
   await local(context);
   await page.goto('/');
   await page.click('#mapBtn');
@@ -283,8 +297,6 @@ test('without a table of their own the DM is told what to do, and nothing about 
   await page.click('#charsBtn');
   await page.click('#dmOpen');
   await page.click('#dmMapBtn');
-  await expect(page.locator('#lmNeed')).toContainText('open a table first');
-  await expect(page.locator('#lmGo')).toHaveCount(0);
   // Covering works before there is any table, and Escape steps back before it closes.
   await page.click('#lmTool-hide');
   await page.keyboard.press('Escape');
@@ -292,4 +304,109 @@ test('without a table of their own the DM is told what to do, and nothing about 
   await expect(page.locator('#lmTool-hide')).toHaveAttribute('aria-pressed', 'false');
   await page.keyboard.press('Escape');
   await expect(page.locator('#mapModal')).toBeHidden();
+});
+
+test('one tap opens a table and shares; a busy player is asked, and a view can be followed', async ({
+  page,
+  context,
+}) => {
+  await dmScreen(page, context);
+  await page.click('#dmMapBtn');
+  await page.setInputFiles('#mapImageFile', await twoHalves(page));
+  await expect(page.locator('#lmTip')).toBeVisible();
+  await drag(page, [0.05, 0.1], [0.95, 0.75]);
+  await expect(page.locator('#lmTip')).toHaveCount(0);
+  await page.click('#lmGo');
+  // Nobody is there yet: the panel says how to let them in.
+  await expect(page.locator('#lmState')).toHaveText('Live');
+  await expect(page.locator('#lmPanel .pt-qrbox')).toBeVisible();
+  const code = (await page.locator('#lmPanel .pt-code').textContent())!.replace('-', '');
+  // The party's window was open when the map arrived, so it waited to be asked for.
+  const mira = await player(context, code);
+  await expect(mira.locator('#lmNotice')).toContainText('The DM is showing a map');
+  await expect(mira.locator('#mapModal')).toBeHidden();
+  await mira.click('#lmLook');
+  await expect(mira.locator('#lmImg')).toBeVisible();
+
+  await page.bringToFront();
+  await expect(page.locator('#lmState')).toHaveText('Live · 1');
+  await page.check('#lmSetFollow');
+  await page.check('#lmSetPins');
+  await page.keyboard.press('Escape');
+  const view = () => mira.locator('#lmStage .map-viewport').evaluate(el => (el as HTMLElement).style.transform);
+  await page.waitForTimeout(500);
+  const before = await view();
+  await page.keyboard.press('+');
+  await expect.poll(view, { timeout: 9000 }).not.toBe(before);
+  // Looking around by hand is left alone, until they ask for the DM's view again.
+  await mira.bringToFront();
+  await mira.locator('#lmStage button[aria-label="Zoom out"]').click();
+  await expect(mira.locator('#lmBack')).toBeVisible();
+  await page.waitForTimeout(500);
+  const mine = await view();
+  await page.bringToFront();
+  await page.keyboard.press('+');
+  await page.waitForTimeout(1200);
+  expect(await view()).toBe(mine);
+  await mira.bringToFront();
+  await mira.click('#lmBack');
+  await expect.poll(view).not.toBe(mine);
+  await expect(mira.locator('#lmBack')).toHaveCount(0);
+  // A view that moves is no news to a sheet; the way back to the map is marked.
+  await mira.click('#mapClose');
+  await page.bringToFront();
+  await page.keyboard.press('0');
+  await page.waitForTimeout(1000);
+  await expect(mira.locator('#lmNotice')).toHaveCount(0);
+  await expect(mira.locator('#mapBtn')).toHaveClass(/lm-live/);
+
+  // A new pin is theirs at once now, and what the DM previews is what they have.
+  await hold(page, 0.4, 0.4);
+  await page.click('#lmSpot button:has-text("Quest")');
+  await page.fill('#mapSelLabel', 'The ford');
+  await expect(page.locator('#lmPinShown')).toBeChecked();
+  await expect(mira.locator('#lmNotice')).toContainText('The ford');
+  await page.uncheck('#lmPinShown');
+  await page.click('#mapPinDoneBtn');
+  await page.click('#lmPreview');
+  await expect(page.locator('#mapPinLayer .map-pin')).toBeHidden();
+  await expect(mira.locator('#lmNotice')).toHaveCount(0);
+
+  // Another map is not shown just because the DM looks at it.
+  await page.setInputFiles('#mapImageFile', { ...(await twoHalves(page)), name: 'The_Crypt.png' });
+  await expect(page.locator('#lmElse')).toContainText('The Valley');
+  await expect(mira.locator('#mapModal')).toBeHidden();
+  await page.click('#lmShow');
+  await expect(mira.locator('#lmPlayer .lm-mapname')).toHaveText('The Crypt');
+});
+
+test('a finger resting on the map opens its menu, and moving it only moves the map', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 820, height: 1180 } });
+  const page = await context.newPage();
+  watch(page);
+  await dmScreen(page, context);
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.click('#dmMapBtn');
+  await page.setInputFiles('#mapImageFile', await twoHalves(page));
+  await expect(page.locator('#lmFog')).toBeVisible();
+  await page.click('#lmTool-move');
+  const cdp = await context.newCDPSession(page);
+  const at = await spot(page, 0.5, 0.5);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = at.x, y = at.y) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  await touch('touchStart');
+  await touch('touchMove', at.x + 40, at.y);
+  await page.waitForTimeout(700);
+  await touch('touchEnd');
+  await expect(page.locator('#lmSpot')).toHaveCount(0);
+  await touch('touchStart');
+  await page.waitForTimeout(700);
+  await touch('touchEnd');
+  await expect(page.locator('#lmSpot')).toBeVisible();
+  // Before sharing there is nobody to point for: only pins.
+  await expect(page.locator('#lmPing')).toHaveCount(0);
+  await page.locator('#lmSpot button', { hasText: 'Danger' }).tap();
+  await expect(page.locator('#mapPinLayer .map-pin')).toHaveCount(1);
+  await expect(page.locator('#lmSpot')).toHaveCount(0);
+  await context.close();
 });

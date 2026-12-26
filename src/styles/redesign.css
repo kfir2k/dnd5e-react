@@ -3925,3 +3925,10 @@
   display: block;
   margin: var(--s2, 16px) auto;
 }
+
+/* ---------- The Map window ---------- */
+/* Its small print, at the size the rest of the design keeps to. */
+.map-tab{font-size:.95rem}
+.map-tab.on .map-tab-n{color:inherit}
+.map-tool span,.map-pin-label{font-size:.82rem}
+.map-pinlist-h{font-size:.95rem;font-weight:700}
