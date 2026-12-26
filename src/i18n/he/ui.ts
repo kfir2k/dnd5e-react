@@ -27,6 +27,7 @@ export const I18N_HE_RX: [RegExp, RxFn][] =[];
 export const I18N_HE_KEEP: string[] =[
   'game-icons.net',
   '(CC BY 3.0) — Lorc, Delapouite, Skoll, sbed, carl-olsen.',
+  'SRD 5.1','CC BY 4.0','dnd5eapi.co',', Wizards of the Coast LLC,',
 ];
 // The GAME-DATA translations (spells, features, race traits… in he/*.ts) go through heAdd, one
 // [english, hebrew] pair per line, so a second, different translation of the same English text is
@@ -82,7 +83,10 @@ Object.assign(I18N_HE,{
   'A character or full backup file — added as new heroes, nothing overwritten':'קובץ דמות או גיבוי מלא — נוספים כגיבורים חדשים, שום דבר לא נדרס',
   'Reset this character':'איפוס הדמות הזו',
   'Wipes this sheet back to a blank one':'מחזיר את הדף לדף ריק',
-  'Class, ability, damage-type and spell icons by':'סמלי מקצועות, תכונות, סוגי נזק וכישופים מאת',
+  'Credits':'קרדיטים',
+  'Icons:':'סמלים:',
+  'Monsters:':'מפלצות:',
+  ', adapted. Pictures:':', בעיבוד. תמונות:',
   'Character Name':'שם הדמות',
   'Class & Level':'מקצוע ורמה',
   'Race':'גזע',
@@ -1028,6 +1032,7 @@ export const heRaceNames=()=>new Set(Object.values(RACES).map(r=>r.name));
 export const heClassNames=()=>new Set(Object.values(CLASSES).map(c=>c.name));
 export const heSubLabels=()=>new Set(['Subclass',...(Object.values(SUBCLASS_TYPE_LABEL)),...(Object.values(WIZ_SUBCLASS_LABEL))]);
 I18N_HE_RX.push(
+  [/^Version ([\d.]+)(?: · build (\d+))?$/, m => `גרסה ${m[1]}${m[2] ? ` · מספר ${m[2]}` : ''}`],
   // document title: "<character name> — Hero's Codex"
   [/^(.*) — Hero's Codex$/,m=>`${m[1]} — קודקס הגיבור`],
 

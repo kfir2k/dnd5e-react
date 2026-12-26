@@ -127,6 +127,10 @@ Uploads your saved versions to GitHub. **Pushing to `main` publishes the site au
 
 That's it: `add` → `commit` → `push`.
 
+**Has a player got the new version?** Compare the last line of **Settings** on both devices, for example
+`Version 2.0.0 · build 52`. The higher build is the newer one. If theirs is lower, they close the binder and
+open it again (twice, if the first time only downloaded it).
+
 ### Or use the buttons in VS Code
 
 The **Source Control** panel (the branch icon on the left bar, or **Ctrl+Shift+G**) does the same thing without typing:

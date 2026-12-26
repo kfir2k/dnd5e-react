@@ -35,6 +35,9 @@ Node 22+ is required.
 - Pushing to `main` deploys `dist/` to GitHub Pages (`.github/workflows/deploy.yml`; Pages source = GitHub Actions).
   The build uses relative URLs, so it works from any folder — but not from `file://`.
 
+Settings ends with `Version 2.0.0 · build 52` (`__BUILD__`, filled in by `vite.config.ts`): the build is the number of commits, so it goes up by itself and two devices can be compared.
+The deploy checks out the whole history for it (`fetch-depth: 0`). Raise `version` in `package.json` by hand, for something big.
+
 ## Where things live
 
 | Path | What |
@@ -369,9 +372,8 @@ separate from `fight.active`. Names go through `<Name>`/`<Nm>` (isolated, `trans
 - **Monsters** (`src/data/monsters.ts`, its own lazy chunk) are **generated** by `tools/monsters/build.mjs` from the SRD 5.1
   records in `srd-5.1.json`: all 334. Never edit the output. `--check` compares every number with a second copy of the SRD; a
   difference stops the build until it is looked up and put in `fixes.mjs`, as a correction (`FIXES`, with its reason) or as
-  right as it is (`KNOWN`). Only SRD content (CC BY 4.0) can be shipped. **Its credit line was taken off the DM Screen on request and is not shown
-  anywhere yet**: CC BY 4.0 requires it, so a credits section (SRD 5.1 by Wizards of the Coast LLC, CC BY 4.0; pictures from
-  dnd5eapi.co) has to exist before this is published. A fight keeps its own copy of
+  right as it is (`KNOWN`). Only SRD content (CC BY 4.0) can be shipped. Its credit (SRD 5.1 by Wizards of the Coast LLC, CC BY 4.0; pictures from
+  dnd5eapi.co) is behind "Credits" at the foot of Settings, one quiet line (asked for: keep it that small), and has to stay somewhere: the licence requires it. Not on the DM Screen (asked for). A fight keeps its own copy of
   each stat block (`Fight.stats`, keyed by `Combatant.stat`), so library edits never reach a running fight.
 - **Monster pictures**: `art.mjs` shrinks the originals from dnd5eapi.co into `public/monster-art`; where the head is, is in
   `faces.mjs`. They are not precached: `keepFaces()` fills the `binder-monsters` cache when a DM opens the list.

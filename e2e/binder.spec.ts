@@ -63,6 +63,17 @@ test('two heroes never mix', async ({ page }) => {
   await expect(page.locator('#charNameHeader')).toHaveValue('First');
 });
 
+test('Settings says which binder this is, and whose work is in it', async ({ page }) => {
+  await page.goto('/');
+  await page.click('#settingsBtn');
+  await expect(page.locator('#appVersion')).toHaveText(/^Version \d+\.\d+\.\d+( · build \d+)?$/);
+  // The credits wait behind one word.
+  const srd = page.locator('.settings-credit a', { hasText: 'SRD 5.1' });
+  await expect(srd).toBeHidden();
+  await page.click('.settings-credit summary');
+  await expect(srd).toBeVisible();
+});
+
 test('Hebrew mirrors the page and is remembered', async ({ page }) => {
   await page.goto('/');
   await page.click('#settingsBtn');

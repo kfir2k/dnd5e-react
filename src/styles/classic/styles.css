@@ -5083,6 +5083,9 @@ input.ov-xp-in:hover{border-bottom-color:var(--gold-dim)}
 .modal .icon-btn.settings-row.danger:hover{background:rgba(224,117,102,.1);border-color:var(--red)}
 .settings-credit{margin-top:14px;font-size:.72rem;color:var(--faint);line-height:1.5}
 .settings-credit a{color:var(--gold-dim)}
+.settings-credit summary{display:flex;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+.settings-credit summary::-webkit-details-marker{display:none}
+.settings-credit summary span+span{text-decoration:underline}
 
 /* Backups: the nudge bar under the header, the status line in Settings, and each roster card's
    "backed up …" line. Amber, not red — a reminder, not an error. */

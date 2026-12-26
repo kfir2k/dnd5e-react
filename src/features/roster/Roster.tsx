@@ -372,6 +372,8 @@ export function LangSwitch({ className = '', from }: { className?: string; from:
     </span>
   );
 }
+/** Told apart at a glance from a player's own: the higher build is the newer binder. */
+const VERSION = `Version ${__BUILD__.version}${__BUILD__.build ? ` · build ${__BUILD__.build}` : ''}`;
 export const Settings = observer(() => {
   const fileRef = useRef<HTMLInputElement>(null);
   const close = () => {
@@ -473,13 +475,30 @@ export const Settings = observer(() => {
           </span>
         </button>
       </div>
-      <p className="settings-credit">
-        {'Class, ability, damage-type and spell icons by '}
+      <details className="settings-credit">
+        <summary>
+          <span id="appVersion">{VERSION}</span>
+          <span>Credits</span>
+        </summary>
+        {'Icons: '}
         <a href="https://game-icons.net" target="_blank" rel="noopener">
           game-icons.net
         </a>
         {' (CC BY 3.0) — Lorc, Delapouite, Skoll, sbed, carl-olsen.'}
-      </p>
+        <br />
+        {'Monsters: '}
+        <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener">
+          SRD 5.1
+        </a>
+        {', Wizards of the Coast LLC, '}
+        <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">
+          CC BY 4.0
+        </a>
+        {', adapted. Pictures: '}
+        <a href="https://www.dnd5eapi.co" target="_blank" rel="noopener">
+          dnd5eapi.co
+        </a>
+      </details>
     </Modal>
   );
 });

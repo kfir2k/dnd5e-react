@@ -3250,6 +3250,27 @@
   & .settings-credit {
     font-size: 0.8125rem;
   }
+  /* All of it in view on a laptop: two keys side by side where there is room, and nothing said twice on a phone. */
+  @media (min-width: 700px) {
+    &.settings-modal {
+      max-width: 680px;
+    }
+    & .settings-group:has(#exportBtn) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 480px) {
+    & .settings-txt small {
+      display: none;
+    }
+    & .settings-group {
+      margin-bottom: 10px;
+    }
+    & .icon-btn.settings-row {
+      padding-block: 7px;
+    }
+  }
 
   /* a bestiary entry */
   & .bs-seg {

@@ -137,7 +137,8 @@ only the squares that changed. Firebase carries a short text each way so the dev
   larger file is shrunk to that. Maps added before this were shrunk to 2400 px: use **Replace** or add them again to have them sharper.
 
 **If a player doesn't get the map:** the Live key says so beside their name ("Can't be reached"), and their own map window offers **Try again**.
-Check, in this order: the same Wi‑Fi (not the guest one, no VPN); their binder is up to date (close it and open it again); the current database rules are
+Check, in this order: the same Wi‑Fi (not the guest one, no VPN); their binder is up to date (the
+last line of Settings says the same build as yours; if not, close it and open it again); the current database rules are
 published. If the DM sees "The table didn't accept the map", it is the rules.
 
 - **Hold a finger on the map, or right-click it**, to point at that spot, call everyone to it, or put a pin there. A pin is the DM's alone until

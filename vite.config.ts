@@ -1,10 +1,30 @@
+import { execSync } from 'node:child_process';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
+import { version } from './package.json';
+
+/**
+ * What Settings says this binder is. The build number is how many commits there are, so it goes up with every release by
+ * itself (the deploy workflow fetches the whole history for this). Without git it is left out.
+ */
+function buildInfo() {
+  const git = (args: string) =>
+    execSync(`git ${args}`, { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim();
+  try {
+    if (git('rev-parse --is-shallow-repository') === 'true') throw new Error('not the whole history');
+    return { version, build: git('rev-list --count HEAD') };
+  } catch {
+    return { version, build: '' };
+  }
+}
 
 export default defineConfig({
   // Relative URLs: the build works from any folder (GitHub Pages project sites included).
   base: './',
+  define: { __BUILD__: JSON.stringify(buildInfo()) },
   plugins: [
     react(),
     VitePWA({
