@@ -387,6 +387,20 @@ test('a closed map gives its memory back, and a small picture is said to be one'
     (window as any).wasted = () =>
       all.filter(c => !c.isConnected && c.width * c.height > 100_000).reduce((n, c) => n + c.width * c.height, 0);
   });
+  // While anything moves on the page, Chrome holds toBlob() back for a second each time: the map may not wait for it.
+  await context.addInitScript(() => {
+    HTMLCanvasElement.prototype.toBlob = () => {};
+  });
+  // Against tracking, Safari changes what is read back from a canvas: opaque black comes back a little less than opaque.
+  await context.addInitScript(() => {
+    const real = CanvasRenderingContext2D.prototype.getImageData;
+    CanvasRenderingContext2D.prototype.getImageData = function (...a: [number, number, number, number]) {
+      const d = real.apply(this, a);
+      for (let i = 0; i < d.data.length; i += 4)
+        if (d.data[i + 3] && !d.data[i] && !d.data[i + 1] && !d.data[i + 2]) d.data[i + 3] -= 3;
+      return d;
+    };
+  });
   const wasted = (p: Page) => p.evaluate(() => (window as any).wasted() as number);
   const code = await setUp(page, context);
   const mira = await player(context, code);
@@ -399,6 +413,9 @@ test('a closed map gives its memory back, and a small picture is said to be one'
   for (let n = 0; n < 3; n++) {
     await expect(mira.locator('#lmImg')).toBeVisible();
     await expect.poll(() => colour(mira, 0.25, 0.5)).toBe('red');
+    // Full size, and still nothing of what is covered.
+    expect(await mira.locator('#lmImg canvas').first().getAttribute('width')).toBe('1000');
+    expect(await colour(mira, 0.75, 0.5)).toBe('black');
     await mira.click('#mapClose');
     await expect(mira.locator('#lmImg')).toHaveCount(0);
     expect(await wasted(mira)).toBe(0);

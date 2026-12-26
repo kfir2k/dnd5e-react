@@ -102,6 +102,23 @@ test('a theme goes on at once, survives a reload and is never saved with the cha
   expect(await saved(page)).not.toContain('vellum');
 });
 
+test('held in the hand, a theme comes in behind a veil, which then is gone', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 1180, height: 820 } });
+  const page = await context.newPage();
+  await openNew(page);
+  await page.locator('#lookBtn').tap();
+  await page.locator('#theme-vellum').tap();
+  // It carries the new theme's colours before the sheet does.
+  await expect(page.locator('.lk-veil')).toHaveAttribute('data-theme', 'vellum');
+  await expect(html(page)).toHaveAttribute('data-theme', 'vellum');
+  await expect(page.locator('.lk-veil')).toHaveCount(0);
+  await expect(page.locator('#theme-vellum')).toHaveAttribute('aria-checked', 'true');
+  await page.locator('#theme-slate').tap();
+  await expect(html(page)).toHaveAttribute('data-theme', 'slate');
+  await expect(page.locator('.lk-veil')).toHaveCount(0);
+  await context.close();
+});
+
 test('a theme can belong to one hero', async ({ page }) => {
   await openNew(page);
   await page.click('#lookBtn');

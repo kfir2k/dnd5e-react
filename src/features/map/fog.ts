@@ -1,4 +1,4 @@
-import { MAX_PIXELS, type SentMap, type SentTile, TILE } from '../../party/dmLive';
+import { MAX_PIXELS, type SentMap, type SentTile, TILE, toBytes } from '../../party/dmLive';
 import { freeCanvas, readImage } from '../../store/media';
 
 // ---------- The covered areas, and the pictures sent to the players ----------
@@ -74,6 +74,17 @@ const loadImage = (url: string) =>
     img.src = url;
   });
 
+/** Lets the page answer a finger. A timer would do, but in a tab at the back it takes a second. */
+const breathe = () =>
+  new Promise<void>(done => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => {
+      port1.close();
+      done();
+    };
+    port2.postMessage(0);
+  });
+
 /** The squares across, and the place of one of them. */
 export const across = (w: number) => Math.ceil(w / TILE);
 export function tileAt(i: number, w: number, h: number) {
@@ -136,7 +147,12 @@ export async function composeTiles(url: string, ops: readonly FogOp[], rev: numb
   const [mask, mg] = canvas();
   const [open, og] = canvas();
   const [out, g] = canvas();
+  let since = performance.now();
   for (const i of todo) {
+    if (performance.now() - since > 12) {
+      await breathe();
+      since = performance.now();
+    }
     const t = tileAt(i, w, h);
     for (const c of [mask, open, out]) {
       c.width = t.w;
@@ -166,9 +182,10 @@ export async function composeTiles(url: string, ops: readonly FogOp[], rev: numb
     g.fillStyle = '#000';
     g.fillRect(0, 0, t.w, t.h);
     g.drawImage(open, 0, 0);
-    const blob = await new Promise<Blob | null>(done => out.toBlob(done, 'image/jpeg', 0.9));
-    if (!blob) throw new Error('no picture');
-    tiles.set(i, { v: ++version, data: new Uint8Array(await blob.arrayBuffer()), covers });
+    // Not toBlob(): that waits for the page to have nothing to do, up to a second for each square while anything moves.
+    const data64 = out.toDataURL('image/jpeg', 0.9);
+    if (!data64.startsWith('data:image/jpeg')) throw new Error('no picture');
+    tiles.set(i, { v: ++version, data: toBytes(data64), covers });
   }
   for (const c of [mask, open, out]) freeCanvas(c);
   return { url, ops, rev, w, h, img, tiles, clear };

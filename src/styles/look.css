@@ -113,6 +113,9 @@
 .lk-sw {
   position: relative;
   display: block;
+  /* Forty landscapes are a lot to style anew at each change: only those in view are. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 158px;
   min-height: 158px;
   padding: 12px 14px;
   overflow: hidden;
@@ -212,7 +215,18 @@
   }
 }
 
-/* The change of theme (LookWindow wear()): the old picture stays put, the new one opens over it. */
+/* The change of theme (LookWindow wear()): in the hand, a disc of the new theme's ground (carrying its data-theme)… */
+.lk-veil {
+  position: fixed;
+  z-index: 2147483000;
+  width: 100px;
+  height: 100px;
+  margin: -50px 0 0 -50px;
+  border-radius: 50%;
+  background: var(--bg);
+  will-change: transform, opacity;
+}
+/* …and on a computer the old picture stays put, the new one opens over it. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;

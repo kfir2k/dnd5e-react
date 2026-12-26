@@ -11,7 +11,46 @@ import { ui } from '../store/ui';
 import { CLASSIC, heroHasTheme, LOOK, setDesign, setHeroTheme, setMotion, setTheme, theme } from './look';
 import { THEME_SETS, type Theme } from './themes';
 
-/** The new theme opens like an eye from where it was tapped, in browsers that can. */
+/** Puts the theme on, all of it at once: buttons and panels don't each fade to their new colours by themselves. */
+function putOn(id: string) {
+  flushSync(() => setTheme(id));
+  for (const a of document.getAnimations?.() ?? []) if (a instanceof CSSTransition) a.finish();
+}
+
+/** A change is under way: another tap waits for it. */
+let changing = false;
+/**
+ * On a tablet or a phone a disc of the new theme's own ground grows from the finger, the sheet changes behind it, and it
+ * clears. Restyling the whole page takes such a device a moment in which nothing can move, and this way nobody sees it
+ * standing still. Only size and opacity change, which cost it nothing.
+ */
+async function veil(x: number, y: number, far: number, id: string) {
+  const el = document.createElement('div');
+  el.className = 'lk-veil';
+  el.setAttribute('aria-hidden', 'true');
+  el.dataset.theme = id;
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  // The disc is 100px across, and a little more than the farthest corner is covered.
+  const full = `scale(${far / 50 + 0.2})`;
+  document.body.append(el);
+  changing = true;
+  try {
+    await el.animate(
+      { transform: ['scale(0)', full], opacity: [0.6, 1] },
+      { duration: 300, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' },
+    ).finished;
+    putOn(id);
+    // The first picture of the new theme is drawn behind the disc, however long it takes.
+    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+    await el.animate({ opacity: [1, 0] }, { duration: 380, easing: 'ease-out', fill: 'forwards' }).finished;
+  } finally {
+    el.remove();
+    changing = false;
+  }
+}
+
+/** The new theme opens from where it was tapped: like an eye on a computer, behind a veil on what is held in the hand. */
 function wear(e: React.MouseEvent, id: string) {
   if (CLASSIC) {
     // A theme belongs to the new design, so choosing one there means choosing that design too.
@@ -19,14 +58,18 @@ function wear(e: React.MouseEvent, id: string) {
     setDesign('new');
     return;
   }
-  if (id === theme().id) return;
+  if (id === theme().id || changing) return;
   const doc = document as Document & { startViewTransition?: (fn: () => void) => { ready: Promise<void> } };
-  if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return setTheme(id);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setTheme(id);
   const r = e.currentTarget.getBoundingClientRect();
   const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
   const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  if (!doc.startViewTransition || matchMedia('(pointer: coarse)').matches) {
+    veil(x, y, far, id);
+    return;
+  }
   doc
-    .startViewTransition(() => flushSync(() => setTheme(id)))
+    .startViewTransition(() => putOn(id))
     .ready.then(() =>
       document.documentElement.animate(
         { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },

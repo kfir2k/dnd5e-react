@@ -43,8 +43,9 @@ function blank(c: HTMLCanvasElement, w: number, h: number, level: number) {
     if (g) {
       g.fillStyle = '#000';
       g.fillRect(0, 0, c.width, c.height);
-      // One that is too large says nothing: it just stays empty.
-      if (k <= 1 / 8 || g.getImageData(c.width - 1, c.height - 1, 1, 1).data[3] === 255) return k;
+      // One that is too large says nothing: it just stays empty, so any paint at all will do. Not 255 exactly: against
+      // tracking, Safari changes what a page reads back a little, and every map came out at an eighth of its size.
+      if (k <= 1 / 8 || g.getImageData(c.width - 1, c.height - 1, 1, 1).data[3] > 127) return k;
     } else if (k <= 1 / 8) return k;
   }
 }
