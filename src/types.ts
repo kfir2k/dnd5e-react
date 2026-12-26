@@ -567,7 +567,8 @@ export interface Character {
   /** The form the character is in. Written only once a form is first taken. */
   shape?: ShapeState;
   /** Encounter Clock: the round and the rolled initiative. Written only while an encounter runs. */
-  encounter?: { round: number; init: number } | null;
+  /** `dm`: the clock follows a DM's fight: which one, and how many of its turns are counted (features/combat/follow.ts). */
+  encounter?: { round: number; init: number; dm?: { f: string; r: number } } | null;
   /** Classes beyond the first. Written only once a second class is added. level stays the TOTAL character level. */
   multiclass?: ClassEntry[];
   /** Pact Magic slots, kept apart from spellLevels. Written only for a sheet with Warlock levels. */

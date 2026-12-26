@@ -6,6 +6,8 @@ import { addCombatants, byId, damage, heal, label, nextTurn, setNum, startFight,
 import { addMember, dmView, isLive, setAbsent, syncParty, unlink, waiting } from '../features/dm/link';
 import { DM, LIB } from '../features/dm/store';
 import { buildMore, normalizeCard, normalizeMore, type PartyCard } from '../party/card';
+import { type DmLive, MAX_PICTURE, normalizeLive, normalizePicture } from '../party/dmLive';
+import { normalizeTurn } from '../party/dmTurn';
 import { normalizeView } from '../party/dmView';
 import { PARTY } from '../party/party';
 
@@ -277,7 +279,8 @@ describe('the Firebase table, under the rules in database.rules.json', () => {
       ),
     );
     expect(seen).toEqual([view]);
-    expect(db.armed).toEqual([`${R}/dm/view`]); // gone if the DM's connection drops
+    // All gone if the DM's connection drops.
+    expect(db.armed).toEqual(['view', 'turn', 'live', 'mapPic', 'shot'].map(k => `${R}/dm/${k}`));
     await t.leave();
     expect(seen.at(-1)).toBe(null);
     expect([db.peek(`${R}/dm`), db.peek(`${R}/members/me`), db.peek(`${R}/members/p1/card/name`)]).toEqual([
@@ -328,6 +331,26 @@ describe('the Firebase table, under the rules in database.rules.json', () => {
     ];
     for (const v of bad) await expect(t.publishView(v as never), JSON.stringify(v).slice(0, 60)).rejects.toThrow();
     await t.publishView({ round: 1, fx: {} });
+  });
+
+  it('whose turn it is comes only from the DM’s seat, in its own shape, and goes when the DM does', async () => {
+    const t = await start();
+    await t.join('K7FQ2M', true, true);
+    const turn = { f: 'f1', now: 'p1', at: { p1: { r: 2, i: 14 }, p2: { r: 1, i: null } } };
+    await t.publishTurn(turn);
+    expect(normalizeTurn(as('p1', () => db.read(`${R}/dm/turn`)).val())).toEqual(turn);
+    expect(() => as('p1', () => db.write({ [`${R}/dm/turn`]: turn }))).toThrow('permission');
+    const bad = [
+      { now: 'p1' },
+      { f: 'f1', next: 'the lich' },
+      { f: 'f1', at: { p1: { r: 1, name: 'Mira' } } },
+      { f: 'f1', at: { p1: { i: 3 } } },
+    ];
+    for (const v of bad) await expect(t.publishTurn(v as never), JSON.stringify(v)).rejects.toThrow('permission');
+    await t.publishTurn({ f: 'f1', end: true, now: '', at: {} });
+    expect(normalizeTurn(db.peek(`${R}/dm/turn`))).toEqual({ f: 'f1', end: true, now: '', at: {} });
+    await t.leave();
+    expect(db.peek(`${R}/dm`)).toBe(null);
   });
 
   it('the table stays open for the DM while players come and go, and the seat survives a reload', async () => {
@@ -407,5 +430,57 @@ describe('the Firebase table, under the rules in database.rules.json', () => {
     db.pass(25 * 3600 * 1000);
     expect(() => db.read(`${R}/members`)).toThrow('permission');
     await expect(t.publishView(view)).rejects.toThrow('permission');
+  });
+
+  const jpg = (length = 100) => 'data:image/jpeg;base64,'.padEnd(length, 'A');
+  const live: DmLive = {
+    map: {
+      id: 'm1',
+      name: 'Old Mill',
+      w: 1600,
+      h: 900,
+      rev: 1,
+      pins: [{ id: 'pin1', t: 'place', label: 'Mill', note: '', x: 10, y: 20 }],
+      focus: { x: 50, y: 50, z: 2, at: 5 },
+      ping: { x: 1, y: 2, at: 6 },
+    },
+    feed: [{ at: 7, k: 'pin', text: 'Mill', pin: 'pin1' }],
+  };
+
+  it('the DM who opened the table shows a live map and pictures, and they go when the DM does', async () => {
+    const t = await start();
+    await t.join('K7FQ2M', true, true);
+    await t.publishLive(live);
+    await t.publishPicture('map', jpg());
+    await t.publishPicture('shot', jpg());
+    expect(normalizeLive(as('p1', () => db.read(`${R}/dm/live`)).val())).toEqual(live);
+    expect(as('p1', () => db.read(`${R}/dm/mapPic`)).val()).toBe(jpg());
+    await t.publishPicture('shot', '');
+    expect(db.peek(`${R}/dm/shot`)).toBe(null);
+    await t.leave();
+    expect(db.peek(`${R}/dm`)).toBe(null);
+  });
+
+  it('only the DM’s seat can write the live map, and only in its shape and size', async () => {
+    const t = await start();
+    await t.join('K7FQ2M', true, true);
+    for (const [path, v] of [
+      ['live', live],
+      ['mapPic', jpg()],
+      ['shot', jpg()],
+    ] as const)
+      expect(() => as('mallory', () => db.write({ [`${R}/dm/${path}`]: v })), path).toThrow('permission');
+    const pin = live.map!.pins[0];
+    const bad = [
+      { map: { ...live.map!, secret: 'the lich is here' }, feed: [] },
+      { map: { ...live.map!, pins: [{ ...pin, hidden: true }] }, feed: [] },
+      { map: { ...live.map!, pins: [{ ...pin, note: 'x'.repeat(161) }] }, feed: [] },
+      { map: null, feed: [{ at: 1, k: 'msg', text: 'x'.repeat(301) }] },
+    ];
+    for (const v of bad) await expect(t.publishLive(v as never), JSON.stringify(v).slice(0, 80)).rejects.toThrow();
+    await expect(t.publishPicture('map', jpg(MAX_PICTURE.map + 1))).rejects.toThrow('permission');
+    await expect(t.publishPicture('shot', jpg(MAX_PICTURE.shot + 1))).rejects.toThrow('permission');
+    await expect(t.publishPicture('shot', 'data:text/html,x')).rejects.toThrow('permission');
+    expect(normalizePicture('map', 'data:image/svg+xml,x')).toBe('');
   });
 });

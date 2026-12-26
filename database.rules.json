@@ -31,6 +31,79 @@
             },
             "$other": { ".validate": false }
           },
+          "turn": {
+            ".write": "auth != null && data.parent().child('uid').val() == auth.uid && root.child('rooms').child($code).child('created').val() > now - 86400000",
+            ".validate": "newData.hasChild('f')",
+            "f": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "end": { ".validate": "newData.isBoolean()" },
+            "now": { ".validate": "newData.isString() && newData.val().length <= 128" },
+            "at": {
+              "$uid": {
+                ".validate": "newData.hasChild('r')",
+                "r": { ".validate": "newData.isNumber()" },
+                "i": { ".validate": "newData.isNumber()" },
+                "$other": { ".validate": false }
+              }
+            },
+            "$other": { ".validate": false }
+          },
+          "live": {
+            ".write": "auth != null && data.parent().child('uid').val() == auth.uid && root.child('rooms').child($code).child('created').val() > now - 86400000",
+            ".validate": "newData.hasChildren()",
+            "map": {
+              ".validate": "newData.hasChildren(['id', 'w', 'h', 'rev'])",
+              "id": { ".validate": "newData.isString() && newData.val().length <= 60" },
+              "name": { ".validate": "newData.isString() && newData.val().length <= 40" },
+              "w": { ".validate": "newData.isNumber()" },
+              "h": { ".validate": "newData.isNumber()" },
+              "rev": { ".validate": "newData.isNumber()" },
+              "pins": {
+                "$i": {
+                  ".validate": "$i.matches(/^[1-3]?[0-9]$/) && newData.hasChildren(['id', 'x', 'y'])",
+                  "id": { ".validate": "newData.isString() && newData.val().length <= 40" },
+                  "t": { ".validate": "newData.isString() && newData.val().length <= 12" },
+                  "label": { ".validate": "newData.isString() && newData.val().length <= 40" },
+                  "note": { ".validate": "newData.isString() && newData.val().length <= 160" },
+                  "x": { ".validate": "newData.isNumber()" },
+                  "y": { ".validate": "newData.isNumber()" },
+                  "$other": { ".validate": false }
+                }
+              },
+              "focus": {
+                "x": { ".validate": "newData.isNumber()" },
+                "y": { ".validate": "newData.isNumber()" },
+                "z": { ".validate": "newData.isNumber()" },
+                "at": { ".validate": "newData.isNumber()" },
+                "$other": { ".validate": false }
+              },
+              "ping": {
+                "x": { ".validate": "newData.isNumber()" },
+                "y": { ".validate": "newData.isNumber()" },
+                "at": { ".validate": "newData.isNumber()" },
+                "$other": { ".validate": false }
+              },
+              "$other": { ".validate": false }
+            },
+            "feed": {
+              "$i": {
+                ".validate": "$i.matches(/^[12]?[0-9]$/) && newData.hasChildren(['at', 'k'])",
+                "at": { ".validate": "newData.isNumber()" },
+                "k": { ".validate": "newData.isString() && newData.val().length <= 4" },
+                "text": { ".validate": "newData.isString() && newData.val().length <= 300" },
+                "pin": { ".validate": "newData.isString() && newData.val().length <= 40" },
+                "$other": { ".validate": false }
+              }
+            },
+            "$other": { ".validate": false }
+          },
+          "mapPic": {
+            ".write": "auth != null && data.parent().child('uid').val() == auth.uid && root.child('rooms').child($code).child('created').val() > now - 86400000",
+            ".validate": "newData.isString() && newData.val().length <= 900000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+          },
+          "shot": {
+            ".write": "auth != null && data.parent().child('uid').val() == auth.uid && root.child('rooms').child($code).child('created').val() > now - 86400000",
+            ".validate": "newData.isString() && newData.val().length <= 300000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+          },
           "$other": { ".validate": false }
         },
         "members": {

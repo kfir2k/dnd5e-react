@@ -7,6 +7,7 @@ import { Tabs } from './Tabs';
 import '../styles/classic/styles.css';
 import '../styles/classic/immersive.css';
 import '../styles/classic/dm.css';
+import '../styles/classic/live-map.css';
 import '../styles/print.css';
 
 // The binder as it looked before the redesign: its own stylesheets, header, tab strip, Combat and Overview. Everything

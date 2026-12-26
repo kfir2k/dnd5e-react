@@ -14,6 +14,7 @@ import {
   timers,
   undoTurn,
 } from './encounter';
+import { dmRuns, FOLLOW, undoFollowed, WENT_BACK } from './follow';
 
 // ---------- Encounter bar (top of Combat) ----------
 // Hidden while the DM runs the fight from the DM Screen. Otherwise — start: roll initiative or type it. Running: the round, "My turn" (tap it as each of your turns starts — the
@@ -59,6 +60,43 @@ function StartForm({ onDone }: { onDone: () => void }) {
   );
 }
 
+const Timers = observer(() => {
+  const list = timers();
+  return list.length ? (
+    <div className="enc-timers" id="encTimers">
+      {list.map(t => (
+        <span key={`${t.kind}-${t.name}`} className={`enc-timer ${t.kind}${t.left <= 1 ? ' soon' : ''}`}>
+          <b>{t.kind === 'conc' ? `◎ ${t.name}` : t.name}</b>
+          <small>{roundsLeft(t.left)}</small>
+        </span>
+      ))}
+    </div>
+  ) : null;
+});
+
+/** The DM turns the clock: only what is running, and what the last turn did. The round is in the strip above. */
+const Followed = observer(() => {
+  const n = FOLLOW.note;
+  const said = !n ? '' : n.back ? WENT_BACK : n.ended.length ? `Ended: ${n.ended.join(', ')}` : '';
+  if (!said && !timers().length) return null;
+  return (
+    <div className="enc-bar on" id="encBar">
+      {said ? (
+        <div className="enc-note" role="status">
+          <span>{n?.mine && !n.back ? `Your turn — round ${n.round}.` : ''}</span>
+          <span className="enc-ended">{said}</span>
+          {n?.undo.length ? (
+            <button type="button" className="enc-undo" onClick={undoFollowed}>
+              Undo
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      <Timers />
+    </div>
+  );
+});
+
 export const EncounterBar = observer(() => {
   const [starting, setStarting] = useState(false);
   const [note, setNote] = useState<{ round: number; ended: string[]; undo: TurnUndo } | null>(null);
@@ -87,8 +125,8 @@ export const EncounterBar = observer(() => {
         )}
       </div>
     );
+  if (dmRuns()) return <Followed />;
   const round = num(enc.round);
-  const list = timers();
   return (
     <div className="enc-bar on" id="encBar">
       <div className="enc-row">
@@ -139,16 +177,7 @@ export const EncounterBar = observer(() => {
           ) : null}
         </div>
       ) : null}
-      {list.length ? (
-        <div className="enc-timers" id="encTimers">
-          {list.map(t => (
-            <span key={`${t.kind}-${t.name}`} className={`enc-timer ${t.kind}${t.left <= 1 ? ' soon' : ''}`}>
-              <b>{t.kind === 'conc' ? `◎ ${t.name}` : t.name}</b>
-              <small>{roundsLeft(t.left)}</small>
-            </span>
-          ))}
-        </div>
-      ) : null}
+      <Timers />
     </div>
   );
 });

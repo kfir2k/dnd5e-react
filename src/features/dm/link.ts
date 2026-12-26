@@ -1,7 +1,8 @@
 import { compareStructural, reaction, runInAction, toJS } from 'mobx';
 import type { PartyCard } from '../../party/card';
+import type { DmTurn } from '../../party/dmTurn';
 import { type DmView, type DmWhen, MAX_FX } from '../../party/dmView';
-import { PARTY, shareView } from '../../party/party';
+import { PARTY, shareTurn, shareView } from '../../party/party';
 import type { Member } from '../../party/transport';
 import { ui } from '../../store/ui';
 import { num } from '../../util';
@@ -118,6 +119,26 @@ export function dmView(): DmView | null {
   return { round: f.round, fx };
 }
 
+/** The player acting now. Past a creature they don't know of, it is still whoever acted before it. */
+function acting(f: Fight, at: number): string {
+  for (let i = at; i >= 0; i--) {
+    const c = f.list[i];
+    if (!c.out && (c.member || !c.hidden)) return c.member;
+  }
+  return '';
+}
+/** Whose turn it is, for the players' own clocks. */
+export function dmTurn(): DmTurn | null {
+  const f = DM.fight;
+  if (!f?.started) return null;
+  const now = f.list.findIndex(c => c.id === f.active);
+  const at: DmTurn['at'] = {};
+  f.list.forEach((c, i) => {
+    if (c.member) at[c.member] = { r: i <= now ? f.round : f.round - 1, i: c.init };
+  });
+  return { f: f.id, now: acting(f, now), at };
+}
+
 let stop: (() => void) | null = null;
 /** Reads the party while the DM Screen is open, and keeps the players' view up to date while connected. */
 export function startLink() {
@@ -130,6 +151,18 @@ export function startLink() {
     },
     { equals: compareStructural, fireImmediately: true, delay: 150 },
   );
+  let told = '';
+  const stopTurn = reaction(
+    () => (PARTY.status === 'on' && PARTY.lead ? (DM.share ? dmTurn() : null) : undefined),
+    v => {
+      if (v === undefined) return;
+      // The players' clocks end with the fight, but not when the DM only stops showing it.
+      const over = !v && told && DM.fight?.id !== told;
+      shareTurn(over ? { f: told, end: true, now: '', at: {} } : v);
+      if (v || over) told = v?.f ?? '';
+    },
+    { equals: compareStructural, fireImmediately: true, delay: 150 },
+  );
   const stopSync = reaction(
     () => [ui.dm, PARTY.status, PARTY.members, DM.fight?.list.map(c => c.member).join()],
     () => {
@@ -139,6 +172,7 @@ export function startLink() {
   );
   stop = () => {
     stopView();
+    stopTurn();
     stopSync();
   };
 }

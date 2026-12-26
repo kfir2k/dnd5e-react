@@ -31,6 +31,7 @@ import './he/features';
 import './he/rules';
 import './he/weapons';
 import './he/corrections';
+import './he/live-map';
 
 export function installHebrew() {
   const norm=(s: string)=>s.replace(/\s+/g,' ').trim();

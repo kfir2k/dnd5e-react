@@ -2,6 +2,8 @@ import { compareStructural, observable, observableRef, reaction, runInAction, wh
 import { S } from '../store/state';
 import { ui } from '../store/ui';
 import { buildCard, buildMore, newRoomCode, parseRoomCode } from './card';
+import type { DmLive, LivePicture } from './dmLive';
+import type { DmTurn } from './dmTurn';
 import type { DmView } from './dmView';
 import { FIREBASE_CONFIG } from './firebaseConfig';
 import { localTransport, type Members, PartyError, type PartyTransport } from './transport';
@@ -37,11 +39,17 @@ export const PARTY = observable(
     lead: false,
     /** For a player: what the DM is showing, while there is a fight. */
     dm: null as DmView | null,
+    /** For a player: whose turn it is among the players, while the DM says. */
+    turn: null as DmTurn | null,
+    /** For a player: the DM's live map and feed, and their pictures (data URLs, '' for none). */
+    live: null as DmLive | null,
+    mapPic: '',
+    shot: '',
     error: '',
     /** A code from an invite link, waiting for the player to say "Join". */
     pending: '',
   },
-  { members: observableRef, dm: observableRef },
+  { members: observableRef, dm: observableRef, turn: observableRef, live: observableRef },
 );
 
 export function partyMode(): 'firebase' | 'local' | '' {
@@ -129,6 +137,10 @@ async function connect(code: string, create: boolean, quiet = false, watch = fal
     PARTY.watch = watch;
     PARTY.lead = false;
     PARTY.dm = null;
+    PARTY.turn = null;
+    PARTY.live = null;
+    PARTY.mapPic = '';
+    PARTY.shot = '';
   });
   try {
     const t = await makeTransport();
@@ -150,6 +162,10 @@ async function connect(code: string, create: boolean, quiet = false, watch = fal
     if (!watch) {
       publishSheet(t, fail);
       stops.push(t.subscribeView(v => runInAction(() => (PARTY.dm = v))));
+      stops.push(t.subscribeTurn(v => runInAction(() => (PARTY.turn = v))));
+      stops.push(t.subscribeLive(v => runInAction(() => (PARTY.live = v))));
+      stops.push(t.subscribePicture('map', u => runInAction(() => (PARTY.mapPic = u))));
+      stops.push(t.subscribePicture('shot', u => runInAction(() => (PARTY.shot = u))));
     }
     runInAction(() => {
       PARTY.me = me;
@@ -214,6 +230,24 @@ export function shareView(v: DmView | null) {
   if (PARTY.lead) tp?.publishView(v).catch(() => {});
 }
 
+/** Tells the players whose turn it is (null: nothing any more). A database with older rules refuses it, quietly. */
+export function shareTurn(v: DmTurn | null) {
+  if (PARTY.lead) tp?.publishTurn(v).catch(() => {});
+}
+
+/** For the DM who opened the table: the live map and feed (null: nothing any more). False when it didn't get there. */
+export const shareLive = (v: DmLive | null) => asLead(t => t.publishLive(v));
+export const sharePicture = (slot: LivePicture, url: string) => asLead(t => t.publishPicture(slot, url));
+async function asLead(send: (t: PartyTransport) => Promise<void>) {
+  if (!PARTY.lead || !tp) return false;
+  try {
+    await send(tp);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** A DM's connection that failed: the same table again. */
 export const retryTable = () => connect(PARTY.code, PARTY.watch, true, PARTY.watch);
 
@@ -241,6 +275,10 @@ export async function leaveTable() {
     PARTY.watch = false;
     PARTY.lead = false;
     PARTY.dm = null;
+    PARTY.turn = null;
+    PARTY.live = null;
+    PARTY.mapPic = '';
+    PARTY.shot = '';
     PARTY.error = '';
   });
 }

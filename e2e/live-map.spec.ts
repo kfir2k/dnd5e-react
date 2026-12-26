@@ -1,0 +1,295 @@
+import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+
+// The DM's live map, over the same-browser table. Any uncaught error or console error fails the test.
+let errors: string[] = [];
+const watch = (page: Page) => {
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+};
+test.beforeEach(({ page }) => {
+  errors = [];
+  watch(page);
+});
+test.afterEach(() => {
+  expect(errors).toEqual([]);
+});
+
+const local = (ctx: BrowserContext) =>
+  ctx.addInitScript(() => {
+    if (location.protocol.startsWith('http')) localStorage.setItem('dnd5e-binder-party-local', '1');
+  });
+
+/** A player's own device: its own character, table memory and maps, though the tabs share one storage. */
+async function player(ctx: BrowserContext, code: string) {
+  const page = await ctx.newPage();
+  watch(page);
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await page.addInitScript(() => {
+    const id = 't-mira';
+    const real = Storage.prototype.getItem;
+    const set = Storage.prototype.setItem;
+    const mine: Record<string, string> = {
+      'dnd5e-binder-table-v1': 'table',
+      'dnd5e-binder-maps-v3': 'maps',
+    };
+    Storage.prototype.getItem = function (k: string) {
+      if (this === localStorage && k === 'dnd5e-binder-roster-v1')
+        return JSON.stringify({ list: [id], active: id, meta: { [id]: { t: 1 } } });
+      if (this === localStorage && mine[k]) return real.call(sessionStorage, mine[k]);
+      if (this === localStorage && k === `dnd5e-binder-char-${id}`)
+        return real.call(this, k) ?? JSON.stringify({ name: 'Mira', classId: 'ranger', level: 3 });
+      return real.call(this, k);
+    };
+    Storage.prototype.setItem = function (k: string, v: string) {
+      if (this === localStorage && k === 'dnd5e-binder-roster-v1') return;
+      if (this === localStorage && mine[k]) return set.call(sessionStorage, mine[k], v);
+      set.call(this, k, v);
+    };
+  });
+  await page.goto(`/#table=${code}`);
+  await page.click('.pt-invite .pt-primary');
+  await expect(page.locator('#ptGrid')).toContainText('Mira');
+  await page.click('#partyModal .close-x');
+  return page;
+}
+
+/** Red on the left, green on the right: what is uncovered and what is secret can be told apart by one pixel. */
+async function twoHalves(page: Page) {
+  const url = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 1000;
+    c.height = 600;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#c81e1e';
+    g.fillRect(0, 0, 500, 600);
+    g.fillStyle = '#1ec83c';
+    g.fillRect(500, 0, 500, 600);
+    return c.toDataURL('image/png');
+  });
+  return { name: 'The_Valley.png', mimeType: 'image/png', buffer: Buffer.from(url.split(',')[1], 'base64') };
+}
+
+/** Listens to the table itself: everything that was sent, whatever a player's screen makes of it. */
+async function listen(ctx: BrowserContext, code: string) {
+  const spy = await ctx.newPage();
+  await spy.goto('/');
+  await spy.evaluate(c => {
+    (window as any).heard = [];
+    new BroadcastChannel(`dnd5e-binder-party-${c}`).onmessage = e => (window as any).heard.push(e.data);
+  }, code);
+  return {
+    sent: () =>
+      spy.evaluate(() => (window as any).heard.filter((m: any) => m.t === 'live' || m.t === 'picture')) as Promise<
+        any[]
+      >,
+    /** The colour at a spot (fractions) of every map picture sent so far. */
+    pixels: (x: number, y: number) =>
+      spy.evaluate(
+        async ([px, py]) => {
+          const out: number[][] = [];
+          for (const m of (window as any).heard) {
+            if (m.t !== 'picture' || m.slot !== 'map' || !m.url) continue;
+            const img = new Image();
+            img.src = m.url;
+            await img.decode();
+            const c = document.createElement('canvas');
+            c.width = img.width;
+            c.height = img.height;
+            const g = c.getContext('2d')!;
+            g.drawImage(img, 0, 0);
+            out.push([...g.getImageData(Math.floor(px * img.width), Math.floor(py * img.height), 1, 1).data]);
+          }
+          return out;
+        },
+        [x, y],
+      ),
+  };
+}
+
+/** A spot of the DM's map, by fractions of the picture, on screen. */
+async function spot(page: Page, x: number, y: number) {
+  const b = (await page.locator('#mapImg').boundingBox())!;
+  return { x: b.x + b.width * x, y: b.y + b.height * y };
+}
+async function drag(page: Page, from: [number, number], to: [number, number]) {
+  const a = await spot(page, ...from);
+  const b = await spot(page, ...to);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps: 6 });
+  await page.mouse.up();
+}
+async function addPin(page: Page, x: number, y: number, label: string, shown: boolean) {
+  await page.click('.map-pintool:has-text("Place")');
+  const at = await spot(page, x, y);
+  await page.mouse.click(at.x, at.y);
+  await page.fill('#mapSelLabel', label);
+  if (shown) await page.check('#lmPinShown');
+  await page.click('#mapPinDoneBtn');
+}
+
+async function setUp(page: Page, context: BrowserContext) {
+  await local(context);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/');
+  await page.click('#charsBtn');
+  await page.click('#dmOpen');
+  await page.click('#dmPartyBtn');
+  await page.click('#dmParty #ptOpen');
+  const code = (await page.locator('#dmParty .pt-code').textContent())!.replace('-', '');
+  await page.click('#dmParty .close-x');
+  return code;
+}
+
+test('the DM uncovers, pins and talks; players get only that', async ({ page, context }) => {
+  const code = await setUp(page, context);
+  const table = await listen(context, code);
+  const mira = await player(context, code);
+
+  await page.bringToFront();
+  await page.click('#dmMapBtn');
+  await page.setInputFiles('#mapImageFile', await twoHalves(page));
+  await expect(page.locator('#lmFog')).toBeVisible();
+  await addPin(page, 0.2, 0.55, 'Old Mill', true);
+  await addPin(page, 0.8, 0.55, 'Lich lair', false);
+  // Nothing at all has been sent before "Go live".
+  expect(await table.sent()).toEqual([]);
+
+  await page.click('#lmGo');
+  await expect(page.locator('#lmState')).toHaveText('Live');
+  await expect.poll(async () => (await table.pixels(0.25, 0.5)).length).toBeGreaterThan(0);
+  // It starts fully covered.
+  for (const [r, g, b] of await table.pixels(0.25, 0.5)) expect(r + g + b).toBeLessThan(12);
+
+  await page.click('#lmTool-reveal');
+  await drag(page, [0.02, 0.2], [0.45, 0.95]);
+  await page.click('#lmToolDone');
+  await expect.poll(async () => (await table.pixels(0.25, 0.5)).at(-1)![0]).toBeGreaterThan(150);
+  // The covered half is black in every picture that was ever sent, not just dimmed.
+  for (const at of [0.55, 0.75, 0.98])
+    for (const [r, g, b] of await table.pixels(at, 0.5)) expect(r + g + b).toBeLessThan(12);
+  const said = JSON.stringify(await table.sent());
+  expect(said).toContain('Old Mill');
+  expect(said).not.toContain('Lich');
+
+  // The player is told, wherever they are, and looks.
+  await mira.bringToFront();
+  await expect(mira.locator('#lmNotice')).toBeVisible();
+  await mira.click('#lmLook');
+  await expect(mira.locator('#lmImg')).toBeVisible();
+  await expect(mira.locator('#lmPlayer .map-pin')).toHaveCount(1);
+  // A pin prepared beforehand arrives with the map; it isn't news of its own.
+  await expect(mira.locator('#lmFeed')).toContainText('The Valley');
+  await expect(mira.locator('#lmPlayerState')).toHaveText('Live: the DM is showing this');
+  await mira.locator('#lmPlayer .map-pin').click();
+  await expect(mira.locator('#lmPinCard')).toContainText('Old Mill');
+
+  // A pin taken back is gone from their map; one shown during the session is announced, until it is taken back.
+  await page.bringToFront();
+  await page.locator('#mapPinLayer .map-pin', { hasText: 'Old Mill' }).click();
+  await page.uncheck('#lmPinShown');
+  await expect(mira.locator('#lmPlayer .map-pin')).toHaveCount(0);
+  await page.check('#lmPinShown');
+  await expect(mira.locator('#lmFeed')).toContainText('Old Mill');
+  await page.uncheck('#lmPinShown');
+  await expect(mira.locator('#lmFeed')).not.toContainText('Old Mill');
+  await page.check('#lmPinShown');
+  await page.click('#mapPinDoneBtn');
+  await expect(mira.locator('#lmPlayer .map-pin')).toHaveCount(1);
+
+  await page.fill('#lmMsg', 'The wheel is still turning.');
+  await page.press('#lmMsg', 'Enter');
+  await expect(mira.locator('#lmFeed')).toContainText('The wheel is still turning.');
+  await page.setInputFiles('#lmPictureFile', await twoHalves(page));
+  await expect(mira.locator('#lmShot img')).toBeVisible();
+  await mira.click('#lmShotClose');
+
+  await page.click('#lmPing');
+  const at = await spot(page, 0.3, 0.7);
+  await page.mouse.click(at.x, at.y);
+  await expect(mira.locator('#lmPlayer .lm-pingmark')).toHaveCount(1);
+  await page.click('#lmToolDone');
+
+  const view = () => mira.locator('#lmStage .map-viewport').evaluate(el => (el as HTMLElement).style.transform);
+  const before = await view();
+  await page.click('#mapZoomIn');
+  await page.click('#mapZoomIn');
+  await page.click('#lmBring');
+  await expect.poll(view).not.toBe(before);
+  // Back in their sheet, they are asked to look; a new picture for this map comes covered all over again.
+  await mira.click('#mapClose');
+  await page.click('#mapZoomReset');
+  await page.click('#lmBring');
+  await expect(mira.locator('#lmNotice')).toContainText('wants you to look');
+  await mira.click('#lmLook');
+  await expect(mira.locator('#lmImg')).toBeVisible();
+
+  // A reload of the DM's tab picks the session up again.
+  await page.reload();
+  await expect(page.locator('#dmMapBtn')).toContainText('Live');
+  await expect(mira.locator('#lmPlayerState')).toHaveText('Live: the DM is showing this');
+  await page.click('#dmMapBtn');
+  await expect(page.locator('#lmState')).toHaveText('Live');
+  await expect(page.locator('#lmFog')).toBeVisible();
+  const src = () => mira.locator('#lmImg').getAttribute('src');
+  const old = await src();
+  // What was uncovered is still uncovered, and more can be.
+  await page.click('#lmTool-reveal');
+  await page.click('#lmShape-brush');
+  await drag(page, [0.3, 0.4], [0.4, 0.4]);
+  await expect.poll(src).not.toBe(old);
+  expect((await table.pixels(0.25, 0.5)).at(-1)![0]).toBeGreaterThan(150);
+  for (const [r, g, b] of await table.pixels(0.75, 0.5)) expect(r + g + b).toBeLessThan(12);
+  expect(JSON.stringify(await table.sent())).not.toContain('Lich');
+  await page.click('#lmUndo');
+  await page.click('#lmToolDone');
+  await page.click('#mapMenuBtn');
+  const chooser = page.waitForEvent('filechooser');
+  await page.click('#mapReplaceBtn');
+  await (await chooser).setFiles(await twoHalves(page));
+  await expect.poll(async () => (await table.pixels(0.25, 0.5)).at(-1)![0]).toBeLessThan(12);
+
+  // Stop: nothing more is sent, and the player keeps what they saw, also after a reload.
+  await page.click('#lmStop');
+  await expect(page.locator('#lmState')).toHaveText('Not live: nothing is sent');
+  await expect(mira.locator('#lmPlayerState')).toHaveText('Not live: this is what you saw last');
+  await expect(mira.locator('#lmImg')).toBeVisible();
+  const count = (await table.sent()).length;
+  await page.click('#lmRevealAll');
+  await page.waitForTimeout(800);
+  expect((await table.sent()).length).toBe(count);
+  await mira.reload();
+  await mira.click('#mapBtn');
+  await expect(mira.locator('#lmImg')).toBeVisible();
+  await expect(mira.locator('#lmPlayer .map-pin')).toHaveCount(1);
+  await expect(mira.locator('#lmFeed')).toContainText('The wheel is still turning.');
+});
+
+test('without a table of their own the DM is told what to do, and nothing about a player’s own maps changes', async ({
+  page,
+  context,
+}) => {
+  await local(context);
+  await page.goto('/');
+  await page.click('#mapBtn');
+  await page.setInputFiles('#mapImageFile', await twoHalves(page));
+  await expect(page.locator('#mapImg')).toBeVisible();
+  // Their own window has none of the DM's tools and no extra tab.
+  await expect(page.locator('#mapModal [id^=lm]')).toHaveCount(0);
+  await page.click('#mapClose');
+
+  await page.click('#charsBtn');
+  await page.click('#dmOpen');
+  await page.click('#dmMapBtn');
+  await expect(page.locator('#lmNeed')).toContainText('open a table first');
+  await expect(page.locator('#lmGo')).toHaveCount(0);
+  // Covering works before there is any table, and Escape steps back before it closes.
+  await page.click('#lmTool-hide');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#mapModal')).toBeVisible();
+  await expect(page.locator('#lmTool-hide')).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#mapModal')).toBeHidden();
+});

@@ -131,7 +131,6 @@ export function App({ design }: { design: Design }) {
           <SpellEditModal />
           <SpellPicker />
           <LevelUp />
-          <MapModal />
           <BestiaryModal />
           <PartyPanel />
           <PartyDrawer />
@@ -142,6 +141,7 @@ export function App({ design }: { design: Design }) {
       </SheetLayer>
       <DmLayer />
       <ErrorBoundary what="A window">
+        <MapModal />
         <CharSelect />
         <Wizard />
         <Settings />

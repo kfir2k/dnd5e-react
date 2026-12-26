@@ -61,6 +61,15 @@ export function startEncounter(init: number) {
   for (const f of S.features) if (f.toggle && f.on && num(f.rounds) > 0) f.endsAt = endsFrom(num(f.rounds));
   concStarted();
 }
+/** Moves the clock to round `to` without a turn passing: what is running keeps the rounds it has left. */
+export function setClock(to: number) {
+  const enc = S.encounter;
+  if (!enc) return;
+  const by = Math.max(1, to) - Math.max(1, num(enc.round));
+  enc.round = to;
+  for (const f of S.features) if (f.endsAt != null) f.endsAt += by;
+  if (S.concentration?.endsAt != null) S.concentration.endsAt += by;
+}
 export function endEncounter() {
   if (!S.encounter) return;
   S.encounter = null;
@@ -101,6 +110,7 @@ export function nextTurn(): { ended: string[]; undo: TurnUndo } | null {
   };
   const first = num(enc.round) === 0;
   enc.round = num(enc.round) + 1;
+  if (enc.dm) enc.dm.r += 1;
   const now = enc.round;
   const ended: string[] = [];
   S.features.forEach((f, i) => {
@@ -131,6 +141,7 @@ export function nextTurn(): { ended: string[]; undo: TurnUndo } | null {
 }
 export function undoTurn(u: TurnUndo) {
   if (!S.encounter) return;
+  if (S.encounter.dm) S.encounter.dm.r -= num(S.encounter.round) - u.round;
   S.encounter.round = u.round;
   S.concentration = u.conc;
   S.states = u.states;

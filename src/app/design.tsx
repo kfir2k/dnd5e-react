@@ -29,6 +29,7 @@ import '../styles/scenery.css';
 import '../styles/spectacle.css';
 import '../styles/depth.css';
 import '../styles/dm.css';
+import '../styles/live-map.css';
 import '../styles/print.css';
 
 /** The binder's own design. The one before it is src/classic. */

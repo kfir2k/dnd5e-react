@@ -16,7 +16,7 @@ Node 22+ is required.
   `npm run preview` (serve that build).
 - `npm run check` = types, lint and format (Biome), unit tests (Vitest). Run it before calling a change done.
 - `npm run e2e` = Playwright smoke tests against the production build, in both designs (projects `old`, the default, and `new`).
-  `--project=new` runs one; what only one design has is tested in `shell.spec.ts`, `board.spec.ts`, `overview.spec.ts` (new) and `look.spec.ts` (the switch, themes, effects).
+  `--project=new` runs one; what only one design has is tested in `shell.spec.ts`, `board.spec.ts`, `overview.spec.ts`, `turns.spec.ts` (new) and `look.spec.ts` (the switch, themes, effects).
 - `npm run i18n` = the Hebrew translation accuracy gate.
 - `npm run rules` = the game data against the cached Wikidot pages (names, levels, numbers). `node tools/rules/sheets.mjs <other checkout>` = what a
   data change does to every character in `Characters/`. See "Changing game data".
@@ -51,7 +51,7 @@ Node 22+ is required.
 | `src/features/combat/board/` | Combat in the new design: `board.ts` (what stands where, using, the plan; no React), `Lanes`, `Drawn` (the card), `Plan`, `face.tsx` (what a row says), `art.tsx` (stones, seals). |
 | `src/features/dm/` | DM Screen. Logic without React: `fight.ts`, `effects.ts`, `link.ts` (party), `library.ts`, `dice.ts`, `store.ts`. The rest is views. |
 | `tools/monsters/` | Generator of `src/data/monsters.ts` from SRD records. |
-| `src/party/` | Party Table: the shared card (`card.ts`), the session (`party.ts`), transports, the panel. |
+| `src/party/` | Party Table: the shared card (`card.ts`), the session (`party.ts`), transports, the panel, the live map’s types (`dmLive.ts`). |
 | `src/app/` | The shell: `layout.ts` (which shape), `Tabs`, `Header` (the hero panel), `Keypad` (damage pad), `Finder` (search), `tools.tsx`, `App`; `look.ts` (which design, which theme), `themes.ts`, `LookWindow` (Appearance), `design.tsx` (the new design as one module). |
 | `src/classic/` | The old design as one module: its shell, Combat and Overview. |
 | `src/i18n/` | Language switch, the Hebrew overlay engine, `he/` dictionaries. |
@@ -328,6 +328,10 @@ feature's `endsAt` (from its library `rounds`, set by `activateFeature` → `fea
 (from the spell's `SP_DUR` code), a condition's `dur`. Expiry goes through `deactivateFeature()`. Damage taken in
 `applyHpDelta()` asks for the concentration save (`afterDamage()`); 0 HP ends it.
 
+**Following the DM's fight** (new design, `combat/follow.ts`): while a DM runs a fight this player is in, "My turn" is pressed for them. The DM's device sends `DmTurn` (`party/dmTurn.ts`,
+built by `dmTurn()` in `link.ts`, path `dm/turn`): the fight's id, each player's own count of started turns, and which *player* is acting. **While a hidden creature acts it must not change** (`acting()`).
+`S.encounter.dm = {f, r}` is which fight and how many of its turns this sheet has counted, so one arriving twice counts once; `end` ends the clock, silence (no `turn`) only gives it its own buttons back.
+
 **Party Table**: `src/party/`. While joined, a reaction republishes `buildCard()` (a few numbers computed from the
 usual rules functions; never notes or inventory) when it changes, and everyone's cards land in `PARTY.members`.
 Transport: Firebase Realtime Database (`firebaseConfig.ts`, rules in `database.rules.json`, setup in
@@ -336,6 +340,14 @@ Transport: Firebase Realtime Database (`firebaseConfig.ts`, rules in `database.r
 On Combat, `PartyDrawer.tsx` (a portal under `<body>`) shows every player in a small floating pill (ring + HP);
 a tap or swipe up raises a sheet with the full cards (`ui.partyDrawer`); the Table button among the tools keeps opening, joining and the invite link/QR.
 The last player to leave deletes the room's `created` stamp (the rules allow it only once no members are left).
+
+**DM's live map**: the Map button on the DM Screen opens the atlas with the DM's tools (`features/map/DmTools.tsx`): a
+map starts covered, is uncovered by rectangle or brush (`fog.ts`), pins are hidden until "Players see it", and "Go live"
+is the only way anything leaves the device (`dmShare.ts`). **Hidden areas must never leave it**: the DM's device composes
+the picture with covered areas painted black, and `payload.ts` builds what is sent field by field from visible pins only.
+Picture and pins travel apart (`dm/mapPic`, `dm/shot`, `dm/live`), written only from the DM seat. Players get a
+read-only "DM's map" view in the Map window (`PlayerMap.tsx`), kept after the session (`seen.ts`). Pan and zoom are shared
+(`stage.ts`). The map's styles are `styles/live-map.css` (tokens) and, for the old design, `classic/live-map.css`. `<MapModal />` sits outside `SheetLayer` so it works over the DM Screen.
 
 **DM Screen**: `src/features/dm/`, opened from character select (`DmEntry`), the tools and the Party Table window. It takes
 the whole page: while `ui.dm` is on, `SheetLayer` in `App.tsx` hides the sheet and its windows in an `<Activity>`, so a new
@@ -365,7 +377,7 @@ separate from `fight.active`. Names go through `<Name>`/`<Nm>` (isolated, `trans
   asks about concentration. Unknown (no max HP, AC 0) is `null`. `PartyMore` (saves, darkvision, resistances, stress) travels
   apart from the card because databases with older rules refuse it.
 - **What players see** (`party/dmView.ts`, built by `dmView()` in `link.ts`, shown by `combat/DmStrip.tsx`): the round, and the
-  names of the effects on them with `shared: true`. It is the only thing a DM's device sends; add a field there and in
+  names of the effects on them with `shared: true`. With whose turn it is (`dmTurn.ts`) and the live map it is all a DM's device sends; add a field there and in
   `database.rules.json` only after asking what it could give away (hidden creatures, someone else's turn). Only the device
   that opened the table as DM may send it (`PARTY.lead`): `dm/uid` can be written only in the same write as `created`.
 - **Rules tests**: `src/test/rulesDb.ts` is a small in-memory database that runs the real `database.rules.json`. Change the
@@ -485,6 +497,9 @@ Everything is `localStorage`, no backend:
   moved across once by `migrate()` in `MapModal.tsx` and then removed.
 - `dnd5e-binder-bestiary-v1` — the bestiary entries (`{list:[…]}`, text only); pictures in IndexedDB under `beast:<id>`.
   **Neither the maps nor the bestiary are part of `S`, a character export, or "Back up all".**
+- `dnd5e-binder-live-dm-v1` — the DM's live session (which map, the notes). `dnd5e-binder-live-map-v1` — what the DM last
+  showed this device. Covered areas are in IndexedDB under `fog:<mapId>`; pictures under `live:map`, `live:shot`,
+  `live:dm-shot`.
 - `dnd5e-binder-wide-v1` — UI-only: hero panel folded / DM Screen widened, independent of character/roster
 - `dnd5e-binder-tab-v1` — UI-only last-open tab (restored at boot by `restoreView()`), independent of character/roster
 - `dnd5e-binder-table-v1` — UI-only `{code, t, watch?}`: the Party Table this device last joined, quietly rejoined on reload

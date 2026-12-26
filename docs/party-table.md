@@ -45,7 +45,7 @@ Players don't need accounts. Each device signs in anonymously, which lets the da
 The rules make sure that:
 - only a signed-in binder can read or write;
 - each player can change **only their own card**;
-- only the DM who opened the table can show the players a round and effects;
+- only the DM who opened the table can show the players anything (the round, effects, whose turn it is, a map);
 - nobody can list or browse tables, so a table is found only by its code;
 - only a card of the expected shape and size is accepted;
 - a table more than 24 hours old can't be read or joined.
@@ -110,9 +110,18 @@ No character of the DM's appears at the table. While the DM is connected the tab
 a moment.
 
 When the **DM opened the table** (not just joined it), each player's **Combat** tab shows the DM's round and the effects the
-DM put on that player. That is all a DM's device sends: no monsters, HP, notes or turn order. The DM can keep a single effect
+DM put on that player. In the new design it also says when that player's own turn starts, which brings back their action and
+counts down their durations. No monsters, HP, notes or turn order are ever sent, and nothing changes on a player's screen while a hidden
+creature acts. The DM can keep a single effect
 secret, or switch it all off in the party window. This needs the current database rules (see Housekeeping). Knowing the table
 code is not enough to do it: the rules accept only the device that opened the table as DM.
+
+## The DM's live map
+
+On the **DM Screen** tap **Map**, add a picture, and uncover parts of it with **Reveal** (a rectangle or a brush). A new map starts
+fully covered. Tick **Players see it** on the pins they may see, then tap **Go live**. Covered areas are painted black on the DM's
+device before anything is sent, so they can't be found in what the players receive. Players get a notice and a read-only **DM's map**
+in their Map window. This too needs the current database rules (see Housekeeping).
 
 ## How the group uses it
 

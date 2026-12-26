@@ -1,6 +1,7 @@
 import { configure } from 'mobx';
 import { App, restoreView } from './app/App';
 import { backFromSwitch, CLASSIC, startLook } from './app/look';
+import { startFollow } from './features/combat/follow';
 import { startLink } from './features/dm/link';
 import { dmWasOpen } from './features/dm/open';
 import { initDm } from './features/dm/store';
@@ -61,6 +62,7 @@ async function boot() {
   else if (back === 'chars' || ROSTER.list.length > 1) ui.charSelect = true;
   initParty();
   startLink();
+  startFollow();
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App design={design} />

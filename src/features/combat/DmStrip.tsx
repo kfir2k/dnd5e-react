@@ -2,10 +2,11 @@ import { observer } from 'mobx-react-lite';
 import type { DmFx } from '../../party/dmView';
 import { PARTY } from '../../party/party';
 import { STATE_PRESETS } from '../../rules/conditions';
+import { myTurn } from './follow';
 
 // ---------- From the DM (top of Combat) ----------
 // While the DM runs a fight at this table: the round, and what the DM has put on this character. It only shows: the
-// sheet's own conditions and its own encounter clock are the player's, and nothing here changes them.
+// sheet's own conditions are the player's, and nothing here changes them. (In the new design its clock follows: follow.ts.)
 
 function until(e: DmFx) {
   if (!e.w || !e.l) return '';
@@ -24,6 +25,7 @@ export const DmStrip = observer(() => {
         <small>The DM’s round</small>
         <b>{v.round}</b>
       </span>
+      {myTurn() ? <b className="dmv-now">Your turn</b> : null}
       {mine.length ? (
         <ul>
           {mine.map((e, i) => {

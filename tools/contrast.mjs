@@ -71,6 +71,9 @@ const VIEWS = {
   map: [press('#mapBtn')],
   dm: [press('#dmBtn')],
   'dm fight': [press('#dmBtn'), fight],
+  // Last: these leave a table and a map behind them.
+  'the DM’s map': [shownMap, press('#mapBtn'), p => p.waitForSelector('#lmFeed')],
+  'live map': [press('#dmBtn'), liveMap],
 };
 /** Two heroes against a monster with a full stat block, the first of them acting. */
 async function fight(p) {
@@ -89,6 +92,39 @@ async function fight(p) {
   await p.click('[data-mon=lich]');
   await p.click('#dmMons [data-plus=lich]');
   await p.click('#dmStart');
+}
+/** What a player was shown last, as this device would have kept it. */
+async function shownMap(p) {
+  await p.addInitScript(() => {
+    const map = { id: 'm1', name: 'The Valley', w: 1600, h: 900, rev: 1, pins: [] };
+    const feed = [
+      { at: 1, k: 'map', text: 'The Valley' },
+      { at: 2, k: 'msg', text: 'The wheel is still turning.' },
+    ];
+    localStorage.setItem('dnd5e-binder-live-map-v1', JSON.stringify({ code: 'K7FQ2M', map, feed }));
+  });
+  await p.reload();
+  await p.waitForSelector('.tab-page.active');
+}
+/** The DM, live, with a tool in hand and a pin chosen. */
+async function liveMap(p) {
+  await p.click('#dmPartyBtn');
+  await p.click('#dmParty #ptOpen');
+  await p.waitForSelector('#dmParty .pt-code');
+  await p.click('#dmParty .close-x');
+  await p.click('#dmMapBtn');
+  await p.setInputFiles('#mapImageFile', 'public/class-art/artificer-hero.jpg');
+  await p.click('.map-pintool');
+  await p.locator('#mapStage').click({ position: { x: 300, y: 200 } });
+  await p.fill('#mapSelLabel', 'Old Mill');
+  await p.click('#lmGo');
+  await p.fill('#lmMsg', 'The wheel is still turning.');
+  await p.press('#lmMsg', 'Enter');
+  await press('#lmTool-reveal')(p);
+  await p.waitForSelector('#lmShape-brush');
+  await press('#lmShape-brush')(p);
+  await press('#mapPinsBtn')(p);
+  await press('.map-pinrow')(p);
 }
 const views = process.env.VIEWS ? process.env.VIEWS.split(',') : Object.keys(VIEWS);
 

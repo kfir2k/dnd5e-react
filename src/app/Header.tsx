@@ -11,6 +11,7 @@ import { RINGS } from '../features/combat/board/face';
 import { applyHpDelta, DeathDots, HpBar, HudFormula, HudMod, maxHp } from '../features/combat/CombatHud';
 import { nextTurn, undoTurn } from '../features/combat/encounter';
 import { CustomStats, hasCustomStats, QuickView, StatesList, TempAbilities } from '../features/combat/extras';
+import { dmRuns, myTurn } from '../features/combat/follow';
 import { openLevelUp } from '../features/levelup/LevelUp';
 import { SlotTracker } from '../features/spells/SpellsPage';
 import { classArtSrc } from '../rules/build';
@@ -273,9 +274,15 @@ const Turn = observer(() => {
   return (
     <section className="hero-sec hero-turn">
       <span>{num(enc.round) ? `Round ${num(enc.round)}` : 'Waiting for your first turn'}</span>
-      <button type="button" className="hero-go" onClick={go} title="Tap as your turn starts">
-        My turn
-      </button>
+      {dmRuns() ? (
+        myTurn() ? (
+          <b className="hero-now">Your turn</b>
+        ) : null
+      ) : (
+        <button type="button" className="hero-go" onClick={go} title="Tap as your turn starts">
+          My turn
+        </button>
+      )}
     </section>
   );
 });

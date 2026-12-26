@@ -1,4 +1,4 @@
-import { observable, runInAction } from 'mobx';
+import { runInAction } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import { Fragment, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -7,176 +7,39 @@ import { dialogOpen, uiAlert, uiConfirm } from '../../components/dialogs';
 import { Field } from '../../components/fields';
 import { MEDIA, readImage } from '../../store/media';
 import { ui } from '../../store/ui';
-import { clamp, genId } from '../../util';
+import { genId } from '../../util';
+import {
+  atlas,
+  atlasStage,
+  coverAgain,
+  cur,
+  dropFog,
+  type GameMap,
+  loadPicture,
+  PIN_TYPES,
+  type Pin,
+  pinIcon,
+  pinName,
+  save,
+  saveNow,
+  selPin,
+  st,
+} from './atlas';
+import { BrushRing, FogLayer, FogTools, fogPaint, LiveBar } from './DmTools';
+import { isOn, LIVE, ping, setPinShown, startDmShare } from './dmShare';
+import { PingMark } from './PingMark';
+import { MapNotice, PlayerMap, pv } from './PlayerMap';
+import { hasSeen, isLiveNow, startPlayerFeed } from './seen';
+import { useStageGestures } from './stage';
 
-// ---------- Atlas: several campaign maps, each a picture with pins on it ----------
-// Independent of character-sheet state: the maps belong to the device, not to one character.
-//
-// Storage: the list of maps (name, size, pins) lives in localStorage under MAPS_KEY; each map's picture is in MEDIA
-// under 'map:<id>'. The older single-map save (picture inline) is moved across once by migrate().
-const MAPS_KEY = 'dnd5e-binder-maps-v3';
-const MAP_OLD_KEY = 'dnd5e-binder-map-v2';
+// ---------- The Map window ----------
+// This device's own maps (atlas.ts). Opened from the DM Screen it also has the DM's tools: covered areas, pins the
+// players may see, and going live. A player at that table gets one more tab: the DM's map, read-only.
+
 const MAP_MAX_DIM = 2400;
-const MAP_MAX_SCALE = 6;
 const DRAG_THRESHOLD = 8;
 
-interface Pin {
-  id: string;
-  type: string;
-  label: string;
-  note: string;
-  x: number;
-  y: number;
-}
-interface GameMap {
-  id: string;
-  name: string;
-  w: number;
-  h: number;
-  pins: Pin[];
-}
-const PIN_TYPES = [
-  ['party', '📍', 'Party', 'Mark where your party is'],
-  ['place', '🏰', 'Place', 'Mark a town, a keep, a landmark'],
-  ['quest', '⭐', 'Quest', 'Mark a quest'],
-  ['waypoint', '🚩', 'Waypoint', 'Mark a waypoint'],
-  ['danger', '☠️', 'Danger', 'Mark a danger'],
-];
-const pinIcon = (t: string) => PIN_TYPES.find(p => p[0] === t)?.[1] || '📍';
-const pinName = (t: string) => PIN_TYPES.find(p => p[0] === t)?.[2] || 'Pin';
-
-const atlas = observable({ maps: [] as GameMap[], active: null as string | null });
-const st = observable({
-  img: {} as Record<string, string>,
-  sel: null as string | null,
-  armed: null as string | null,
-  menu: false,
-  list: false,
-  focusLabel: false,
-});
-
-let saveTimer: ReturnType<typeof setTimeout>;
-function saveNow() {
-  clearTimeout(saveTimer);
-  try {
-    localStorage.setItem(MAPS_KEY, JSON.stringify(atlas));
-  } catch {
-    uiAlert("Could not save the map pins — this browser's storage is full.");
-  }
-}
-function save() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(saveNow, 350);
-}
-const cur = () => atlas.maps.find(m => m.id === atlas.active) || null;
-const selPin = () => cur()?.pins.find(p => p.id === st.sel) || null;
-
-(function load() {
-  try {
-    const d = JSON.parse(localStorage.getItem(MAPS_KEY) || 'null');
-    if (d && Array.isArray(d.maps)) {
-      atlas.maps = d.maps;
-      atlas.active = d.active;
-    }
-  } catch {}
-  for (const m of atlas.maps) if (!Array.isArray(m.pins)) m.pins = [];
-  if (!cur()) atlas.active = atlas.maps[0]?.id ?? null;
-  migrate();
-})();
-// One-time move of the old single map into the atlas. The old key is only removed once its picture is safely stored.
-async function migrate() {
-  let old: any;
-  try {
-    old = JSON.parse(localStorage.getItem(MAP_OLD_KEY) || 'null');
-  } catch {
-    return;
-  }
-  if (!old?.image) return;
-  const id = genId('map');
-  if (!(await MEDIA.set(`map:${id}`, old.image))) return;
-  runInAction(() => {
-    st.img[id] = old.image;
-    atlas.maps.push({ id, name: 'World map', w: old.w, h: old.h, pins: Array.isArray(old.pins) ? old.pins : [] });
-    if (!atlas.active) atlas.active = id;
-  });
-  saveNow();
-  try {
-    localStorage.removeItem(MAP_OLD_KEY);
-  } catch {}
-}
-
-// ---- View (pan/zoom) ----
-// The viewport is translated and scaled as one piece, straight on the DOM (a finger gesture must not wait for React);
-// pins are scaled back by --inv so they stay the same size on screen.
-const view = { scale: 1, tx: 0, ty: 0 };
-let stage: HTMLDivElement | null = null;
-let viewport: HTMLDivElement | null = null;
-let glideTimer: ReturnType<typeof setTimeout>;
-const size = () => [stage?.clientWidth || 800, stage?.clientHeight || 500];
-function fitScale() {
-  const m = cur();
-  const [w, h] = size();
-  return m ? Math.min(w / m.w, h / m.h) : 1;
-}
-const minScale = () => Math.min(fitScale() * 0.6, 1);
-function apply() {
-  if (!viewport) return;
-  viewport.style.transform = `translate(${view.tx}px,${view.ty}px) scale(${view.scale})`;
-  viewport.style.setProperty('--inv', String(1 / view.scale));
-}
-/** A short eased move for button-driven changes; finger gestures never use it. */
-function glide(on: boolean) {
-  clearTimeout(glideTimer);
-  viewport?.classList.toggle('gliding', on);
-  if (on) glideTimer = setTimeout(() => viewport?.classList.remove('gliding'), 320);
-}
-function fitView(animate: boolean) {
-  const m = cur();
-  if (!m) return;
-  const [w, h] = size();
-  view.scale = Math.min(fitScale(), 1.5);
-  view.tx = (w - m.w * view.scale) / 2;
-  view.ty = (h - m.h * view.scale) / 2;
-  glide(animate);
-  apply();
-}
-const refit = () => requestAnimationFrame(() => fitView(false));
-function zoomAt(x: number, y: number, factor: number, animate: boolean) {
-  const s = clamp(view.scale * factor, minScale(), MAP_MAX_SCALE);
-  const mx = (x - view.tx) / view.scale;
-  const my = (y - view.ty) / view.scale;
-  view.tx = x - mx * s;
-  view.ty = y - my * s;
-  view.scale = s;
-  glide(animate);
-  apply();
-}
-function zoomMid(factor: number) {
-  const r = stage!.getBoundingClientRect();
-  zoomAt(r.width / 2, r.height / 2, factor, true);
-}
-function stagePoint(e: { clientX: number; clientY: number }) {
-  const r = stage!.getBoundingClientRect();
-  return { x: e.clientX - r.left, y: e.clientY - r.top };
-}
-/** Client coords → percentages of the picture. */
-function toPercent(e: { clientX: number; clientY: number }, m: GameMap) {
-  const s = stagePoint(e);
-  return {
-    x: clamp(((s.x - view.tx) / view.scale / m.w) * 100, 0, 100),
-    y: clamp(((s.y - view.ty) / view.scale / m.h) * 100, 0, 100),
-  };
-}
-function centerOn(p: Pin) {
-  const m = cur();
-  if (!m) return;
-  const [w, h] = size();
-  view.scale = clamp(Math.max(view.scale, Math.min(1, fitScale() * 2.2)), minScale(), MAP_MAX_SCALE);
-  view.tx = w / 2 - (p.x / 100) * m.w * view.scale;
-  view.ty = h / 2 - (p.y / 100) * m.h * view.scale;
-  glide(true);
-  apply();
-}
+const refit = () => atlasStage.refit();
 
 // ---- Maps ----
 async function handleFile(file: File | undefined, mode: 'new' | 'replace') {
@@ -190,6 +53,9 @@ async function handleFile(file: File | undefined, mode: 'new' | 'replace') {
   }
   const target = mode === 'replace' ? cur() : null;
   const id = target ? target.id : genId('map');
+  // A new picture starts covered: what was uncovered on the old one says nothing about what is safe on this one.
+  // Before the picture is stored, so the two are never found the other way round.
+  if (target) await coverAgain(id);
   if (!(await MEDIA.set(`map:${id}`, pic.url))) {
     uiAlert("Could not save the map picture — this device's storage is full. Try a smaller image.");
     return;
@@ -230,6 +96,7 @@ function deleteMap() {
     atlas.maps.splice(i, 1);
     delete st.img[m.id];
     MEDIA.del(`map:${m.id}`);
+    dropFog(m.id);
     atlas.active = atlas.maps[Math.min(i, atlas.maps.length - 1)]?.id ?? null;
     st.menu = false;
     st.sel = null;
@@ -243,6 +110,7 @@ function switchMap(id: string) {
   st.menu = false;
   st.armed = null;
   st.sel = null;
+  st.tool = 'move';
   save();
   refit();
 }
@@ -262,7 +130,7 @@ const MapPin = observer(({ p, m }: { p: Pin; m: GameMap }) => {
   };
   return (
     <div
-      className={`map-pin ${p.type}${p.id === st.sel ? ' selected' : ''}`}
+      className={`map-pin ${p.type}${p.id === st.sel ? ' selected' : ''}${ui.dm ? (p.shown ? ' lm-shown' : ' lm-secret') : ''}`}
       data-id={p.id}
       style={{ left: `${(p.x / 100) * m.w}px`, top: `${(p.y / 100) * m.h}px` }}
       onPointerDown={e => {
@@ -277,12 +145,13 @@ const MapPin = observer(({ p, m }: { p: Pin; m: GameMap }) => {
           g.current.dragging = true;
           el.classList.add('dragging');
         }
-        if (g.current.dragging) Object.assign(p, toPercent(e, m));
+        if (g.current.dragging) Object.assign(p, atlasStage.toPercent(e));
       }}
       onPointerUp={end}
       onPointerCancel={end}
     >
       <span className="map-pin-ico">{pinIcon(p.type)}</span>
+      {ui.dm && p.shown ? <span className="lm-eye" title="Players see it" /> : null}
       {p.label ? (
         <span className="map-pin-label" dir="auto">
           {p.label}
@@ -292,144 +161,59 @@ const MapPin = observer(({ p, m }: { p: Pin; m: GameMap }) => {
   );
 });
 
-// One finger drags the map, two fingers pinch-zoom it around the point between them, a mouse wheel or trackpad pinch
-// zooms at the cursor, and a double tap zooms in on the spot. A touch that never moved is a tap: it places the armed pin,
-// or clears the selection.
-function useStageGestures(ref: React.RefObject<HTMLDivElement | null>) {
-  useEffect(() => {
-    const el = ref.current!;
-    const ptrs = new Map<number, { x: number; y: number }>();
-    let moved = false;
-    let pan: { x: number; y: number; tx: number; ty: number } | null = null;
-    let pinch: { d: number; mx: number; my: number; scale: number; tx: number; ty: number } | null = null;
-    let lastTap = 0;
-    let lastAt = { x: 0, y: 0 };
-    const two = () => {
-      const [a, b] = [...ptrs.values()];
-      return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
-    };
-    const startPan = () => {
-      const [p] = ptrs.values();
-      pan = { x: p.x, y: p.y, tx: view.tx, ty: view.ty };
-      pinch = null;
-    };
-    const down = (e: PointerEvent) => {
-      if ((e.target as Element).closest('.map-pin,.map-dock,.map-pinlist,.map-hint,.map-empty') || !cur()) return;
-      if (!ptrs.size) moved = false;
-      ptrs.set(e.pointerId, stagePoint(e));
-      try {
-        el.setPointerCapture(e.pointerId);
-      } catch {}
-      glide(false);
-      if (ptrs.size === 1) startPan();
-      else if (ptrs.size === 2) {
-        pinch = { ...two(), scale: view.scale, tx: view.tx, ty: view.ty };
-        pan = null;
-        moved = true;
-      }
-    };
-    const move = (e: PointerEvent) => {
-      if (!ptrs.has(e.pointerId)) return;
-      const p = stagePoint(e);
-      ptrs.set(e.pointerId, p);
-      if (pinch && ptrs.size >= 2) {
-        const t = two();
-        const scale = clamp((pinch.scale * t.d) / pinch.d, minScale(), MAP_MAX_SCALE);
-        // The map point that was between the fingers when the pinch began stays between them.
-        view.tx = t.mx - ((pinch.mx - pinch.tx) / pinch.scale) * scale;
-        view.ty = t.my - ((pinch.my - pinch.ty) / pinch.scale) * scale;
-        view.scale = scale;
-        apply();
-      } else if (pan) {
-        const dx = p.x - pan.x;
-        const dy = p.y - pan.y;
-        if (!moved && Math.hypot(dx, dy) > DRAG_THRESHOLD) moved = true;
-        if (moved) {
-          view.tx = pan.tx + dx;
-          view.ty = pan.ty + dy;
-          apply();
-        }
-      }
-    };
-    const up = (e: PointerEvent) => {
-      if (!ptrs.delete(e.pointerId)) return;
-      try {
-        el.releasePointerCapture(e.pointerId);
-      } catch {}
-      if (ptrs.size === 1) {
-        startPan(); // one finger of a pinch lifted: carry on dragging
-        return;
-      }
-      if (ptrs.size) return;
-      pan = pinch = null;
-      const m = cur();
-      if (moved || e.type === 'pointercancel' || !m) return;
-      if (st.armed) {
-        const type = st.armed;
-        const id = genId('pin');
-        runInAction(() => {
-          m.pins.push({ id, type, label: '', note: '', ...toPercent(e, m) });
-          st.armed = null;
-          st.sel = id;
-          st.focusLabel = true;
-        });
-        save();
-        return;
-      }
-      const now = Date.now();
-      const s = stagePoint(e);
-      if (now - lastTap < 320 && Math.hypot(s.x - lastAt.x, s.y - lastAt.y) < 40) {
-        lastTap = 0;
-        zoomAt(s.x, s.y, 2, true);
-        return;
-      }
-      lastTap = now;
-      lastAt = s;
-      if (st.sel) st.sel = null;
-    };
-    const wheel = (e: WheelEvent) => {
-      if (!cur() || (e.target as Element).closest('.map-pinlist')) return;
-      e.preventDefault();
-      const s = stagePoint(e);
-      // A trackpad pinch arrives as a ctrl+wheel with small deltas; a mouse wheel in big steps.
-      zoomAt(s.x, s.y, e.ctrlKey ? Math.exp(-e.deltaY / 100) : e.deltaY < 0 ? 1.15 : 1 / 1.15, false);
-    };
-    const stop = (e: Event) => e.preventDefault(); // Safari's own page-zoom gesture would fight the pinch
-    // Turning the tablet changes the stage's shape; keep the whole map in view.
-    const resize = () => {
-      if (ui.map) fitView(false);
-    };
-    el.addEventListener('pointerdown', down);
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
-    el.addEventListener('wheel', wheel, { passive: false });
-    el.addEventListener('gesturestart', stop);
-    el.addEventListener('gesturechange', stop);
-    window.addEventListener('resize', resize);
-    return () => {
-      el.removeEventListener('pointerdown', down);
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerup', up);
-      el.removeEventListener('pointercancel', up);
-      el.removeEventListener('wheel', wheel);
-      el.removeEventListener('gesturestart', stop);
-      el.removeEventListener('gesturechange', stop);
-      window.removeEventListener('resize', resize);
-    };
-  }, [ref]);
+/** A tap on the map: the armed pin goes there, or the DM points at the spot. */
+function tapMap(e: PointerEvent) {
+  const m = cur();
+  if (!m) return false;
+  if (ui.dm && st.tool === 'ping') {
+    if (isOn() && LIVE.mapId === m.id) ping(atlasStage.toPercent(e));
+    return true;
+  }
+  if (!st.armed) return false;
+  const type = st.armed;
+  const id = genId('pin');
+  runInAction(() => {
+    m.pins.push({ id, type, label: '', note: '', ...atlasStage.toPercent(e) });
+    st.armed = null;
+    st.sel = id;
+    st.focusLabel = true;
+  });
+  save();
+  return true;
 }
 
 export function openMap() {
-  ui.map = true;
+  runInAction(() => {
+    // The DM's map comes first while it is being shown, or when there is nothing else to open.
+    st.liveTab = !ui.dm && (isLiveNow() || (hasSeen() && !atlas.maps.length));
+    ui.map = true;
+  });
   refit();
 }
+/** From the DM Screen: the same window, with the DM's tools. */
+export function openDmMap() {
+  runInAction(() => {
+    st.liveTab = false;
+    st.tool = 'move';
+    if (isOn() && atlas.maps.some(m => m.id === LIVE.mapId)) atlas.active = LIVE.mapId;
+    ui.map = true;
+  });
+  refit();
+}
+export const DmMapButton = observer(() => (
+  <button type="button" className="dm-btn" id="dmMapBtn" onClick={openDmMap} title="Maps, and what the players see">
+    <span>Map</span>
+    {isOn() ? <span className="dm-flag now">Live</span> : null}
+  </button>
+));
 function closeMap() {
   ui.map = false;
   st.armed = null;
   st.menu = false;
   st.list = false;
   st.sel = null;
+  st.tool = 'move';
+  pv.shot = false;
   saveNow();
 }
 const PinList = observer(({ m }: { m: GameMap }) => (
@@ -450,7 +234,7 @@ const PinList = observer(({ m }: { m: GameMap }) => (
           className={`map-pinrow${p.id === st.sel ? ' on' : ''}`}
           onClick={() => {
             st.sel = p.id;
-            centerOn(p);
+            atlasStage.centerOn(p);
             if (matchMedia('(max-width:700px)').matches) st.list = false;
           }}
         >
@@ -459,6 +243,7 @@ const PinList = observer(({ m }: { m: GameMap }) => (
             <b dir="auto">{p.label || pinName(p.type)}</b>
             {p.note ? <small dir="auto">{p.note}</small> : null}
           </span>
+          {ui.dm ? <small className="lm-seen">{p.shown ? 'Players see it' : 'Only you'}</small> : null}
         </button>
       ))
     ) : (
@@ -526,6 +311,22 @@ const SelectedBar = observer(() => {
               save();
             }}
           />
+          {ui.dm ? (
+            <span className="dm lm-pinshow">
+              <label className="dm-check">
+                <input
+                  type="checkbox"
+                  id="lmPinShown"
+                  checked={!!p.shown}
+                  onChange={e => {
+                    const m = cur();
+                    if (m) setPinShown(m, p, e.target.checked);
+                  }}
+                />
+                <span>Players see it</span>
+              </label>
+            </span>
+          ) : null}
           <button
             className="icon-btn sm danger"
             id="mapPinRemoveBtn"
@@ -556,25 +357,49 @@ export const MapModal = observer(() => {
   const fileRef = useRef<HTMLInputElement>(null);
   const mode = useRef<'new' | 'replace'>('new');
   const stageRef = useRef<HTMLDivElement>(null);
-  useStageGestures(stageRef);
+  useStageGestures(stageRef, atlasStage, {
+    ignore: '.map-pin,.map-dock,.map-pinlist,.map-hint,.map-empty',
+    wheelIgnore: '.map-pinlist',
+    has: () => !!cur(),
+    open: () => ui.map,
+    tap: tapMap,
+    clear: () => {
+      if (st.sel) st.sel = null;
+    },
+    paint: fogPaint,
+  });
+  useEffect(() => {
+    const dmStop = startDmShare();
+    const playerStop = startPlayerFeed();
+    return () => {
+      dmStop();
+      playerStop();
+    };
+  }, []);
   const m = cur();
   const id = m?.id;
+  const dm = ui.dm;
+  const theirs = !dm && (hasSeen() || isLiveNow());
+  const live = theirs && st.liveTab;
   useEffect(() => {
-    if (!ui.map || !id || st.img[id]) return;
-    MEDIA.get(`map:${id}`).then(url => {
-      if (url)
-        runInAction(() => {
-          st.img[id] = url;
-        });
-    });
+    if (ui.map && id) loadPicture(id);
   }, [id, ui.map]);
+  // Back from the DM's map: this one was laid out while it could not be measured.
+  useEffect(() => {
+    if (ui.map && !live) refit();
+  }, [live]);
   const tabRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (id) tabRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [id]);
   useEscape(ui.map, () => {
     if (dialogOpen()) return;
-    if (st.armed) st.armed = null;
+    if (live) {
+      if (pv.shot) pv.shot = false;
+      else if (pv.sel) pv.sel = null;
+      else closeMap();
+    } else if (dm && st.tool !== 'move') st.tool = 'move';
+    else if (st.armed) st.armed = null;
     else if (st.menu) st.menu = false;
     else if (st.sel) st.sel = null;
     else closeMap();
@@ -584,19 +409,36 @@ export const MapModal = observer(() => {
     fileRef.current?.click();
   };
   const none = { display: 'none' };
-  return createPortal(
+  const shell = createPortal(
     <div className={`modal-bg map-modal-bg${ui.map ? ' open' : ''}`} id="mapModal">
       <div className="map-shell">
         <div className="map-top">
           <div className="map-tabs" id="mapTabs">
+            {theirs ? (
+              <button
+                type="button"
+                className={`map-tab lm-tab${live ? ' on' : ''}${isLiveNow() ? ' lm-onair' : ''}`}
+                id="lmTab"
+                onClick={() => {
+                  st.liveTab = true;
+                  st.menu = false;
+                  st.armed = null;
+                }}
+              >
+                {isLiveNow() ? 'DM’s map · live' : 'DM’s map'}
+              </button>
+            ) : null}
             {atlas.maps.map(x => (
               <button
                 key={x.id}
                 ref={x.id === id ? tabRef : undefined}
                 type="button"
-                className={`map-tab${x.id === id ? ' on' : ''}`}
+                className={`map-tab${x.id === id && !live ? ' on' : ''}${dm && isOn() && LIVE.mapId === x.id ? ' lm-onair' : ''}`}
                 dir="auto"
-                onClick={() => switchMap(x.id)}
+                onClick={() => {
+                  st.liveTab = false;
+                  switchMap(x.id);
+                }}
               >
                 {x.name || 'Map'}
                 {x.pins.length ? <span className="map-tab-n">{x.pins.length}</span> : null}
@@ -623,7 +465,7 @@ export const MapModal = observer(() => {
             id="mapMenuBtn"
             title="Rename this map, change its picture or delete it"
             aria-label="Map options"
-            style={m ? undefined : none}
+            style={m && !live ? undefined : none}
             onClick={() => {
               st.menu = !st.menu;
             }}
@@ -634,7 +476,9 @@ export const MapModal = observer(() => {
             ✕
           </button>
         </div>
-        <div className="map-menu" id="mapMenu" hidden={!st.menu}>
+        {dm ? <LiveBar /> : null}
+        {dm && m ? <FogTools /> : null}
+        <div className="map-menu" id="mapMenu" hidden={!st.menu || live}>
           {m ? (
             <Field
               key={m.id}
@@ -675,10 +519,11 @@ export const MapModal = observer(() => {
           </button>
         </div>
         <div
-          className={`map-stage${st.armed ? ' placing' : ''}`}
+          className={`map-stage${st.armed ? ' placing' : ''}${dm && st.tool !== 'move' ? ` lm-${st.tool}` : ''}`}
           id="mapStage"
+          style={live ? none : undefined}
           ref={el => {
-            stage = el;
+            atlasStage.setStage(el);
             stageRef.current = el;
           }}
         >
@@ -698,7 +543,7 @@ export const MapModal = observer(() => {
             className="map-viewport"
             id="mapViewport"
             ref={el => {
-              viewport = el;
+              atlasStage.setViewport(el);
             }}
             style={m ? undefined : none}
           >
@@ -710,6 +555,7 @@ export const MapModal = observer(() => {
               src={(id && st.img[id]) || undefined}
               style={m ? { width: `${m.w}px`, height: `${m.h}px` } : undefined}
             />
+            {dm && ui.map && m ? <FogLayer /> : null}
             <div
               id="mapPinLayer"
               className="map-pin-layer"
@@ -719,6 +565,9 @@ export const MapModal = observer(() => {
                 <MapPin key={p.id} p={p} m={m} />
               ))}
             </div>
+            {dm && m && isOn() && LIVE.ping?.map === m.id ? (
+              <PingMark key={LIVE.ping.at} x={LIVE.ping.x} y={LIVE.ping.y} w={m.w} h={m.h} />
+            ) : null}
           </div>
           <div className="map-hint" id="mapHint" hidden={!st.armed}>
             {st.armed ? (
@@ -736,6 +585,7 @@ export const MapModal = observer(() => {
               </>
             ) : null}
           </div>
+          {dm && m ? <BrushRing /> : null}
           {m ? <PinList m={m} /> : null}
           <div className="map-dock" id="mapDock" style={m ? undefined : none}>
             <div className="map-dock-group">
@@ -747,6 +597,7 @@ export const MapModal = observer(() => {
                   title={title}
                   onClick={() => {
                     st.armed = st.armed === t ? null : t;
+                    st.tool = 'move';
                   }}
                 >
                   {icon}
@@ -772,7 +623,7 @@ export const MapModal = observer(() => {
                 id="mapZoomOut"
                 title="Zoom out"
                 aria-label="Zoom out"
-                onClick={() => zoomMid(1 / 1.5)}
+                onClick={() => atlasStage.zoomMid(1 / 1.5)}
               >
                 −
               </button>
@@ -781,7 +632,7 @@ export const MapModal = observer(() => {
                 className="map-tool"
                 id="mapZoomReset"
                 title="Fit the whole map on screen"
-                onClick={() => fitView(true)}
+                onClick={() => atlasStage.fitAll(true)}
               >
                 ⤢<span>Fit</span>
               </button>
@@ -791,16 +642,22 @@ export const MapModal = observer(() => {
                 id="mapZoomIn"
                 title="Zoom in"
                 aria-label="Zoom in"
-                onClick={() => zoomMid(1.5)}
+                onClick={() => atlasStage.zoomMid(1.5)}
               >
                 +
               </button>
             </div>
           </div>
         </div>
-        <SelectedBar />
+        {live ? ui.map ? <PlayerMap /> : null : <SelectedBar />}
       </div>
     </div>,
     document.body,
+  );
+  return (
+    <>
+      {shell}
+      <MapNotice />
+    </>
   );
 });

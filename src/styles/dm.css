@@ -664,6 +664,7 @@ button.dm-pl:hover .dm-nm{color:var(--gold-lt)}
 .dmv-round{display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap}
 .dmv-round small,.dmv-none{color:var(--soft);font-size:.92rem}
 .dmv-round b{font-family:var(--f-ui);font-size:1.5rem;line-height:1;color:var(--gold-lt)}
+.dmv-now{padding:6px 14px;border-radius:999px;background:var(--gold);color:var(--ink);font-weight:800;line-height:1.1}
 .dmv ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none}
 .dmv li{
   display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;padding:3px 12px;border-radius:999px;

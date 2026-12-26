@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PARTY, partyAvailable } from '../../party/party';
 import type { Monster } from '../../types';
 import { srch } from '../../util';
+import { openDmMap } from '../map/MapModal';
 import { loadSaved } from './Encounters';
 import { type Fight, label, missingRolls, nextTurn, prevTurn, rollMissing, SIDES, startFight, undo } from './fight';
 import { addMonster, blankMonster, countOf, crText, type Found, findMonsters, loadMonsters } from './library';
@@ -88,6 +89,7 @@ function commands(f: Fight | null): Hit[] {
     add('Invite the players', () => {
       view.party = true;
     });
+  add('Open the map', openDmMap);
   add('Make your own monster', () => {
     view.edit = { m: blankMonster(), forId: '' };
   });

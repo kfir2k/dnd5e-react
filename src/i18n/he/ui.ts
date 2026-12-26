@@ -2064,6 +2064,7 @@ I18N_HE_RX.push(
   [/^🎲 Roll for me \(d20 ([+-]\d+)\)$/,m=>`🎲 הטלה בשבילי (d20 ${m[1]})`],
   [/^Round (\d+)$/,m=>`סבב ${m[1]}`],
   [/^Initiative (-?\d+)$/,m=>`יוזמה ${m[1]}`],
+  [/^Your turn — round (\d+)\. Ended: (.+)$/,(m,tr)=>`התור שלך — סבב ${m[1]}. הסתיים: ${m[2].split(', ').map(x=>tr(x)).join(', ')}`],
   [/^Your turn — round (\d+)\.$/,m=>`התור שלך — סבב ${m[1]}.`],
   [/^Ended: (.+)$/,(m,tr)=>`הסתיים: ${m[1].split(', ').map(x=>tr(x)).join(', ')}`],
   [/^(\d+) uses$/,m=>`${m[1]} שימושים`],
@@ -2616,6 +2617,8 @@ I18N_HE_RX.push(
 Object.assign(I18N_HE,{
   'From the DM':'מהמנחה',
   'The DM’s round':'הסבב אצל המנחה',
+  'Your turn':'התור שלך',
+  'The DM went back to before your turn.':'המנחה חזר אחורה, אל לפני התור שלך.',
   'No effects on you from the DM':'אין עליך השפעות מהמנחה',
   'until the next round':'עד הסבב הבא',
   'until the start of your next turn':'עד תחילת התור הבא שלך',

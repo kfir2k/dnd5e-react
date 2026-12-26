@@ -1,0 +1,158 @@
+/* The DM’s live map. Logical properties only, so it mirrors in Hebrew; positions inside the map stay physical
+   (left/top), as pan and zoom are anchored to the picture's top-left corner in either reading direction. */
+
+/* ---------- The DM's bar ---------- */
+.lm-bar{padding:8px 12px;border-bottom:1px solid var(--edge);background:#17110c}
+.lm-barrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lm-bar .dm-btn.go{--h:40px;padding:0 20px}
+.lm-bar .dm-btn{--h:40px}
+.lm-state{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-weight:600;white-space:nowrap}
+.lm-state::before{content:'';width:9px;height:9px;border-radius:50%;border:1px solid var(--faint)}
+.lm-state.on{color:#f3a89c}
+.lm-state.on::before{background:#e0503f;border-color:#f59f8e;box-shadow:0 0 8px #e0503f}
+.lm-need{color:var(--muted);font-style:italic;flex:1 1 260px}
+.lm-showing{display:inline-flex;gap:6px;color:var(--muted);min-width:0}
+.lm-showing bdi{color:var(--gold-lt);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm-msg{display:flex;gap:6px;flex:1 1 260px;min-width:0}
+.lm-bar .lm-msg input[type=text]{flex:1 1 auto;min-width:0;min-height:40px}
+.lm-bar .dm-alert{margin:8px 0 0}
+.lm-last{margin:6px 0 0;color:var(--faint);font-size:.88rem;font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- Covering and uncovering ---------- */
+/* A row of its own above the map: nothing floats over the part being drawn on. */
+.lm-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:6px 12px;border-bottom:1px solid var(--edge);background:#140f0a}
+.lm-group{display:flex;align-items:center;gap:4px}
+.lm-group + .lm-group{padding-inline-start:12px;border-inline-start:1px solid var(--border-lt)}
+.lm-group .dm-btn{--h:40px}
+.lm-banner{
+  flex:1 1 280px;min-width:0;display:flex;align-items:center;gap:10px;padding:4px 4px 4px 12px;border-radius:7px;
+  border:1px solid var(--border-lt);
+}
+.lm-banner b{color:var(--gold-lt);white-space:nowrap}
+.lm-banner.reveal{border-color:#e3c15c}
+.lm-banner.hide{border-color:#e0503f}
+.lm-banner.hide b{color:#f3a89c}
+.lm-banner.ping{border-color:#7db8e8}
+.lm-banner span{flex:1 1 auto;min-width:0;color:var(--muted);font-size:.9rem;line-height:1.2}
+.lm-dot{display:block;border-radius:50%;background:currentColor;width:7px;height:7px}
+.lm-dot.s1{width:12px;height:12px}
+.lm-dot.s2{width:19px;height:19px}
+
+/* The tool in hand is told by the cursor, the frame round the map and the banner. */
+.map-stage.lm-reveal,.map-stage.lm-hide,.map-stage.lm-ping,.map-stage.lm-reveal:active,.map-stage.lm-hide:active{cursor:crosshair}
+.map-stage.lm-reveal{box-shadow:inset 0 0 0 3px #e3c15c}
+.map-stage.lm-hide{box-shadow:inset 0 0 0 3px #e0503f}
+.map-stage.lm-ping{box-shadow:inset 0 0 0 3px #7db8e8}
+/* While drawing, pins are only looked at, so a stroke can pass over them. */
+:is(.lm-reveal,.lm-hide,.lm-ping) .map-pin{pointer-events:none}
+.lm-fog{position:absolute;top:0;left:0;opacity:.55;pointer-events:none}
+.lm-ring{
+  display:none;position:absolute;pointer-events:none;border-radius:50%;z-index:3;
+  border:2px solid #fff;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000;
+}
+
+/* ---------- Pins: who sees them ---------- */
+.lm-secret .map-pin-label{border-style:dashed;color:var(--muted)}
+.lm-shown .map-pin-label{border-color:#86c97a}
+.lm-eye{
+  position:absolute;top:0;inset-inline-end:-4px;width:16px;height:16px;border-radius:50%;background:#35592f;border:1px solid #a8d79e;
+}
+.lm-eye::after{content:'';position:absolute;top:4px;inset-inline-start:4px;width:6px;height:6px;border-radius:50%;background:#ecf8e6}
+.lm-seen{margin-inline-start:auto;flex:none;color:var(--faint);font-size:.76rem;font-style:italic}
+.lm-pinshow{display:inline-flex;align-items:center;min-height:40px}
+
+/* A map on show is marked on its tab. */
+.map-tab.lm-onair::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:#e0503f;box-shadow:0 0 7px #e0503f}
+
+/* ---------- Ping ---------- */
+.lm-pingmark{position:absolute;width:0;height:0;pointer-events:none;transform:scale(var(--inv,1));z-index:4}
+.lm-pingmark i{
+  position:absolute;left:-36px;top:-36px;width:72px;height:72px;border-radius:50%;opacity:0;
+  border:4px solid #9fd3ff;box-shadow:0 0 0 2px rgba(0,0,0,.7),0 0 18px #7db8e8;
+  animation:lm-ping 1.5s ease-out 3;
+}
+.lm-pingmark i:last-child{animation-delay:.5s}
+@keyframes lm-ping{
+  0%{transform:scale(.15);opacity:1}
+  100%{transform:scale(1.4);opacity:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .lm-pingmark i{animation:lm-still 4s linear forwards}
+  .lm-pingmark i:last-child{display:none}
+}
+@keyframes lm-still{
+  0%,85%{opacity:1}
+  100%{opacity:0}
+}
+
+/* ---------- The players' view ---------- */
+.lm-player{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;position:relative}
+.lm-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--border);background:#1c1710}
+.lm-mapname{color:var(--gold-lt);font-family:'Cinzel',serif;font-size:.86rem;letter-spacing:.06em}
+.lm-status .icon-btn{margin-inline-start:auto;min-height:36px}
+.lm-body{flex:1 1 auto;min-height:0;display:flex;position:relative}
+.lm-pin{background:none;border:none;color:inherit;font:inherit}
+.lm-feed{
+  flex:0 0 280px;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:10px;
+  border-inline-start:1px solid var(--border);background:#17120c;
+}
+.lm-feed h2{font-family:'Cinzel',serif;font-size:.74rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-lt);padding:2px 4px 4px}
+.lm-feed .map-pinrow{flex:none;align-items:flex-start}
+.lm-feed .map-pinrow.still{cursor:default}
+.lm-feed .map-pinrow.still:hover{background:none}
+.lm-entry{display:flex;flex-direction:column;min-width:0;text-align:start;overflow-wrap:anywhere}
+.lm-entry small{color:var(--faint);font-size:.78rem}
+.lm-entry b{font-weight:600}
+.lm-card{
+  position:absolute;bottom:80px;inset-inline:0;margin-inline:auto;width:min(420px,calc(100% - 24px));z-index:5;
+  display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border-radius:12px;cursor:default;touch-action:pan-y;
+  max-height:45%;overflow-y:auto;background:rgba(14,11,7,.95);border:1px solid var(--gold-dim);box-shadow:0 12px 30px rgba(0,0,0,.6);
+}
+.lm-card .lm-entry{flex:1 1 auto}
+.lm-card .close-x{flex:none;min-width:40px;min-height:40px;background:none;border:none;color:var(--muted);cursor:pointer}
+.lm-shot{
+  position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  padding:16px;background:rgba(6,4,2,.94);
+}
+.lm-shot img{max-width:100%;max-height:calc(100% - 60px);object-fit:contain;border:1px solid var(--gold-dim);border-radius:6px}
+.lm-shot .icon-btn{min-height:44px;padding-inline:24px}
+
+/* ---------- The notice, over the sheet ---------- */
+.lm-notice{
+  position:fixed;top:max(10px,env(safe-area-inset-top));inset-inline:0;margin-inline:auto;z-index:72;
+  width:max-content;max-width:min(560px,calc(100% - 20px));display:flex;align-items:center;gap:12px;
+  padding:8px 8px 8px 16px;border-radius:12px;background:rgba(18,13,9,.97);border:1px solid var(--gold);
+  box-shadow:0 14px 34px rgba(0,0,0,.65);color:var(--text);
+}
+.lm-notice .lm-entry{flex:1 1 auto}
+.lm-notice b{color:var(--gold-lt)}
+.lm-notice .lm-entry span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lm-notice .icon-btn{flex:none;min-height:44px;padding-inline:18px}
+.lm-notice .close-x{flex:none;float:none;position:static;min-width:44px;min-height:44px;background:none;border:none;color:var(--muted);cursor:pointer}
+
+@media (max-width:700px){
+  .lm-feed{position:absolute;top:0;bottom:0;inset-inline-end:0;width:min(280px,85%);z-index:6}
+  .lm-tools .dm-btn.sm{padding:0 9px}
+  .lm-group + .lm-group{padding-inline-start:0;border-inline-start:none}
+  .lm-bar .lm-msg{flex-basis:100%}
+}
+
+/* ---------- The DM Screen's top line, which has one more button now ---------- */
+.dm-top #dmWide{flex:none}
+@media (max-width:1100px){
+  .dm-top .dm-saved:not(.bad){font-size:0;gap:0}
+}
+@media (max-width:1100px){
+  .dm-top-btns .dm-btn.dm-searchbtn{width:var(--h);padding:0}
+  .dm-top-btns .dm-searchbtn :is(span,kbd){display:none}
+}
+@media (max-width:920px){
+  .dm-top{flex-wrap:wrap}
+  .dm-top-btns{order:5;flex:1 1 100%}
+  .dm-top-btns .dm-btn:not(.dm-searchbtn){flex:1 1 auto}
+  .dm-top .dm-saved{margin-inline-start:auto}
+}
+@media (max-width:560px){
+  .dm-top-btns{flex-wrap:wrap}
+  .dm-top-btns .dm-btn{padding-inline:10px}
+}

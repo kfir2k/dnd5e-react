@@ -14,6 +14,8 @@ import {
   update,
 } from 'firebase/database';
 import { normalizeCard, normalizeMore, type PartyCard, type PartyMore } from './card';
+import { type DmLive, type LivePicture, normalizeLive, normalizePicture } from './dmLive';
+import { type DmTurn, normalizeTurn } from './dmTurn';
 import { type DmView, normalizeView } from './dmView';
 import type { FIREBASE_CONFIG } from './firebaseConfig';
 import { type Members, PartyError, type PartyTransport } from './transport';
@@ -28,6 +30,9 @@ import { type Members, PartyError, type PartyTransport } from './transport';
 //   rooms/<CODE>/dm/uid              who opened the table as its DM. It can only be written together with `created`, so
 //                                    knowing a code never makes anyone the DM
 //   rooms/<CODE>/dm/view             what that DM shows the players (dmView.ts): the round and the effects on them
+//   rooms/<CODE>/dm/turn             whose turn it is among the players (dmTurn.ts), never anyone else's
+//   rooms/<CODE>/dm/live             the DM's live map and feed (dmLive.ts), only while the DM is live
+//   rooms/<CODE>/dm/mapPic, shot     that map's picture with the covered areas painted out, and the last picture shown
 // A DM never appears under members. Beyond the two lines above, a DM's device writes nothing.
 // Each device signs in anonymously; its card is removed when it leaves or its connection drops (onDisconnect).
 // Only the fields that changed are sent, so a session costs a few megabytes, not gigabytes.
@@ -49,6 +54,8 @@ function readable(e: unknown, joining: boolean): Error {
   return e instanceof Error ? e : new Error(String(e));
 }
 
+const PICTURE_PATH: Record<LivePicture, string> = { map: 'mapPic', shot: 'shot' };
+
 /** What the database stores for a value: it has no empty lists, and `undefined` is refused outright. */
 const stored = (v: unknown) => (v === undefined || (Array.isArray(v) && !v.length) ? null : v);
 
@@ -68,6 +75,17 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
   let watching = false;
   let dm = false;
   let view: DmView | null = null;
+  let turn: DmTurn | null = null;
+  let live: DmLive | null = null;
+  const pics: Record<LivePicture, string> = { map: '', shot: '' };
+  /** Everything a DM's device has put up, by its name under `dm/`. */
+  const shown = (): Record<string, unknown> => ({
+    view,
+    turn,
+    live,
+    mapPic: pics.map || null,
+    shot: pics.shot || null,
+  });
   let stopConn: (() => void) | null = null;
   let me = '';
   /** Players at the table besides this device, as last seen: the last one out deletes the room. */
@@ -108,10 +126,13 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
     // Gone with the connection, so nobody reads a round from a DM who isn't there; sent again when it is back.
     stopConn = onValue(ref(db, '.info/connected'), s => {
       if (s.val() !== true || !dm) return;
-      onDisconnect(ref(db, `${path}/view`))
-        .remove()
-        .then(() => (view && dm ? set(ref(db, `${path}/view`), view) : undefined))
-        .catch(() => {});
+      // One by one: a database with older rules knows only `view`.
+      for (const key of Object.keys(shown())) {
+        onDisconnect(ref(db, `${path}/${key}`))
+          .remove()
+          .then(() => (dm && shown()[key] ? set(ref(db, `${path}/${key}`), shown()[key]) : undefined))
+          .catch(() => {});
+      }
     });
   }
 
@@ -224,6 +245,40 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
         () => cb(null),
       );
     },
+    async publishTurn(v) {
+      turn = v;
+      if (dm) await set(ref(db, `rooms/${code}/dm/turn`), v);
+    },
+    subscribeTurn(cb) {
+      return onValue(
+        ref(db, `rooms/${code}/dm/turn`),
+        s => cb(normalizeTurn(s.val())),
+        () => cb(null),
+      );
+    },
+    async publishLive(v) {
+      // The database refuses `undefined`.
+      live = v && JSON.parse(JSON.stringify(v));
+      if (dm) await set(ref(db, `rooms/${code}/dm/live`), live);
+    },
+    async publishPicture(slot, url) {
+      pics[slot] = url;
+      if (dm) await set(ref(db, `rooms/${code}/dm/${PICTURE_PATH[slot]}`), url || null);
+    },
+    subscribeLive(cb) {
+      return onValue(
+        ref(db, `rooms/${code}/dm/live`),
+        s => cb(normalizeLive(s.val())),
+        () => cb(null),
+      );
+    },
+    subscribePicture(slot, cb) {
+      return onValue(
+        ref(db, `rooms/${code}/dm/${PICTURE_PATH[slot]}`),
+        s => cb(normalizePicture(slot, s.val())),
+        () => cb(''),
+      );
+    },
     async leave() {
       stopConn?.();
       stopConn = null;
@@ -234,10 +289,17 @@ export function firebaseTransport(config: typeof FIREBASE_CONFIG): PartyTranspor
       if (dm) {
         dm = false;
         view = null;
+        turn = null;
+        live = null;
+        pics.map = pics.shot = '';
         const path = `rooms/${code}/dm`;
-        await onDisconnect(ref(db, `${path}/view`))
-          .cancel()
-          .catch(() => {});
+        for (const key of Object.keys(shown())) {
+          await onDisconnect(ref(db, `${path}/${key}`))
+            .cancel()
+            .catch(() => {});
+          // While the seat is still this device's: afterwards nobody may remove them.
+          if (key !== 'view') await remove(ref(db, `${path}/${key}`)).catch(() => {});
+        }
         await update(ref(db, path), { view: null, uid: null }).catch(() => {});
       }
       // A DM leaving an empty table closes it, as the last player would.

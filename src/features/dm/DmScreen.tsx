@@ -9,6 +9,7 @@ import { Backdrop } from '../../components/scenery';
 import { downloadBlob } from '../../store/roster';
 import { ui } from '../../store/ui';
 import { dateStamp, fmt } from '../../util';
+import { DmMapButton } from '../map/MapModal';
 import { dragRow } from './dragRow';
 import { AddFxButtons, AllEffects, Asks, FxChips, FxWindow } from './EffectViews';
 import { Counts, EncountersWindow, PlanBox } from './Encounters';
@@ -840,6 +841,7 @@ export const DmScreen = observer(() => {
           >
             Encounters
           </button>
+          <DmMapButton />
           <PartyStatus />
         </span>
         <span className={`dm-saved${DM.saveError ? ' bad' : ''}`} id="dmSaved">

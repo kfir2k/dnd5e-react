@@ -992,6 +992,12 @@ body::before {
   font: 700 1.05rem/1 var(--f-ui);
   cursor: pointer;
 }
+.hero-now {
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: var(--gold);
+  color: var(--ink);
+}
 .hero-death {
   background: #3a1715;
 }

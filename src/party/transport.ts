@@ -1,4 +1,6 @@
 import type { PartyCard, PartyMore } from './card';
+import type { DmLive, LivePicture } from './dmLive';
+import type { DmTurn } from './dmTurn';
 import type { DmView } from './dmView';
 
 // ---------- How cards travel between devices ----------
@@ -31,6 +33,15 @@ export interface PartyTransport {
   /** The DM's word to the players; null takes it back. Does nothing unless `isDm()`. */
   publishView(view: DmView | null): Promise<void>;
   subscribeView(cb: (view: DmView | null) => void): () => void;
+  /** Whose turn it is among the players; null takes it back. Does nothing unless `isDm()`. */
+  publishTurn(turn: DmTurn | null): Promise<void>;
+  subscribeTurn(cb: (turn: DmTurn | null) => void): () => void;
+  /** The DM's live map and feed; null takes them back. Does nothing unless `isDm()`. Rejects when refused. */
+  publishLive(live: DmLive | null): Promise<void>;
+  /** One of the live pictures as a JPEG data URL; '' takes it back. Same conditions as `publishLive`. */
+  publishPicture(slot: LivePicture, url: string): Promise<void>;
+  subscribeLive(cb: (live: DmLive | null) => void): () => void;
+  subscribePicture(slot: LivePicture, cb: (url: string) => void): () => void;
   /** Removes this device's card and disconnects. */
   leave(): Promise<void>;
 }
@@ -45,6 +56,9 @@ type Msg =
   | { t: 'pic'; from: string; pic: string }
   | { t: 'more'; from: string; more: PartyMore }
   | { t: 'view'; from: string; view: DmView | null }
+  | { t: 'turn'; from: string; turn: DmTurn | null }
+  | { t: 'live'; from: string; live: DmLive | null }
+  | { t: 'picture'; from: string; slot: LivePicture; url: string }
   | { t: 'bye'; from: string };
 
 export function localTransport(): PartyTransport {
@@ -58,11 +72,30 @@ export function localTransport(): PartyTransport {
   let mine: Member | null = null;
   let dm = false;
   let view: DmView | null = null;
-  let viewFrom = '';
+  /** Which device is the DM, by what it has sent. */
+  let dmFrom = '';
   const viewSubs = new Set<(v: DmView | null) => void>();
   const seen = (v: DmView | null) => {
     view = v;
     for (const cb of viewSubs) cb(v);
+  };
+  let turn: DmTurn | null = null;
+  const turnSubs = new Set<(v: DmTurn | null) => void>();
+  const seenTurn = (v: DmTurn | null) => {
+    turn = v;
+    for (const cb of turnSubs) cb(v);
+  };
+  let live: DmLive | null = null;
+  const liveSubs = new Set<(v: DmLive | null) => void>();
+  const seenLive = (v: DmLive | null) => {
+    live = v;
+    for (const cb of liveSubs) cb(v);
+  };
+  const pics: Record<LivePicture, string> = { map: '', shot: '' };
+  const picSubs: Record<LivePicture, Set<(url: string) => void>> = { map: new Set(), shot: new Set() };
+  const seenPic = (slot: LivePicture, url: string) => {
+    pics[slot] = url;
+    for (const cb of picSubs[slot]) cb(url);
   };
   const emit = () => {
     for (const cb of subs) cb({ ...members });
@@ -73,6 +106,11 @@ export function localTransport(): PartyTransport {
     if (m.from === me) return;
     if (m.t === 'hello') {
       if (dm && view) post({ t: 'view', from: me, view });
+      if (dm && turn) post({ t: 'turn', from: me, turn });
+      if (dm && live) post({ t: 'live', from: me, live });
+      if (dm)
+        for (const slot of ['map', 'shot'] as const)
+          if (pics[slot]) post({ t: 'picture', from: me, slot, url: pics[slot] });
       // A newcomer: tell them who is here.
       if (mine) {
         post({ t: 'card', from: me, card: mine.card });
@@ -82,10 +120,29 @@ export function localTransport(): PartyTransport {
       return;
     }
     if (m.t === 'view') {
-      viewFrom = m.from;
+      dmFrom = m.from;
       return seen(m.view);
     }
-    if (m.t === 'bye' && m.from === viewFrom) seen(null);
+    if (m.t === 'turn') {
+      dmFrom = m.from;
+      return seenTurn(m.turn);
+    }
+    if (m.t === 'live') {
+      dmFrom = m.from;
+      return seenLive(m.live);
+    }
+    if (m.t === 'picture') {
+      dmFrom = m.from;
+      return seenPic(m.slot, m.url);
+    }
+    // The DM is gone: so is everything they were showing.
+    if (m.t === 'bye' && m.from === dmFrom) {
+      seen(null);
+      seenTurn(null);
+      seenLive(null);
+      seenPic('map', '');
+      seenPic('shot', '');
+    }
     if (m.t === 'bye') delete members[m.from];
     else if (m.t === 'card') members[m.from] = { ...members[m.from], card: m.card };
     else if (m.t === 'pic' && members[m.from]) members[m.from].pic = m.pic;
@@ -137,6 +194,36 @@ export function localTransport(): PartyTransport {
       viewSubs.add(cb);
       cb(view);
       return () => viewSubs.delete(cb);
+    },
+    async publishTurn(v) {
+      if (!dm) return;
+      turn = v;
+      post({ t: 'turn', from: me, turn: v });
+    },
+    subscribeTurn(cb) {
+      turnSubs.add(cb);
+      cb(turn);
+      return () => turnSubs.delete(cb);
+    },
+    async publishLive(v) {
+      if (!dm) return;
+      live = v;
+      post({ t: 'live', from: me, live: v });
+    },
+    async publishPicture(slot, url) {
+      if (!dm) return;
+      pics[slot] = url;
+      post({ t: 'picture', from: me, slot, url });
+    },
+    subscribeLive(cb) {
+      liveSubs.add(cb);
+      cb(live);
+      return () => liveSubs.delete(cb);
+    },
+    subscribePicture(slot, cb) {
+      picSubs[slot].add(cb);
+      cb(pics[slot]);
+      return () => picSubs[slot].delete(cb);
     },
     async leave() {
       bye();
