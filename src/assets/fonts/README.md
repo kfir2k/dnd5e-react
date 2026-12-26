@@ -9,7 +9,8 @@ The Hebrew files are Hebrew-block subsets, used only for Hebrew text: `styles.cs
 
 Latin faces of single themes (`--f-display` in `styles/themes.css`, aliased there as "Binder …"), from their `@fontsource`
 packages: Chakra Petch (Cybercore), Orbitron (Synthwave), Bangers (Pop Art), Press Start 2P (Pixel Quest), Cormorant
-(Ethereal), Comfortaa (Aurora), Cinzel Decorative (Baroque).
+(Ethereal), Comfortaa (Aurora), Cinzel Decorative (Baroque), Playfair Display (Molten Ruby),
+Limelight (Grand Regent), Marcellus (Amethyst Geode).
 
 Source: Google Fonts / `@fontsource/assistant` and the `hebrew` subset of David Libre.
 License: SIL Open Font License 1.1 (`https://openfontlicense.org`).

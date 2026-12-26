@@ -6,7 +6,7 @@ export interface Theme {
   note: string;
   light?: boolean;
   /** Where it stands in the Appearance window; without one, among the dark or the light. */
-  set?: 'simple' | 'pastel' | 'contrast' | 'style';
+  set?: 'simple' | 'pastel' | 'contrast' | 'style' | 'luxe';
   /** What drifts behind the page (components/atmosphere.tsx). */
   air?: Air;
   /** Its own colours for that, instead of the usual ones. */
@@ -186,6 +186,47 @@ export const THEMES: Theme[] = [
     airColors: ['#ffe09a', '#f3c356'],
     set: 'style',
   },
+  // Metal, lacquer and cut stone: everything in them is a gradient.
+  {
+    id: 'ruby',
+    name: 'Molten Ruby',
+    note: 'Red metal, polished, fading to black',
+    air: 'glints',
+    airColors: ['#ffd2c6'],
+    set: 'luxe',
+  },
+  {
+    id: 'wyrm',
+    name: 'Red Wyrm',
+    note: 'Scarlet scales and one gold eye',
+    air: 'embers',
+    airColors: ['#ffb63d', '#ff5a2e', '#ffdc8a'],
+    set: 'luxe',
+  },
+  {
+    id: 'regent',
+    name: 'Grand Regent',
+    note: 'Dark walnut lacquer inlaid with gold',
+    air: 'dust',
+    airColors: ['#ffe2a0', '#e6b552'],
+    set: 'luxe',
+  },
+  {
+    id: 'sapphire',
+    name: 'Sapphire Court',
+    note: 'Midnight blue, violet and rose gold',
+    air: 'stars',
+    airColors: ['#ffffff', '#d9c8ff', '#ffd9c4'],
+    set: 'luxe',
+  },
+  {
+    id: 'geode',
+    name: 'Amethyst Geode',
+    note: 'Blue agate, violet crystal, a vein of gold',
+    air: 'spores',
+    airColors: ['#c79bff', '#8fb4ff', '#ffe0ae'],
+    set: 'luxe',
+  },
 ];
 
 /** The shelves of the Appearance window. */
@@ -195,5 +236,6 @@ export const THEME_SETS = [
   { id: 'simple', name: 'Simple themes' },
   { id: 'pastel', name: 'Pastel themes' },
   { id: 'contrast', name: 'High contrast themes' },
+  { id: 'luxe', name: 'Luxury themes' },
   { id: 'style', name: 'Art styles' },
 ].map(s => ({ ...s, list: THEMES.filter(t => (t.set || (t.light ? 'light' : 'dark')) === s.id) }));

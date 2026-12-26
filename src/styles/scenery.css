@@ -510,3 +510,8 @@
   stroke-linecap: round;
   opacity: 0.45;
 }
+/* one scale of a very large animal */
+.scn .scale {
+  stroke: var(--sc-near);
+  stroke-width: 2;
+}

@@ -4,6 +4,7 @@ import { memo, type ReactNode } from 'react';
 import { theme } from '../app/look';
 import { Atmosphere } from './atmosphere';
 import { at, disc, ground, H, heights, n, peak, pine, pines, type Rng, seeded, tower, W, windows } from './draw';
+import { LUXE_SCENES } from './sceneryLuxe';
 import { STYLE_SCENES } from './sceneryStyles';
 
 // ---------- The place each theme happens in ----------
@@ -15,6 +16,7 @@ export type Scene = [far: ReactNode, mid: ReactNode, near: ReactNode];
 const NOWHERE: Scene = [null, null, null];
 const SCENES: Record<string, (r: Rng) => Scene> = {
   ...STYLE_SCENES,
+  ...LUXE_SCENES,
   graphite: () => NOWHERE,
   midnight: () => NOWHERE,
   plum: () => NOWHERE,
