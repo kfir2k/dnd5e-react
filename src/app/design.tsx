@@ -23,6 +23,7 @@ import '../styles/styles.css';
 import '../styles/immersive.css';
 import '../styles/redesign.css';
 import '../styles/overview.css';
+import '../styles/skills.css';
 import '../styles/battle.css';
 import '../styles/shell.css';
 import '../styles/scenery.css';

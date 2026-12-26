@@ -58,7 +58,7 @@ The deploy checks out the whole history for it (`fetch-depth: 0`). Raise `versio
 | `src/app/` | The shell: `layout.ts` (which shape), `Tabs`, `Header` (the hero panel), `Keypad` (damage pad), `Finder` (search), `tools.tsx`, `App`; `look.ts` (which design, which theme), `themes.ts`, `LookWindow` (Appearance), `design.tsx` (the new design as one module). |
 | `src/classic/` | The old design as one module: its shell, Combat and Overview. |
 | `src/i18n/` | Language switch, the Hebrew overlay engine, `he/` dictionaries. |
-| `src/styles/` | New design: `themes.css` (every colour token, one block per theme) + `styles.css` + `immersive.css` + `redesign.css` (the pages and their windows) + `overview.css` (Overview) + `battle.css` (Combat) + `shell.css` (everything around a page) + `scenery.css` (the paint of the drawn places) + `spectacle.css` (movement, character select) + `depth.css` (how far things stand from the page, windows) + `dm.css`, `print.css`, loaded in that order. `classic/`: the old design's own copies. `look.css`: the Appearance window, in both. |
+| `src/styles/` | New design: `themes.css` (every colour token, one block per theme) + `styles.css` + `immersive.css` + `redesign.css` (the pages and their windows) + `overview.css` (Overview) + `skills.css` (the skill list) + `battle.css` (Combat) + `shell.css` (everything around a page) + `scenery.css` (the paint of the drawn places) + `spectacle.css` (movement, character select) + `depth.css` (how far things stand from the page, windows) + `dm.css`, `print.css`, loaded in that order. `classic/`: the old design's own copies. `look.css`: the Appearance window, in both. |
 | `public/` | Art and icons, served as is. |
 
 ## Verifying game data against dnd5e.wikidot.com
@@ -293,7 +293,10 @@ asks how wide it is itself (`@container page`), never `@media` width**: the same
 upright. An ability is always shown by its seal (its glyph on a round ground of its colour; `--seal`, `--seal-d` in `redesign.css`), on Overview and Skills alike. Spells is a sticky rail beside the book
 from 900px. A tab's lock is `EditSwitch` (`components/common.tsx`: Edit / Done). The feature filters are `ui.featQ` (words) and `ui.featKind`
 (All, To use, Always on; `isUsable()`), and both override collapsed groups. A feature card's edge says what it asks for, in Combat's lane colours (gold = only its uses); one that is always on has no edge and no fill.
-What explains a page (the marks on Skills, the sums on Spells) waits behind one tap. A reminder on four skills or more is named once above them (`sharedNote()`). `coinsInGold()` (`rules/build.ts`) is the purse in gp.
+What explains a page (the marks on Skills, the sums on Spells) waits behind one tap. A reminder on four skills or more is named once above them (`sharedNumber()`), and advantage on every skill of an
+ability once at that ability's head (`wholeAbility()`, both in `skillFacts.ts`). Skills has three views (`S.skillsView`, new design only): the list (a pillar to an ability), tiles (a mosaic without holes) and icons (the wheel, `SkillWheel.tsx`: `lay()` places 18 medallions around a stage; a
+test asks that nothing covers a name). The other two are in `SkillViews.tsx`, the styles in `skills.css`. In all three a skill is its medallion (`sk-<skill>.svg`), solid in its ability's colour once trained, ringed for expertise; a tag says adv or dis
+(filled = counts now, outlined = situational) and a tap opens the reasons and the proficiency. No lines or bars between skills (asked for). `coinsInGold()` (`rules/build.ts`) is the purse in gp.
 
 **Overview** (new design, `features/overview/`, `styles/overview.css`): the abilities are **six banners** hanging from a rod on the drawn place itself, with no panel (`Banners.tsx`): seal, modifier, the
 whole score (bonuses included), and the save on a shield, filled only when proficient. A banner has no controls; tapping it (`ui.ovAb`) unrolls one panel under its row with the sum behind the score, the temporary change,

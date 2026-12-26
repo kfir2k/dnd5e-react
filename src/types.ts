@@ -535,6 +535,8 @@ export interface Character {
   eqTab: string;
   /** The pack as a table; written only once it is chosen. */
   eqView?: 'cards' | 'table';
+  /** How the skills are shown (new design); written only once it is chosen. */
+  skillsView?: 'list' | 'tiles' | 'icons';
   invEqOpen: boolean;
   customCards: CustomCard[];
   states: Condition[];

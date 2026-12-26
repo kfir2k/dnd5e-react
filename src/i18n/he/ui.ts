@@ -2942,6 +2942,13 @@ I18N_HE_RX.push(
 Object.assign(I18N_HE,{
   'To use':'לשימוש',
   'Where these numbers come from':'מאיפה המספרים האלה',
+  'List':'רשימה',
+  'Tiles':'אריחים',
+  'Icons':'סמלים',
+  'Tap a skill: what changes it, and its proficiency':'הקשה על כישור: מה משנה אותו, והמיומנות בו',
+  'Coloured: proficient. With a ring: expertise':'צבעוני: מיומן. עם טבעת: מומחיות',
+  'Counts right now':'תקף עכשיו',
+  'Already in the number':'כבר כלול במספר',
   'Hide the sums':'הסתרת החישוב',
   'the number after a ★ counts it in':'המספר שאחרי ★ כבר כולל אותו',
   'Some rules were corrected. Your cards were not changed.':'כמה כללים תוקנו. הכרטיסים שלך לא השתנו.',

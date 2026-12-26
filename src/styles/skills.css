@@ -1,0 +1,743 @@
+/* The skills in the new design: a list, tiles, or the wheel (features/skills/SkillViews.tsx, SkillWheel.tsx).
+   - A skill is its medallion: dull until the hero is trained in it, then struck in its ability's colour; a ring, expertise.
+   - What the hero is good at is filled and bright, the rest lies lower and quieter. No lines and no bars: light does it.
+   - Colour is an ability's everywhere (--accent); gold and red are only what changes a roll. */
+#page-skills {
+  /* the floor all of it stands on: a step darker than a panel, so that what is lit stands out */
+  & .sk-panel {
+    --floor: color-mix(in srgb, var(--deep) 38%, var(--panel));
+    background: var(--rivets), var(--floor);
+  }
+  & .sk-panel h2 {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--s1) var(--s2);
+  }
+  & .sk-panel h2 .fv-toggle {
+    margin: 0 auto;
+    margin-inline-start: 0;
+  }
+  & .sk-panel h2 .fv-toggle button {
+    min-height: 34px;
+    padding: 0 16px;
+    font: 700 1rem/1 var(--f-ui);
+  }
+  & .sk-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px var(--s3);
+    margin-bottom: 14px;
+  }
+  & .sk-top > * {
+    margin: 0;
+  }
+  & .sk-how:has(.open) {
+    flex-basis: 100%;
+  }
+
+  /* what a temporary effect comes from: its colour is on the number, the words are to be read */
+  & .sk-tm .sk-tm-src {
+    color: var(--text);
+    font-size: 0.8125rem;
+  }
+
+  & .sk-ab-str {
+    --accent: var(--red);
+  }
+  & .sk-ab-dex {
+    --accent: var(--green);
+  }
+  & .sk-ab-int {
+    --accent: var(--blue);
+  }
+  & .sk-ab-wis {
+    --accent: var(--violet-lt);
+  }
+  & .sk-ab-cha {
+    --accent: var(--pink);
+  }
+  & .sk-view {
+    --word: color-mix(in srgb, var(--accent), var(--text) var(--tint));
+  }
+  & .sk-view button {
+    border: 0;
+    color: var(--soft);
+    font-family: var(--f-ui);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  & .sk-view button:focus-visible {
+    outline: 2px solid var(--gold-lt);
+    outline-offset: 2px;
+  }
+
+  /* ---------- the pieces ---------- */
+  & .sk-medal {
+    --d: 40px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--d);
+    height: var(--d);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 15%, var(--floor));
+    color: color-mix(in srgb, var(--accent), var(--text) var(--tint));
+    font-size: calc(var(--d) * 0.62);
+    line-height: 1;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  & :is(.p1, .p2) > .sk-medal,
+  & .skd-head .sk-medal {
+    background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--accent) 82%, white), var(--accent) 62%);
+    color: var(--ink);
+    box-shadow: 0 0 18px -3px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  & .p2 > .sk-medal {
+    box-shadow:
+      0 0 0 3px var(--floor),
+      0 0 0 5px var(--accent),
+      0 0 22px 2px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  & .sk-num {
+    direction: ltr;
+    font-weight: 800;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  & .sk-said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  & .sk-tag {
+    --t: var(--gold);
+    padding: 1px 7px;
+    border-radius: 7px;
+    background: var(--floor);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--t) 70%, transparent);
+    color: var(--gold-lt);
+    font: 700 0.9rem/1.35 var(--f-ui);
+    white-space: nowrap;
+    &.down {
+      --t: var(--red);
+      color: var(--red-lt);
+    }
+    &.live {
+      background: var(--t);
+      box-shadow: 0 0 0 2px var(--floor);
+      color: var(--ink);
+    }
+  }
+  & .sk-ab {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    color: var(--word);
+    font: 700 1.3rem/1.1 var(--f-ui);
+  }
+  & .sk-ab > b {
+    direction: ltr;
+    color: var(--bright);
+    font: 800 1.5rem/1 var(--f-ui);
+  }
+  & .sk-ab-ic {
+    line-height: 1;
+  }
+
+  /* ---------- the list: four pillars ---------- */
+  & .sk-pillars {
+    display: grid;
+    gap: 12px;
+  }
+  & .sk-pillar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  & .sk-pillar > section {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    padding: 14px 10px 10px;
+    border-radius: 18px;
+    background: linear-gradient(
+      color-mix(in srgb, var(--accent) 26%, var(--floor)),
+      color-mix(in srgb, var(--accent) 6%, var(--floor)) 190px
+    );
+    overflow: hidden;
+  }
+  & .sk-pillar > section:last-child {
+    flex: 1;
+  }
+  & .sk-pillar .sk-ab {
+    position: relative;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 0 6px 8px;
+  }
+  & .sk-pillar .sk-ab-nm {
+    flex: 1;
+  }
+  & .sk-pillar .sk-ab-ic {
+    font-size: 34px;
+  }
+  /* (one unrolled: the others don't grow with it) */
+  & .sk-pillars:has(.open) {
+    align-items: start;
+  }
+  /* its light, from the corner */
+  & .sk-pillar .sk-ab-ic::after {
+    content: '';
+    position: absolute;
+    top: -110px;
+    inset-inline-end: -90px;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 26%, transparent), transparent);
+    pointer-events: none;
+  }
+  & .sk-pillar .sk-ab > * {
+    position: relative;
+  }
+  & .sk-pillar .sk-ab > .sk-ab-ic {
+    position: static;
+  }
+  & .sk-own {
+    grid-column: 2 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    color: var(--soft);
+    font: 500 1rem/1.2 var(--f-ui);
+    text-align: start;
+  }
+  & .sk-pillar .sk-ab .sk-own {
+    flex: 1 0 100%;
+    color: var(--text);
+  }
+  & .sk-own.bare {
+    justify-content: flex-end;
+    color: var(--gold-lt);
+  }
+  & .sk-line {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px 11px;
+    width: 100%;
+    min-height: 52px;
+    padding: 6px 12px 6px 6px;
+    padding-inline: 6px 12px;
+    border-radius: 14px;
+    background: none;
+    text-align: start;
+    transition: background-color 0.15s ease;
+  }
+  & .sk-line .sk-nm {
+    font-size: 1.12rem;
+    font-weight: 500;
+    line-height: 1.15;
+  }
+  & .sk-line .sk-num {
+    font-size: 1.45rem;
+    line-height: 1;
+  }
+  & .sk-line:is(.p1, .p2) {
+    background: linear-gradient(to var(--far), color-mix(in srgb, var(--accent) 34%, var(--floor)), color-mix(in srgb, var(--accent) 12%, var(--floor)));
+    color: var(--bright);
+  }
+  & .sk-line:is(.p1, .p2) .sk-nm {
+    font-weight: 700;
+  }
+  & .sk-line.open {
+    box-shadow: inset 0 0 0 2px var(--word);
+  }
+
+  /* ---------- the tiles: a mosaic ---------- */
+  & .sk-mosaic {
+    display: grid;
+    gap: 8px;
+  }
+  & .sk-band {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  & .sk-place.sk-ab-cha {
+    grid-column: span 2;
+  }
+  & .sk-place {
+    display: grid;
+    align-items: center;
+    min-height: 92px;
+    padding: 8px 10px;
+    border-radius: 16px;
+    background: radial-gradient(ellipse at 0% 50%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 76%);
+  }
+  & .sk-place .sk-ab {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    font-size: 1.15rem;
+  }
+  & .sk-place .sk-ab-ic {
+    font-size: 34px;
+  }
+  & .sk-place .sk-ab-nm {
+    order: 1;
+    flex-basis: 100%;
+  }
+  & .sk-tile {
+    position: relative;
+    display: grid;
+    align-content: end;
+    justify-items: start;
+    min-height: 92px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--accent) 11%, var(--floor));
+    text-align: start;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  & .sk-tile .sk-num {
+    font-size: 1.9rem;
+    line-height: 1;
+  }
+  & .sk-tile .sk-nm {
+    font-size: 1.05rem;
+    font-weight: 500;
+    line-height: 1.12;
+  }
+  /* the skill's own picture, cut by the tile's edge */
+  & .sk-art {
+    position: absolute;
+    z-index: -1;
+    inset-inline-end: -12px;
+    bottom: -14px;
+    color: color-mix(in srgb, var(--accent) 34%, var(--floor));
+    font-size: 88px;
+    line-height: 1;
+    transition: scale 0.3s ease;
+  }
+  & .sk-tile:is(.p1, .p2) {
+    background: radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--accent) 86%, white), var(--accent) 70%);
+    color: var(--ink);
+    box-shadow: 0 10px 26px -14px var(--accent);
+  }
+  & .sk-tile:is(.p1, .p2) .sk-nm {
+    font-weight: 700;
+  }
+  & .sk-tile:is(.p1, .p2) .sk-art {
+    color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+  }
+  & .sk-tile.p2 {
+    box-shadow:
+      inset 0 0 0 3px var(--accent),
+      inset 0 0 0 5px var(--ink),
+      0 10px 26px -12px var(--accent);
+  }
+  & .sk-tile.open {
+    outline: 3px solid var(--bright);
+    outline-offset: 1px;
+  }
+  & .sk-tags {
+    position: absolute;
+    top: 9px;
+    inset-inline-end: 9px;
+    display: flex;
+    gap: 5px;
+  }
+
+  /* ---------- what a tap shows ---------- */
+  & .sk-detail {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--accent) 16%, var(--floor));
+  }
+  & .sk-detail[hidden] {
+    display: none;
+  }
+  & .sk-band .sk-detail {
+    grid-column: 1 / -1;
+  }
+  & .skd-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 12px;
+  }
+  & .skd-head .sk-medal {
+    --d: 52px;
+    grid-row: span 2;
+  }
+  & .skd-head h3 {
+    margin: 0;
+    color: var(--bright);
+    font: 700 1.35rem/1.1 var(--f-ui);
+  }
+  & .skd-tot {
+    grid-row: span 2;
+    direction: ltr;
+    color: var(--bright);
+    font: 800 2.2rem/1 var(--f-ui);
+  }
+  & .skd-sum {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    margin: 0;
+    color: var(--soft);
+    font-size: 1rem;
+  }
+  & .skd-sum b {
+    color: var(--bright);
+  }
+  & .skd-prof {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    width: 100%;
+    max-width: 460px;
+    padding: 3px;
+    border-radius: 13px;
+    background: var(--deep);
+  }
+  & .skd-prof button {
+    min-height: 42px;
+    padding: 2px 4px;
+    border-radius: 10px;
+    background: none;
+    font: 600 1rem/1.05 var(--f-ui);
+  }
+  & .skd-prof button.on {
+    background: var(--accent);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  & .skd-prof button:disabled {
+    color: var(--faint);
+    cursor: default;
+  }
+  & .skd-from {
+    margin: 0;
+    color: var(--text);
+  }
+  & .skd-why {
+    display: grid;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .skd-why li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    color: var(--soft);
+    font-size: 1.05rem;
+    line-height: 1.25;
+  }
+  & .skd-why li > span {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+  & .skd-why span b {
+    color: var(--bright);
+  }
+
+  /* ---------- the wheel ---------- */
+  & .sk-wheel {
+    position: relative;
+    margin-inline: -8px;
+  }
+  & .skw-back,
+  & .skw-back > svg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  & .skw-back {
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, transparent), transparent);
+  }
+  & .skw-back > svg {
+    transform: scaleX(var(--flip, 1));
+  }
+  & .skw-back {
+    overflow: hidden;
+  }
+  & .skw-seal {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    color: var(--accent);
+  }
+  & .skw-seal .seal {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 620px;
+    height: 620px;
+    margin: -310px;
+    stroke-opacity: 0.2;
+  }
+  & .skw-arc {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-opacity: 0.55;
+    transition: stroke-width 0.25s ease;
+  }
+  & .skw-arc.on {
+    stroke-width: 7;
+    stroke-opacity: 1;
+  }
+  & .skw-sign {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin: -19px;
+    border-radius: 50%;
+    background: var(--floor);
+    box-shadow: inset 0 0 0 2px var(--accent);
+    color: var(--word);
+    font-size: 24px;
+    line-height: 1;
+  }
+  & .skw-sign.on {
+    background: var(--accent);
+    color: var(--ink);
+  }
+  /* the medallion stands on the ring by its middle, its number on its lower edge, its name on the ring's outer side */
+  & .skw-node {
+    --d: 60px;
+    position: absolute;
+    width: var(--d);
+    height: var(--d);
+    margin: calc(var(--d) / -2);
+    padding: 0;
+    background: none;
+  }
+  & .skw-node:is(.p1, .p2) {
+    --d: 72px;
+  }
+  & .skw-node .sk-medal {
+    --d: inherit;
+    transition: scale 0.25s cubic-bezier(0.2, 0.75, 0.25, 1.3), background-color 0.2s ease;
+  }
+  & .skw-node.open .sk-medal {
+    scale: 1.1;
+    outline: 3px solid var(--bright);
+    outline-offset: 3px;
+  }
+  & .skw-node .sk-num {
+    position: absolute;
+    inset-inline: 0;
+    bottom: -9px;
+    width: fit-content;
+    margin-inline: auto;
+    padding: 2px 9px;
+    border-radius: 10px;
+    background: var(--floor);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, var(--floor));
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+  & .skw-node .sk-nm {
+    position: absolute;
+    top: calc(100% + 13px);
+    inset-inline: 50% auto;
+    translate: calc(-50% * var(--flip, 1));
+    width: max-content;
+    max-width: 120px;
+    font-size: 1.05rem;
+    font-weight: 500;
+    line-height: 1.05;
+    text-align: center;
+  }
+  & .skw-node.up .sk-nm {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
+  & .skw-node.up.open .sk-nm {
+    bottom: calc(100% + 11px);
+  }
+  & .skw-node:is(.p1, .p2, .open) :is(.sk-nm, .sk-num) {
+    color: var(--bright);
+    font-weight: 800;
+  }
+  & .skw-node .sk-tags {
+    top: 16px;
+    inset-inline: calc(100% - 16px) auto;
+    flex-direction: column;
+    gap: 3px;
+    z-index: 1;
+  }
+  & .skw-node.up .sk-tags {
+    top: 2px;
+  }
+  /* always on the outer side, away from the stage */
+  & .skw-node.before .sk-tags {
+    inset-inline: auto calc(100% - 16px);
+    align-items: flex-end;
+  }
+  & .skw-stage {
+    position: absolute;
+    translate: calc(-50% * var(--flip, 1)) -50%;
+    justify-items: center;
+    align-content: safe center;
+    gap: 12px;
+    padding: 0;
+    background: none;
+    text-align: center;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  & .skw-stage .skd-head {
+    grid-template-columns: auto;
+    justify-items: center;
+    gap: 2px;
+  }
+  & .skw-stage .skd-head > * {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  & .skw-stage .skd-head .sk-medal {
+    display: none;
+  }
+  & .skw-stage h3 {
+    font: 600 2.1rem/1 var(--f-display);
+  }
+  & .skw-stage .skd-tot {
+    font-size: 4.4rem;
+    line-height: 0.95;
+    text-shadow: 0 0 40px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  & .skw-stage .skd-sum {
+    justify-content: center;
+    font-size: 1.1rem;
+  }
+  & .skw-stage .skd-prof {
+    max-width: 380px;
+  }
+  & .skw-stage .skd-why {
+    text-align: start;
+  }
+}
+:root {
+  --far: right;
+}
+[dir='rtl'] {
+  --far: left;
+}
+@media (hover: hover) and (pointer: fine) {
+  #page-skills .sk-line:hover {
+    background-color: color-mix(in srgb, var(--accent) 20%, var(--floor));
+  }
+  #page-skills .sk-tile:hover .sk-art {
+    scale: 1.08;
+  }
+  #page-skills .skw-node:hover:not(.open) .sk-medal {
+    scale: 1.07;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #page-skills .sk-view * {
+    transition: none;
+  }
+}
+
+@container page (min-width: 540px) {
+  #page-skills .sk-pillars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container page (max-width: 850px) {
+  #page-skills .skw-node {
+    --d: 54px;
+  }
+  #page-skills .skw-node:is(.p1, .p2) {
+    --d: 62px;
+  }
+}
+@container page (min-width: 780px) {
+  #page-skills .sk-band {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  #page-skills :is(.sk-tile, .sk-place) {
+    min-height: 116px;
+  }
+  #page-skills .sk-art {
+    font-size: 100px;
+  }
+}
+@container page (min-width: 960px) {
+  #page-skills .sk-pillars {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* upright on a phone: smaller, and the proficiency one under the other */
+@container page (max-width: 480px) {
+  #page-skills .skw-node {
+    --d: 46px;
+  }
+  #page-skills .skw-node:is(.p1, .p2) {
+    --d: 50px;
+  }
+  #page-skills .skw-node .sk-tags {
+    top: -3px;
+    inset-inline: calc(100% - 24px) auto;
+  }
+  #page-skills .skw-node.before .sk-tags {
+    inset-inline: auto calc(100% - 24px);
+  }
+  #page-skills .skw-node .sk-nm {
+    top: calc(100% + 10px);
+    max-width: 82px;
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+  #page-skills .skw-node.up .sk-nm {
+    top: auto;
+  }
+  #page-skills .skw-node .sk-num {
+    padding: 1px 6px;
+    font-size: 1.05rem;
+  }
+  #page-skills .skw-node .sk-tag {
+    padding: 0 5px;
+    font-size: 0.8125rem;
+  }
+  #page-skills .skw-sign {
+    width: 28px;
+    height: 28px;
+    margin: -14px;
+    font-size: 18px;
+  }
+  #page-skills .skw-stage h3 {
+    font-size: 1.6rem;
+  }
+  #page-skills .skw-stage .skd-prof {
+    grid-template-columns: 1fr;
+    width: 132px;
+  }
+  #page-skills .skw-stage .skd-prof button {
+    min-height: 36px;
+  }
+  #page-skills .skw-stage .skd-why li {
+    font-size: 0.95rem;
+  }
+}

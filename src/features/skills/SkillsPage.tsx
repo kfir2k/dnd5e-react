@@ -6,7 +6,7 @@ import { CLASSIC, pick } from '../../app/look';
 import { CloseX, gi, intersperse, Modal } from '../../components/common';
 import { Field, Pick } from '../../components/fields';
 import { AB_COLOR, AB_ICON } from '../../components/glyphs';
-import { useUnfold } from '../../components/opening';
+import { slideMark, useUnfold } from '../../components/opening';
 import {
   ABILITIES,
   CLASS_COLOR,
@@ -53,6 +53,9 @@ import { S } from '../../store/state';
 import { ui } from '../../store/ui';
 import type { SkillChoice, TempMod } from '../../types';
 import { fmt, genId } from '../../util';
+import { SkillList, SkillTiles } from './SkillViews';
+import { SkillWheel } from './SkillWheel';
+import { sharedNumber } from './skillFacts';
 // Saving throws as six ability tiles — same elemental icon + color language as the ability
 // cards, so a save reads as "that ability, defending". The whole tile is the tap target.
 // Rendered into both the Skills tab's full list and Overview's compact mirror — same tiles, same
@@ -126,18 +129,8 @@ export const SaveTiles = observer(() => (
     })}
   </>
 ));
-/** A reminder that stands on four skills or more (Jack of All Trades) is named once above them, and each row keeps its
- *  number. Only when there is one of these: with two, a bare ★ could mean either. Advantage is no number: it keeps its name. */
-function sharedNote(): string {
-  if (CLASSIC) return '';
-  const n = new Map<string, number>();
-  for (const [k, , ab] of SKILLS)
-    for (const x of fxNotes(k)) if (/^[+-]\d+$/.test(noteBadge(k, ab, x) || '')) n.set(x.src, (n.get(x.src) || 0) + 1);
-  const many = [...n].filter(([, c]) => c > 3);
-  return many.length === 1 ? many[0][0] : '';
-}
 const SharedNote = observer(() => {
-  const src = sharedNote();
+  const src = CLASSIC ? '' : sharedNumber();
   return src ? (
     <span className="sk-shared">
       <b>{`★ ${src}`}</b> <span>the number after a ★ counts it in</span>
@@ -177,7 +170,7 @@ export function cycleSkill(k: string) {
 // (★, gold, tap to unfold the "when" condition). Shared by the Skills tab's own rows and
 // Overview's Trained Skills chips, so a reminder is never visible in one place and silently
 // missing from the other.
-export function skillBadgesView(k: string, ab: string, shared = '') {
+export function skillBadgesView(k: string, ab: string) {
   const man = S.skills[k],
     g = fxSkillGrant(k);
   const badges: ReactNode[] = [];
@@ -217,14 +210,7 @@ export function skillBadgesView(k: string, ab: string, shared = '') {
         className={`sk-fx${active ? ' active' : ''}${n.kind === 'dis' ? ' dis' : ''}`}
         title={active ? 'This condition is active right now' : ''}
       >
-        {n.src === shared && n.kind !== 'adv' && n.kind !== 'dis' ? (
-          <>
-            <span className="sk-src">{`★ ${n.src}`}</span>
-            <span aria-hidden="true">★</span>
-          </>
-        ) : (
-          `★ ${n.src}`
-        )}
+        {`★ ${n.src}`}
         <b>{b}</b>
         {tip}
       </span>,
@@ -459,7 +445,6 @@ export const SkillGroups = observer(() => {
   // Grouped by ability score (STR, DEX, CON, INT, WIS, CHA) — matches the paper sheet's layout
   // and reads cleaner than one long A-Z list. The ability is shown once per group header instead
   // of repeated on every row, which also frees up room.
-  const shared = sharedNote();
   return ABILITIES.filter(([abKey]) => SKILLS.some(([, , ab]) => ab === abKey)).map(([abKey, abLabel]) => {
     const rows = SKILLS.filter(([, , ab]) => ab === abKey).map(([k, label]) => {
       const man = S.skills[k],
@@ -473,7 +458,7 @@ export const SkillGroups = observer(() => {
       }
       // terse feature badges, on their own second line under the row. Hovering rises a small
       // animated tooltip with just the "when" condition (e.g. "in favored terrain") — kept short.
-      const badges = skillBadgesView(k, abKey, shared);
+      const badges = skillBadgesView(k, abKey);
       const tmL = tmFor('skill', abKey, k),
         tmF = tmFlat(tmL);
       const tmOwn = tmL.filter(m => m.to === 'skill:' + k).map(tmBadgeView);
@@ -914,6 +899,23 @@ const TempModsPanel = observer(() => {
 const SkillLegend = observer(() => {
   const [open, setOpen] = useState(false);
   const [box, here] = useUnfold<HTMLDivElement>(open);
+  const now = (
+    <div className="sk-legend">
+      <span className="sk-lg">Tap a skill: what changes it, and its proficiency</span>
+      <span className="sk-lg">
+        <i className="lg-dot on" />
+        <span>Coloured: proficient. With a ring: expertise</span>
+      </span>
+      <span className="sk-lg">
+        <b className="sk-tag up live">adv</b>
+        <span>Counts right now</span>
+      </span>
+      <span className="sk-lg">
+        <b className="sk-tag up">adv</b>
+        <span>Situational — apply it yourself</span>
+      </span>
+    </div>
+  );
   const marks = (
     <div className="sk-legend">
       <span className="sk-lg">
@@ -947,8 +949,75 @@ const SkillLegend = observer(() => {
         ⓘ How to read this
       </button>
       <div ref={box} hidden={!here}>
-        {here ? marks : null}
+        {here ? now : null}
       </div>
+    </div>
+  );
+});
+
+const VIEWS = { list: SkillList, tiles: SkillTiles, icons: SkillWheel };
+const skillsView = () => S.skillsView || 'list';
+/** The new view gathers itself from the middle outwards: only as the answer to a tap on the switch. */
+function gather() {
+  const view = document.querySelector('#page-skills .sk-view');
+  if (!view || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const from = view.getBoundingClientRect();
+  const [x, y] = [from.left + from.width / 2, from.top + from.height / 2];
+  view.querySelectorAll('.sk-line, .sk-tile, .sk-place, .skw-node, .skw-sign, .sk-pillar h3').forEach((el, i) => {
+    const r = el.getBoundingClientRect();
+    const far = el.matches('.skw-node, .skw-sign') ? 0.7 : 0.12;
+    const [dx, dy] = [(x - r.left - r.width / 2) * far, (y - r.top - r.height / 2) * far];
+    el.animate([{ translate: `${dx}px ${dy}px`, scale: 0.8, opacity: 0 }, {}], {
+      duration: 420,
+      delay: i * 11,
+      easing: 'cubic-bezier(.2,.75,.25,1)',
+      fill: 'backwards',
+    });
+  });
+}
+const ViewSwitch = observer(() => (
+  <div className="fv-toggle" id="skillsViewToggle" role="group" aria-label="Show as">
+    {(
+      [
+        ['list', 'List'],
+        ['tiles', 'Tiles'],
+        ['icons', 'Icons'],
+      ] as const
+    ).map(([id, label]) => (
+      <button
+        key={id}
+        type="button"
+        className={skillsView() === id ? 'on' : ''}
+        aria-pressed={skillsView() === id}
+        onClick={e => {
+          slideMark(e.currentTarget.parentElement?.querySelector<HTMLElement>('.on'), e.currentTarget);
+          if (skillsView() === id) return;
+          S.skillsView = id;
+          requestAnimationFrame(gather);
+        }}
+      >
+        {label}
+      </button>
+    ))}
+  </div>
+));
+const SkillsPanel = observer(() => {
+  const View = VIEWS[skillsView()] || SkillList;
+  return (
+    <div className="panel sk-panel">
+      <h2>
+        <span>Skills</span>
+        <ViewSwitch />
+        <ProficiencyButton />
+      </h2>
+      <div className="sk-top">
+        <SkillLegend />
+        <div className="tm-line" id="skillTmLine">
+          <EveryCheckLine />
+          <SharedNote />
+        </div>
+      </div>
+      <View />
     </div>
   );
 });
@@ -989,20 +1058,24 @@ export const SkillsPage = observer(() => (
         </span>
       </div>
     </div>
-    <div className="panel">
-      <h2>
-        Skills
-        <ProficiencyButton />
-      </h2>
-      <SkillLegend />
-      <div className="tm-line" id="skillTmLine">
-        <EveryCheckLine />
-        <SharedNote />
+    {CLASSIC ? (
+      <div className="panel">
+        <h2>
+          Skills
+          <ProficiencyButton />
+        </h2>
+        <SkillLegend />
+        <div className="tm-line" id="skillTmLine">
+          <EveryCheckLine />
+          <SharedNote />
+        </div>
+        <div id="skillList">
+          <SkillGroups />
+        </div>
       </div>
-      <div id="skillList">
-        <SkillGroups />
-      </div>
-    </div>
+    ) : (
+      <SkillsPanel />
+    )}
     <ProficiencyModal />
   </>
 ));

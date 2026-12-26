@@ -349,11 +349,106 @@ test('skills: a reminder on many skills is named once, and its number stands on 
   await page.goto('/');
   await page.click('#tab-skills');
   await expect(page.locator('.sk-shared')).toContainText('Dabbler');
-  const line = page.locator('.skill-item', { hasText: 'Arcana' });
-  expect((await line.boundingBox())!.height).toBeLessThan(50);
+  const line = page.locator('.sk-line', { hasText: 'Arcana' });
+  await expect(line).toContainText('★');
+  await expect(line).not.toContainText('Dabbler');
   await expect(page.locator('.sk-legend')).toHaveCount(0);
   await page.click('#skLegendBtn');
   await expect(page.locator('.sk-legend')).toBeVisible();
+});
+
+test('skills: what covers a whole ability is said once at its head, and no reminder leaves its line', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('dnd5e-binder-roster-v1')) return;
+    const note = (title: string, skills: string[], kind: string, over = {}) => ({
+      title,
+      desc: 'x',
+      source: { kind: 'custom' },
+      fx: [{ t: 'note', skills, kind, cond: 'when it matters' }],
+      ...over,
+    });
+    const hero = {
+      charName: 'Vex',
+      classId: 'bloodhunter',
+      level: 5,
+      autoGrant: false,
+      features: [
+        note('Percipient', ['animal', 'insight', 'medicine', 'perception', 'survival'], 'adv', {
+          toggle: true,
+          on: true,
+        }),
+        note('Side effect', ['deception', 'intimidation', 'performance', 'persuasion'], 'dis'),
+        note('Bane of Hunters', ['survival', 'arcana'], 'adv'),
+        note('A rather long name of a boon', ['survival', 'arcana'], 'dis'),
+      ],
+    };
+    localStorage.setItem('dnd5e-binder-char-t1', JSON.stringify(hero));
+    localStorage.setItem('dnd5e-binder-roster-v1', '{"list":["t1"],"active":"t1","meta":{"t1":{"t":0}}}');
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await page.click('#tab-skills');
+  await expect(page.locator('.sk-own', { hasText: 'Percipient' })).toHaveCount(1);
+  await expect(page.locator('.sk-ab-wis .sk-ab')).toContainText('Percipient');
+  await expect(page.locator('.sk-ab-cha .sk-ab')).toContainText('Side effect');
+  const survival = page.locator('[data-skill=survival]');
+  await expect(survival.locator('.sk-own')).toHaveCount(2);
+  expect(
+    await page.locator('.sk-line .sk-own').evaluateAll(all =>
+      all.every(x => {
+        const [a, b] = [x.getBoundingClientRect(), x.closest('.sk-line')!.getBoundingClientRect()];
+        return a.bottom <= b.bottom + 1 && a.left >= b.left - 1 && a.right <= b.right + 1;
+      }),
+    ),
+  ).toBe(true);
+
+  // in all three views: what is behind a skill is one tap away, and its proficiency is set there
+  for (const view of ['List', 'Tiles', 'Icons']) {
+    await page.locator('#skillsViewToggle').getByRole('button', { name: view }).click();
+    await expect(page.locator('[data-skill]')).toHaveCount(18);
+    await expect(survival.locator('.sk-tag.live')).toHaveCount(view === 'List' ? 0 : 1);
+    await survival.click();
+    const detail = page.locator('.sk-detail:visible');
+    await expect(detail).toContainText('Bane of Hunters');
+    const was = Number(await survival.locator('.sk-num').textContent());
+    const level = (name: string) => detail.getByRole('button', { name, exact: true }).click();
+    await level('Expertise');
+    expect(Number(await survival.locator('.sk-num').textContent())).toBeGreaterThan(was);
+    await level('Not proficient');
+    if (view === 'Icons') continue;
+    await survival.click();
+    await expect(detail).toHaveCount(0);
+  }
+
+  // on the wheel nothing covers a skill's name, however wide the page is
+  for (const [width, height] of [
+    [390, 844],
+    [820, 1180],
+    [1038, 676],
+    [1280, 800],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(500);
+    const covered = await page.locator('.skw-node .sk-nm').evaluateAll(names =>
+      names.flatMap(nm => {
+        const a = nm.getBoundingClientRect();
+        return [...document.querySelectorAll('.skw-node :is(.sk-nm, .sk-num, .sk-tag, .sk-medal)')]
+          .filter(x => {
+            const b = x.getBoundingClientRect();
+            const over = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+            const deep = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            return x !== nm && over > 3 && deep > 3;
+          })
+          .map(x => `${nm.textContent} / ${x.closest('.skw-node')!.getAttribute('data-skill')} ${x.className}`);
+      }),
+    );
+    expect(covered, `${width}px`).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThan(1);
+  }
+  await page.reload();
+  await expect(page.locator('.sk-wheel')).toBeVisible();
 });
 
 test('features: a long rule unrolls from its own text, and no card changes column meanwhile', async ({ page }) => {
