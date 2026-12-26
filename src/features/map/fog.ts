@@ -1,5 +1,5 @@
 import { MAX_PIXELS, type SentMap, type SentTile, TILE } from '../../party/dmLive';
-import { readImage } from '../../store/media';
+import { freeCanvas, readImage } from '../../store/media';
 
 // ---------- The covered areas, and the pictures sent to the players ----------
 // A map starts fully covered. What the DM uncovers or covers again is kept as a list of strokes, in fractions of the
@@ -170,6 +170,7 @@ export async function composeTiles(url: string, ops: readonly FogOp[], rev: numb
     if (!blob) throw new Error('no picture');
     tiles.set(i, { v: ++version, data: new Uint8Array(await blob.arrayBuffer()), covers });
   }
+  for (const c of [mask, open, out]) freeCanvas(c);
   return { url, ops, rev, w, h, img, tiles, clear };
 }
 

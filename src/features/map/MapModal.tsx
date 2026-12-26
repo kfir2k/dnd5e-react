@@ -565,7 +565,7 @@ export const MapModal = observer(() => {
             ✕
           </button>
         </div>
-        {dm ? <SharePanel m={m} /> : null}
+        {dm ? <SharePanel m={m} change={() => pick('replace')} /> : null}
         <div className="map-menu" id="mapMenu" hidden={!st.menu || live}>
           {m ? (
             <Field

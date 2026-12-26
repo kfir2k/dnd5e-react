@@ -134,7 +134,8 @@ only the squares that changed. Firebase carries a short text each way so the dev
   and a phone on mobile data may not get through.
 - **The DM's device has to stay open and awake.** If it sleeps, the players keep the last map they saw, and it goes on when it wakes.
 - **Size:** a map is kept at up to 16 megapixels (4096 × 4096, or about 5400 × 3000), the most an iPad's browser can draw as one picture; a
-  larger file is shrunk to that. Maps added before this were shrunk to 2400 px: use **Replace** or add them again to have them sharper.
+  larger file is shrunk to that. Maps added before this were shrunk to 2400 px: use **Change picture** to have them sharper. The
+  sharing panel says so when a map is small.
 
 **If a player doesn't get the map:** the Live key says so beside their name ("Can't be reached"), and their own map window offers **Try again**.
 Check, in this order: the same Wi‑Fi (not the guest one, no VPN); their binder is up to date (the

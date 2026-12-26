@@ -71,6 +71,14 @@ export const MEDIA = {
 };
 
 /**
+ * Gives a canvas's memory back at once. Safari has only so much for all of a page's canvases, and one that is merely
+ * dropped keeps its share for a long time; past the limit, new ones stay empty.
+ */
+export function freeCanvas(c: HTMLCanvasElement) {
+  c.width = c.height = 0;
+}
+
+/**
  * Reads an image file and shrinks it so its longest side is at most maxDim (and it has at most `pixels` in all), as a
  * JPEG data URL. `keep`: a JPEG that fits already is taken as it is, so it loses nothing.
  */
@@ -103,8 +111,12 @@ export function readImage(
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
-        canvas.getContext('2d')!.drawImage(img, 0, 0, w, h);
-        resolve({ url: canvas.toDataURL('image/jpeg', quality), w, h });
+        const g = canvas.getContext('2d')!;
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(img, 0, 0, w, h);
+        const url = canvas.toDataURL('image/jpeg', quality);
+        freeCanvas(canvas);
+        resolve({ url, w, h });
       };
       img.src = reader.result as string;
     };

@@ -1,6 +1,7 @@
 import { observer } from 'mobx-react-lite';
 import { useLayoutEffect, useRef } from 'react';
 import type { LiveMap, SeenTiles } from '../../party/dmLive';
+import { freeCanvas } from '../../store/media';
 import { tileAt } from './fog';
 import { SEEN } from './seen';
 
@@ -103,6 +104,17 @@ function draw(all: HTMLCanvasElement[], m: LiveMap, tiles: SeenTiles | null, who
 export const Picture = observer(({ m }: { m: LiveMap }) => {
   const ref = useRef<HTMLDivElement>(null);
   const { tiles, pic } = SEEN;
+  // The map's canvases are large: closed, they go at once, or after a few openings a tablet has no room for the next.
+  useLayoutEffect(() => {
+    const all = [...(ref.current?.querySelectorAll('canvas') ?? [])];
+    return () => {
+      sheets = null;
+      for (const c of all) {
+        drawn.delete(c);
+        freeCanvas(c);
+      }
+    };
+  }, []);
   useLayoutEffect(() => {
     sheets = ref.current;
     if (sheets) draw([...sheets.querySelectorAll('canvas')], m, tiles, pic);

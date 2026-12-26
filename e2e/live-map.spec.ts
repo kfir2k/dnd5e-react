@@ -67,7 +67,9 @@ async function twoHalves(page: Page) {
     g.fillRect(0, 0, 500, 600);
     g.fillStyle = '#1ec83c';
     g.fillRect(500, 0, 500, 600);
-    return c.toDataURL('image/png');
+    const url = c.toDataURL('image/png');
+    c.width = 0;
+    return url;
   });
   return { name: 'The_Valley.png', mimeType: 'image/png', buffer: Buffer.from(url.split(',')[1], 'base64') };
 }
@@ -369,6 +371,64 @@ test('a player the DM’s device can’t reach is told so, and one tap tries aga
   await expect.poll(() => colour(mira, 0.25, 0.5)).toBe('red');
   await expect(mira.locator('#lmLost')).toHaveCount(0);
   await expect(page.locator('#lmPeople li')).toHaveAttribute('data-link', 'on');
+});
+
+test('a closed map gives its memory back, and a small picture is said to be one', async ({ page, context }) => {
+  // Safari has a limit for all of a page's canvases, also the discarded ones: past it, a map came out at an eighth.
+  await context.addInitScript(() => {
+    const all: HTMLCanvasElement[] = [];
+    const real = Document.prototype.createElement;
+    Document.prototype.createElement = function (this: Document, ...a: [string]) {
+      const el = real.apply(this, a);
+      if (el instanceof HTMLCanvasElement) all.push(el);
+      return el;
+    } as typeof real;
+    // Pixels held by canvases that are no longer on the page (the small ones of the backdrop aside).
+    (window as any).wasted = () =>
+      all.filter(c => !c.isConnected && c.width * c.height > 100_000).reduce((n, c) => n + c.width * c.height, 0);
+  });
+  const wasted = (p: Page) => p.evaluate(() => (window as any).wasted() as number);
+  const code = await setUp(page, context);
+  const mira = await player(context, code);
+  await page.bringToFront();
+  await page.click('#dmMapBtn');
+  await page.setInputFiles('#mapImageFile', await twoHalves(page));
+  await page.click('#lmGo');
+  await drag(page, [0.02, 0.2], [0.45, 0.8]);
+  await drag(page, [0.1, 0.1], [0.3, 0.4]);
+  for (let n = 0; n < 3; n++) {
+    await expect(mira.locator('#lmImg')).toBeVisible();
+    await expect.poll(() => colour(mira, 0.25, 0.5)).toBe('red');
+    await mira.click('#mapClose');
+    await expect(mira.locator('#lmImg')).toHaveCount(0);
+    expect(await wasted(mira)).toBe(0);
+    await mira.click('#mapBtn');
+  }
+  await expect.poll(() => wasted(page)).toBe(0);
+
+  // The DM is told what the picture can give, and can change it there.
+  await page.click('#lmLive');
+  await expect(page.locator('#lmSoft')).toContainText('1000 × 600');
+  const chosen = page.waitForEvent('filechooser');
+  await page.click('#lmSoft button');
+  const url = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 3200;
+    c.height = 1900;
+    c.getContext('2d')!.fillRect(0, 0, 3200, 1900);
+    const u = c.toDataURL('image/jpeg');
+    c.width = 0;
+    return u;
+  });
+  await (await chosen).setFiles({
+    name: 'Large.jpg',
+    mimeType: 'image/jpeg',
+    buffer: Buffer.from(url.split(',')[1], 'base64'),
+  });
+  await expect(page.locator('#mapImg')).toHaveCSS('width', '3200px');
+  await page.click('#lmLive');
+  await expect(page.locator('#lmPeople')).toBeVisible();
+  await expect(page.locator('#lmSoft')).toHaveCount(0);
 });
 
 test('covering needs no table, and nothing about a player’s own maps changes', async ({ page, context }) => {

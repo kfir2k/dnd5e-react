@@ -17,6 +17,8 @@ heAdd([
   ['Who is watching, messages, settings, and stop', 'מי צופה, הודעות, הגדרות ועצירה'],
   ['Sharing the map', 'שיתוף המפה'],
   ['Stop sharing', 'הפסק לשתף'],
+  ['Change picture', 'החלף תמונה'],
+  ['The pins stay, and the map is covered again', 'הסיכות נשארות, והמפה מכוסה מחדש'],
   ['Show them this map', 'הצג להם את המפה הזו'],
   ['A message to the players', 'הודעה לשחקנים'],
   ['Send a picture', 'שלח תמונה'],
@@ -96,6 +98,7 @@ heAdd([
   ['Look', 'הבט'],
 ]);
 I18N_HE_RX.push(
+  [/^Blurry up close: (\d+) × (\d+)$/, m => `מטושטש מקרוב: ${m[1]} × ${m[2]}`],
   [/^Live · (\d+)$/, m => `בשידור · ${m[1]}`],
   [/^At the table: (\d+)$/, m => `בשולחן: ${m[1]}`],
   [/^List of pins \((\d+)\)$/, m => `רשימת הסיכות (${m[1]})`],

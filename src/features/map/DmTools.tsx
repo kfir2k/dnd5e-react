@@ -5,6 +5,7 @@ import { uiConfirm } from '../../components/dialogs';
 import { MAX_NOTE } from '../../party/dmLive';
 import { Invite } from '../../party/PartyPanel';
 import { PARTY, partyAvailable, partyOrder, retryTable } from '../../party/party';
+import { freeCanvas } from '../../store/media';
 import { ui } from '../../store/ui';
 import { atlasStage, closePops, cur, fogs, type GameMap, loadFog, mapById, PIN_TYPES, setFog, st } from './atlas';
 import {
@@ -33,6 +34,11 @@ import type { Gestures } from './stage';
 let layer: HTMLCanvasElement | null = null;
 let ring: HTMLDivElement | null = null;
 let stroke: { map: string; op: FogOp; base: HTMLCanvasElement; x: number; y: number } | null = null;
+function endStroke() {
+  if (stroke) freeCanvas(stroke.base);
+  stroke = null;
+  drawing(false);
+}
 
 const painting = () => st.tool !== 'move';
 /** While a stroke is drawn the dock steps aside, so the map under it can be seen and reached. */
@@ -103,8 +109,7 @@ export const fogPaint: NonNullable<Gestures['paint']> = {
   },
   end() {
     const s = stroke;
-    stroke = null;
-    drawing(false);
+    endStroke();
     const m = s && mapById(s.map);
     const ops = m && fogs.get(m.id);
     if (!s || !m || !ops) return;
@@ -114,8 +119,7 @@ export const fogPaint: NonNullable<Gestures['paint']> = {
     else setFog(m.id, [...ops, s.op]);
   },
   cancel() {
-    stroke = null;
-    drawing(false);
+    endStroke();
     redraw();
   },
   hover(e) {
@@ -141,17 +145,25 @@ export const FogLayer = observer(() => {
     if (id) loadFog(id);
   }, [id]);
   useEffect(() => {
-    layer = ref.current;
+    const c = ref.current;
+    layer = c;
+    if (!c) return;
+    if (c.width !== size.w) c.width = size.w;
+    if (c.height !== size.h) c.height = size.h;
     redraw();
   }, [id, ops, size.w, size.h]);
+  useEffect(() => {
+    const c = ref.current;
+    return () => {
+      if (c) freeCanvas(c);
+    };
+  }, [!m]);
   if (!m) return null;
   return (
     <canvas
       className="lm-fog"
       id="lmFog"
       ref={ref}
-      width={size.w}
-      height={size.h}
       style={{ width: `${m.w}px`, height: `${m.h}px` }}
       aria-hidden="true"
     />
@@ -597,8 +609,11 @@ const People = observer(() => {
   );
 });
 
-/** Everything about sharing, behind its one key. */
-export const SharePanel = observer(({ m }: { m: GameMap | null }) => {
+/** A longest side below this is blurred as soon as a player zooms in. Older binders kept every map at 2400. */
+const SHARP = 3000;
+
+/** Everything about sharing, behind its one key. `change` asks for another picture for this map. */
+export const SharePanel = observer(({ m, change }: { m: GameMap | null; change: () => void }) => {
   const [text, setText] = useState('');
   const [last, setLast] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
@@ -630,6 +645,19 @@ export const SharePanel = observer(({ m }: { m: GameMap | null }) => {
               Stop sharing
             </button>
           </div>
+          {m && shown?.id === m.id && Math.max(m.w, m.h) < SHARP ? (
+            <div className="lm-row lm-now" id="lmSoft">
+              <span className="lm-small">{`Blurry up close: ${m.w} × ${m.h}`}</span>
+              <button
+                type="button"
+                className="dm-btn sm"
+                title="The pins stay, and the map is covered again"
+                onClick={change}
+              >
+                Change picture
+              </button>
+            </div>
+          ) : null}
           <form
             className="lm-msg"
             onSubmit={e => {
