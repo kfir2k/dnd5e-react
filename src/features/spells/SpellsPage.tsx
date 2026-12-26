@@ -1,9 +1,11 @@
+import { toJS } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import { Children, useLayoutEffect, useRef, useState } from 'react';
 import { CLASSIC, pick } from '../../app/look';
 import { KindBadge } from '../../components/badges';
 import { CloseX, EditSwitch, gi, Modal } from '../../components/common';
+import { uiConfirm } from '../../components/dialogs';
 import { Area, Field, Pick } from '../../components/fields';
 import { dmgIconView, resolveIconView } from '../../components/glyphs';
 import { spellDetailView } from '../../components/spellDetail';
@@ -41,7 +43,7 @@ import {
 } from '../../rules/spells';
 import { addSubclassSpells, offListNote, subclassSpellsAsk, subclassSpellsMissing } from '../../rules/subclassSpells';
 import { S } from '../../store/state';
-import { ui } from '../../store/ui';
+import { eqToast, ui } from '../../store/ui';
 import type { FreeCast, Spell } from '../../types';
 import { fmt, num, setPath } from '../../util';
 import { openSpellPicker } from './SpellPicker';
@@ -166,6 +168,20 @@ function spellCardView(sp: Spell, L: number, i: number) {
       <div className="sc-head">
         {dot}
         <span className="sc-name">{sp.name || 'Unnamed spell'}</span>
+        {S.spellsLocked || CLASSIC ? null : (
+          <button
+            type="button"
+            className="sc-del"
+            title="Remove this spell"
+            aria-label="Remove this spell"
+            onClick={e => {
+              e.stopPropagation();
+              removeSpell(sp, L);
+            }}
+          >
+            ✕
+          </button>
+        )}
       </div>
       {badges ? <div className="sc-badges">{badges}</div> : null}
       {spellTooHigh(sp, L) ? <div className="sc-warn">{spellHighView(sp, L)}</div> : null}
@@ -298,14 +314,7 @@ const SpellRow = observer(({ sp, L, i }: { sp: Spell; L: number; i: number }) =>
           </button>
         ) : null}
         {lvlSelect}
-        <button
-          className="del-btn"
-          title="Remove this spell"
-          onClick={() => {
-            S.spellLevels[L].spells.splice(i, 1);
-            ui.spellEdit = null;
-          }}
-        >
+        <button className="del-btn" title="Remove this spell" onClick={() => removeSpell(sp, L)}>
           ✕
         </button>
       </div>
@@ -730,6 +739,25 @@ function setSlotTotal(L: number, v: string) {
   // Typing your own slot total takes the table over from the class's progression, so leveling up won't
   // quietly overwrite it.
   bovClaim('slots');
+}
+/** Asks first, and can be undone after: from the card, and from the spell's own window. */
+function removeSpell(sp: Spell, L: number) {
+  const name = (sp.name || '').trim();
+  uiConfirm(`${name || 'Unnamed spell'} will be taken off your spell list.`, {
+    title: 'Remove this spell?',
+    ok: 'Remove',
+    danger: true,
+  }).then(ok => {
+    const { spells } = S.spellLevels[L];
+    const i = spells.indexOf(sp);
+    if (!ok || i < 0) return;
+    const was = toJS(sp);
+    ui.spellEdit = null;
+    spells.splice(i, 1);
+    eqToast(`Removed ${name || 'Unnamed spell'}`, () => {
+      S.spellLevels[L].spells.splice(i, 0, was);
+    });
+  });
 }
 function moveSpell(L: number, i: number, to: number) {
   if (to === L) return;

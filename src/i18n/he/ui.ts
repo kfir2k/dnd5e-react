@@ -1105,6 +1105,8 @@ I18N_HE_RX.push(
   [/^Added (.+) — (\d+) items$/,m=>`נוסף ${m[1]} — ${m[2]} פריטים`],
   [/^Added (.+)'s starting gear, (.+)$/,(m,tr)=>`נוסף ציוד הפתיחה של ${m[1]}, ${m[2].replace(/, tools$/,', כלים')}`],
   [/^Removed (\d+) items?$/,m=>heN(m[1],'הוסר פריט אחד',`הוסרו ${m[1]} פריטים`)],
+  [/^Removed (.+)$/,(m,tr)=>`הוסר: ${tr(m[1])}`],
+  [/^(.+) will be taken off your spell list\.$/,(m,tr)=>`${tr(m[1])} – הכישוף יוסר מרשימת הכישופים שלך.`],
   [/^Added (.+)$/,m=>`נוסף ${m[1]}`],
   [/^(.+?) — (\d+) items: (.+)$/,m=>`${m[1]} — ${m[2]} פריטים: ${m[3]}`],
 
@@ -2167,6 +2169,7 @@ Object.assign(I18N_HE,{
   'Tap to edit':'הקש לעריכה',
   'New spell':'כישוף חדש',
   'Changes are saved as you type.':'השינויים נשמרים תוך כדי הקלדה.',
+  'Remove this spell?':'להסיר את הכישוף הזה?',
   'Remove this spell':'הסר את הכישוף הזה',
   'No spellcasting ability — pick one to work out the save DC and attack.':'אין תכונת הטלת כישופים — בחר אחת כדי לחשב את DC ההצלה וההתקפה.',
   'Tap a spell to read its full text · ◆ = slots remaining · Edit to add spells or change abilities and bonuses':'הקש על כישוף כדי לקרוא את הטקסט המלא · ◆ = משבצות שנותרו · עריכה כדי להוסיף כישופים או לשנות תכונות ובונוסים',

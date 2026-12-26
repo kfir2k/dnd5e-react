@@ -656,3 +656,43 @@ test('inventory: as a table, a line counts, unrolls, is picked and is dragged to
     });
   await expect.poll(spare).toBeGreaterThanOrEqual(0);
 });
+test('spells: while editing, a spell is removed from its card, after a question and with Undo', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('dnd5e-binder-roster-v1')) return;
+    const names = ['Bless', 'Cure Wounds', 'Shield of Faith'];
+    const spells = names.map(name => ({ name, prep: true, meta: '', desc: 'x', note: 'mine' }));
+    const spellLevels = Array.from({ length: 10 }, (_, L) => ({ total: 0, used: 0, spells: L === 1 ? spells : [] }));
+    const hero = { charName: 'Tovi', classId: 'cleric', level: 3, spellsLocked: true, spellLevels };
+    localStorage.setItem('dnd5e-binder-char-t1', JSON.stringify(hero));
+    localStorage.setItem('dnd5e-binder-roster-v1', '{"list":["t1"],"active":"t1","meta":{"t1":{"t":0}}}');
+  });
+  await page.goto('/');
+  await page.click('#tab-spells');
+  const names = page.locator('#page-spells .sc-name');
+  await expect(names).toHaveText(['Bless', 'Cure Wounds', 'Shield of Faith']);
+  await expect(page.locator('.sc-del')).toHaveCount(0);
+  await page.click('#spellsLockBtn');
+  const cure = page.locator('.spell-card', { hasText: 'Cure Wounds' });
+  // (once the cards have turned over)
+  await expect.poll(async () => Math.round((await cure.locator('.sc-del').boundingBox())!.width)).toBe(40);
+
+  // no is no, and the editor doesn't open behind the question
+  await cure.locator('.sc-del').click();
+  await expect(page.locator('.ui-dlg')).toContainText('Cure Wounds');
+  await page.click('.ui-dlg-cancel');
+  await expect(names).toHaveCount(3);
+  await expect(page.locator('.spell-edit-modal')).toHaveCount(0);
+
+  await cure.locator('.sc-del').click();
+  await page.click('.ui-dlg-ok');
+  await expect(names).toHaveText(['Bless', 'Shield of Faith']);
+  await page.click('#eqToastUndo');
+  await expect(names).toHaveText(['Bless', 'Cure Wounds', 'Shield of Faith']);
+
+  // the same from the spell's own window
+  await cure.locator('.sc-name').click();
+  await page.locator('.spell-edit-modal .del-btn').click();
+  await page.click('.ui-dlg-ok');
+  await expect(names).toHaveText(['Bless', 'Shield of Faith']);
+  await expect(page.locator('.spell-edit-modal')).toHaveCount(0);
+});

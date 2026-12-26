@@ -38,6 +38,7 @@ const VIEWS = {
   combat: [tab('combat')],
   skills: [tab('skills')],
   spells: [tab('spells')],
+  'spells editing': [tab('spells'), edit('#spellsLockBtn', '.sc-del')],
   inventory: [tab('inventory')],
   'pack table': [tab('inventory'), press('#packViewToggle .fv-as-table'), press('#equipList .ft-line')],
   features: [tab('features')],

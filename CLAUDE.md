@@ -291,7 +291,7 @@ else; sentence case, nothing under 13px. The rules for pages are at the top of `
 40px controls, frameless 16px panels, ruled cells instead of boxes in boxes, colour only where it means something. **A page
 asks how wide it is itself (`@container page`), never `@media` width**: the same tablet gives it very different room docked and
 upright. An ability is always shown by its seal (its glyph on a round ground of its colour; `--seal`, `--seal-d` in `redesign.css`), on Overview and Skills alike. Spells is a sticky rail beside the book
-from 900px. A tab's lock is `EditSwitch` (`components/common.tsx`: Edit / Done). The feature filters are `ui.featQ` (words) and `ui.featKind`
+from 900px. While editing, a spell's card has its own ✕ (`removeSpell()`: asks, then Undo). A tab's lock is `EditSwitch` (`components/common.tsx`: Edit / Done). The feature filters are `ui.featQ` (words) and `ui.featKind`
 (All, To use, Always on; `isUsable()`), and both override collapsed groups. A feature card's edge says what it asks for, in Combat's lane colours (gold = only its uses); one that is always on has no edge and no fill.
 What explains a page (the marks on Skills, the sums on Spells) waits behind one tap. A reminder on four skills or more is named once above them (`sharedNumber()`), and advantage on every skill of an
 ability once at that ability's head (`wholeAbility()`, both in `skillFacts.ts`). Skills has three views (`S.skillsView`, new design only): the list (a pillar to an ability), tiles (a mosaic without holes) and icons (the wheel, `SkillWheel.tsx`: `lay()` places 18 medallions around a stage; a
