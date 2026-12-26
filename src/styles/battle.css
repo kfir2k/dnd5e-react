@@ -1372,7 +1372,9 @@ html:not(.docked) #page-combat {
   font-family: var(--f-ui);
   outline: 0;
   overflow: hidden;
-  display: grid;
+  /* not a grid: its row would grow past max-height, and what is inside would be cut off instead of scrolling */
+  display: flex;
+  flex-direction: column;
 }
 /* the inner line of a playing card */
 .dcard::before {
@@ -1453,13 +1455,14 @@ html:not(.docked) #page-combat {
   height: 44px;
   border: 0;
   border-radius: 50%;
-  background: none;
+  /* the keys scroll under it */
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
   color: var(--text);
   font-size: 1.15rem;
   cursor: pointer;
 }
 .dc-x:hover {
-  background: color-mix(in srgb, var(--hi) 14%, transparent);
+  background: color-mix(in srgb, var(--hi) 14%, var(--panel));
 }
 .dcard h2 {
   position: relative;
@@ -1658,6 +1661,12 @@ html:not(.docked) #page-combat {
   background: var(--gold);
   color: var(--ink);
   font: 700 1.25rem/1 var(--f-ui);
+}
+.dc-feat .ck-quickuse:disabled {
+  border-color: var(--border);
+  background: var(--panel2);
+  color: var(--faint);
+  cursor: default;
 }
 .dc-feat .ck-counter button {
   width: 40px;

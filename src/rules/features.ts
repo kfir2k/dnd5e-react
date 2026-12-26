@@ -241,10 +241,10 @@ export function costSource(f: Feature): Feature | null {
     const own =
       list.find(o => o.title === f.costFrom) || list.find(o => (o.title || '').startsWith(`${f.costFrom} (`)) || null;
     // A feat with a die or points of its own for it (fills) pays once that is empty, or when it isn't there.
+    // One that is a switch (a mutagen) pays only while it is on.
     if (own && usesLeft(own) > 0) return own;
-    return (
-      list.find(o => o.fills === f.costFrom && usesLeft(o) > 0) || own || list.find(o => o.fills === f.costFrom) || null
-    );
+    const more = list.filter(o => o.fills === f.costFrom && (!o.toggle || o.on));
+    return more.find(o => usesLeft(o) > 0) || own || more[0] || null;
   }
   return num(f.cost) > 0 || f.costOpts?.length ? f : null;
 }

@@ -304,3 +304,58 @@ for (const [name, width, height] of [
     await expect(page.locator('#ckPlanPanel')).toHaveCount(0);
     await expect(page.locator('.bb-top #ckPlanEdit')).toBeFocused();
   });
+
+for (const [name, width, height] of [
+  ['a tablet held sideways', 1038, 676],
+  ['a phone', 390, 700],
+] as const)
+  test(`${name}: a card longer than the screen scrolls, and its last keys stay inside it`, async ({ page }) => {
+    const long = spell('Magic Missile', '1 Action · 120 ft · Instantaneous', 'A dart strikes its target. '.repeat(40), {
+      castTag: 'action',
+      dmg: '3d4+3 Force',
+      dmgType: 'force',
+    });
+    const spellLevels = HERO.spellLevels.map((lv, L) => (L === 1 ? { ...lv, spells: [long] } : lv));
+    await open(page, width, height, { spellLevels });
+    if (width < 700) await stone(page, 'action').waitFor();
+    await row(page, 'action', 'Magic Missile').click();
+    const card = page.locator('#drawnCard');
+    for (const last of [card.locator('.sd-link'), card.getByRole('button', { name: 'Settings' })]) {
+      await last.scrollIntoViewIfNeeded();
+      await expect
+        .poll(async () => {
+          const [c, b] = [(await card.boundingBox())!, (await last.boundingBox())!];
+          return c.y >= 0 && c.y + c.height <= height + 1 && b.y >= c.y && b.y + b.height <= c.y + c.height;
+        })
+        .toBe(true);
+    }
+  });
+
+test('a blood curse spends the one use of Blood Maledict, and then no curse can be used', async ({ page }) => {
+  const curse = (title: string) => ({
+    title,
+    desc: 'Mark a creature.',
+    combat: true,
+    actionType: 'bonus',
+    costFrom: 'Blood Maledict',
+    fx: [],
+    source: { kind: 'class', className: 'Blood Hunter' },
+  });
+  await open(page, 1180, 820, {
+    classId: 'bloodhunter',
+    autoGrant: false,
+    features: [
+      { title: 'Blood Maledict', desc: 'Curses.', combat: true, usesMax: 1, usesPer: 'short', usesUsed: 0, fx: [] },
+      curse('Blood Curse of the Marked'),
+      curse('Blood Curse of Binding'),
+    ],
+  });
+  await expect(row(page, 'bonus', 'Marked')).toContainText('1 left');
+  await row(page, 'bonus', 'Marked').click();
+  const use = page.locator('#drawnCard').getByRole('button', { name: 'Use', exact: true });
+  await use.click();
+  await expect(page.locator('#drawnCard')).toHaveCount(0);
+  await expect(row(page, 'bonus', 'Marked')).toContainText('0 left');
+  await row(page, 'bonus', 'Binding').click();
+  await expect(use).toBeDisabled();
+});

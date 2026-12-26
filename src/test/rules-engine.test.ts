@@ -17,7 +17,7 @@ import { computedBaseAC } from '../rules/attacks';
 import { applyBuild, bovClaim, editAsi } from '../rules/build';
 import { spellActionType } from '../rules/cockpit';
 import { choicesLeft, fxImmunes, fxSaveProf, fxStat, score } from '../rules/effects';
-import { libEntryToFeature } from '../rules/features';
+import { costSource, libEntryToFeature, spendFor, usesLeft } from '../rules/features';
 import { optionalPlan, syncGrantedFeatures } from '../rules/grants';
 import { calc, hudLive, speedNow, speedText } from '../rules/hud';
 import { spellDmgAt, spellDmgNow, spellFromIndex } from '../rules/spells';
@@ -247,6 +247,38 @@ it('a Blood Hunter picks their blood curses instead of getting all six', () => {
   expect(titles).toContain('Blood Maledict');
   expect(titles.filter(t => t.startsWith('Blood Curse of'))).toEqual([]);
   expect(S.features.find(f => f.title === 'Blood Maledict')!.usesMax).toBe(2);
+});
+
+describe('blood curses spend Blood Maledict', () => {
+  const add = (n: string) => {
+    const e = FEATURE_LIB.find(x => x.n === n)!;
+    S.features.push(libEntryToFeature(e, { kind: 'class', className: e.g }));
+    return S.features[S.features.length - 1];
+  };
+  it('every curse draws on the one pool: a single use at 5th level', () => {
+    build({ classId: 'bloodhunter', level: 5 });
+    const marked = add('Blood Curse of the Marked');
+    const binding = add('Blood Curse of Binding');
+    expect(usesLeft(costSource(marked)!)).toBe(1);
+    expect(spendFor(marked)).toMatchObject({ n: 1, short: false });
+    expect(S.features.find(f => f.title === 'Blood Maledict')!.usesUsed).toBe(1);
+    expect(usesLeft(costSource(marked)!)).toBe(0);
+    expect(usesLeft(costSource(binding)!)).toBe(0);
+    expect(FEATURE_LIB.filter(e => /^Blood Curse of/.test(e.n) && e.costFrom !== 'Blood Maledict')).toEqual([]);
+  });
+  it('an additional use pays once the pool is empty, a mutagen only while it is switched on', () => {
+    build({ classId: 'bloodhunter', level: 5 });
+    const marked = add('Blood Curse of the Marked');
+    const vermillion = add('Mutagen: Vermillion');
+    spendFor(marked);
+    expect(costSource(marked)!.title).toBe('Blood Maledict');
+    vermillion.on = true;
+    expect(costSource(marked)!.title).toBe('Mutagen: Vermillion');
+    spendFor(marked);
+    expect(usesLeft(costSource(marked)!)).toBe(0);
+    add('Curse Specialist');
+    expect(costSource(marked)!.title).toBe('Curse Specialist');
+  });
 });
 
 describe('what a feature adds by itself', () => {

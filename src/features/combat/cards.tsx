@@ -3,7 +3,7 @@ import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import { Fragment, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { pick } from '../../app/look';
+import { CLASSIC, pick } from '../../app/look';
 import { intersperse, useEscape } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
 import { Area, Field, Pick } from '../../components/fields';
@@ -27,7 +27,7 @@ import {
   spellIsConc,
 } from '../../rules/cockpit';
 import { featMode, fxSummary, usesUnlimited } from '../../rules/effects';
-import { costLabel, costSource, stepValue } from '../../rules/features';
+import { costAmount, costLabel, costSource, stepValue, usesLeft } from '../../rules/features';
 import { dieNow, PACT_SLOT, slotLevelOf, slotPool } from '../../rules/slots';
 import { ordinalLevel, spellDmgAt, spellDmgNow, spellTier } from '../../rules/spells';
 import { dmgTextColor } from '../../rules/weapons';
@@ -1058,7 +1058,13 @@ export const FeatSub = observer(
       );
     else if (!f.toggle && src && !f.slotDice && !f.slotRecover && !(src === f && f.slotConvert))
       parts.push(
-        <button key="b" type="button" className="ck-quickuse" onClick={() => run(() => useFeature(gi))}>
+        <button
+          key="b"
+          type="button"
+          className="ck-quickuse"
+          disabled={!CLASSIC && usesLeft(src) < costAmount(f, f.costOpts?.length ? Math.min(...f.costOpts) : undefined)}
+          onClick={() => run(() => useFeature(gi))}
+        >
           Use
         </button>,
       );
