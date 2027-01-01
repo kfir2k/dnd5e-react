@@ -8,6 +8,7 @@ import { eqToast, ui } from '../../store/ui';
 import { num } from '../../util';
 import { MutagenStation } from '../features/FeaturesPage';
 import { AttacksPanel } from './Attacks';
+import { warmUp } from './board/cast/cast';
 import { BattleBoard, RoundCall, SearchBox } from './board/Lanes';
 import { PlanChain, PlanStart } from './board/Plan';
 import { undoLast } from './cards';
@@ -68,6 +69,7 @@ const HitDice = observer(() => {
 // From the top: the fight (its round, what is running), the turn you planned, and the board: what your action, your bonus
 // action and your reaction can still do. What a turn does not need (weapons to set up, reminders, hit dice, rules) is under it.
 export const CombatPage = observer(() => {
+  useEffect(warmUp, []);
   // Whatever was just used says so at the foot of the screen, with Undo, like every other change on the sheet.
   useEffect(
     () =>

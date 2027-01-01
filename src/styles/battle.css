@@ -1875,6 +1875,20 @@ html:not(.docked) #page-combat {
   }
 }
 
+/* a spell: the stage (board/cast/stage.ts) lifts the card and grows the hole from where it was pressed, frame by frame */
+.dcard.cast {
+  mask: radial-gradient(circle var(--cast-at, 100% at 50% 100%), transparent var(--burn), #000 calc(var(--burn) + 2%));
+}
+.cast-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 76;
+  pointer-events: none;
+}
+.cast-stage[hidden] {
+  display: none;
+}
+
 @media (max-width: 640px) {
   .dc-veil {
     place-items: end stretch;

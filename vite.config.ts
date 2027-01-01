@@ -36,6 +36,8 @@ export default defineConfig({
       manifestFilename: 'manifest.json',
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,woff2}', 'icons/**/*.{svg,png}', 'assets/{leather,bust,ceiling}-*.webp'],
+        // The stage spells are cast on is kept the first time Combat asks for it (src/sw.ts): the old design never does.
+        globIgnores: ['**/cast-stage-*'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
       manifest: {
@@ -65,6 +67,9 @@ export default defineConfig({
           groups: [
             // The DM's monsters are fetched on their own, the first time they are opened.
             { name: 'game-data', test: /[/]src[/]data[/](?!monsters)/ },
+            // Everything that loads a part on demand needs this helper: left alone, it ends up inside one of those parts.
+            { name: 'vendor', test: /vite[/]preload-helper/, priority: 2 },
+            { name: 'cast-stage', test: /node_modules[/]pixi\.js[/]|[/]board[/]cast[/](stage|shaders)\.ts/ },
             { name: 'vendor', test: /node_modules[/](react|react-dom|scheduler|mobx|mobx-react-lite)[/]/ },
           ],
         },

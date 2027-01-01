@@ -324,6 +324,11 @@ How a spell lands is `spellLanding()` (`rules/spells.ts`): a save from its text,
 Shared with the old design: `cockpitCards()`, the actions in `cards.tsx`, `Attacks`, `EncounterBar`, `TurnWizard`, `FormCard`; its windows are in
 `combat/overlays.tsx`.
 
+**Casting** (new design, `combat/board/cast/`): a spell used from its drawn card becomes its magic, full screen for two seconds, on one PixiJS canvas nothing can tap. `castLook()` (`look.ts`) picks the look: damage type,
+then healing, then school. A look is a row in `recipes.ts` (colours, a `SHAPE` of `shaders.ts`, its sparks); the level only adds detail. `stage.ts` is the only file that may import Pixi and may import only types from the app, or the app's
+code lands in its chunk (check that `dist/index.html` doesn't name `cast-stage`). It is fetched when Combat is shown (`warmUp()`), destroyed when it is left, kept offline on first use (`sw.ts`, not precached), and has no frame loop between casts.
+The real card is eaten away by a CSS mask (`--burn`) the stage drives. Without it (no WebGL, not loaded yet, Living backdrop off) the card burns as the others do. `node tools/cast-sheet.mjs` draws every look on one sheet; `FPS=1` times them.
+
 **Combat cockpit** (old design; the same cards): the "Do Something" cards (`cockpitCards()` in `rules/cockpit.ts`, rendered by `combat/cards.tsx`),
 turn plans (`S.turnPlans`) and zone filters are a view over attacks/spells/features/items plus custom cards. Conditions,
 reminders, Quick View: `combat/extras.tsx`. Roll helper: `combat/TurnWizard.tsx` (never writes to the sheet).

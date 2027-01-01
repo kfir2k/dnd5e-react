@@ -37,6 +37,9 @@ import {
 import { openTurnWizard } from '../TurnWizard';
 import { Mark, Seal } from './art';
 import { addStep, drawnFrom, HAND, isLane, justDo, LANES, MOVE, moveStep, slotsFor, useOne, using } from './board';
+import { CAST, canCast, cutCast, playCast } from './cast/cast';
+import { castLook, heals } from './cast/look';
+import { RECIPES } from './cast/recipes';
 import { atkParts, face, MOVE_ICON, spellDice, spellHow } from './face';
 
 // ---------- A card drawn from the board ----------
@@ -85,7 +88,8 @@ const Pips = observer(({ o }: { o: { usesMax?: number; usesUsed?: number } }) =>
   );
 });
 
-type Do = (fn: () => void) => void;
+/** Uses the card; a spell also says at which level it is cast. */
+type Do = (fn: () => void, level?: number) => void;
 
 const AttackBody = observer(({ card, go }: { card: CockpitCard; go: Do }) => {
   const a = S.attacks[card.i];
@@ -166,7 +170,7 @@ const SpellBody = observer(({ card, go }: { card: CockpitCard; go: Do }) => {
   const free = sp.free;
   const freeLeft = free ? (free.per === 'will' ? Infinity : Math.max(0, num(free.n) - num(free.used))) : 0;
   const other = card.conc && S.concentration && S.concentration.name !== sp.name ? S.concentration.name : '';
-  const heal = sp.dmgType === 'heal' || /\bheal/i.test(sp.dmg || '');
+  const heal = heals(sp);
   return (
     <>
       <div className="dc-nums big">
@@ -208,12 +212,21 @@ const SpellBody = observer(({ card, go }: { card: CockpitCard; go: Do }) => {
       ) : null}
       <div className="dc-keys">
         {card.L === 0 ? (
-          <button type="button" className="bkey go" onClick={() => go(() => justDo(sp.name, spellIsConc(sp), 'Cast'))}>
+          <button
+            type="button"
+            className="bkey go"
+            onClick={() => go(() => justDo(sp.name, spellIsConc(sp), 'Cast'), 0)}
+          >
             Cast
           </button>
         ) : null}
         {free ? (
-          <button type="button" className="bkey go" disabled={freeLeft <= 0} onClick={() => go(() => castFree(card))}>
+          <button
+            type="button"
+            className="bkey go"
+            disabled={freeLeft <= 0}
+            onClick={() => go(() => castFree(card), num(free.lv) || card.L)}
+          >
             <span>{freeLabel(free)}</span>
             {free.per === 'will' ? null : <small>{`${freeLeft} left`}</small>}
           </button>
@@ -232,7 +245,7 @@ const SpellBody = observer(({ card, go }: { card: CockpitCard; go: Do }) => {
                   ? `Spend one pact slot (${ordinalLevel(lv)} level)`
                   : `Spend one ${ordinalLevel(k)}-level slot`
               }
-              onClick={() => go(() => castWithSlot(card, k))}
+              onClick={() => go(() => castWithSlot(card, k), lv)}
             >
               <span>{i || free ? toRoman(lv) : 'Cast'}</span>
               {i || free ? null : <span className="dc-lv">{toRoman(lv)}</span>}
@@ -568,7 +581,10 @@ export const DrawnCard = observer(() => {
   const box = useFlyOut<HTMLDivElement>(open, el => {
     if (drawnFrom) comesFrom(el, drawnFrom);
   });
-  const [burning, setBurning] = useState(false);
+  /** Used: it burns away, or the stage turns it into its spell. */
+  const [burning, setBurning] = useState<'' | 'burn' | 'cast'>('');
+  /** Where on the screen it was last pressed: a spell starts there. */
+  const tap = useRef({ x: 0, y: 0 });
   const [set, setSet] = useState(false);
   const [setBox, setHere] = useUnfold<HTMLDivElement>(set);
   const back = useRef<Element | null>(null);
@@ -580,9 +596,10 @@ export const DrawnCard = observer(() => {
 
   // Out of its own row, turning over as it comes.
   useLayoutEffect(() => {
-    setBurning(false);
+    setBurning('');
     const el = box.current;
     if (!open || !el) return;
+    cutCast();
     endLeaving();
     back.current = document.activeElement;
     el.focus({ preventScroll: true });
@@ -611,7 +628,8 @@ export const DrawnCard = observer(() => {
   }, [key]);
   useEffect(() => {
     if (!burning) return;
-    const t = setTimeout(close, 640);
+    // The stage closes it itself, sooner: this is for a page that was hidden meanwhile.
+    const t = setTimeout(close, burning === 'cast' ? 1400 : 640);
     return () => clearTimeout(t);
   }, [burning]);
 
@@ -619,12 +637,29 @@ export const DrawnCard = observer(() => {
   const lanes = card ? card.types.filter(isLane) : [];
   const as = move ? HAND.as : lanes.includes(HAND.as as never) || step != null ? HAND.as : (card?.type ?? '');
   const f = card ? face(card) : null;
-  const go: Do = fn => {
+  const go: Do = (fn, level) => {
     if (burning) return;
-    using(as, fn);
+    const look = card?.kind === 'sp' && level != null && canCast() ? castLook(ckRef(card.key), level) : null;
+    CAST.staged = !!look;
+    try {
+      using(as, fn);
+    } finally {
+      CAST.staged = false;
+    }
     // A question or another window took over: this card makes room for it at once.
     if (calm() || ui.turnWiz || ui.spendPick || ui.modePick != null || ui.formPick != null) close();
-    else setBurning(true);
+    else if (look && box.current) {
+      setBurning('cast');
+      playCast({
+        look: RECIPES[look.kind],
+        level: look.level,
+        card: box.current,
+        tap: tap.current,
+        gone: () => {
+          if (ui.ckOpenKey === key) close();
+        },
+      });
+    } else setBurning('burn');
   };
   const Body = card ? BODY[card.kind] : null;
   const name = card?.name || move || gone || '';
@@ -632,13 +667,20 @@ export const DrawnCard = observer(() => {
     <div className={`dc-veil${burning ? ' burning' : ''}`} onClick={e => e.target === e.currentTarget && close()}>
       <div
         ref={box}
-        className={`dcard ln-${as || 'other'}${burning ? ' burn' : ''}`}
+        className={`dcard ln-${as || 'other'}${burning ? ` ${burning}` : ''}`}
         id="drawnCard"
         role="dialog"
         aria-modal="true"
         aria-label={name}
         tabIndex={-1}
-        inert={burning}
+        inert={!!burning}
+        onClickCapture={e => {
+          // Pressed with a key it has no place of its own: the middle of the button, then.
+          const b = (e.target as Element).getBoundingClientRect();
+          tap.current = e.detail
+            ? { x: e.clientX, y: e.clientY }
+            : { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+        }}
         style={f?.el ? { '--el-data': f.el } : undefined}
         data-el={f?.el ? '' : undefined}
       >

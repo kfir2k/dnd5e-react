@@ -22,6 +22,12 @@ registerRoute(
   new CacheFirst({ cacheName: 'binder-art', plugins: [new ExpirationPlugin({ maxEntries: 200 })] }),
 );
 
+// The stage spells are cast on (PixiJS): a name of its own for every version, so the last few are enough.
+registerRoute(
+  ({ url }) => /\/cast-stage-[^/]+\.js$/.test(url.pathname),
+  new CacheFirst({ cacheName: 'binder-cast', plugins: [new ExpirationPlugin({ maxEntries: 4 })] }),
+);
+
 // Monster pictures have a cache of their own, so a DM's hundreds of faces never push a hero's art out. The DM Screen asks for
 // the faces when the monster list is opened (keepFaces in features/dm/library.ts): players never download them.
 registerRoute(

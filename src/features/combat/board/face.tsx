@@ -16,6 +16,7 @@ import type { CockpitCard, CustomCard, Feature, Item, Spell } from '../../../typ
 import { fmt, num } from '../../../util';
 import { atkCondBonusView } from '../Attacks';
 import { ckSpellMetaParts } from '../cards';
+import { heals } from './cast/look';
 
 // ---------- What a row says ----------
 // Every row answers the same three questions in the same three places, whatever it is: its name, how it lands (to hit, a
@@ -58,8 +59,6 @@ export function spellDice(sp: Spell) {
   const m = /^((?:\d+×)?\d+d\d+(?:\s*\+\s*\d+(?:d\d+)?)?)\s*(.*)$/i.exec(dmg);
   return m ? { dice: m[1].replace(/\s+/g, ''), word: m[2] } : { dice: '', word: dmg };
 }
-/** Old saves mark some healing spells only in words ("1d8 Healing"). */
-const heals = (sp: Spell) => sp.dmgType === 'heal' || /\bheal/i.test(sp.dmg || '');
 const spellKind = (sp: Spell) => (heals(sp) ? 'heal' : sp.dmgType || 'force');
 export function spellColor(sp: Spell) {
   return sp.dmg ? SPELL_DMG_COLOR[spellKind(sp)] || '' : '';

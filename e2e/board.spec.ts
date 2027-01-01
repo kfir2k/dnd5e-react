@@ -359,3 +359,69 @@ test('a blood curse spends the one use of Blood Maledict, and then no curse can 
   await row(page, 'bonus', 'Binding').click();
   await expect(use).toBeDisabled();
 });
+
+// ----- A spell is cast on a stage of its own (board/cast): what it draws is judged by eye (tools/cast-sheet.mjs) -----
+const stage = (page: Page) => page.locator('.cast-stage');
+const cast = async (page: Page, lane: string, name: string) => {
+  await row(page, lane, name).click();
+  await page.locator('#drawnCard').getByRole('button', { name: 'Cast' }).click();
+};
+
+test('a cast spends one slot, never stands in the way, and is over by itself', async ({ page }) => {
+  await open(page, 1180, 820);
+  await expect(stage(page)).toBeAttached();
+  await cast(page, 'action', 'Fireball');
+  await expect(stage(page)).toBeVisible();
+  // the stage has a seal of its own
+  await expect(page.locator('.fx-seal')).toHaveCount(0);
+  await expect(page.locator('#drawnCard')).toHaveCount(0);
+  await expect(slots(page, 1)).toHaveCount(1);
+  await expect(stage(page)).toBeHidden();
+  await expect(stone(page, 'action')).toHaveAttribute('aria-pressed', 'true');
+  await page.click('#eqToastUndo');
+  await expect(slots(page, 1)).toHaveCount(2);
+});
+
+test('the next tap clears what is in the air, and the next card is there to stay', async ({ page }) => {
+  await open(page, 1180, 820);
+  await expect(stage(page)).toBeAttached();
+  await cast(page, 'action', 'Fireball');
+  await expect(page.locator('#drawnCard')).toHaveCount(0);
+  await row(page, 'bonus', 'Hex').click();
+  await expect(stage(page)).toBeHidden();
+  await expect(page.locator('#drawnCard')).toContainText('Hex');
+  await page.waitForTimeout(1500);
+  await expect(page.locator('#drawnCard')).toContainText('Hex');
+});
+
+test('the stage is given back when Combat is left, and is there again on return', async ({ page }) => {
+  await open(page, 1180, 820);
+  await expect(stage(page)).toBeAttached();
+  await cast(page, 'action', 'Fireball');
+  await expect(page.locator('#drawnCard')).toHaveCount(0);
+  await page.keyboard.press('1');
+  await expect(stage(page)).toHaveCount(0);
+  await page.click('#tab-combat');
+  await expect(page.locator('#drawnCard')).toHaveCount(0);
+  await expect(stage(page)).toHaveCount(1);
+});
+
+test('without WebGL a spell burns like any card, and with reduced motion it just closes', async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext as (...a: unknown[]) => unknown;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...a: unknown[]) {
+      return kind.startsWith('webgl') ? null : real.call(this, kind, ...a);
+    } as typeof HTMLCanvasElement.prototype.getContext;
+  });
+  await open(page, 1180, 820);
+  await page.waitForTimeout(1500);
+  await expect(stage(page)).toHaveCount(0);
+  await cast(page, 'action', 'Fireball');
+  await expect(page.locator('.dcard.burn')).toHaveCount(1);
+  await expect(page.locator('#drawnCard')).toHaveCount(0);
+  await expect(slots(page, 1)).toHaveCount(1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await cast(page, 'bonus', 'Hex');
+  await expect(page.locator('#drawnCard')).toHaveCount(0, { timeout: 300 });
+  await expect(slots(page, 0)).toHaveCount(3);
+});

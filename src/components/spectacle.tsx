@@ -1,6 +1,7 @@
 import { reaction } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { CAST } from '../features/combat/board/cast/cast';
 import { ROSTER } from '../store/roster';
 import { S } from '../store/state';
 import { num } from '../util';
@@ -94,7 +95,8 @@ const Casting = () => {
           if (!was || now.hero !== was.hero || now.used.length !== was.used.length) return;
           const up = now.used.flatMap((u, i) => (u === was.used[i] ? [] : [[i, u - was.used[i]]]));
           // One slot of one level: a cast. Anything else is a rest, an undo or another sheet.
-          if (up.length !== 1 || up[0][1] !== 1 || calm()) return;
+          // A spell the stage is drawing has its seal there.
+          if (up.length !== 1 || up[0][1] !== 1 || calm() || CAST.staged) return;
           const i = up[0][0];
           setCast(c => ({ id: c.id + 1, level: i === now.used.length - 1 ? num(S.pact?.lv) || 1 : Math.max(1, i) }));
         },
