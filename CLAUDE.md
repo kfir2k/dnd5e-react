@@ -16,7 +16,7 @@ Node 22+ is required.
   `npm run preview` (serve that build).
 - `npm run check` = types, lint and format (Biome), unit tests (Vitest). Run it before calling a change done.
 - `npm run e2e` = Playwright smoke tests against the production build, in both designs (projects `old`, the default, and `new`).
-  `--project=new` runs one; what only one design has is tested in `shell.spec.ts`, `board.spec.ts`, `overview.spec.ts`, `turns.spec.ts` (new) and `look.spec.ts` (the switch, themes, effects).
+  `--project=new` runs one; what only one design has is tested in `shell.spec.ts`, `board.spec.ts`, `deck.spec.ts`, `overview.spec.ts`, `turns.spec.ts` (new) and `look.spec.ts` (the switch, themes, effects).
 - `npm run i18n` = the Hebrew translation accuracy gate.
 - `npm run rules` = the game data against the cached Wikidot pages (names, levels, numbers). `node tools/rules/sheets.mjs <other checkout>` = what a
   data change does to every character in `Characters/`. See "Changing game data".
@@ -328,6 +328,10 @@ Shared with the old design: `cockpitCards()`, the actions in `cards.tsx`, `Attac
 then healing, then school. A look is a row in `recipes.ts` (colours, a `SHAPE` of `shaders.ts`, its sparks); the level only adds detail. `stage.ts` is the only file that may import Pixi and may import only types from the app, or the app's
 code lands in its chunk (check that `dist/index.html` doesn't name `cast-stage`). It is fetched when Combat is shown (`warmUp()`), destroyed when it is left, kept offline on first use (`sw.ts`, not precached), and has no frame loop between casts.
 The real card is eaten away by a CSS mask (`--burn`) the stage drives. Without it (no WebGL, not loaded yet, Living backdrop off) the card burns as the others do. `node tools/cast-sheet.mjs` draws every look on one sheet; `FPS=1` times them.
+
+**The deck** (new design, `features/spells/Deck.tsx`, `styles/deck.css`; `S.spellsView`, optional): the Spells tab as cards. A pile for every level with its slots on it, the chosen one (`ui.deckAt`) fanned out, or a swiped row when a fan would be
+too tight (`TIGHT`); under it the spells that aren't prepared, moved by their mark or by dragging (a finger holds first). Only for reading, preparing and casting: Edit shows the book. A tapped card is taken out of the hand and turned over (`combat/board/flip.ts`: two elements on one path, each seen only while it faces the player;
+its place stays empty, and it goes back there). Its back is Combat's own card (`draw()` → `DrawnCard`, class `painted`), so a cast is the same one; `spellCard()` (`cockpit.ts`) makes a card for a spell Combat leaves out. A card's picture is its look of `castLook()`, painted by the casting shader: after changing a look run `node tools/spell-art.mjs`. Cards are dark in every theme (an island).
 
 **Combat cockpit** (old design; the same cards): the "Do Something" cards (`cockpitCards()` in `rules/cockpit.ts`, rendered by `combat/cards.tsx`),
 turn plans (`S.turnPlans`) and zone filters are a view over attacks/spells/features/items plus custom cards. Conditions,

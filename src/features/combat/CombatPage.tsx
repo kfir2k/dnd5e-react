@@ -4,18 +4,18 @@ import { useEffect } from 'react';
 import { hdCount, hdPools, hdSpend } from '../../rules/build';
 import { calc } from '../../rules/hud';
 import { S } from '../../store/state';
-import { eqToast, ui } from '../../store/ui';
+import { ui } from '../../store/ui';
 import { num } from '../../util';
 import { MutagenStation } from '../features/FeaturesPage';
 import { AttacksPanel } from './Attacks';
 import { warmUp } from './board/cast/cast';
 import { BattleBoard, RoundCall, SearchBox } from './board/Lanes';
 import { PlanChain, PlanStart } from './board/Plan';
-import { undoLast } from './cards';
 import { DmStrip } from './DmStrip';
 import { EncounterBar } from './EncounterBar';
 import { ActiveFeatures, Reminders, RulesDrawer } from './extras';
 import { FormCard } from './FormCard';
+import { useUsedToast } from './usedToast';
 
 /** One hit die spent or put back; with two sizes of them, each has its own line. */
 const HitDice = observer(() => {
@@ -70,17 +70,7 @@ const HitDice = observer(() => {
 // action and your reaction can still do. What a turn does not need (weapons to set up, reminders, hit dice, rules) is under it.
 export const CombatPage = observer(() => {
   useEffect(warmUp, []);
-  // Whatever was just used says so at the foot of the screen, with Undo, like every other change on the sheet.
-  useEffect(
-    () =>
-      reaction(
-        () => ui.ckUndo,
-        u => {
-          if (u) queueMicrotask(() => eqToast(u.msg, u.noop && !u.spent ? undefined : undoLast));
-        },
-      ),
-    [],
-  );
+  useUsedToast();
   // A fight that starts, starts with a whole turn.
   useEffect(
     () =>

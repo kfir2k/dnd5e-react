@@ -209,6 +209,23 @@ export function spellDCAtk(of?: Spell | string | null, key?: string) {
     atk: P + m + bonus.atk,
   };
 }
+/** A spell's card, whether or not Combat shows it (an unprepared one is only drawn from the Spells tab's deck). */
+export function spellCard(L: number, i: number): CockpitCard {
+  const sp = S.spellLevels[L].spells[i];
+  const types = Array.isArray(sp.actionTypes) && sp.actionTypes.length ? sp.actionTypes : [spellActionType(sp)];
+  return {
+    key: `sp:${L}.${i}`,
+    kind: 'sp',
+    L,
+    i,
+    name: sp.name,
+    types,
+    type: types[0],
+    cond: sp.cond || '',
+    conc: spellIsConc(sp),
+    zone: 'spell',
+  } as CockpitCard;
+}
 // Assemble every card the grid can show, from all four sources.
 export function cockpitCards() {
   const c = ck();
@@ -244,19 +261,7 @@ export function cockpitCards() {
     lv.spells.forEach((sp, i) => {
       if (!(sp.name || '').trim()) return;
       if (L > 0 && anyPrep && !c.showAllSpells && !sp.prep && spellNeedsPrep(sp)) return;
-      const types = Array.isArray(sp.actionTypes) && sp.actionTypes.length ? sp.actionTypes : [spellActionType(sp)];
-      add({
-        key: `sp:${L}.${i}`,
-        kind: 'sp',
-        L,
-        i,
-        name: sp.name,
-        types,
-        type: types[0],
-        cond: sp.cond || '',
-        conc: spellIsConc(sp),
-        zone: 'spell',
-      });
+      cards.push(spellCard(L, i));
     }),
   );
   S.features.forEach((f, gi) => {

@@ -46,6 +46,7 @@ import { S } from '../../store/state';
 import { eqToast, ui } from '../../store/ui';
 import type { FreeCast, Spell } from '../../types';
 import { fmt, num, setPath } from '../../util';
+import { asDeck, Deck, SpellsViewSwitch } from './Deck';
 import { openSpellPicker } from './SpellPicker';
 
 // ---------- Whose spell, and how it is cast ----------
@@ -1127,10 +1128,18 @@ const SubclassOffer = observer(() => {
     </div>
   );
 });
+/** "Prepared 7/9" for each class that prepares its spells. */
+const preparedCounts = () =>
+  castingClasses().flatMap(c => {
+    const max = castingInfo(c.classId, c.level, c.subclass)?.prep;
+    const line = max ? tally('Prepared', castingHave(c.classId).prepared, max) : '';
+    return line ? [line] : [];
+  });
 export const SpellsPage = observer(() => {
+  const deck = !CLASSIC && asDeck();
   const head = useLedgerTuck();
   return (
-    <div className="grimoire">
+    <div className={`grimoire${deck ? ' deck' : ''}`}>
       <div className="ledger-head" ref={head}>
         <CasterRows />
         <div className="toolbar-row">
@@ -1144,6 +1153,7 @@ export const SpellsPage = observer(() => {
               S.spellsLocked = !S.spellsLocked;
             }}
           />
+          {CLASSIC ? null : <SpellsViewSwitch />}
           <div className="spell-jumprow">
             <JumpChips />
           </div>
@@ -1170,19 +1180,25 @@ export const SpellsPage = observer(() => {
         )}
       </div>
       <p className={pick('prep-note grim-hint', 'prep-note')} style={pick(undefined, { margin: '8px 4px 0' })}>
-        {S.spellsLocked
-          ? pick(
-              'Tap a spell to read its full text · ◆ = slots remaining · Edit to add spells or change abilities and bonuses',
-              'Tap a spell to read its full text · ◆ = slots remaining · 🔓 to add spells or change abilities and bonuses',
-            )
-          : pick(
-              'Tap a spell to edit it · ◆ = slots remaining · Done when you are finished',
-              'Tap a spell to edit it · ◆ = slots remaining · 🔒 when you are done',
-            )}
+        {deck
+          ? 'Tap a card to turn it over and cast it · Hold a card to drag it · Edit to add spells'
+          : S.spellsLocked
+            ? pick(
+                'Tap a spell to read its full text · ◆ = slots remaining · Edit to add spells or change abilities and bonuses',
+                'Tap a spell to read its full text · ◆ = slots remaining · 🔓 to add spells or change abilities and bonuses',
+              )
+            : pick(
+                'Tap a spell to edit it · ◆ = slots remaining · Done when you are finished',
+                'Tap a spell to edit it · ◆ = slots remaining · 🔒 when you are done',
+              )}
       </p>
       <SubclassOffer />
       <div id="spellLevels">
-        <SpellLevels />
+        {deck ? (
+          <Deck shows={sp => !classFilter() || spellInFilter(sp, classFilter())} counts={preparedCounts()} />
+        ) : (
+          <SpellLevels />
+        )}
       </div>
     </div>
   );

@@ -118,6 +118,8 @@ export const ui = observable({
   spellLearnAs: '',
   /** Spells tab, two or more casting classes: show only one class's spells — a classId, 'innate', or '' (all). */
   spellClassFilter: '',
+  /** The pile of the deck that is fanned out; null = the first one worth looking at. */
+  deckAt: null as number | null,
   /** The Add spells picker, open on a level ('all' = every level). */
   spellPicker: null as { level: number | 'all' } | null,
   /** The spell open in the edit window (unlocked Spells tab). */

@@ -8,8 +8,16 @@ import { comesFrom, endLeaving, useFlyOut, useUnfold } from '../../../components
 import { spellDetailView } from '../../../components/spellDetail';
 import { RULES_DB } from '../../../data/rules';
 import { splitMeta } from '../../../data/spells';
-import { freeLabel } from '../../../rules/casting';
-import { CK_TYPES, ckPlan, ckRef, cockpitCards, type GrantedAttack, spellIsConc } from '../../../rules/cockpit';
+import { freeLabel, spellNeedsPrep } from '../../../rules/casting';
+import {
+  CK_TYPES,
+  ckPlan,
+  ckRef,
+  cockpitCards,
+  type GrantedAttack,
+  spellCard,
+  spellIsConc,
+} from '../../../rules/cockpit';
 import { featHasSide, featMode, usesUnlimited } from '../../../rules/effects';
 import { costSource } from '../../../rules/features';
 import { PACT_SLOT, slotLevelOf, slotPool } from '../../../rules/slots';
@@ -37,10 +45,12 @@ import {
 import { openTurnWizard } from '../TurnWizard';
 import { Mark, Seal } from './art';
 import { addStep, drawnFrom, HAND, isLane, justDo, LANES, MOVE, moveStep, slotsFor, useOne, using } from './board';
+import { paint } from './cast/art';
 import { CAST, canCast, cutCast, playCast } from './cast/cast';
 import { castLook, heals } from './cast/look';
 import { RECIPES } from './cast/recipes';
 import { atkParts, face, MOVE_ICON, spellDice, spellHow } from './face';
+import { flipHome, flipOut, placeOf } from './flip';
 
 // ---------- A card drawn from the board ----------
 // Tap a row and it turns over into its card: what it does in large, the one thing to press, then its text. Using it burns
@@ -570,11 +580,17 @@ const Kind = ({ card }: { card: CockpitCard }) => {
   return <span>{card.kind === 'it' ? 'Item' : 'Custom card'}</span>;
 };
 
+/** Combat leaves out what isn't prepared; the deck on the Spells tab shows it too. */
+function unprepared(key: string) {
+  const [, L, i] = /^sp:(\d+)\.(\d+)$/.exec(key) ?? [];
+  return ui.tab === 'spells' && L && S.spellLevels[+L]?.spells[+i] ? spellCard(+L, +i) : undefined;
+}
+
 export const DrawnCard = observer(() => {
   const key = ui.ckOpenKey;
   const step = HAND.step;
   const move = key?.startsWith(MOVE) ? key.slice(MOVE.length) : '';
-  const card = key && !move ? cockpitCards().find(x => x.key === key) : undefined;
+  const card = key && !move ? (cockpitCards().find(x => x.key === key) ?? unprepared(key)) : undefined;
   const gone = key && step != null && !card && !move ? ckPlan().steps[step]?.name : '';
   const open = !!(card || move || gone);
   // It flies out below, by its key: one card can follow another.
@@ -588,11 +604,37 @@ export const DrawnCard = observer(() => {
   const [set, setSet] = useState(false);
   const [setBox, setHere] = useUnfold<HTMLDivElement>(set);
   const back = useRef<Element | null>(null);
-  const close = () => {
+  /** A card of the spell deck: this is its back, painted like its front (flip.ts). */
+  const painted = card?.kind === 'sp' && ui.tab === 'spells';
+  const gold = painted && !!card.L && !!S.spellLevels[card.L].spells[card.i]?.prep && spellNeedsPrep(ckRef(card.key));
+  const going = useRef(false);
+  const shut = () => {
+    // It lies in the hand again at once: it doesn't also fly there.
+    if (painted && box.current) box.current.inert = true;
+    going.current = false;
     ui.ckOpenKey = null;
     HAND.step = null;
   };
-  useEscape(open, close);
+  /** A card of the deck turns back and goes to its place first. */
+  const close = () => {
+    const place = painted && key ? placeOf(key) : null;
+    if (going.current) return;
+    if (!place || !box.current || burning || calm()) return shut();
+    going.current = true;
+    flipHome(box.current, place, () => ui.ckOpenKey === key && shut());
+  };
+  /** It was cast: the same card is in the hand again. */
+  const used = () => {
+    const place = painted && key ? placeOf(key) : null;
+    shut();
+    place?.animate([{ opacity: 0, translate: '0 30px' }, {}], {
+      duration: 420,
+      delay: 500,
+      easing: 'ease-out',
+      fill: 'backwards',
+    });
+  };
+  useEscape(open, shut);
 
   // Out of its own row, turning over as it comes.
   useLayoutEffect(() => {
@@ -603,8 +645,11 @@ export const DrawnCard = observer(() => {
     endLeaving();
     back.current = document.activeElement;
     el.focus({ preventScroll: true });
+    going.current = false;
     const from = drawnFrom;
-    if (from && !calm()) {
+    const place = painted && key ? placeOf(key) : null;
+    if (place && !calm()) flipOut(el, place);
+    else if (from && !calm()) {
       const to = el.getBoundingClientRect();
       const x = from.left + from.width / 2 - (to.left + to.width / 2);
       const y = from.top + from.height / 2 - (to.top + to.height / 2);
@@ -629,7 +674,7 @@ export const DrawnCard = observer(() => {
   useEffect(() => {
     if (!burning) return;
     // The stage closes it itself, sooner: this is for a page that was hidden meanwhile.
-    const t = setTimeout(close, burning === 'cast' ? 1400 : 640);
+    const t = setTimeout(used, burning === 'cast' ? 1400 : 640);
     return () => clearTimeout(t);
   }, [burning]);
 
@@ -647,7 +692,7 @@ export const DrawnCard = observer(() => {
       CAST.staged = false;
     }
     // A question or another window took over: this card makes room for it at once.
-    if (calm() || ui.turnWiz || ui.spendPick || ui.modePick != null || ui.formPick != null) close();
+    if (calm() || ui.turnWiz || ui.spendPick || ui.modePick != null || ui.formPick != null) shut();
     else if (look && box.current) {
       setBurning('cast');
       playCast({
@@ -656,7 +701,7 @@ export const DrawnCard = observer(() => {
         card: box.current,
         tap: tap.current,
         gone: () => {
-          if (ui.ckOpenKey === key) close();
+          if (ui.ckOpenKey === key) used();
         },
       });
     } else setBurning('burn');
@@ -667,7 +712,7 @@ export const DrawnCard = observer(() => {
     <div className={`dc-veil${burning ? ' burning' : ''}`} onClick={e => e.target === e.currentTarget && close()}>
       <div
         ref={box}
-        className={`dcard ln-${as || 'other'}${burning ? ` ${burning}` : ''}`}
+        className={`dcard ln-${as || 'other'}${burning ? ` ${burning}` : ''}${painted ? ` painted${gold ? ' ready' : ''}` : ''}`}
         id="drawnCard"
         role="dialog"
         aria-modal="true"
@@ -681,7 +726,7 @@ export const DrawnCard = observer(() => {
             ? { x: e.clientX, y: e.clientY }
             : { x: b.left + b.width / 2, y: b.top + b.height / 2 };
         }}
-        style={f?.el ? { '--el-data': f.el } : undefined}
+        style={painted ? paint(castLook(ckRef(card.key), card.L)) : f?.el ? { '--el-data': f.el } : undefined}
         data-el={f?.el ? '' : undefined}
       >
         <button type="button" className="dc-x" onClick={close} aria-label="Close">

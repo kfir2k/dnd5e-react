@@ -39,6 +39,8 @@ const VIEWS = {
   skills: [tab('skills')],
   spells: [tab('spells')],
   'spells editing': [tab('spells'), edit('#spellsLockBtn', '.sc-del')],
+  'spell deck': [tab('spells'), press('#spellsViewToggle button:last-child')],
+  'a deck card': [tab('spells'), press('#spellsViewToggle button:last-child'), press('.dk-open')],
   inventory: [tab('inventory')],
   'pack table': [tab('inventory'), press('#packViewToggle .fv-as-table'), press('#equipList .ft-line')],
   features: [tab('features')],

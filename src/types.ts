@@ -536,6 +536,8 @@ export interface Character {
   spellClass: string;
   spellAbility: string;
   spellsLocked: boolean;
+  /** The spells as a book or a deck of cards (new design); written only once it is chosen. */
+  spellsView?: 'book' | 'deck';
   spellLevels: SpellLevel[];
   eqTab: string;
   /** The pack as a table; written only once it is chosen. */

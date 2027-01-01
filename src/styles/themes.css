@@ -24,7 +24,7 @@
    A light theme gives dark values to all of the word colours; what sits on artwork keeps the dark set (end of file). */
 
 [data-theme],
-[data-tone='light'] :is(.bArt, .cs-card.has-art, .bs-card, .bs-art, .wiz-shell, .asc-shell, .rest-veil, .hero.docked:not(.slim) .hero-top) {
+[data-tone='light'] :is(.bArt, .cs-card.has-art, .bs-card, .bs-art, .wiz-shell, .asc-shell, .rest-veil, .dk-card, .dcard.painted, .hero.docked:not(.slim) .hero-top) {
   --bg: color-mix(in oklab, #12171b 93%, var(--class));
   --panel: color-mix(in oklab, #1d2429 93%, var(--class));
   --panel2: color-mix(in oklab, #262f35 93%, var(--class));
@@ -2798,6 +2798,6 @@
 }
 
 /* ---------- on artwork a light theme keeps light words ---------- */
-[data-tone='light'] :is(.bArt, .cs-card.has-art, .bs-card, .bs-art, .wiz-shell, .asc-shell, .rest-veil) {
+[data-tone='light'] :is(.bArt, .cs-card.has-art, .bs-card, .bs-art, .wiz-shell, .asc-shell, .rest-veil, .dk-card, .dcard.painted) {
   color: var(--text);
 }

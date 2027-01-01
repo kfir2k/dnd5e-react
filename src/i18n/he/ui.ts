@@ -2973,3 +2973,18 @@ Object.assign(I18N_HE,{
   'Some rules were corrected. Your cards were not changed.':'כמה כללים תוקנו. הכרטיסים שלך לא השתנו.',
   'On Features, each one shows you the change and you decide.':'בלשונית היכולות כל כרטיס מראה את השינוי, וההחלטה שלך.',
 });
+
+// The Spells tab as a deck of cards.
+Object.assign(I18N_HE,{
+  'Book':'ספר',
+  'Deck':'חפיסה',
+  'Spell levels':'רמות הכישופים',
+  'In hand':'ביד',
+  'In your book':'בספר שלך',
+  'Prepare':'הכנה',
+  'Concentrating':'בריכוז',
+  'Nothing of this level is prepared. Bring a card up from your book.':'אין כישופים מוכנים ברמה הזו. אפשר להעלות קלף מהספר.',
+  'No spells of this level. Its slots can cast lower spells stronger.':'אין כישופים ברמה הזו. המשבצות שלה יכולות להטיל כישופים נמוכים יותר בעוצמה גבוהה יותר.',
+  'All of them are prepared. Drag a card here to put it away.':'כולם מוכנים. גרירת קלף לכאן מחזירה אותו לספר.',
+  'Tap a card to turn it over and cast it · Hold a card to drag it · Edit to add spells':'הקשה על קלף הופכת אותו ומאפשרת להטיל · לחיצה ארוכה מאפשרת לגרור · עריכה כדי להוסיף כישופים',
+});

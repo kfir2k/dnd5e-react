@@ -2,8 +2,8 @@ import { LOOK } from '../../../../app/look';
 import type { Play, Stage } from './stage';
 
 // ---------- Casting ----------
-// The stage (PixiJS) is large and only Combat needs it: it is fetched once the page has settled, and given back when the
-// player leaves for another tab. Until it is there, where there is no WebGL, or with the living backdrop off, a spell burns
+// The stage (PixiJS) is large and only Combat and the deck of spells need it: it is fetched once the page has
+// settled, and given back when the player leaves for another tab. Until it is there, where there is no WebGL, or with the living backdrop off, a spell burns
 // away like any other card.
 let stage: Stage | null = null;
 /** No WebGL here, or it was taken away: not tried again until the next load. */
@@ -45,8 +45,10 @@ export function warmUp() {
     400,
   );
   return () => {
-    visit++;
     clearTimeout(wait);
+    // The next page that casts (Combat, the deck of the Spells tab) may be there already: then it is its stage now.
+    if (mine !== visit) return;
+    visit++;
     drop();
   };
 }
