@@ -429,18 +429,6 @@ export function wizFinalize() {
     const pack = PACKS.find(p => p.n === packName);
     if (pack) pack.items.forEach(([name, qty]) => wizGrantEquipmentItem(data, name, qty));
   });
-  if (WIZ.classId === 'fighter') {
-    if (WIZ.fightingStyle === 'Archery') {
-      const atk = data.attacks.find(a => WEAPONS[a.weapon] && WEAPONS[a.weapon].rng);
-      if (atk) atk.miscAtk = 2;
-    } else if (WIZ.fightingStyle === 'Dueling') {
-      const oneHanded = data.attacks.filter(a => {
-        const w = WEAPONS[a.weapon];
-        return w && !w.light && !w.h2 && !w.rng;
-      });
-      if (oneHanded.length === 1) oneHanded[0].miscDmg = 2;
-    }
-  }
   if (!data.attacks.length)
     data.attacks.push({
       name: 'Unarmed Strike',

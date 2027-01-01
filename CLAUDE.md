@@ -219,7 +219,7 @@ a level table, `-1` = unlimited), `cost` / `costFrom:'<title>'` (switching on or
 feature's uses, with Undo), `state:'raging'` (switched on = that condition is active for `cond` matching), `modes`
 (pick-one variants, chosen when switched on), `step` (a climbing DC that resets on a rest), `form:true` (opens the
 Wild Shape picker), `onTempHp`. Effect kinds read live: `dmg` (added to matching attacks' damage; `melee`/`ab`
-filters, `once` = once per turn), `atknote` (★ on attacks), `resist`, `attack` (a granted attack card), `acbase`
+filters, `once` = once per turn), `hit` (added to the attack roll; both also take `ranged`, `onehand`, `thrown`), `atknote` (★ on attacks), `resist`, `attack` (a granted attack card), `acbase`
 (unarmored AC formula), `savebonus` (a flat number on saves), `halfprof`, `immune`, `move` (fly, swim, climb; without `n` it is the walking
 speed), and the stats `init`, `passive`, `vision`, `attune`… Amounts take `min`, `abs`, `up` (round up). Every switch goes through `switchFeature()` (`features/features/switches.ts`). Older saved
 cards are offered the mechanics they lack like any correction (`olderCardLacks()`, `libUpdate.ts`), never given them. Beast forms: `rules/forms.ts`,

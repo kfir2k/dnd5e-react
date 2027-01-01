@@ -114,7 +114,7 @@ export function grantedAttacks(): GrantedAttack[] {
     const m = amod(ab);
     // A feature's natural weapon still takes the usual riders (Rage +2 on a STR melee bite).
     const melee = !/^range/i.test(x.reach || '');
-    const riders = fxAtkDmg({ melee, statKey: ab }).filter(r => !r.once);
+    const riders = fxAtkDmg({ melee, oneHand: false, thrown: false, statKey: ab }).filter(r => !r.once);
     const flat = m + riders.reduce((n, r) => n + fxVal(r), 0);
     const extra = riders.map(r => fxDice(r)).filter(Boolean);
     out.push({

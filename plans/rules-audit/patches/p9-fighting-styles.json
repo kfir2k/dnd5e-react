@@ -1,0 +1,142 @@
+[
+ {
+  "g": "Fighter",
+  "n": "Archery",
+  "set": {
+   "fx": [
+    {
+     "t": "hit",
+     "n": 2,
+     "ranged": true
+    }
+   ]
+  },
+  "quote": "You gain a +2 bonus to attack rolls you make with ranged weapons."
+ },
+ {
+  "g": "Ranger",
+  "n": "Archery",
+  "set": {
+   "fx": [
+    {
+     "t": "hit",
+     "n": 2,
+     "ranged": true
+    }
+   ]
+  },
+  "quote": "You gain a +2 bonus to attack rolls you make with ranged weapons."
+ },
+ {
+  "g": "Blood Hunter",
+  "n": "Archery",
+  "set": {
+   "fx": [
+    {
+     "t": "hit",
+     "n": 2,
+     "ranged": true
+    }
+   ]
+  },
+  "quote": "You gain a +2 bonus to attack rolls you make with ranged weapons."
+ },
+ {
+  "g": "Fighter",
+  "n": "Dueling",
+  "set": {
+   "fx": [
+    {
+     "t": "dmg",
+     "n": 2,
+     "onehand": true
+    }
+   ]
+  },
+  "quote": "When you are wielding a melee weapon in one hand and no other weapons, you gain a +2 bonus to damage rolls with that weapon."
+ },
+ {
+  "g": "Ranger",
+  "n": "Dueling",
+  "set": {
+   "fx": [
+    {
+     "t": "dmg",
+     "n": 2,
+     "onehand": true
+    }
+   ]
+  },
+  "quote": "When you are wielding a melee weapon in one hand and no other weapons, you gain a +2 bonus to damage rolls with that weapon."
+ },
+ {
+  "g": "Paladin",
+  "n": "Dueling",
+  "set": {
+   "fx": [
+    {
+     "t": "dmg",
+     "n": 2,
+     "onehand": true
+    }
+   ]
+  },
+  "quote": "When you are wielding a melee weapon in one hand and no other weapons, you gain a +2 bonus to damage rolls with that weapon."
+ },
+ {
+  "g": "Blood Hunter",
+  "n": "Dueling",
+  "set": {
+   "fx": [
+    {
+     "t": "dmg",
+     "n": 2,
+     "onehand": true
+    }
+   ]
+  },
+  "quote": "When you are wielding a melee weapon in one hand and no other weapons, you gain a +2 bonus to damage rolls with that weapon."
+ },
+ {
+  "g": "Bard — College of Swords",
+  "n": "Dueling",
+  "set": {
+   "fx": [
+    {
+     "t": "dmg",
+     "n": 2,
+     "onehand": true
+    }
+   ]
+  },
+  "quote": "When you are wielding a melee weapon in one hand and no other weapons, you gain a +2 bonus to damage rolls with that weapon."
+ },
+ {
+  "g": "Fighter",
+  "n": "Thrown Weapon Fighting",
+  "set": {
+   "fx": [
+    {
+     "t": "dmg",
+     "n": 2,
+     "thrown": true
+    }
+   ]
+  },
+  "quote": "In addition, when you hit with a ranged attack using a thrown weapon, you gain a +2 bonus to the damage roll."
+ },
+ {
+  "g": "Ranger",
+  "n": "Thrown Weapon Fighting",
+  "set": {
+   "fx": [
+    {
+     "t": "dmg",
+     "n": 2,
+     "thrown": true
+    }
+   ]
+  },
+  "quote": "In addition, when you hit with a ranged attack using a thrown weapon, you gain a +2 bonus to the damage roll."
+ }
+]

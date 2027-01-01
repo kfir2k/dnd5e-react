@@ -688,6 +688,7 @@ Object.assign(I18N_HE,{
   // On the card itself (RuleNews)
   'This feature has a correction':'יש תיקון ליכולת הזו',
   'Replaced with the corrected rule':'הוחלף בכלל המתוקן',
+  'Replaced. The same bonus typed on your weapon was taken off, so it counts once':'הוחלף. אותו בונוס שהוקלד על הנשק הוסר, כדי שייספר פעם אחת',
   'See the change':'ראה את השינוי',
   'Keep mine':'השאר את שלי',
   'On your card':'בכרטיס שלך',
@@ -1707,6 +1708,7 @@ I18N_HE_RX.push(
   [/^([+−-]\d+)( melee)? dmg$/,m=>`${m[1]} נזק${m[2]?' בקרב קרוב':''}`],
   [/^\+(\d+d\d+)( melee)? dmg$/,m=>`+${m[1]} נזק${m[2]?' בקרב קרוב':''}`],
   [/^([+−-]\d+) \+(\d+d\d+)( melee)? dmg$/,m=>`${m[1]} +${m[2]} נזק${m[3]?' בקרב קרוב':''}`],
+  [/^([+−-]\d+) to hit$/,m=>`${m[1]} לפגיעה`],
   [/^Resist (.+)$/,(m,tr)=>`עמידות ל${heResist(m[1],tr)}`],
   [/^🛡 Resist (.+)$/,(m,tr)=>`🛡 עמידות ל${heResist(m[1],tr)}`],
   [/^(Adv|Dis) (STR|DEX|CON|INT|WIS|CHA) saves$/,m=>`${m[1]==='Adv'?'יתרון':'חיסרון'} בהצלות ${heAbFull[m[2]]}`],
@@ -1795,6 +1797,9 @@ Object.assign(I18N_HE,{
       const w=when(m[6],tr,has); if(w===null) return null;
       return `${m[1]} נזק${m[2]?` ${tr(cap(m[2]))}`:''} ב${scope(m[3],m[4],tr)}${m[5]?', פעם בתור':''}${w}`;
     }],
+    // "+2 to hit on ranged weapon attacks" · "+2 damage on attacks with a one-handed melee weapon"
+    [/^([+−-]\d+) (to hit|damage) on (ranged weapon attacks|thrown weapon attacks|attacks with a one-handed melee weapon)$/,m=>
+      `${m[1]} ${m[2]==='damage'?'נזק':'לפגיעה'} ב${m[3][0]==='r'?'התקפות נשק טווח':m[3][0]==='t'?'התקפות בנשק מושלך':'התקפות בנשק קרב קרוב ביד אחת'}`],
     [/^Resistance to all damage except (\w+)(?: \((.+)\))?$/,(m,tr,has)=>{const w=when(m[2],tr,has);return has(cap(m[1]))&&w!==null?`עמידות לכל הנזק חוץ מ${tr(cap(m[1]))}${w}`:null;}],
     [/^(Resistance|Immunity) to (.+) damage(?: \((.+)\))?$/,(m,tr,has)=>{const l=words(m[2],tr,has);const w=when(m[3],tr,has);return l&&w!==null?`${m[1]==='Immunity'?'חסינות':'עמידות'} לנזק ${l}${w}`:null;}],
     // "Immune to: poisoned, charmed"

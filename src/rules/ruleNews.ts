@@ -2,9 +2,10 @@ import { toJS } from 'mobx';
 import { S } from '../store/state';
 import type { Feature } from '../types';
 import { num } from '../util';
+import { atkCtx } from './attacks';
 import { cardFieldName, fieldsOf, freshCard, keepField, MECHANICS, setField, unlikeRow } from './cardEdits';
 import { KIND_WORD, type Kind } from './describe';
-import { usesLvValue, usesScaleValue, usesUnlimited } from './effects';
+import { fxFits, fxVal, usesLvValue, usesScaleValue, usesUnlimited } from './effects';
 import { costLabel, fxChipLabel } from './features';
 import { cardRow } from './library';
 import { setPick } from './picks';
@@ -29,6 +30,27 @@ export function newsKind(f: Feature): 'offer' | 'taken' | null {
   if (Object.keys(f.news.was).length) return 'taken';
   return newsParts(f).length ? 'offer' : null;
 }
+/** Until a card counted its own bonus (Archery's +2), players typed it on the weapon: the same amount there now would
+ *  count twice. Takes it off, and says where it was. */
+type Typed = { i: number; k: 'miscAtk' | 'miscDmg'; n: number }[];
+function dropTyped(f: Feature, had: Feature['fx']): Typed {
+  const out: Typed = [];
+  if (f.toggle) return out;
+  for (const x of f.fx) {
+    if ((x.t !== 'hit' && x.t !== 'dmg') || x.once || x.cond || had.some(y => y.t === x.t)) continue;
+    const k = x.t === 'hit' ? 'miscAtk' : 'miscDmg';
+    const n = fxVal(x);
+    S.attacks.forEach((a, i) => {
+      const ctx = atkCtx(a);
+      if (!n || num(a[k]) !== n || !fxFits(x, ctx) || (x.thrown && ctx.melee)) return;
+      a[k] = 0;
+      out.push({ i, k, n });
+    });
+  }
+  return out;
+}
+/** Taking the correction took a hand-typed bonus off a weapon. */
+export const tookTyped = (f: Feature) => !!f.news?.was.typed;
 /** The player says yes: take what the correction changed. What they had is kept for Undo. */
 export function takeRule(f: Feature) {
   const row = cardRow(f);
@@ -44,6 +66,10 @@ export function takeRule(f: Feature) {
       was.combat = false;
       f.combat = true;
     }
+  }
+  if ('fx' in was) {
+    const typed = dropTyped(f, (was.fx as Feature['fx']) || []);
+    if (typed.length) was.typed = typed;
   }
   f.news = { left: [], was };
 }
@@ -64,6 +90,7 @@ export function undoRule(f: Feature) {
   for (const k of back) setField(f, k, was);
   if (was.usesUsed != null) f.usesUsed = Math.max(num(f.usesUsed), num(was.usesUsed));
   if (was.combat === false) f.combat = false;
+  for (const { i, k, n } of (was.typed as Typed) || []) if (S.attacks[i] && !num(S.attacks[i][k])) S.attacks[i][k] = n;
   f.news = { left: back, was: {} };
 }
 /** The card is as the player wants it, their own words or the new rule: nothing more is said, and there is no Undo. */

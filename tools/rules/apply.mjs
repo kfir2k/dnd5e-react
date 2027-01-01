@@ -48,11 +48,11 @@ const KEYS = new Set([
 ]);
 const ORDER = ['n', 'g', 'l', 'd', 'pool', 'poolLabel', 'pickCap', 'req', 'optional', 'combat', 'actionType'];
 const FX =
-  'stat skill save savenote savebonus halfprof statformula note statnote dmg atknote resist immune attack acbase move'.split(
+  'stat skill save savenote savebonus halfprof statformula note statnote dmg atknote resist immune attack acbase move hit'.split(
     ' ',
   );
 const FX_KEYS = new Set(
-  't stat n skills grant ab kind cond label text needs min abs up side lv dice type melee once types name hit reach'.split(
+  't stat n skills grant ab kind cond label text needs min abs up side lv dice type melee ranged onehand thrown once types name hit reach'.split(
     ' ',
   ),
 );

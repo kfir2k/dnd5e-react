@@ -262,13 +262,26 @@ export function fxApplies(x: Effect) {
 // ----- Attack riders -----
 // {t:'dmg'} adds to the damage of matching attacks (Rage +2 on STR melee); {t:'atknote'} is an
 // ★ reminder on them (Reckless Attack's advantage, Brutal Critical's extra dice). melee:true limits
-// either to melee weapon attacks, ab:'str' to attacks made with that ability.
+// either to melee weapon attacks, ab:'str' to attacks made with that ability. {t:'hit'} adds to the attack roll
+// (Archery: ranged:true). onehand:true = a melee weapon in one hand (Dueling), thrown:true = one that can be thrown.
 export interface AtkCtx {
   melee: boolean;
+  oneHand: boolean;
+  thrown: boolean;
   statKey: string;
 }
-function fxFits(x: Effect, ctx: AtkCtx) {
-  return fxApplies(x) && (!x.melee || ctx.melee) && (!x.ab || x.ab === ctx.statKey);
+export function fxFits(x: Effect, ctx: AtkCtx) {
+  return (
+    fxApplies(x) &&
+    (!x.melee || ctx.melee) &&
+    (!x.ranged || !ctx.melee) &&
+    (!x.onehand || ctx.oneHand) &&
+    (!x.thrown || ctx.thrown) &&
+    (!x.ab || x.ab === ctx.statKey)
+  );
+}
+export function fxAtkHit(ctx: AtkCtx) {
+  return allFx().filter(x => x.t === 'hit' && fxFits(x, ctx));
 }
 export function fxAtkDmg(ctx: AtkCtx) {
   return allFx().filter(x => x.t === 'dmg' && fxFits(x, ctx));
@@ -344,7 +357,8 @@ export function fxSummary(f: Feature): string[] {
         const dice = fxDice(x);
         const amt = [flat ? fmt(flat) : '', dice ? `+${dice}` : ''].filter(Boolean).join(' ');
         if (amt) bits.push(`${amt}${x.melee ? ' melee' : ''} dmg`);
-      } else if (x.t === 'resist' && (x.types || []).length) bits.push(`Resist ${resistLabel(x.types!)}`);
+      } else if (x.t === 'hit') bits.push(`${fmt(fxVal(x))} to hit`);
+      else if (x.t === 'resist' && (x.types || []).length) bits.push(`Resist ${resistLabel(x.types!)}`);
       else if (x.t === 'immune' && (x.types || []).length) bits.push(`Immune: ${x.types!.join(', ')}`);
       else if (x.t === 'savebonus' && fxVal(x))
         bits.push(x.ab ? `${fmt(fxVal(x))} ${AB_SHORT[x.ab] || x.ab} saves` : `${fmt(fxVal(x))} saves`);
@@ -397,7 +411,15 @@ function andList(xs: string[]) {
   return xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
 }
 function atkScope(x: Effect) {
-  const what = x.melee ? 'melee weapon attacks' : 'attacks';
+  const what = x.onehand
+    ? 'attacks with a one-handed melee weapon'
+    : x.thrown
+      ? 'thrown weapon attacks'
+      : x.ranged
+        ? 'ranged weapon attacks'
+        : x.melee
+          ? 'melee weapon attacks'
+          : 'attacks';
   return x.ab ? `${what} made with ${AB_LONG[x.ab] || x.ab}` : what;
 }
 export function fxDescribe(f: Feature): { text: string; side: boolean }[] {
@@ -421,6 +443,9 @@ export function fxDescribe(f: Feature): { text: string; side: boolean }[] {
             `${amt}${x.type ? ` ${x.type}` : ''} damage on ${atkScope(x)}${x.once ? ', once per turn' : ''}${when}`,
             x,
           );
+      } else if (x.t === 'hit') {
+        const v = fxVal(x);
+        if (v) push(`${fmt(v)} to hit on ${atkScope(x)}${when}`, x);
       } else if (x.t === 'resist' && (x.types || []).length) {
         const all = x.types!.find(t => t.startsWith('all-but:'));
         push(

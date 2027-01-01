@@ -7,6 +7,7 @@ import {
   newsKind,
   newsParts,
   takeRule,
+  tookTyped,
   undoRule,
   type Words,
   wordChanges,
@@ -18,9 +19,14 @@ import { CloseX, Modal } from './common';
 /** Replaced: said once, with Undo beside it. After that Undo waits in the card's editor. */
 function replace(f: Feature) {
   takeRule(f);
-  eqToast('Replaced with the corrected rule', () => {
-    if (newsKind(f) === 'taken') undoRule(f);
-  });
+  eqToast(
+    tookTyped(f)
+      ? 'Replaced. The same bonus typed on your weapon was taken off, so it counts once'
+      : 'Replaced with the corrected rule',
+    () => {
+      if (newsKind(f) === 'taken') undoRule(f);
+    },
+  );
 }
 
 /** The words the other side doesn't have are marked. In Hebrew a text is translated whole, so it stays in one piece. */

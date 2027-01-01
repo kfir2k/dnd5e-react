@@ -1,8 +1,9 @@
 import { ARMORS, WEAPONS, weaponPropTags } from '../data/equipment';
+import { MARTIAL_RANGED_W, SIMPLE_RANGED_W } from '../data/libraries';
 import { S } from '../store/state';
 import type { Attack } from '../types';
 import { fmt, num } from '../util';
-import { amod, fxAcBase, fxAtkDmg, fxAtkNotes, fxDice, fxVal } from './effects';
+import { type AtkCtx, amod, fxAcBase, fxAtkDmg, fxAtkHit, fxAtkNotes, fxDice, fxVal } from './effects';
 // AC from equipped armor + DEX (capped) + shield + magic. Feature effects (+AC) are added on top by recalc.
 // With no armor on, an Unarmored Defense formula ({t:'acbase'}, 10+DEX+CON) replaces 10+DEX when higher.
 export function computedBaseAC() {
@@ -16,15 +17,33 @@ export function computedBaseAC() {
   }
   return body + num(eq.armorMagic) + (eq.shield ? 2 + num(eq.shieldMagic) : 0);
 }
+const RANGED = [...SIMPLE_RANGED_W, ...MARTIAL_RANGED_W];
+const weaponOf = (a: Attack) => (a.weapon && a.weapon !== 'custom' && WEAPONS[a.weapon]) || null;
+function atkStat(a: Attack) {
+  if (a.dmgStat && a.dmgStat !== 'auto') return a.dmgStat;
+  const w = weaponOf(a);
+  return w ? (w.fin ? (amod('dex') >= amod('str') ? 'dex' : 'str') : w.rng ? 'dex' : 'str') : 'str';
+}
+/** What a feature's effect asks about an attack. A dart is thrown, yet a ranged weapon; a custom one made with DEX counts as ranged. */
+export function atkCtx(a: Attack): AtkCtx {
+  const w = weaponOf(a);
+  const statKey = atkStat(a);
+  const melee = w ? !w.rng && !RANGED.includes(a.weapon) : statKey !== 'dex';
+  return {
+    melee,
+    oneHand: !!w && melee && a.weapon !== 'unarmed' && !w.h2 && !(w.ver && a.die === w.ver),
+    thrown: !!w?.thrown,
+    statKey,
+  };
+}
 // Compute everything about one attack row: which weapon (or custom), which ability governs it,
 // the to-hit total + a plain-language breakdown, the damage formula, and — if the player has
 // typed in what they rolled on the die — the actual final damage number for this swing.
 export function atkSummary(a: Attack) {
-  const w = a.weapon && a.weapon !== 'custom' ? WEAPONS[a.weapon] : null;
+  const w = weaponOf(a);
   const isCustom = !w;
-  let statKey = a.dmgStat || 'auto';
-  if (statKey === 'auto')
-    statKey = w ? (w.fin ? (amod('dex') >= amod('str') ? 'dex' : 'str') : w.rng ? 'dex' : 'str') : 'str';
+  const ctx = atkCtx(a);
+  const { statKey } = ctx;
   const P = num(S.profBonus);
   const abMod = statKey === 'none' ? 0 : amod(statKey);
   // Magic +N applies to both to-hit and damage (a +1 weapon works that way); Misc atk and
@@ -33,29 +52,36 @@ export function atkSummary(a: Attack) {
   const magic = num(a.magic),
     miscAtk = num(a.miscAtk),
     miscDmg = num(a.miscDmg);
-  const toHit = abMod + P + magic + miscAtk;
+  const buffs = a.buffs || [];
+  const activeBuffs = buffs.filter(b => b.on);
+  // A feature's bonus is skipped when the same thing is already on this weapon as a hand-added buff of that name,
+  // so it never counts twice.
+  const buffNames = new Set(activeBuffs.map(b => (b.name || b.n || '').toLowerCase()));
+  const notBuff = (x: { src: string }) => !buffNames.has(x.src.toLowerCase());
+  const fxHit = fxAtkHit(ctx)
+    .filter(notBuff)
+    .map(x => ({ src: x.src, n: fxVal(x) }))
+    .filter(p => p.n);
+  const toHit = abMod + P + magic + miscAtk + fxHit.reduce((n, p) => n + p.n, 0);
   const breakdown = [
     `d20`,
     `prof ${fmt(P)}`,
     statKey !== 'none' ? `${statKey.toUpperCase()} ${fmt(abMod)}` : '',
     magic ? `magic ${fmt(magic)}` : '',
     miscAtk ? `atk misc ${fmt(miscAtk)}` : '',
+    ...fxHit.map(p => `${p.src} ${fmt(p.n)}`),
   ]
     .filter(Boolean)
     .join(' + ');
-  const buffs = a.buffs || [];
-  const activeBuffs = buffs.filter(b => b.on);
   const buffFlat = activeBuffs.reduce((n, b) => n + num(b.flat), 0);
   const rollableBuffs = activeBuffs.filter(b => (b.dice || '').trim());
-  // Switched-on features that add damage (Rage +2 on STR melee, Divine Fury's 1d6). Skipped when the
-  // same thing is already on this weapon as a hand-added buff of that name, so it never counts twice.
-  const ctx = { melee: w ? !w.rng : statKey !== 'dex', statKey };
-  const buffNames = new Set(activeBuffs.map(b => (b.name || b.n || '').toLowerCase()));
-  const fxAll = fxAtkDmg(ctx).filter(x => !buffNames.has(x.src.toLowerCase()));
+  // Features that add damage (Rage +2 on STR melee, Divine Fury's 1d6).
+  const fxAll = fxAtkDmg(ctx).filter(notBuff);
   // Once-per-turn riders (Divine Fury on the first hit) stay out of the per-swing total and are listed
-  // after the damage instead, with their own "once/turn" tag.
-  const fxDmg = fxAll.filter(x => !x.once);
-  const fxOnce = fxAll.filter(x => x.once);
+  // after the damage instead, with their own "once/turn" tag; so does what a melee weapon gains only when thrown.
+  const aside = (x: { once?: boolean; thrown?: boolean }) => !!x.once || (!!x.thrown && ctx.melee);
+  const fxDmg = fxAll.filter(x => !aside(x));
+  const fxOnce = fxAll.filter(aside);
   const fxFlatParts = fxDmg.map(x => ({ src: x.src, n: fxVal(x) })).filter(p => p.n);
   const fxFlat = fxFlatParts.reduce((n, p) => n + p.n, 0);
   const fxDiceParts = fxDmg.map(x => ({ src: x.src, dice: fxDice(x), type: x.type || '' })).filter(p => p.dice);
@@ -64,7 +90,7 @@ export function atkSummary(a: Attack) {
       const flat = fxVal(x);
       const dice = fxDice(x);
       const amt = `${dice ? `+${dice}` : ''}${flat ? fmt(flat) : ''}`;
-      return amt ? ` ${amt}${x.type ? ' ' + x.type : ''} (once/turn)` : '';
+      return amt ? ` ${amt}${x.type ? ' ' + x.type : ''} (${x.once ? 'once/turn' : 'thrown'})` : '';
     })
     .join('');
   const atkNotes = fxAtkNotes(ctx);

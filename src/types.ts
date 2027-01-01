@@ -5,7 +5,7 @@
 /** One mechanical effect carried by a feature (see rules/effects.ts). */
 export interface Effect {
   t: string; // stat | skill | save | savenote | statformula | note | statnote | dmg | atknote | resist | attack | acbase
-  // | savebonus | halfprof | immune | move
+  // | savebonus | halfprof | immune | move | hit (a bonus to the attack roll, with the same filters as dmg)
   stat?: string;
   n?: number | string;
   skills?: string[];
@@ -32,8 +32,13 @@ export interface Effect {
   dice?: string;
   /** dmg / attack: damage type. */
   type?: string;
-  /** dmg / atknote: only melee weapon attacks. */
+  /** hit / dmg / atknote: only melee weapon attacks. */
   melee?: boolean;
+  /** hit / dmg / atknote: only ranged weapons (Archery); only a melee weapon held in one hand (Dueling); only a weapon
+   *  that can be thrown, and only when it is (Thrown Weapon Fighting). */
+  ranged?: boolean;
+  onehand?: boolean;
+  thrown?: boolean;
   /** dmg: once per turn (Divine Fury's first hit) — shown on the attack, not added to every swing. */
   once?: boolean;
   /** resist: damage types ('bludgeoning', …, or 'all-but:psychic'). immune: damage types and conditions ('poisoned'). */

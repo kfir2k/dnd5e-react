@@ -23,7 +23,7 @@ import { fxDescribe, fxResists, fxStat, fxSummary, usesUnlimited } from '../rule
 import { costLabel, fxChipLabel, libEntryToFeature, restEndsToggles, stepValue } from '../rules/features';
 import { formLimitNote, inForm, wildShapeLimits } from '../rules/forms';
 import { optionalPlan, quickAddFeature } from '../rules/grants';
-import { keepMine, newsKind, takeRule } from '../rules/ruleNews';
+import { keepMine, newsKind, takeRule, undoRule } from '../rules/ruleNews';
 import { canBurnSlot, canCreateSlot, dieNow, recoverFits, recoverMaxLv, slotDiceAt } from '../rules/slots';
 import { migrateAll, startDerived } from '../store/migrate';
 import { defaultState, replaceState, S } from '../store/state';
@@ -169,6 +169,68 @@ describe('switches and rests', () => {
     ]);
     expect(S.features[0].fx[0].side).toBe(true);
     expect(S.features[0].fx[1].kind).toBe('dis');
+  });
+});
+
+describe('Fighting styles count on the weapons they name', () => {
+  const styled = (g: string, n: string, attacks: Attack[]) => {
+    use({ classId: g.toLowerCase(), level: 2, abilities: { ...ABS }, attacks });
+    const plain = S.attacks.map(a => atkSummary(a));
+    const ent = FEATURE_LIB.find(e => e.g === g && e.n === n)!;
+    S.features.push(libEntryToFeature(ent, { kind: 'class', classId: g.toLowerCase(), className: g }));
+    return S.attacks.map((a, i) => {
+      const now = atkSummary(a);
+      return [now.toHit - plain[i].toHit, now.dmgMod - plain[i].dmgMod, now.dmg.includes('(thrown)')];
+    });
+  };
+  const bow = () => weapon('longbow', '1d8');
+  it('Archery: +2 to hit with ranged weapons, a dart among them', () => {
+    const was = styled('Ranger', 'Archery', [bow(), weapon('dart', '1d4'), weapon('longsword', '1d8')]);
+    expect(was).toEqual([
+      [2, 0, false],
+      [2, 0, false],
+      [0, 0, false],
+    ]);
+    expect(atkSummary(S.attacks[0]).breakdown).toContain('Archery +2');
+    expect(fxDescribe(feat('Archery'))[0].text).toBe('+2 to hit on ranged weapon attacks');
+  });
+  it('Dueling: +2 damage with a melee weapon in one hand', () => {
+    const arms = [
+      weapon('longsword', '1d8'),
+      weapon('longsword', '1d10'),
+      weapon('greatsword', '2d6'),
+      bow(),
+      weapon('unarmed', '1'),
+    ];
+    expect(styled('Fighter', 'Dueling', arms).map(x => x[1])).toEqual([2, 0, 0, 0, 0]);
+  });
+  it('Thrown Weapon Fighting: always on a dart, said aside on what is also swung', () => {
+    const arms = [weapon('dart', '1d4'), weapon('handaxe', '1d6'), bow()];
+    expect(styled('Ranger', 'Thrown Weapon Fighting', arms)).toEqual([
+      [0, 2, false],
+      [0, 0, true],
+      [0, 0, false],
+    ]);
+  });
+  it('an older card offers it; a +2 typed on the bow by hand then counts once, and Undo gives it back', () => {
+    const ent = FEATURE_LIB.find(e => e.g === 'Ranger' && e.n === 'Archery')!;
+    const f = { ...libEntryToFeature(ent, { kind: 'class', classId: 'ranger', className: 'Ranger' }), fx: [] };
+    use({
+      classId: 'ranger',
+      level: 2,
+      libV: 3,
+      abilities: { ...ABS },
+      features: [f],
+      attacks: [{ ...bow(), miscAtk: 2 }, bow()],
+    });
+    const hits = () => S.attacks.map(a => atkSummary(a).toHit);
+    const [typed, plain] = hits();
+    expect(typed).toBe(plain + 2);
+    expect(newsKind(feat('Archery'))).toBe('offer');
+    takeRule(feat('Archery'));
+    expect(hits()).toEqual([typed, typed]);
+    undoRule(feat('Archery'));
+    expect(hits()).toEqual([typed, plain]);
   });
 });
 
