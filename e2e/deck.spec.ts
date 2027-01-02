@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { watchStage } from './stage';
 
 // The Spells tab as a deck of cards (new design): the piles, the hand, preparing by mark and by dragging, and casting.
 let errors: string[] = [];
@@ -111,8 +112,9 @@ test('a card is turned over and cast: one slot, with Undo; one not prepared can 
   const left = page.locator('[data-pile="3"] .dk-gems i.on');
   await expect(left).toHaveCount(2);
   await page.mouse.click(...(await middle(page, 'Fireball')));
+  const played = await watchStage(page);
   await page.locator('#drawnCard').getByRole('button', { name: 'Cast' }).click();
-  await expect(page.locator('.cast-stage')).toBeVisible();
+  await played();
   await expect(page.locator('#drawnCard')).toHaveCount(0);
   await expect(left).toHaveCount(1);
   await expect(page.locator('.cast-stage')).toBeHidden();

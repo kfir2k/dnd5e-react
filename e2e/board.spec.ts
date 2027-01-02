@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { watchStage } from './stage';
 
 // Combat in the new design: the lanes and their stones, the card drawn from a row, the plan, and the board on a phone.
 let errors: string[] = [];
@@ -403,8 +404,9 @@ test('the stone breaks once the spell is over, not behind it', async ({ page }) 
 test('a cast spends one slot, never stands in the way, and is over by itself', async ({ page }) => {
   await open(page, 1180, 820);
   await expect(stage(page)).toBeAttached();
+  const played = await watchStage(page);
   await cast(page, 'action', 'Fireball');
-  await expect(stage(page)).toBeVisible();
+  await played();
   // the stage has a seal of its own
   await expect(page.locator('.fx-seal')).toHaveCount(0);
   await expect(page.locator('#drawnCard')).toHaveCount(0);
