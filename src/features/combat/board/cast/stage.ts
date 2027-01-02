@@ -99,6 +99,8 @@ export interface Play {
   tap: { x: number; y: number };
   /** The card is gone, or the cast was cut short. Once. */
   gone: () => void;
+  /** Nothing of it is on the screen any more, however it ended. Once. */
+  over: () => void;
 }
 
 export async function makeStage(lost: () => void) {
@@ -307,6 +309,7 @@ export async function makeStage(lost: () => void) {
         removeEventListener('pointerdown', cut, true);
         removeEventListener('keydown', cutKey, true);
         p.gone();
+        p.over();
       },
     };
     canvas.hidden = false;

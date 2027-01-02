@@ -685,6 +685,7 @@ export const DrawnCard = observer(() => {
   const go: Do = (fn, level) => {
     if (burning) return;
     const look = card?.kind === 'sp' && level != null && canCast() ? castLook(ckRef(card.key), level) : null;
+    const fresh = !ui.spentTurn.has(as);
     CAST.staged = !!look;
     try {
       using(as, fn);
@@ -695,6 +696,7 @@ export const DrawnCard = observer(() => {
     if (calm() || ui.turnWiz || ui.spendPick || ui.modePick != null || ui.formPick != null) shut();
     else if (look && box.current) {
       setBurning('cast');
+      if (fresh) HAND.aloft = as;
       playCast({
         look: RECIPES[look.kind],
         level: look.level,
@@ -702,6 +704,9 @@ export const DrawnCard = observer(() => {
         tap: tap.current,
         gone: () => {
           if (ui.ckOpenKey === key) used();
+        },
+        over: () => {
+          if (HAND.aloft === as) HAND.aloft = '';
         },
       });
     } else setBurning('burn');

@@ -170,7 +170,10 @@ export const HAND = observable({
   step: null as number | null,
   /** The plan is being made: tapping a row adds it instead of opening it. */
   planning: false,
+  /** The lane whose spell is in the air: its stone breaks only once the stage is clear. Looks only, `ui.spentTurn` already knows. */
+  aloft: '',
 });
+export const looksSpent = (t: string) => ui.spentTurn.has(t) && HAND.aloft !== t;
 /** Where the card came from, so it can fly out of its own row. */
 export let drawnFrom: DOMRect | null = null;
 

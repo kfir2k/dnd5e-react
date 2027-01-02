@@ -1875,6 +1875,11 @@ html:not(.docked) #page-combat {
   }
 }
 
+/* The seal stands still while its card goes: turning, it would be drawn anew under the mask in every frame. */
+.dcard:is(.burn, .cast) .seal g {
+  animation-play-state: paused;
+}
+
 /* a spell: the stage (board/cast/stage.ts) lifts the card and grows the hole from where it was pressed, frame by frame */
 .dcard.cast {
   mask: radial-gradient(circle var(--cast-at, 100% at 50% 100%), transparent var(--burn), #000 calc(var(--burn) + 2%));

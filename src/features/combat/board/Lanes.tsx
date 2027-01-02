@@ -25,6 +25,7 @@ import {
   isDry,
   itemKinds,
   LANES,
+  looksSpent,
   MOVE,
   type Row,
   spend,
@@ -198,7 +199,7 @@ const Lane = observer(({ id, list, searching, children, foot }: LaneProps) => {
   const long = !searching && list.length > 2 && countRows(list) > LONG;
   const only = long ? list.filter(g => g.id === ui.laneAt[id]) : [];
   return (
-    <section className={`lane ln-${id}${spent ? ' spent' : ''}`} aria-label={NAME[id]}>
+    <section className={`lane ln-${id}${looksSpent(id) ? ' spent' : ''}`} aria-label={NAME[id]}>
       {/* It stays at the top while its lane scrolls: whether the action is still there is never out of sight. */}
       <div className="lane-top">
         <Cast kind={id} />
@@ -210,7 +211,7 @@ const Lane = observer(({ id, list, searching, children, foot }: LaneProps) => {
             title={spent ? 'Take it back' : 'Tap once you have used it'}
             onClick={() => (spent ? giveBack(id) : spend(id))}
           >
-            <Stone kind={id} spent={spent} />
+            <Stone kind={id} spent={looksSpent(id)} />
             <span className="lane-n">{NAME[id]}</span>
             <span className="lane-s">{spent ? 'Used. Tap to take it back' : 'Yours to use'}</span>
           </button>
@@ -338,7 +339,7 @@ export const BattleBoard = observer(() => {
         ui.ckFilter = id;
       }}
     >
-      {id === 'more' ? null : <Stone kind={id} spent={ui.spentTurn.has(id)} />}
+      {id === 'more' ? null : <Stone kind={id} spent={looksSpent(id)} />}
       <span>{label}</span>
       <i title="Can be used now">{n}</i>
     </button>

@@ -367,6 +367,34 @@ const cast = async (page: Page, lane: string, name: string) => {
   await page.locator('#drawnCard').getByRole('button', { name: 'Cast' }).click();
 };
 
+test('the stone breaks once the spell is over, not behind it', async ({ page }) => {
+  await open(page, 1180, 820);
+  await expect(stage(page)).toBeAttached();
+  const stone = page.locator('.lane.ln-action .stone');
+  await row(page, 'action', 'Fireball').click();
+  // Read within the page: the whole of it lasts two seconds.
+  const during = await page.evaluate(async () => {
+    document.querySelector<HTMLElement>('#drawnCard .bkey.go')!.click();
+    await new Promise(ok => setTimeout(ok, 200));
+    return {
+      pressed: document.querySelector('.lane.ln-action .lane-h')!.getAttribute('aria-pressed'),
+      broken: !!document.querySelector('.lane.ln-action .stone.spent'),
+      seal: getComputedStyle(document.querySelector('#drawnCard .seal g')!).animationPlayState,
+    };
+  });
+  expect(during).toEqual({ pressed: 'true', broken: false, seal: 'paused' });
+  await expect(stage(page)).toBeHidden();
+  await expect(stone).toHaveClass(/spent/);
+  // Cut short it breaks as well, and a stone already broken stays so during the next cast.
+  await page.click('#eqToastUndo');
+  await expect(stone).not.toHaveClass(/spent/);
+  await cast(page, 'action', 'Fireball');
+  await page.mouse.click(5, 5);
+  await expect(stone).toHaveClass(/spent/, { timeout: 1000 });
+  await cast(page, 'action', 'Fireball');
+  await expect(stone).toHaveClass(/spent/, { timeout: 50 });
+});
+
 test('a cast spends one slot, never stands in the way, and is over by itself', async ({ page }) => {
   await open(page, 1180, 820);
   await expect(stage(page)).toBeAttached();
