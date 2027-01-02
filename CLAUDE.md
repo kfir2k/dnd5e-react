@@ -235,7 +235,7 @@ Caps (`MUT_BREW`, Mutagencraft's `pickCap`) are shown, never enforced.
 - *docked* (wide, or a tablet held sideways): `[tab rail | page | hero panel]`, both side columns fixed, only the page scrolls.
   The hero panel folds to a strip (`ui.wide`, which also widens the DM Screen).
 - *bar* (upright tablet, phone): the hero is a sticky bar whose chevron (`#heroMore`, `ui.heroOpen`) drops the rest and the
-  tools (`#charsBtn`, `#settingsBtn`… are hidden until then); the tabs are a dock along the bottom.
+  tools (`#charsBtn`, `#settingsBtn`… are hidden until then); what it lets down (`.hero-drop`) lays itself out by its own width (container `drop`): cards side by side, Quick View across all of it; the tabs are a dock along the bottom.
 
 The hero panel (`Header.tsx`) is the only place for hit points, AC/initiative/speed/passive (tap one for its breakdown),
 death saves, conditions, slots, limited uses, Quick View and custom stats, on every tab. A page repeats one of them only when

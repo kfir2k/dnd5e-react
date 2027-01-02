@@ -696,3 +696,29 @@ test('spells: while editing, a spell is removed from its card, after a question 
   await expect(names).toHaveText(['Bless', 'Shield of Faith']);
   await expect(page.locator('.spell-edit-modal')).toHaveCount(0);
 });
+
+for (const [w, h, columns, saves] of [
+  [1032, 1376, 5, 6],
+  [820, 1180, 5, 6],
+  [390, 844, 2, 3],
+] as const)
+  test(`what the bar lets down uses its width at ${w}, and rolls up again`, async ({ page }) => {
+    await open(page, w, h);
+    await page.click('#heroMore');
+    for (const name of ['Saves', 'Skills'])
+      await page.locator('#quickRefToggles').getByText(name, { exact: true }).click();
+    const across = (sel: string) =>
+      page.locator(sel).evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    expect(await across('.hero-drop .qr-skills')).toBe(columns);
+    expect(await across('.hero-drop .qr-saves .ck-qr-grid')).toBe(saves);
+    // Every tool says its name, whole, and nothing is pushed off the side.
+    await expect(page.locator('.hero-drop .tools button')).toHaveCount(6);
+    for (const key of await page.locator('.hero-drop .tools button').all())
+      expect(await key.evaluate(el => getComputedStyle(el, '::after').content)).toContain(
+        (await key.getAttribute('aria-label'))!,
+      );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.hero-drop')).toBeHidden();
+    await expect(page.locator('.hero-drop .hero-more')).toHaveCount(0);
+  });

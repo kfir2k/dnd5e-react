@@ -55,6 +55,17 @@ const VIEWS = {
   characters: [press('#charsBtn')],
   'level up': [press('#levelUpBtn')],
   search: [p => p.keyboard.press('/')],
+  // (only where the hero is a bar: SIZE=820x1180)
+  'hero menu': [
+    p =>
+      p.evaluate(() => {
+        document.querySelector('#heroMore')?.click();
+      }),
+    p =>
+      p.evaluate(() => {
+        for (const key of document.querySelectorAll('#quickRefToggles button:not(.on)')) key.click();
+      }),
+  ],
   'damage pad': [press('#heroDmg')],
   'a spell': [tab('spells'), press('#page-spells .spell-card')],
   'a question': [press('#settingsBtn'), press('#resetBtn')],

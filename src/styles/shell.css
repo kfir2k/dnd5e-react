@@ -725,7 +725,8 @@ body::before {
   font: 500 0.95rem/1 var(--f-ui);
 }
 .hero .ck-qr-toggles button.on {
-  background: var(--border-lt);
+  background: var(--gold);
+  color: var(--ink);
   font-weight: 700;
 }
 .hero #quickRefBody {
@@ -1284,7 +1285,10 @@ body::before {
   z-index: 29;
   background: color-mix(in srgb,var(--deep) 60%,transparent);
 }
+/* What the bar's chevron lets down. The state of the hero stands in cards side by side; Quick View, which is a table of
+   numbers, has the whole width under them. It asks its own width (container "drop"), never the screen's. */
 .hero-drop {
+  container: drop / inline-size;
   position: absolute;
   top: 100%;
   inset-inline: 0;
@@ -1295,31 +1299,271 @@ body::before {
   border-bottom: 1px solid var(--seam);
   box-shadow: 0 24px 40px color-mix(in srgb,var(--shadow) 45%,transparent);
   visibility: hidden;
-  opacity: 0;
-  transform: translateY(-8px);
-  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+  clip-path: inset(0 0 100% 0);
 }
 .hero.open .hero-drop {
   visibility: visible;
-  opacity: 1;
-  transform: none;
+  clip-path: inset(0 0 -70px 0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-drop {
+    transition: clip-path 0.24s cubic-bezier(0.5, 0, 0.8, 0.5), visibility 0.24s;
+  }
+  .hero.open .hero-drop {
+    transition: clip-path 0.38s cubic-bezier(0.2, 0.8, 0.25, 1), visibility 0s;
+  }
+  .hero.open .hero-drop .hero-sec {
+    animation: hero-let-down 0.36s cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
+  }
+  .hero.open .hero-drop .hero-sec:nth-child(1) {
+    animation-delay: 40ms;
+  }
+  .hero.open .hero-drop .hero-sec:nth-child(2) {
+    animation-delay: 80ms;
+  }
+  .hero.open .hero-drop .hero-sec:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .hero.open .hero-drop .hero-sec:nth-child(n + 4) {
+    animation-delay: 160ms;
+  }
+  .hero-veil {
+    animation: veil 0.24s ease;
+  }
+}
+@keyframes hero-let-down {
+  from {
+    opacity: 0;
+    translate: 0 -18px;
+  }
 }
 .hero-drop .hero-more {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
   flex: 0 1 auto;
+  gap: 10px;
+  padding: 12px;
 }
-.hero-drop .hero-sec + .hero-sec {
-  border-top: 0;
+.hero-drop .hero-sec {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--panel-r);
+  background: var(--panel2);
+}
+.hero-drop :is(.hero-turn, .hero-quick, .hero-custom) {
+  grid-column: 1 / -1;
+}
+/* Quick View: its title and its switches on one line, then what they show */
+.hero-drop .hero-quick {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 16px;
+}
+.hero-drop .hero-sec > h2 {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  margin: 0;
+}
+.hero-drop .ck-qr-toggles {
+  width: min(100%, 440px);
+  margin: 0;
+  margin-inline-start: auto;
+}
+.hero-drop .ck-qr-toggles button {
+  height: 40px;
+}
+.hero-drop #quickRefBody {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 16px;
+  margin-top: 14px;
+}
+.hero-drop .ck-qr-sec {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  gap: 8px;
+}
+.hero-drop .ck-qr-sec > :is(.ck-qr-sec-title, .ck-qr-grid, .prep-note) {
+  grid-column: 1 / -1;
+}
+.hero-drop :is(.ck-qr-atk, .ck-qr-item) {
+  min-height: 44px;
+  margin: 0;
+  padding-inline: 12px;
+  background: var(--panel);
+}
+.hero-drop .ck-quickuse {
+  min-height: 32px;
+  color: var(--text);
+}
+.hero-drop .atk-condbonus {
+  color: var(--text);
+}
+.hero-drop :is(.ck-qr-atk-name, .ck-qr-item-name) {
+  font-size: 1rem;
+}
+.hero-drop :is(.ck-qr-atk-hit, .ck-qr-atk-dmg, .ck-qr-item-qty) {
+  font-size: 0.95rem;
+}
+.hero-drop .ck-qr-atk-hit::before {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+[dir='rtl'] .hero .ck-qr-atk-hit::before {
+  content: 'פגיעה ';
+}
+.hero-drop .qr-saves .ck-qr-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+.hero-drop .qr-saves .ck-qr-cell {
+  padding-block: 8px;
+}
+.hero-drop .ck-qr-ic {
+  font-size: 1.15rem;
+  opacity: 1;
+}
+.hero-drop .ck-qr-l {
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.15;
+}
+.hero-drop .ck-qr-v {
+  font-size: 1.2rem;
+  direction: ltr;
+}
+/* a skill is one line: trained or not, its name, its number */
+.hero-drop .qr-skills {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.hero-drop .ck-qr-abgroup + .ck-qr-abgroup {
+  margin: 0;
+}
+.hero-drop .ck-qr-abgroup-title {
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  opacity: 1;
+}
+.hero-drop .ck-qr-abgroup-title .gi {
+  color: color-mix(in srgb, var(--ab-color), var(--text) var(--tint));
+}
+.hero-drop .ck-qr-skills {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.hero-drop .ck-qr-skills .ck-qr-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 2px 4px;
+  border: 0;
+  border-top: 1px solid var(--seam);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-align: start;
+}
+/* counts right now: a glow on its line, and the ★ beside it */
+.hero-drop .ck-qr-skills .ck-qr-cell.active {
+  background: color-mix(in srgb, var(--ember) 14%, transparent);
+}
+.hero-drop .ck-qr-badge {
+  font-size: 0.82rem;
+}
+.hero-drop .ck-qr-skills .ck-qr-prof {
+  position: static;
+  flex: none;
+}
+.hero-drop .ck-qr-skills .ck-qr-l {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.hero-drop .ck-qr-skills .ck-qr-v {
+  order: 2;
+  min-width: 2ch;
+  font-size: 1.05rem;
+  text-align: end;
+}
+.hero-drop .ck-qr-skills .ck-qr-badge {
+  margin: 0;
+}
+/* The foot: what this hero does, then everything that isn't about them, by name. */
+.hero-foot {
+  flex: none;
+  border-top: 1px solid var(--seam);
+}
+.hero-foot .hero-acts {
+  border: 0;
 }
 .hero-drop .tools {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+  gap: 2px;
   margin: 0;
-  padding: 8px 12px 12px;
+  padding: 0 12px 10px;
 }
 .hero-drop .tools .icon-btn.hdr-ic {
-  flex: 1;
-  height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: auto;
+  height: 56px;
+  padding: 0;
+}
+.hero-drop .tools .icon-btn.hdr-ic::after {
+  content: attr(aria-label);
+  max-width: 100%;
+  overflow: hidden;
+  font: 500 0.82rem/1.1 var(--f-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container drop (min-width: 560px) {
+  .hero-drop .qr-skills {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hero-drop .qr-saves .ck-qr-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@container drop (min-width: 740px) {
+  .hero-drop .qr-skills {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+@container drop (min-width: 860px) {
+  .hero-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+  }
+  .hero-foot .tools {
+    padding: 10px 12px;
+  }
+}
+@container drop (max-width: 480px) {
+  .hero-drop .tools {
+    gap: 0;
+    padding-inline: 3px;
+  }
+  .hero-drop .hero-quick {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .hero-drop .ck-qr-toggles {
+    width: 100%;
+  }
 }
 .hero-bar-death {
   order: 1;
@@ -1385,6 +1629,10 @@ body::before {
   .hero.bar.open .hero-stats {
     display: block;
     grid-column: 1 / -1;
+  }
+  /* as wide as its words, so what a feature adds stands beside the number */
+  .hero.bar.open .hero-stat {
+    justify-self: center;
   }
 }
 

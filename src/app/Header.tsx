@@ -381,12 +381,12 @@ const More = observer(({ docked = false }: { docked?: boolean }) => {
           ))}
         </section>
       ) : null}
-      <section className="hero-sec">
+      <section className="hero-sec hero-quick">
         <h2>Quick View</h2>
         <QuickView />
       </section>
       {hasCustomStats() ? (
-        <section className="hero-sec">
+        <section className="hero-sec hero-custom">
           <h2>Custom Stats</h2>
           <CustomStats />
         </section>
@@ -442,11 +442,22 @@ const Actions = observer(() => (
   </div>
 ));
 
+/** True for as long as `open`, and a moment longer: what rolls up needs its contents until it has. */
+function useLinger(open: boolean) {
+  const [here, setHere] = useState(open);
+  useEffect(() => {
+    const wait = setTimeout(() => setHere(open), open ? 0 : 260);
+    return () => clearTimeout(wait);
+  }, [open]);
+  return open || here;
+}
+
 export const Header = observer(() => {
   const docked = useDocked();
   const bar = useRef<HTMLElement>(null);
   const { slim, leaving, toggle } = useFold(bar, docked);
   const open = !docked && ui.heroOpen;
+  const unrolled = useLinger(open);
   useEscape(open, () => {
     ui.heroOpen = false;
   });
@@ -558,9 +569,11 @@ export const Header = observer(() => {
             </div>
             <div className="hero-drop" inert={!open}>
               <HpSteps />
-              {open ? <More /> : null}
-              <Actions />
-              <Tools />
+              {unrolled ? <More /> : null}
+              <div className="hero-foot">
+                <Actions />
+                <Tools />
+              </div>
             </div>
           </>
         )}
