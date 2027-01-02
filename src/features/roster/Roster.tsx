@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { CLASSIC, LOOK, themeOf } from '../../app/look';
+import { setSize, UI_SIZES, WORD_SIZES } from '../../app/size';
 import { CloseX, gi, Modal, useEscape } from '../../components/common';
 import { dialogOpen } from '../../components/dialogs';
 import { Backdrop } from '../../components/scenery';
@@ -374,6 +375,40 @@ export function LangSwitch({ className = '', from }: { className?: string; from:
 }
 /** Told apart at a glance from a player's own: the higher build is the newer binder. */
 const VERSION = `Version ${__BUILD__.version}${__BUILD__.build ? ` · build ${__BUILD__.build}` : ''}`;
+/** Display sizes: the number answers at once, the page a moment later (app/size.ts). */
+const SizeRow = observer(
+  ({ of, icon, name, note }: { of: 'ui' | 'text'; icon: string; name: string; note: string }) => {
+    const { min, max, step } = of === 'ui' ? UI_SIZES : WORD_SIZES;
+    const now = LOOK[of];
+    const key = (by: number, label: string, sign: string) => (
+      <button
+        type="button"
+        className="size-key"
+        aria-label={label}
+        aria-disabled={by < 0 ? now <= min : now >= max}
+        onClick={() => setSize(of, now + by)}
+      >
+        {sign}
+      </button>
+    );
+    return (
+      <div className="settings-row size-row" id={`size-${of}`} role="group" aria-label={name}>
+        <span className="settings-ico" aria-hidden="true">
+          {icon}
+        </span>
+        <span className="settings-txt">
+          <b>{name}</b>
+          <small>{note}</small>
+        </span>
+        <span className="size-set">
+          {key(-step, 'Smaller', '−')}
+          <output aria-live="polite">{`${now}%`}</output>
+          {key(step, 'Larger', '+')}
+        </span>
+      </div>
+    );
+  },
+);
 export const Settings = observer(() => {
   const fileRef = useRef<HTMLInputElement>(null);
   const close = () => {
@@ -422,6 +457,20 @@ export const Settings = observer(() => {
             <small>Themes, and the switch between the new design and the old one</small>
           </span>
         </button>
+        <SizeRow of="ui" icon="⤢" name="Interface size" note="Everything on the screen, words included" />
+        <SizeRow of="text" icon="A" name="Text size" note="Only the words" />
+        {LOOK.ui !== 100 || LOOK.text !== 100 ? (
+          <button
+            type="button"
+            className="size-reset"
+            onClick={() => {
+              setSize('ui', 100);
+              setSize('text', 100);
+            }}
+          >
+            Back to the usual sizes
+          </button>
+        ) : null}
       </div>
       <div className="settings-group">
         <button className="icon-btn settings-row" id="exportBtn" onClick={exportActive}>

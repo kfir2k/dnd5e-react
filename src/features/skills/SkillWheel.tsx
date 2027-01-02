@@ -1,5 +1,6 @@
 import { observer } from 'mobx-react-lite';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { scale } from '../../app/size';
 import { gi } from '../../components/common';
 import { AB_ICON } from '../../components/glyphs';
 import { SKILLS } from '../../data/classes-races';
@@ -100,7 +101,9 @@ export const SkillWheel = observer(() => {
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
-  const g = useMemo(() => (width ? lay(width) : null), [width]);
+  const by = scale();
+  // (Laid out in px of the design, then drawn at the size of the interface.)
+  const g = useMemo(() => (width ? lay(width / by) : null), [width, by]);
   const choose = (k: string) => {
     if (k === at) return;
     setAt(k);
@@ -119,14 +122,14 @@ export const SkillWheel = observer(() => {
   const ab = SKILLS.find(s => s[0] === at)![2];
   const spot = g?.nodes[at];
   return (
-    <div ref={box} className={`sk-view sk-wheel sk-ab-${ab}`} style={g ? { height: g.height } : undefined}>
+    <div ref={box} className={`sk-view sk-wheel sk-ab-${ab}`} style={g ? { height: g.height * by } : undefined}>
       {g && spot ? (
         <>
           <div className="skw-back" aria-hidden="true">
             <span className="skw-seal">
               <Seal name={at} level={2} />
             </span>
-            <svg viewBox={`0 0 ${g.width} ${g.height}`} width={g.width} height={g.height}>
+            <svg viewBox={`0 0 ${g.width} ${g.height}`} width={g.width * by} height={g.height * by}>
               <defs>
                 <linearGradient
                   id="skwRay"
@@ -150,7 +153,7 @@ export const SkillWheel = observer(() => {
             <div key={a} role="group" aria-label={abilityName(a)} className={`sk-ab-${a}`}>
               <span
                 className={`skw-sign${a === ab ? ' on' : ''}`}
-                style={{ insetInlineStart: g.arcs[i].sign[0], top: g.arcs[i].sign[1] }}
+                style={{ insetInlineStart: g.arcs[i].sign[0] * by, top: g.arcs[i].sign[1] * by }}
                 title={abilityName(a)}
               >
                 {gi(AB_ICON[a])}
@@ -162,7 +165,7 @@ export const SkillWheel = observer(() => {
                   className={`skw-node p${effSkill(k)}${at === k ? ' open' : ''}${g.nodes[k][1] < g.cy - 1 ? ' up' : ''}${g.nodes[k][0] < g.cx - 1 ? ' before' : ''}`}
                   data-skill={k}
                   aria-pressed={at === k}
-                  style={{ insetInlineStart: g.nodes[k][0], top: g.nodes[k][1] }}
+                  style={{ insetInlineStart: g.nodes[k][0] * by, top: g.nodes[k][1] * by }}
                   onClick={() => choose(k)}
                 >
                   <Medal k={k} />
@@ -177,7 +180,7 @@ export const SkillWheel = observer(() => {
           <div
             ref={stage}
             className="skw-stage sk-detail"
-            style={{ insetInlineStart: g.cx, top: g.cy, width: g.stage[0], maxHeight: g.stage[1] }}
+            style={{ insetInlineStart: g.cx * by, top: g.cy * by, width: g.stage[0] * by, maxHeight: g.stage[1] * by }}
           >
             <SkillDetail k={at} />
           </div>

@@ -3,6 +3,7 @@ import { observer } from 'mobx-react-lite';
 import { Fragment, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { windowOpen } from '../../app/layout';
+import { scaled } from '../../app/size';
 import { CloseX, useEscape } from '../../components/common';
 import { dialogOpen, uiAlert, uiConfirm } from '../../components/dialogs';
 import { Field } from '../../components/fields';
@@ -284,7 +285,7 @@ const PinList = observer(({ m }: { m: GameMap }) => (
           onClick={() => {
             st.sel = p.id;
             atlasStage.centerOn(p);
-            if (matchMedia('(max-width:700px)').matches) st.list = false;
+            if (matchMedia(scaled('(max-width:700px)')).matches) st.list = false;
           }}
         >
           <span className="map-pinrow-ico">{pinIcon(p.type)}</span>

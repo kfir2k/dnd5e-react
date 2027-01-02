@@ -465,7 +465,7 @@ export const ItemDrawer = observer(() => {
               type="number"
               id="eqWeight"
               placeholder="0"
-              style={{ maxWidth: '120px' }}
+              style={{ maxWidth: '7.5rem' }}
               value={draft.wt}
               onText={v => {
                 draft.wt = v;
@@ -481,7 +481,7 @@ export const ItemDrawer = observer(() => {
               type="text"
               id="eqPrice"
               placeholder="e.g. 15 gp"
-              style={{ maxWidth: '120px' }}
+              style={{ maxWidth: '7.5rem' }}
               value={draft.price}
               onText={v => {
                 draft.price = v;

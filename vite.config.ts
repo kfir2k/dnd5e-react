@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 import { version } from './package.json';
+import { sizes } from './tools/css-sizes';
 
 /**
  * What Settings says this binder is. The build number is how many commits there are, so it goes up with every release by
@@ -25,6 +26,7 @@ export default defineConfig({
   // Relative URLs: the build works from any folder (GitHub Pages project sites included).
   base: './',
   define: { __BUILD__: JSON.stringify(buildInfo()) },
+  css: { postcss: { plugins: [sizes()] } },
   plugins: [
     react(),
     VitePWA({
@@ -69,7 +71,10 @@ export default defineConfig({
             { name: 'game-data', test: /[/]src[/]data[/](?!monsters)/ },
             // Everything that loads a part on demand needs this helper: left alone, it ends up inside one of those parts.
             { name: 'vendor', test: /vite[/]preload-helper/, priority: 2 },
-            { name: 'cast-stage', test: /node_modules[/]pixi\.js[/]|[/]board[/]cast[/](stage|shaders)\.ts/ },
+            {
+              name: 'cast-stage',
+              test: /node_modules[/]pixi\.js[/]|[/]board[/]cast[/](stage|shaders)\.ts|[/]portrait[/]water\.ts/,
+            },
             { name: 'vendor', test: /node_modules[/](react|react-dom|scheduler|mobx|mobx-react-lite)[/]/ },
           ],
         },

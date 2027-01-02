@@ -120,8 +120,8 @@ export const Tabs = observer(() => {
             <svg
               className="tab-ic"
               viewBox="0 0 24 24"
-              width="18"
-              height="18"
+              width="1.125rem"
+              height="1.125rem"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.5"

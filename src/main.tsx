@@ -1,6 +1,7 @@
 import { configure } from 'mobx';
 import { App, restoreView } from './app/App';
 import { backFromSwitch, CLASSIC, startLook } from './app/look';
+import { startSize } from './app/size';
 import { startFollow } from './features/combat/follow';
 import { startLink } from './features/dm/link';
 import { dmWasOpen } from './features/dm/open';
@@ -43,6 +44,7 @@ async function boot() {
   initRoster();
   load();
   startLook();
+  startSize();
   startDerived();
   watchSheet();
   initBackupStore();

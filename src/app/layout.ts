@@ -1,27 +1,25 @@
 import { useSyncExternalStore } from 'react';
 import { ui } from '../store/ui';
 import { CLASSIC } from './look';
+import { media } from './size';
 
 // The sheet has two shapes, decided here and nowhere else (the stylesheet reads the class this puts on <html>):
 //   docked   wide enough to hold the page between two fixed columns: the tabs on the side a line starts from, the hero
 //            on the far side, one under each thumb of someone holding a tablet sideways.
 //   bar      everything narrower: the hero is a bar on top, the tabs a dock along the bottom edge.
 const DOCKED = '(min-width: 1200px), (min-width: 1000px) and (orientation: landscape)';
-const mq = typeof matchMedia === 'undefined' ? null : matchMedia(DOCKED);
+const mq = typeof matchMedia === 'undefined' ? null : media(DOCKED);
 
 const mark = () => document.documentElement.classList.toggle('docked', !!mq?.matches);
 // The old design has one shape of its own.
 if (mq && !CLASSIC) {
   mark();
-  mq.addEventListener('change', mark);
+  mq.listen(mark);
 }
 
 export const useDocked = () =>
   useSyncExternalStore(
-    fn => {
-      mq?.addEventListener('change', fn);
-      return () => mq?.removeEventListener('change', fn);
-    },
+    fn => mq?.listen(fn) ?? (() => {}),
     () => !!mq?.matches,
   );
 

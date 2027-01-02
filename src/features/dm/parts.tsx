@@ -204,7 +204,7 @@ export function Menu({
         onClick={() => setOpen(!open)}
       >
         {children ?? (
-          <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="1.125rem" height="1.125rem" fill="currentColor" aria-hidden="true">
             <circle cx="4" cy="10" r="1.7" />
             <circle cx="10" cy="10" r="1.7" />
             <circle cx="16" cy="10" r="1.7" />

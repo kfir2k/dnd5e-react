@@ -375,7 +375,7 @@ export function ckCardOpenView(card: CockpitCard, stepIdx?: number) {
             type="number"
             min="0"
             style={{
-              width: '56px',
+              width: '3.5rem',
             }}
             onText={v => setCustomUses(cc, v)}
             title="0 = not tracked"

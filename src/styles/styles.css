@@ -10,6 +10,8 @@
 @font-face{font-family:'Binder Capitals';font-weight:400 900;src:url('@fontsource/cinzel/files/cinzel-latin-700-normal.woff2') format('woff2');font-display:swap;size-adjust:78%}
 @font-face{font-family:'Binder Capitals';font-weight:400 900;src:url('../assets/fonts/david-libre-hebrew-700.woff2') format('woff2');font-display:swap;unicode-range:U+0590-05FF,U+FB1D-FB4F}
 *{box-sizing:border-box;margin:0;padding:0}
+/* The browser's own size for a control (13.333px), said in rem so that it follows Settings → Display. */
+:where(button,input,select,textarea){font-size:.8333333rem}
 /* Always keep room for the scrollbar: otherwise switching between a tab long enough to scroll and a
    short one (Bestiary, Notes) adds/removes it, and the whole page jumps sideways by its width. */
 html{height:100%;scrollbar-gutter:stable}
@@ -20,7 +22,7 @@ body{
   background:var(--bg);
   color:var(--text);
   font-family:var(--f-ui);
-  font-size:17px;
+  font-size:1.0625rem;
   line-height:1.45;
   -webkit-font-smoothing:antialiased;
 }
@@ -2294,7 +2296,7 @@ input[type=text].feature-srcname:focus{color:var(--gold-lt);border-bottom-color:
 .asi-pending[hidden]{display:none}
 @media (max-width:640px){ .asi-h-sub{display:none} }
 .asi-intro{font-size:.9rem;color:var(--muted);line-height:1.45;margin:0 0 12px}
-.asi-next{color:var(--muted);font-style:italic;white-space:nowrap}
+.asi-next{color:var(--muted);font-style:italic;display:inline-block}
 .asi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .asi-card{
   display:flex;flex-direction:column;gap:8px;min-width:0;

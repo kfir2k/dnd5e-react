@@ -1,7 +1,8 @@
 import { runInAction } from 'mobx';
 import { observer } from 'mobx-react-lite';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { CLASSIC } from '../../app/look';
+import { media } from '../../app/size';
 import { LineIcon } from '../../components/common';
 import { dialogOpen, uiConfirm } from '../../components/dialogs';
 import { Field } from '../../components/fields';
@@ -55,16 +56,8 @@ import { DM, LIB, saveDm } from './store';
 // acting, who is next), the order, and whoever the DM is looking at. Those last two are separate things: looking at or
 // hurting someone never touches the turn.
 
-function useNarrow(query = '(max-width: 860px)') {
-  const [on, set] = useState(() => matchMedia(query).matches);
-  useEffect(() => {
-    const m = matchMedia(query);
-    const h = () => set(m.matches);
-    m.addEventListener('change', h);
-    return () => m.removeEventListener('change', h);
-  }, [query]);
-  return on;
-}
+const NARROW = media('(max-width: 860px)');
+const useNarrow = () => useSyncExternalStore(NARROW.listen, () => NARROW.matches);
 
 /** Passing the turn also brings the details back to whoever is acting now. */
 function turnTo(step: () => boolean) {
@@ -373,7 +366,7 @@ const Row = observer(
         )}
         {f.list.length > 1 ? (
           <span className="dm-grip" title="Drag to change the order" aria-hidden="true">
-            <svg viewBox="0 0 10 18" width="10" height="18" fill="currentColor" aria-hidden="true">
+            <svg viewBox="0 0 10 18" width="0.625rem" height="1.125rem" fill="currentColor" aria-hidden="true">
               {[3, 9, 15].map(y => (
                 <Fragment key={y}>
                   <circle cx="2" cy={y} r="1.6" />

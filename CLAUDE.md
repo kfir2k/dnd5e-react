@@ -16,7 +16,7 @@ Node 22+ is required.
   `npm run preview` (serve that build).
 - `npm run check` = types, lint and format (Biome), unit tests (Vitest). Run it before calling a change done.
 - `npm run e2e` = Playwright smoke tests against the production build, in both designs (projects `old`, the default, and `new`).
-  `--project=new` runs one; what only one design has is tested in `shell.spec.ts`, `board.spec.ts`, `deck.spec.ts`, `overview.spec.ts`, `turns.spec.ts` (new) and `look.spec.ts` (the switch, themes, effects).
+  `--project=new` runs one; what only one design has is tested in `shell.spec.ts`, `board.spec.ts`, `deck.spec.ts`, `overview.spec.ts`, `turns.spec.ts`, `hero-panel.spec.ts` (new) and `look.spec.ts` (the switch, themes, effects).
 - `npm run i18n` = the Hebrew translation accuracy gate.
 - `npm run rules` = the game data against the cached Wikidot pages (names, levels, numbers). `node tools/rules/sheets.mjs <other checkout>` = what a
   data change does to every character in `Characters/`. See "Changing game data".
@@ -255,6 +255,17 @@ the corrections notice), in its own styling.** Where a shared page differs, it a
 change to a shared page must leave the old branch as it is. Never import a stylesheet from a shared component (except `look.css`,
 `themes.css` in `LookWindow`). Don't write `cond ? import(a) : import(b)`: the bundler then loads both designs' CSS.
 
+**Display sizes** (Settings, both designs; `src/app/size.ts`, `LOOK.ui` 50–120%, `LOOK.text` 80–130%): write CSS in plain px and rem as always. While building, `tools/css-sizes.ts` turns every px
+over 1 into rem and gives every rem font size the factor `--words`, so the root's font size is the size of the whole interface and `--words` that of the words alone; at 100% nothing differs by a pixel. A font size in px
+is a picture's (an icon): it doesn't follow the words. `@media` widths are rewritten in the page by `size.ts`; `print.css` and `scenery.css` are left alone, and so is a length in `pt`: the page's own greatest width has one (`max(1480px, 1110pt)`), so a smaller interface fills the screen. **A script that lays things out in px of its own multiplies by
+`scale()`, and asks for a width with `media()` or `scaled()`, never a bare `matchMedia`**; what it measures on the screen needs nothing. An SVG's `width` attribute and a width in a `style` are in rem. Not CSS `zoom` (it
+shifts `vh` and measurements), not the viewport tag (Safari on an iPad ignores it). `sizes.spec.ts`, `sizes.test.ts`.
+
+**The hero panel moves** (`app/useFold.ts`): its fold key slides it off past the edge (the page has its new width at once, and the panel keeps its own until it is gone: `leaving`) or back in, its parts one after
+the other. Only on a tap, never on load. **The water in the portrait** (`app/portrait/`): docked and unfolded, the life gauge is a surface drawn by PixiJS over the two still pictures, which stay as what is seen without it. `water.ts`
+shares the casting stage's download and its rule (only types from the app). It ripples while the hero is hurt, splashes on `HIT`, has threads along the edge for a held spell and motes for inspiration, and **stops drawing when
+nothing of it moves** (`hero-panel.spec.ts` counts its frames).
+
 **Themes** (`themes.ts`, `styles/themes.css`): a theme is one block of custom properties on `[data-theme=…]`, which sits on `<html>` and on
 each swatch card (so a swatch is the theme itself, small). To add one: a row in `THEMES`, a block in `themes.css`, a scene in
 `SCENES` (`scenery.tsx`; the art styles' are in `sceneryStyles.tsx`, the luxury ones' in `sceneryLuxe.tsx`, painted in SVG gradients of the `--sc-*` colours; the drawing helpers of all in `draw.ts`), its two strings in `he/ui.ts` (`themes.test.ts` checks all four), then `tools/contrast.mjs` in every view. The picker groups them by `THEME_SETS` (dark, light, and `set: 'simple' | 'pastel' | 'contrast' | 'luxe' | 'style'`); `airColors` recolours a theme's weather. `--rivets` holds any background layers fixed on a panel (stitches, rope, snow); the hide of Leather Tome is `src/assets/leather.webp`, shadow only, so any colour can lie under it; on black no shadow shows, so Black Grimoire's `leather-black.webp` is the light on the same grain. A dark theme in a very light place sets `--hall` (the shade behind character select's title) and `--off`.
@@ -325,7 +336,7 @@ Shared with the old design: `cockpitCards()`, the actions in `cards.tsx`, `Attac
 `combat/overlays.tsx`.
 
 **Casting** (new design, `combat/board/cast/`): a spell used from its drawn card becomes its magic, full screen for two seconds, on one PixiJS canvas nothing can tap. `castLook()` (`look.ts`) picks the look: damage type,
-then healing, then school. A look is a row in `recipes.ts` (colours, a `SHAPE` of `shaders.ts`, its sparks); the level only adds detail. `stage.ts` is the only file that may import Pixi and may import only types from the app, or the app's
+then healing, then school. A look is a row in `recipes.ts` (colours, a `SHAPE` of `shaders.ts`, its sparks); the level only adds detail. `stage.ts` (with `app/portrait/water.ts`) is the only file that may import Pixi and may import only types from the app, or the app's
 code lands in its chunk (check that `dist/index.html` doesn't name `cast-stage`). It is fetched when Combat is shown (`warmUp()`), destroyed when it is left, kept offline on first use (`sw.ts`, not precached), and has no frame loop between casts.
 The real card is eaten away by a CSS mask (`--burn`) the stage drives. Without it (no WebGL, not loaded yet, Living backdrop off) the card burns as the others do. `node tools/cast-sheet.mjs` draws every look on one sheet; `FPS=1` times them.
 
@@ -533,7 +544,7 @@ Everything is `localStorage`, no backend:
   all" or the party card. Portraits are in IndexedDB under `dm:<id>`. One that can't be read is moved to
   `dnd5e-binder-dm-rescue-<ts>`. (`dnd5e-binder-dm-open` in `sessionStorage` = this tab was on the DM Screen, so a reload
   returns to it.)
-- `dnd5e-binder-look-v1` — UI-only `{design, theme, heroes:{<character id>:<theme>}, motion}`: this device's design and themes. Never in `S`
+- `dnd5e-binder-look-v1` — UI-only `{design, theme, heroes:{<character id>:<theme>}, motion, ui, text}`: this device's design, themes and sizes. Never in `S`
   or any export. (`dnd5e-binder-look-reload` in `sessionStorage` = reopen the Appearance window after the switch's reload.)
 - `dnd5e-binder-lang-v1` — UI-only language, `'en'` (default) or `'he'`; read by `src/i18n/i18n.ts` before
   React renders, written only by the language controls (Settings → Language, and the corner of the character-select

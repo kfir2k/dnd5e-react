@@ -30,7 +30,8 @@ body {
 }
 #pages {
   container: page / inline-size;
-  max-width: 1480px;
+  /* 1110pt = 1480px that do not shrink with the interface (tools/css-sizes.ts leaves pt): a smaller one fills the page. */
+  max-width: max(1480px, 1110pt);
   padding: 16px 16px 96px;
 }
 .docked {
@@ -90,6 +91,10 @@ body::before {
   inset-inline: var(--rail) var(--hero);
 }
 .docked:has(.shell.slim) .scenery {
+  inset-inline-end: 84px;
+}
+/* while the hero panel comes back in over it, the place keeps its width (useFold.ts) */
+.docked.hero-moving .scenery {
   inset-inline-end: 84px;
 }
 .docked .backdrop .scenery {
@@ -377,6 +382,23 @@ body::before {
   background: #e2553f;
   box-shadow: 0 0 10px 1px var(--red);
   transition: bottom 0.6s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+/* The water of app/portrait/water.ts, over the two still pictures, which wait under it. */
+.hero-water {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: hero-water 0.5s ease;
+}
+@keyframes hero-water {
+  from {
+    opacity: 0;
+  }
+}
+.hero-pic.wet.hurt::after {
+  opacity: 0;
 }
 .hero.docked:not(.slim) .hero-top {
   position: relative;

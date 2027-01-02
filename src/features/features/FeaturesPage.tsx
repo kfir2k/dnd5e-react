@@ -741,7 +741,7 @@ export function featureCardEditView(f: Feature, i: number) {
         <Field
           type="text"
           style={{
-            width: '150px',
+            width: '9.375rem',
           }}
           onText={v => {
             d.n = v;
@@ -827,7 +827,7 @@ export function featureCardEditView(f: Feature, i: number) {
         <Field
           type="text"
           style={{
-            minWidth: '180px',
+            minWidth: '11.25rem',
             flex: '1',
           }}
           placeholder="When? e.g. while raging"
@@ -859,7 +859,7 @@ export function featureCardEditView(f: Feature, i: number) {
         <Field
           type="text"
           style={{
-            minWidth: '170px',
+            minWidth: '10.625rem',
             flex: '1',
           }}
           placeholder="Label, e.g. Maneuver DC"
@@ -871,7 +871,7 @@ export function featureCardEditView(f: Feature, i: number) {
         <Field
           type="text"
           style={{
-            width: '150px',
+            width: '9.375rem',
           }}
           onText={v => {
             d.n = v;
@@ -915,7 +915,7 @@ export function featureCardEditView(f: Feature, i: number) {
           <Field
             type="text"
             style={{
-              width: '90px',
+              width: '5.625rem',
             }}
             onText={v => {
               d.n = v;
@@ -928,7 +928,7 @@ export function featureCardEditView(f: Feature, i: number) {
         <Field
           type="text"
           style={{
-            minWidth: '180px',
+            minWidth: '11.25rem',
             flex: '1',
           }}
           placeholder="When? e.g. in favored terrain"
@@ -962,7 +962,7 @@ export function featureCardEditView(f: Feature, i: number) {
         <Field
           type="text"
           style={{
-            width: '190px',
+            width: '11.875rem',
           }}
           onText={v => {
             d.n = v;
@@ -974,7 +974,7 @@ export function featureCardEditView(f: Feature, i: number) {
         <Field
           type="text"
           style={{
-            minWidth: '180px',
+            minWidth: '11.25rem',
             flex: '1',
           }}
           placeholder="When? e.g. while raging"
@@ -1161,7 +1161,7 @@ export function featureCardEditView(f: Feature, i: number) {
                 type="number"
                 min="0"
                 style={{
-                  width: '50px',
+                  width: '3.125rem',
                 }}
                 onText={v => setUsesMax(f, v)}
                 title="0 = not tracked (passive/at-will)"
@@ -1229,7 +1229,7 @@ export function featureCardEditView(f: Feature, i: number) {
             <Pick
               onPick={v => startEffect(i, v)}
               style={{
-                flex: '1 1 160px',
+                flex: '1 1 10rem',
                 minWidth: '0',
                 maxWidth: '100%',
               }}

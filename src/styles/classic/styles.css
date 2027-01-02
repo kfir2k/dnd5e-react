@@ -18,6 +18,8 @@
   --ember-lt:#ffd08a;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+/* The browser's own size for a control (13.333px), said in rem so that it follows Settings → Display. */
+:where(button,input,select,textarea){font-size:.8333333rem}
 /* Always keep room for the scrollbar: otherwise switching between a tab long enough to scroll and a
    short one (Bestiary, Notes) adds/removes it, and the whole page jumps sideways by its width. */
 html{height:100%;scrollbar-gutter:stable}
@@ -29,7 +31,7 @@ body{
   background-image:radial-gradient(ellipse at 50% -10%, #241c12 0%, var(--bg) 60%);
   color:var(--text);
   font-family:'Crimson Pro',Georgia,serif;
-  font-size:17px;
+  font-size:1.0625rem;
   line-height:1.45;
   -webkit-font-smoothing:antialiased;
 }
@@ -108,7 +110,7 @@ nav::-webkit-scrollbar{display:none}
 }
 .tab-btn:hover{color:var(--text)}
 .tab-btn.active{color:var(--gold-lt);border-bottom-color:var(--gold)}
-main{max-width:1180px;margin:0 auto;padding:22px 20px 80px;transition:max-width .2s ease}
+main{max-width:max(1180px,885pt);margin:0 auto;padding:22px 20px 80px;transition:max-width .2s ease}
 /* Wide mode: a UI-only preference toggled from the Combat HUD (⤢ button) — the 1180px column
    reads fine for most panels but crowds the Combat tab's card grid and turn plan on a big
    screen. body-level, not main-level, so it applies the moment it's toggled regardless of
@@ -2399,7 +2401,7 @@ input[type=text].feature-srcname:focus{color:var(--gold-lt);border-bottom-color:
 .asi-pending[hidden]{display:none}
 @media (max-width:640px){ .asi-h-sub{display:none} }
 .asi-intro{font-size:.9rem;color:var(--muted);line-height:1.45;margin:0 0 12px}
-.asi-next{color:var(--gold-dim);font-style:italic;white-space:nowrap}
+.asi-next{color:var(--gold-dim);font-style:italic;display:inline-block}
 .asi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .asi-card{
   display:flex;flex-direction:column;gap:8px;min-width:0;

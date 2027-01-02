@@ -3,6 +3,7 @@ import { observer } from 'mobx-react-lite';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { windowOpen } from '../../app/layout';
+import { scaled } from '../../app/size';
 import { CloseX } from '../../components/common';
 import { uiConfirm } from '../../components/dialogs';
 import type { LiveNote, LivePin } from '../../party/dmLive';
@@ -85,7 +86,7 @@ const Entry = observer(({ f, latestPic }: { f: LiveNote; latestPic: number }) =>
           pv.sel = pin.id;
           own();
           stage.centerOn(pin);
-          if (matchMedia('(max-width:700px)').matches) pv.feed = false;
+          if (matchMedia(scaled('(max-width:700px)')).matches) pv.feed = false;
         }
       : f.k === 'pic' && f.at === latestPic && shotIs(f.at)
         ? () => {
@@ -167,7 +168,7 @@ export const PlayerMap = observer(() => {
     if (ready || (!fresh.focus && !fresh.ping)) markSeen();
   }, [n.focus?.at, n.ping?.at, newest, ready]);
 
-  const open = pv.feed ?? matchMedia('(min-width:900px)').matches;
+  const open = pv.feed ?? matchMedia(scaled('(min-width:900px)')).matches;
   const sel = map?.pins.find(p => p.id === pv.sel);
   const latestPic = [...SEEN.feed].reverse().find(f => f.k === 'pic')?.at ?? 0;
   const live = isLiveNow();

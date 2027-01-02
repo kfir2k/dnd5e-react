@@ -1,5 +1,6 @@
 import { observer } from 'mobx-react-lite';
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { scale } from '../../app/size';
 import { KindBadge } from '../../components/badges';
 import { slideMark } from '../../components/opening';
 import { SPELLCASTING } from '../../data/classes-races';
@@ -263,9 +264,11 @@ const Fan = observer(({ cards, onMark }: { cards: Held[]; onMark: (it: Held) => 
   }, []);
   const n = cards.length;
   useEffect(() => setUp(-1), [cards[0]?.L, n]);
-  const w = width < 480 ? 126 : width < 800 ? 158 : 176;
+  const by = scale();
+  const room = width / by;
+  const w = (room < 480 ? 126 : room < 800 ? 158 : 176) * by;
   const step = Math.min(w * LOOSE, (width - w * 1.5 - 20) / Math.max(1, n - 1));
-  const row = step < TIGHT;
+  const row = step < TIGHT * by;
   const mid = (n - 1) / 2;
   const turn = Math.min(5, 30 / n);
   const dir = rtl() ? -1 : 1;

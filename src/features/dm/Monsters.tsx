@@ -87,7 +87,7 @@ const Star = observer(({ m }: { m: Found }) => {
       title={on ? 'Remove from favorites' : 'Add to favorites'}
       onClick={() => toggleFav(m.id)}
     >
-      <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="1.1875rem" height="1.1875rem" aria-hidden="true">
         <path d="M12 3.4l2.65 5.45 5.95.82-4.33 4.16 1.05 5.92L12 16.93l-5.32 2.82 1.05-5.92L3.4 9.67l5.95-.82z" />
       </svg>
     </button>

@@ -26,7 +26,9 @@ import { eqToast, ui } from '../store/ui';
 import type { Feature } from '../types';
 import { asset, fmt, num } from '../util';
 import { useDocked } from './layout';
+import { useWater } from './portrait/useWater';
 import { ICON, Tools } from './tools';
+import { useFold } from './useFold';
 
 // ---------- The hero panel ----------
 // The one part of the sheet that is always on screen: who this is, their hit points, the four numbers people are asked
@@ -98,14 +100,18 @@ const lifePct = () => {
   return max > 0 ? Math.max(0, Math.min(100, (Math.max(0, num(S.hpCurrent)) / max) * 100)) : 100;
 };
 
-const Portrait = observer(() => {
+const Portrait = observer(({ large }: { large: boolean }) => {
+  const box = useRef<HTMLSpanElement>(null);
   const icon = CLASS_ICON[S.classId];
   const art = S.classId && CLASSES[S.classId] ? asset(classArtSrc(S.classId)) : '';
   const src = S.portrait || art;
   const life = lifePct();
+  // Only the large one: the strip's and the bar's are too small to see water in. (The heights are those of .hero-pic i.)
+  useWater(box, large ? src : '', S.portrait ? 0.03 : 0.5, lifePct);
   const bg = src ? { backgroundImage: `url("${src}")` } : undefined;
   return (
     <span
+      ref={box}
       className={`hero-pic${src ? '' : ' empty'}${S.portrait ? '' : ' art'}${life < 100 ? ' hurt' : ''}`}
       id="hdrSigil"
       aria-hidden="true"
@@ -439,7 +445,7 @@ const Actions = observer(() => (
 export const Header = observer(() => {
   const docked = useDocked();
   const bar = useRef<HTMLElement>(null);
-  const slim = docked && ui.wide;
+  const { slim, leaving, toggle } = useFold(bar, docked);
   const open = !docked && ui.heroOpen;
   useEscape(open, () => {
     ui.heroOpen = false;
@@ -473,9 +479,10 @@ export const Header = observer(() => {
         ref={bar}
         id="hero"
         className={`hero ${docked ? 'docked' : 'bar'}${slim ? ' slim' : ''}${open ? ' open' : ''}${down ? ' down' : ''}`}
+        style={leaving ? { width: leaving } : undefined}
       >
         <div className="hero-top">
-          <Portrait />
+          <Portrait large={docked && !slim} />
           <div className="hero-id">
             <BindInput path="name" id="charNameHeader" placeholder="Character Name" autoComplete="off" />
             <span className="hero-line">
@@ -492,9 +499,7 @@ export const Header = observer(() => {
               aria-label="Toggle wide layout"
               aria-pressed={ui.wide}
               title={ui.wide ? 'Show the whole hero panel' : 'Narrow this panel to give the page more room'}
-              onClick={() => {
-                ui.wide = !ui.wide;
-              }}
+              onClick={toggle}
             >
               <LineIcon d={slim ? ICON.unfold : ICON.fold} />
             </button>

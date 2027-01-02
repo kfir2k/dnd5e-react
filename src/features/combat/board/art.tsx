@@ -168,7 +168,7 @@ export const Cast = memo(({ kind }: { kind: string }) => {
   CAST[kind] ??= mosaic(kind);
   return (
     <span className="cast" aria-hidden="true">
-      <svg viewBox={`0 0 ${CAST_W} ${CAST_H}`} width={CAST_W} height={CAST_H}>
+      <svg viewBox={`0 0 ${CAST_W} ${CAST_H}`} width={`${CAST_W / 16}rem`} height={`${CAST_H / 16}rem`}>
         {CAST[kind].map((d, i) => (d ? <path key={i} d={d} opacity={(i / 6) ** 1.25} /> : null))}
       </svg>
     </span>

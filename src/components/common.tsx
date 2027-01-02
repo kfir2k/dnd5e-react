@@ -9,8 +9,9 @@ export function LineIcon({ d, size = 20, children }: { d?: string; size?: number
   return (
     <svg
       viewBox="0 0 24 24"
-      width={size}
-      height={size}
+      // (in rem, so it follows the size of the interface)
+      width={`${size / 16}rem`}
+      height={`${size / 16}rem`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"

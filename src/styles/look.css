@@ -232,3 +232,68 @@
   animation: none;
   mix-blend-mode: normal;
 }
+
+/* Settings: how large things are */
+.settings-row.size-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-lt);
+  border-radius: 10px;
+  background: var(--panel2);
+}
+.size-set {
+  display: flex;
+  align-items: center;
+  flex: none;
+  direction: ltr;
+}
+.size-row .settings-txt {
+  flex: 1;
+}
+.size-set output {
+  min-width: 58px;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: center;
+}
+.modal .size-key {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border-lt);
+  border-radius: 10px;
+  background: var(--panel3);
+  color: var(--text);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.modal .size-key[aria-disabled="true"] {
+  border-color: transparent;
+  background: none;
+  color: var(--faint);
+  cursor: default;
+}
+.modal .size-reset {
+  align-self: flex-end;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--gold-lt);
+  font-size: 1rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* (the old design's windows don't scroll, and this one is taller than a tablet held sideways) */
+[data-design="old"] .modal.settings-modal {
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
