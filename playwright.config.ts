@@ -3,6 +3,8 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: 'e2e',
   timeout: 30_000,
+  // On GitHub a failed test is also named on the run's own page (Annotations), which can be read without signing in.
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
   // The old design is what everybody starts with; the new one is chosen in Settings. Both carry the same sheet and the same
   // DM Screen, so those tests run in both; what only one of them has is tested there.
   projects: [

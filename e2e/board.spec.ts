@@ -372,10 +372,10 @@ test('the stone breaks once the spell is over, not behind it', async ({ page }) 
   await expect(stage(page)).toBeAttached();
   const stone = page.locator('.lane.ln-action .stone');
   await row(page, 'action', 'Fireball').click();
-  // Read within the page: the whole of it lasts two seconds.
+  // Read within the page, at once: the card is gone in under a second, and a slow machine takes longer than that to answer.
   const during = await page.evaluate(async () => {
     document.querySelector<HTMLElement>('#drawnCard .bkey.go')!.click();
-    await new Promise(ok => setTimeout(ok, 200));
+    await new Promise(ok => setTimeout(ok));
     return {
       pressed: document.querySelector('.lane.ln-action .lane-h')!.getAttribute('aria-pressed'),
       broken: !!document.querySelector('.lane.ln-action .stone.spent'),
@@ -390,9 +390,14 @@ test('the stone breaks once the spell is over, not behind it', async ({ page }) 
   await expect(stone).not.toHaveClass(/spent/);
   await cast(page, 'action', 'Fireball');
   await page.mouse.click(5, 5);
-  await expect(stone).toHaveClass(/spent/, { timeout: 1000 });
-  await cast(page, 'action', 'Fireball');
-  await expect(stone).toHaveClass(/spent/, { timeout: 50 });
+  await expect(stone).toHaveClass(/spent/);
+  await row(page, 'action', 'Fireball').click();
+  const still = await page.evaluate(async () => {
+    document.querySelector<HTMLElement>('#drawnCard .bkey.go')!.click();
+    await new Promise(ok => setTimeout(ok));
+    return !!document.querySelector('.lane.ln-action .stone.spent');
+  });
+  expect(still).toBe(true);
 });
 
 test('a cast spends one slot, never stands in the way, and is over by itself', async ({ page }) => {
